@@ -30,8 +30,8 @@ import polars as pl
 DATA_DIR = Path("/kaggle/working/data/raw")          # içinde data/raw/transactions_train.csv
 STAGE1_DIR = Path("/kaggle/working/data/stage1")     # Aşama 1 çıktıları
 STAGE2_DIR = Path("/kaggle/working/data/stage2")     # Aşama 2 çıktıları buraya
-# Sırayla çalıştırılacak paketler: önce smoke (R10, hızlı deneme), sonra ana paket v1.
-TIERS = ["smoke", "v1"]
+# Sırayla çalıştırılacak paketler: önce smoke (R10, hızlı deneme), sonra tune (%10) ve ana paket v1.
+TIERS = ["smoke", "tune", "v1"]
 # v1 sıcak havuzu (≈92.8 bin) Bölüm 7.2 tahmininden (≈100 bin) -%7,2 sapıyor; açıklaması
 # özet.md madde 13'te (örneklemde hiç satılmış ürün zaten 93.384). Bu yüzden True.
 ACCEPT_DEVIATION = True

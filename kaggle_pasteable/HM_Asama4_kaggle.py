@@ -29,7 +29,7 @@ import polars as pl
 DATA_DIR = Path("/kaggle/working/data/raw")          # içinde data/raw/*.csv
 STAGE1_DIR = Path("/kaggle/working/data/stage1")
 STAGE2_DIR = Path("/kaggle/working/data/stage2")
-TIERS = ["smoke", "v1"]
+TIERS = ["smoke", "tune", "v1"]
 RUN_INJECTION = True       # kontrol 30 (v1'de birkaç dakika sürer)
 
 LAST_N_DAYS = (7, 14, 28)

@@ -36,7 +36,7 @@ rec_eval_hm.py               metrikler (K15) ve tie_key (K17)
 topk_helper_hm.py            top-20 üretimi (K16)
 score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
 kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
-  HM_Asama1_kaggle.py ... HM_Asama4_kaggle.py
+  HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
 unit_tests/                  birim testleri (46 test, gerçek veri gerekmez)
 ```
 
@@ -82,9 +82,12 @@ Aynı not defterinde, sırayla, her dosyanın tamamını bir hücreye yapıştı
 | 1 | `HM_Asama1_kaggle.py` | indirme dahil birkaç dk | `item_static_hash = fa340c025785…` |
 | 2 | `HM_Asama2_kaggle.py` | 1-2 dk | v1 test: `hedef müşteri=12575 yeni müşteri=1079 … sıcak havuz=92769` |
 | 3 | `HM_Asama3_kaggle.py` | 1-2 dk | `scorer_sha256 = 09fc22f7dcd7…`, R2 için `W=14` |
-| 4 | `HM_Asama4_kaggle.py` | v1'de 10-20 dk | `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
+| 4 | `HM_Asama4_kaggle.py` | 15-30 dk (3 paket) | her paket için `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
+| 5 | `HM_Asama5_kaggle.py` | 1-2 dk (+ yükleme) | `SHA256SUMS hatalı satır = 0` (×3), `46 passed`; `PUBLISH = True` ile Dataset'ler oluşur |
 
-Not defteri yeniden başlarsa `/kaggle/working` silinir; 1'den başlayın. Bittiğinde **Save Version** yapın.
+Aşama 2-4 smoke, tune ve v1'i birlikte çalıştırır. Not defteri yeniden başlarsa `/kaggle/working`
+silinir; 1'den başlayın. Uzun sürdüğü için **Save Version → Save & Run All (Commit)** ile arka planda
+çalıştırmak da mümkündür.
 
 ## 4. Paketler (Aşama 5)
 
@@ -111,10 +114,22 @@ Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa23
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
-Paketler yerelde `~/hm_data/packages/` altında hazırdır; Kaggle'da yeniden üretmek gerekmez
-(veri aynı, hash'lerle doğrulandı). Her paket için **ayrı bir Dataset** oluşturulur.
+Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de aynı veriyi üretir
+(parquet dosyaları bayt bayt aynıdır).
 
-### Web arayüzüyle (önerilen)
+### A) Kaggle not defterinde üretip oradan yayınlama
+
+1. kaggle.com → profil → **Settings → API → Create New Token** (kaggle.json iner).
+2. Yeni not defteri → ayarlar: **Internet on** (telefon doğrulaması gerekir).
+3. Not defteri menüsü **Add-ons → Secrets**: `KAGGLE_USERNAME` ve `KAGGLE_KEY` ekle
+   (değerler kaggle.json'da), ikisini de bu not defterine bağla.
+4. `HM_Asama1_kaggle.py` … `HM_Asama5_kaggle.py` dosyalarını sırayla ayrı hücrelere yapıştırıp çalıştır
+   (bölüm 3'teki beklenen çıktıları kontrol et).
+5. Aşama 5'in son hücresinde `PUBLISH = True` yapıp yalnızca o hücreyi tekrar çalıştır.
+   `hm-v1-smoke`, `hm-v1-tune`, `hm-v1` hesabında **Private** Dataset olarak oluşur.
+6. Her Dataset → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
+
+### B) Yerelde üretilmiş paketleri web arayüzüyle yükleme
 
 1. Paketi doğrula:
    ```bash
