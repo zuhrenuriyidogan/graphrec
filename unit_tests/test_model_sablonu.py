@@ -331,3 +331,21 @@ def test_ayar_tablosu_eksik_kosu(tmp_path):
     with pytest.raises(ValueError, match="K33"):
         _tune(tmp_path / "y", {"baz": 0.02, "baz_tekrar": 0.02, "a": 0.03, "b": 0.01, "c": 0.01, "d": 0.01})
         T.ayar_tablosu(tmp_path / "y", "m", secim="a")                    # doğrulanmamış varyant seçilemez
+
+
+# ---------------- kod sürümü ve gerçek cihaz (K28 ek) ----------------
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+def test_kod_surumu_ve_gercek_cihaz(tmp_path):
+    import hashlib
+    import json
+
+    from hm_model import lightfm as F
+    r = _kos(F.model_kur, tmp_path, {"kip": "id", "d": 8, "batch": 65536, "device": "cpu"}, device="cuda")
+    p = r["params"]
+    assert p["device"] == "cpu"                                         # bildirilen değil, modelin cihazı
+    sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()   # noqa: E731
+    assert p["code"]["template_sha256"] == sha(S.__file__)
+    assert p["code"]["model_file"] == "lightfm.py" and p["code"]["model_sha256"] == sha(F.__file__)
+    man = json.loads((r["out"] / "run_manifest_seed42.json").read_text())
+    assert all(m["template_sha256"] == p["code"]["template_sha256"] for m in man.values())
+    assert S.kod_surumu(S.PopulerlikModeli.__new__(S.PopulerlikModeli))["model_sha256"]   # şablon içi model

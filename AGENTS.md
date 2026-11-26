@@ -61,6 +61,7 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_LightGCN_kaggle.py     LightGCN not defteri (şablon + lightgcn.py gömülü; Hücre 3 batch süre ölçümü).
   HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
   HM_LightFM_kaggle.py      LightFM not defteri (şablon + lightfm.py gömülü; KIP = hibrit | id).
+  uret_model_defterleri.py  yukarıdaki 4 model not defterini hm_model/*.py'den yeniden üretir.
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -188,10 +189,30 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-Aşama 1-5 tamam; paketler Kaggle'da yayınlandı (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`).
-Aşama 6-9 için ortak şablon hazır (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`; README §6).
-Doğrulama kapıları: R1/R2 farksız (smoke, v1), puanlayıcı sert kuralları, v1 bellek 1,6 GB, hatalı modeller
-duruyor (unit_tests/test_model_sablonu.py). Sırada: model sahipleri duman testine başlar (smoke).
-Açık: puanlayıcıya T2 (Aşama 10); kırılım/popbias tanımları ekip onayına açık (README §6).
-Kural: `hm_model/*.py` değişirse `HM_Model_Sablonu_kaggle.py`, `HM_LightGCN_kaggle.py`, `HM_ALS_kaggle.py`, `HM_LightFM_kaggle.py` yeniden üretilir.
-LightGCN yazıldı ve smoke'ta uçtan uca çalıştı (yerel CPU); Kaggle GPU smoke koşusu bekleniyor.
+Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
+`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM için yerelde tamam; şimdi
+**Aşama 7 (ayar, 25-29 Kasım)**. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+
+**Herkes aynı kodla eğitir.** Model sahibi yalnızca `ModelArayuzu`'nu yazar; geri kalan her şey
+`hm_model/sablon.py`'dedir (README §6). Kaggle not defterleri şablonun ve model dosyasının **gömülü kopyasını**
+taşır; `hm_model/*.py` değişince `python kaggle_pasteable/uret_model_defterleri.py .` ile hepsi yeniden üretilir
+ve ekip yeni kopyayı kullanır.
+
+**Kod sürümü:** her koşu `params_seed*.json` (`code`) ve `run_manifest_seed*.json` içine
+`template_sha256` ve `model_sha256` yazar. Güncel değerler (bu değerlerle üretilmemiş sonuçların kırılım/popbias
+tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
+
+| Dosya | sha256 |
+|:---|:---|
+| hm_model/sablon.py | `3f63a9e30f30f4fe2025553ab0c30634af53fb60482d4f137703f264ba4182f2` |
+| hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
+| hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
+| hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
+
+**Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
+`params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
+
+**Bekleyen ekip onayları (tune koşularından önce):** geçmiş uzunluğu kovaları (alışveriş günü 1, 2-4, 5-9,
+10-19, 20+), popülerlik kovaları (eşit satış payı %20/40/60/80), ALS `yaş_gün`, LightGCN batch 8192, LightFM
+batch 8192 + Adam, LightFM ayar bütçesi (id kipi ayrı 6 koşu mu). ALS ve LightFM Kişi 4'ün modelleridir: buradaki
+kod ortak başlangıçtır, Kişi 4'e haber verilir.

@@ -83,7 +83,8 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
   4. **3 Aralık dondurma (Kişi 1):** her model için `e = [cv1, cv2, val en iyi epoch'ları]`,
      `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan, K35) ve `config_hm_v1.json`'a yazılır. Birden çok
      seed varsa hangi değerlerin `e`'ye girdiği de dosyaya yazılır. **Bundan sonra kod, ayar, epoch değişmez.**
-  5. Test not defteri hazırlanır (`PENCERE = "test"`, `TEST_ONAY = True`, `SABIT_EPOCH = <değer>`), çalıştırılmaz.
+  5. Sabit epoch dosyası **cv1, cv2 ve val koşuları bittikten sonra** açılır (önce değil).
+  6. Test not defteri hazırlanır (`PENCERE = "test"`, `TEST_ONAY = True`, `SABIT_EPOCH = <değer>`), çalıştırılmaz.
 - **Ortak araç durumu:** şablon cv1/cv2/val koşularını yapar. **Sabit epoch'u sonuç klasörlerinden okuyup
   dosyaya yazan betik yazılacak.** ALS epoch'suzdur: sabit epoch yok, `SABIT_EPOCH` gerekmez.
 - **Bitti sayılır:** 8 modelin 3 pencerede sonucu var, sabit epoch dosyada, test hücreleri hazır.
@@ -134,8 +135,15 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
   3. `tum_sonuclar_ortak.md`: Tablo 1 ana sonuçlar; 2 CV; 3 tekrar/yeni ve geçmiş uzunluğu; 4 cold; 5 popülerlik
      yanlılığı; 6 süre/epoch/durma; 7 bootstrap; 8 ayar; 9 tam veri (Aşama 12 sonrası).
   4. Grafikler; sınırlamalar listesi.
-- **Ortak araç durumu:** **birleştirme betiği yazılacak** (girdi: `summary_seed*.csv`, `groups_*`, `popbias`,
-  `params`; çıktı: tablolar).
+- **Ortak araç durumu:** **birleştirme betiği yazılacak.** Gereksinimler:
+  - `summary_seed*.csv`'ye güvenmez: her koşunun `predictions_top20_{warm,full}_seed*.parquet` dosyalarını
+    paketteki puanlayıcıyla **yeniden puanlar** (K18) ve özetle farkı sıfır değilse durur.
+  - Manifest alanları (sample_id, window_id, puanlayıcı sha256 …) bütün modellerde aynı olmalı (K19).
+  - **Ayar bütçesi eşitliği (K31):** her modelin `hm-v1-tune` klasöründe tam 6 koşu (baz + 4 varyant +
+    baz_tekrar) ve `tuning/{model}_tuning.csv` var; eksik ya da fazla ise tabloda işaretlenir.
+  - **Kod sürümü:** `template_sha256` farklı koşuların `groups`/`popbias` tabloları aynı yan tabloya konmaz
+    (ana metrikler puanlayıcıdan geldiği için etkilenmez); farklı sürüm varsa yan tablo güncel şablonla yeniden
+    üretilir (tahmin dosyalarından, yeniden eğitim gerekmez).
 - **Bitti sayılır:** her sayının kaynağı bir sonuç dosyası.
 
 ## Aşama 12: tam veri (%100), yalnızca graf modelleri (paket 1-5 Aralık, koşular 8-15 Aralık)
@@ -164,7 +172,8 @@ kuvvet testi.
 
 | Araç | Aşama | Durum |
 |:---|:---|:---|
-| Model şablonu (`sablon.py`, K21-K28, test kipi) | 6-9 | hazır, testli |
+| Model şablonu (`sablon.py`, K21-K28, test kipi, kod sha256, gerçek cihaz) | 6-9 | hazır, testli |
+| Not defteri üretici (`kaggle_pasteable/uret_model_defterleri.py`) | 6-9 | hazır |
 | LightGCN, ALS, LightFM | 6-9 | hazır, smoke geçti |
 | Tuning csv üretici (`hm_model/ayar_tablosu.py`) | 7 | hazır, testli |
 | Sabit epoch hesaplayıcı (K35) | 8 | yazılacak |

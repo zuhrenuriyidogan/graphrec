@@ -26,7 +26,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (hm-v1; Kaggle URL'si
   en az 6 karakter istediği için `-ana`). Kaggle'da her biri `SHA256SUMS` ile doğrulandı (tamam).
   Not defterinde bağlama yolu: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`.
-- Testler: 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
+- Testler (Aşama 1-4): 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
+  Model tarafıyla birlikte toplam 71.
 - **Aşama 6-9 ortak model şablonu:** `hm_model/sablon.py` (Kaggle: `HM_Model_Sablonu_kaggle.py`, iki hücre).
   Doğrulama: popülerlik modeli R1/R2'yi `refs_val.csv` ile farksız üretti (smoke ve v1); v1 tam pencere
   ≈ 1,6 GB / ≈ 3 dk; hatalı modeller durduruldu (K6, K25, K27, NaN/şekil); 55 test geçiyor.
@@ -59,9 +60,16 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Ayar tablosu** (`hm_model/ayar_tablosu.py`, not defterlerinde Hücre 3): Bölüm 11 sütunları; 6 koşu ve K33
   doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar = 0,01630 (CPU,
   deterministik), eşik 0,001; τ yok 0,01080 (K45). 70 test geçiyor.
+- **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
+  yazar (not defterleri şablonun gömülü kopyasını taşıdığı için eski kopyayla üretilen kırılım/popbias tabloları
+  ayırt edilir). `params.device` modelin gerçek cihazından (K27 gibi CPU'ya zorlanan koşu "cuda" yazılmaz).
+  Not defteri üretici repoda: `kaggle_pasteable/uret_model_defterleri.py`. 71 test geçiyor.
+- **Referanslara göre (val, next_distinct T1 NDCG@10; K45: %1 ve %10 ana sonuç değildir):** smoke R2 0,01628,
+  R4 0,02181; ALS 0,01620, LightGCN 0,00763, LightFM hibrit 0,00595 / id 0,00751. tune R2 0,01241, R3 0,01519,
+  R4 0,01661; ALS baz 0,01630. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: LightGCN tune (K31, `hm-v1-tune`, val, seed 42: baz + 4 varyant + baz tekrarı); diğer model
-  sahipleri şablonla duman testine başlar.
+- Sırada: Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar); öncesinde ekip
+  onayları (AGENTS.md "Bekleyen ekip onayları").
 
 ## 2. Son kararlar
 

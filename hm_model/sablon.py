@@ -19,7 +19,9 @@ tarafını garanti eder.
 from __future__ import annotations
 
 import glob
+import hashlib
 import importlib
+import inspect
 import json
 import math
 import os
@@ -302,6 +304,26 @@ def agirlik_kaydet(state, out: Path, sfx: str) -> Path:
     return p
 
 
+def kod_surumu(model) -> dict:
+    """Koşuyu üreten kodun sürümü (K28 ek): şablonun ve model dosyasının sha256'sı. Kaggle not defterleri
+    şablonun gömülü kopyasını taşır; eski kopyayla üretilmiş kırılım/popbias tabloları bununla ayırt edilir.
+    Model sınıfı not defterinde tanımlıysa (dosyası yoksa) sınıfın kaynak metninin sha256'sı alınır."""
+    out = {"template_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    cls = type(model)
+    mod = sys.modules.get(cls.__module__)
+    f = getattr(mod, "__file__", None)
+    if f and cls.__module__ != "__main__" and Path(f).is_file():
+        out["model_file"] = Path(f).name
+        out["model_sha256"] = hashlib.sha256(Path(f).read_bytes()).hexdigest()
+    else:
+        try:
+            out["model_file"] = f"{cls.__module__}.{cls.__name__} (kaynak metni)"
+            out["model_sha256"] = hashlib.sha256(inspect.getsource(cls).encode()).hexdigest()
+        except (OSError, TypeError):
+            out["model_file"], out["model_sha256"] = f"{cls.__module__}.{cls.__name__}", None
+    return out
+
+
 def _versions() -> dict:
     out = {"python": platform.python_version(), "polars": pl.__version__, "numpy": np.__version__}
     for lib in ("torch", "implicit", "torch_geometric", "scipy"):
@@ -322,7 +344,9 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
     koşular birbirinin üstüne yazılmaz; Aşama 11 seçilen varyantın klasörünü alır.
 
     Test kipi (K6, K35, K36): pencere="test" yalnızca test_onay=True ile; epoch'lu modellerde sabit_epoch
-    zorunludur. Testte epoch 0 metriği, epoch arası değerlendirme, erken durdurma ve en iyi epoch seçimi
+    zorunludur. `device` yalnızca geriye uyumluluk içindir: params.json'daki cihaz modelin kendi `device`
+    özelliğinden alınır (yoksa "cpu"). Kod sürümü (şablon + model sha256) params.json ve run_manifest'e yazılır.
+    Testte epoch 0 metriği, epoch arası değerlendirme, erken durdurma ve en iyi epoch seçimi
     YOKTUR; tam olarak sabit_epoch kadar eğitilir ve son epoch puanlanır."""
     pkg = paket_bul(paket)
     re, tk, sp, cfg = puanlayici_yukle(pkg)
@@ -395,11 +419,14 @@ def _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, b
     populerlik_yanliligi(res, veri, sp).write_csv(out / f"popbias{sfx}.csv")
     pl.DataFrame(curve, infer_schema_length=None).write_csv(out / f"curve{sfx}.csv")
     agirlik_kaydet(best["state"], out, sfx)
+    kod = kod_surumu(model)
+    gercek_cihaz = str(getattr(model, "device", "cpu"))   # modelin gerçekten kullandığı cihaz (yoksa CPU)
     (out / f"run_manifest{sfx}.json").write_text(json.dumps(
-        {p: r["manifest"] for p, r in res.items()}, indent=2, ensure_ascii=False))
+        {p: {**r["manifest"], **kod} for p, r in res.items()}, indent=2, ensure_ascii=False))
     params = {"model": model_adi, "variant": varyant, "seed": seed, "window": pencere, "package": paket,
               "sample_id": sample_id, "best_epoch": best["epoch"], "stopped_by": stopped_by,
-              "train_seconds": round(train_seconds, 1), "device": device, "library_versions": _versions(),
+              "train_seconds": round(train_seconds, 1), "device": gercek_cihaz, "library_versions": _versions(),
+              "code": kod,
               "cold_support": cold_support, "config": config,
               "val_sample": None if sample is None else {"n": int(sample.size), "seed": VAL_SAMPLE_SEED}}
     (out / f"params{sfx}.json").write_text(json.dumps(params, indent=2, ensure_ascii=False, default=str))
