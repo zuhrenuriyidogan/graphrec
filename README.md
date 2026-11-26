@@ -110,7 +110,7 @@ hm-v1/
 | `hm-v1-tune` | 136.872 | 2.842.634 | 156 MB | 30/30 |
 | `hm-v1` | 274.008 | 5.699.733 | 303 MB | 30/30 |
 
-Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
+Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
@@ -138,7 +138,8 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 2. kaggle.com → sol menü **Datasets** → **+ New Dataset**.
 3. `~/hm_data/packages/hm-v1` klasörünün **içindeki her şeyi** (klasörler dahil) yükleme alanına sürükle.
    Kaggle klasör yapısını korur.
-4. Başlık: `hm-v1` (smoke için `hm-v1-smoke`, tune için `hm-v1-tune`). URL kısmı da aynı olsun.
+4. Başlık 6-50 karakter olmalı: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`, tune:
+   `hm-v1-tune H&M %10 paket`). URL kısmını paket adı yap: `hm-v1`, `hm-v1-smoke`, `hm-v1-tune`.
 5. Görünürlük: **Private**. **Create**'e bas; yükleme ve işleme birkaç dakika sürer.
 6. Dataset sayfası → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
 7. Diğer iki paket için 1-6'yı tekrarla.
@@ -148,16 +149,21 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 ```bash
 pip install kaggle      # kaggle.com → Settings → API → Create New Token -> ~/.kaggle/kaggle.json
 kaggle datasets init -p ~/hm_data/packages/hm-v1
-# oluşan dataset-metadata.json içinde: "title": "hm-v1", "id": "<kullanıcı-adı>/hm-v1"
+# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1"
 kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 ```
 
 ### Yayından sonra (herkes)
 
 1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1`.
-2. Doğrulama hücresi:
+2. Doğrulama hücresi (Kaggle'ın bağlama yolu değişebildiği için klasör glob ile bulunur):
    ```python
-   !cd /kaggle/input/hm-v1 && sha256sum -c SHA256SUMS --quiet && echo tamam
+   import glob, os, subprocess
+   PAKET = "hm-v1"   # hm-v1-smoke / hm-v1-tune
+   d = os.path.dirname([p for p in glob.glob("/kaggle/input/**/SHA256SUMS", recursive=True)
+                        if os.path.basename(os.path.dirname(p)) == PAKET][0])
+   print(d)
+   print(subprocess.run(["sha256sum", "-c", "SHA256SUMS", "--quiet"], cwd=d).returncode == 0 and "tamam")
    ```
 3. Puanlayıcı sha256'sının `09fc22f7dcd7…` olduğunu kontrol et (`config_hm_v1.json` → `package.scorer_sha256`).
 

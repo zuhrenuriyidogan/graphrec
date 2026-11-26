@@ -1,12 +1,7 @@
 """Aşama 1 orkestratörü: ham veri, örneklem, ürün ve müşteri tabloları.
 
-Kullanım (Colab'da ilk çalıştırma -- revision henüz pinlenmemiş):
-    python -m hm_pipeline.run_stage1 --data-dir data/raw --out-dir data/stage1
-
-Revision'ı pinledikten sonra (çıktıda yazdırılır / config_hm_v1.json'da saklanır),
-sonraki tüm çalıştırmalarda:
-    python -m hm_pipeline.run_stage1 --data-dir data/raw --out-dir data/stage1 \\
-        --revision <ilk_calistirmada_alinan_sha>
+Kullanım (revision varsayılanı K1'in sabit sha'sı, config.PINNED_REVISION):
+    python -m hm_pipeline.run_stage1 --data-dir ~/hm_data/raw --out-dir ~/hm_data/stage1
 
 `--skip-download` ile yerel olarak zaten indirilmiş dosyalar üzerinde yeniden
 çalıştırılabilir (örn. yalnızca tabloları/örneklemi yeniden üretmek için).
@@ -23,6 +18,7 @@ import polars as pl
 
 from .config import (
     ARTICLES_FILE,
+    PINNED_REVISION,
     CUSTOMERS_FILE,
     RAW_FILES,
     REFERENCE_COUNTS,
@@ -198,7 +194,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="HM Aşama 1: ham veri, örneklem, statik tablolar")
     parser.add_argument("--data-dir", type=Path, default=Path("data/raw"))
     parser.add_argument("--out-dir", type=Path, default=Path("data/stage1"))
-    parser.add_argument("--revision", type=str, default=None, help="Pinlenmiş HF commit sha (K1)")
+    parser.add_argument("--revision", type=str, default=PINNED_REVISION, help="Pinlenmiş HF commit sha (K1)")
     parser.add_argument(
         "--skip-download",
         action="store_true",
