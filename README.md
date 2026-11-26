@@ -138,8 +138,9 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 2. kaggle.com → sol menü **Datasets** → **+ New Dataset**.
 3. `~/hm_data/packages/hm-v1` klasörünün **içindeki her şeyi** (klasörler dahil) yükleme alanına sürükle.
    Kaggle klasör yapısını korur.
-4. Başlık 6-50 karakter olmalı: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`, tune:
-   `hm-v1-tune H&M %10 paket`). URL kısmını paket adı yap: `hm-v1`, `hm-v1-smoke`, `hm-v1-tune`.
+4. Başlık ve URL 6-50 karakter olmalı. Başlık: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`,
+   tune: `hm-v1-tune H&M %10 paket`). URL: `hm-v1-smoke`, `hm-v1-tune` ve **`hm-v1-ana`** (`hm-v1` 5 karakter;
+   paketin adı içeride yine `hm-v1`).
 5. Görünürlük: **Private**. **Create**'e bas; yükleme ve işleme birkaç dakika sürer.
 6. Dataset sayfası → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
 7. Diğer iki paket için 1-6'yı tekrarla.
@@ -149,17 +150,17 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 ```bash
 pip install kaggle      # kaggle.com → Settings → API → Create New Token -> ~/.kaggle/kaggle.json
 kaggle datasets init -p ~/hm_data/packages/hm-v1
-# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1"
+# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1-ana"
 kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 ```
 
 ### Yayından sonra (herkes)
 
-1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1`.
+1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1-ana` (ve/veya smoke, tune).
 2. Doğrulama hücresi (Kaggle'ın bağlama yolu değişebildiği için klasör glob ile bulunur):
    ```python
    import glob, os, subprocess
-   PAKET = "hm-v1"   # hm-v1-smoke / hm-v1-tune
+   PAKET = "hm-v1-ana"   # Kaggle URL adı: hm-v1-smoke / hm-v1-tune / hm-v1-ana
    d = os.path.dirname([p for p in glob.glob("/kaggle/input/**/SHA256SUMS", recursive=True)
                         if os.path.basename(os.path.dirname(p)) == PAKET][0])
    print(d)
