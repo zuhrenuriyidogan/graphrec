@@ -1,0 +1,168 @@
+# Yol haritası: Aşama 6-12 (kalan işler)
+
+Kaynak: donmuş belge v1.3 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
+Kural çelişirse belge geçerlidir.
+
+**Değişmeyen ilke:** herkes aynı şablonla eğitir (`hm_model/sablon.py`, Kaggle'da `HM_*_kaggle.py`). Şablon
+veriyi yükler, kesimi kontrol eder (K26), epoch 0 kontrolünü yapar (K25), erken durdurur (K21, K22), top-20
+dosyalarını yazar (K16), tek puanlayıcıdan geçirir (K18), kayıtları tutar (K28), K27 testini çalıştırır. Model
+sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_loss`, `n_softmax_classes`,
+`fit_epoch`, `score_batch`, `get_state`, `set_state`) ve `VARYANTLAR`'ı Bölüm 3'ten alır.
+
+## Model durumu
+
+| # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | smoke geçti |
+| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | smoke geçti |
+| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti |
+| 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
+| 4 | BERT4Rec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
+| 5 | SR-GNN | Kişi 4 | yazılacak | şablondan | none → S2 | - |
+| 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | smoke geçti |
+| 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
+| 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
+
+Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
+`lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
+modelleri kaybı K29'a göre kurar (4096 negatif, popülerlik^0,75, logQ, yalnızca gün sonu pozisyonları; K30).
+
+Kişi 4'ün LightFM için koşması gereken sayı: K31'e göre **hibrit ve id ayrı model sayılır**, her biri baz + 4
+varyant + baz tekrarı = 6 tune koşusu.
+
+---
+
+## Aşama 6: duman testi, %1 (22-24 Kasım; geride kalanlar hemen)
+
+- **Girdi:** `hm-v1-smoke`, `PENCERE = "val"`, seed 42.
+- **Yapılır:** not defteri çalışır; Hücre 2 sonunda `SORGU_ANI_TESTI = True` ile K27 bir kez koşulur.
+- **Kontrol listesi** (Bölüm 4, Aşama 6): K26 assert'i ve 3.000 örnek; K25 (BPR ilk kayıp ≈ 0,693, softmax ≈
+  ln(havuz)); kayıp düşüyor; erken durdurma ve `stopped_by`; tahmin dosyaları puanlayıcıdan hatasız;
+  `per_user_metrics.parquet`; `groups_*.csv`, `popbias.csv`; `params.json`'da `cold_support`; K27; manifest.
+- **Bitti sayılır:** kontrol listesi tamam. Sayılar yorumlanmaz (K45).
+- **Açık işler:** LightGCN için Kaggle'da K27 hücresi ve `.pt` kaydının görülmesi; ALS ve LightFM'in Kaggle'da bir
+  kez çalıştırılması; diğer 5 modelin kodu.
+
+## Aşama 7: ayar taraması, %10 (25-29 Kasım) ← şu an buradayız
+
+- **Girdi:** `PAKET = "hm-v1-tune"`, `PENCERE = "val"`, `SEED = 42`, `SURE_BUTCESI_DK = 90` (K24).
+- **Adımlar (her model için):**
+  1. 6 koşu: `VARYANT = "baz"`, 4 varyant, sonra `"baz"` **bir kez daha** (K31). Her koşu ayrı çıktı
+     klasörüne gider (aynı klasöre yazmamak için `MODEL_ADI` sonuna varyant eklenebilir ya da her koşudan sonra
+     klasör indirilir).
+  2. Eşik (K32): `|NDCG@10(baz₁) − NDCG@10(baz₂)|`, en az 0,001. CPU'da deterministik koşan modellerde iki baz
+     aynı çıkar; eşik o zaman 0,001'dir.
+  3. `delta_vs_base = NDCG@10(varyant) − NDCG@10(baz₁)`; `exceeded = delta > eşik`.
+  4. Eşiği aşan varyant varsa: **`hm-v1-ana` (%20), `val`, seed 42/43/44** ile varyant ve baz koşulur (K33);
+     3 seed ortalamasında kazanç eşiği aşmıyorsa **baz seçilir**. Birden çok varyant birbirine eşik içinde
+     yakınsa en ucuzu seçilir ve gerekçe yazılır.
+  5. `tuning/{model}_tuning.csv` (Bölüm 11 sütunları: `variant, seed, best_epoch, ndcg10_val, recall10_val,
+     delta_vs_base, threshold, exceeded, validated_3seed, selected`).
+- **Ortak araç durumu:** şablon koşuları yapar; **tuning csv'sini `summary_seed42.csv` dosyalarından üreten
+  küçük betik henüz yok** (yazılacak, herkes aynısını kullanacak).
+- **Bekleyen kararlar:** LightGCN batch (tune'da GPU'da 8192 / 32768 epoch süresi, `HM_LightGCN_kaggle.py`
+  Hücre 3); LightFM batch/Adam; ALS `yaş_gün` tanımı; `groups`/`popbias` kova tanımları. Ekip onayı gerekir,
+  tune koşularından **önce** kesinleşmeli (sonra değişirse tune tekrar koşulur).
+- **Bitti sayılır:** her modelin 6 koşusu, eşik, seçilen ayar `config_hm_v1.json`'a yazılmış.
+
+## Aşama 8: validation 3 seed + çapraz doğrulama + dondurma (29 Kasım - 3 Aralık)
+
+- **Girdi:** `hm-v1-ana`, seçilen ayar (artık `VARYANT` sabit).
+- **Adımlar:**
+  1. `PENCERE = "val"`, seed 42, 43, 44 (3 koşu). Çıktı dosyaları `_seed{s}` ekli olduğu için aynı klasörde
+     birikir.
+  2. `PENCERE = "cv1"` ve `"cv2"`: aynı ayarla, baştan eğitim (K34). Seed sayısı tabloya yazılır (takvim
+     gecikirse 1 seed'e inilebilir, gecikme listesinde madde 6).
+  3. Her pencerenin en iyi epoch'u `params_seed{s}.json` içinde (`best_epoch`).
+  4. **3 Aralık dondurma (Kişi 1):** her model için `e = [cv1, cv2, val en iyi epoch'ları]`,
+     `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan, K35) ve `config_hm_v1.json`'a yazılır. Birden çok
+     seed varsa hangi değerlerin `e`'ye girdiği de dosyaya yazılır. **Bundan sonra kod, ayar, epoch değişmez.**
+  5. Test not defteri hazırlanır (`PENCERE = "test"`, `TEST_ONAY = True`, `SABIT_EPOCH = <değer>`), çalıştırılmaz.
+- **Ortak araç durumu:** şablon cv1/cv2/val koşularını yapar. **Sabit epoch'u sonuç klasörlerinden okuyup
+  dosyaya yazan betik yazılacak.** ALS epoch'suzdur: sabit epoch yok, `SABIT_EPOCH` gerekmez.
+- **Bitti sayılır:** 8 modelin 3 pencerede sonucu var, sabit epoch dosyada, test hücreleri hazır.
+
+## Aşama 9: nihai test ve bootstrap (4-7 Aralık)
+
+- **Girdi:** `hm-v1-ana`, `test` penceresi (eğitim = 16 Eylül öncesi, yani train + validation).
+- **Adımlar:**
+  1. `PENCERE = "test"`, `TEST_ONAY = True`, `SABIT_EPOCH = <dondurulan>`; seed 42, 43, 44. Şablon test kipinde
+     epoch arası değerlendirme yapmaz, son epoch'u puanlar (K36). Her seed **bir kez** koşulur.
+  2. Referanslar R1-R4 test penceresi için paketin `refs/` klasöründe hazır.
+  3. **Bootstrap (K37, Kişi 1):** kullanıcı-küme, eşlenik (aynı yeniden örneklenmiş müşteriler tüm modellere),
+     2000 tekrar, %95 yüzdelik, seed 0; model çiftleri ve referanslara karşı fark aralıkları;
+     girdi `per_user_metrics_seed*.parquet`.
+  4. Sonuca bakıp hiçbir şey değişmez. Veri hatası bulunursa düzeltme tüm modellere uygulanır, test yeniden
+     koşulur ve rapora yazılır (K36, K49).
+- **Ortak araç durumu:** test kipi şablonda hazır ve testli. **Bootstrap betiği yazılacak.**
+- **Bitti sayılır:** 8 model × 3 seed test koşusu puanlandı, manifest alanları eşleşiyor.
+
+## Aşama 10: cold-start (1-10 Aralık, 8-9 ile paralel)
+
+- **Girdi:** kayıtlı `best_seed*.pt/.pkl` ağırlıkları, `item_static`, `item_dyn`.
+- **Adımlar:**
+  1. **S2 modülü (Kişi 1, K40):** cold ürün vektörü = özellik uzayında en yakın k = 20 **eğitim dönemi sıcak**
+     ürününün vektörlerinin softmax ağırlıklı ortalaması (sıcaklık 0,1), normu komşuların ortalama normuna
+     eşitlenir. ID'ye bağlı modellere uygulanır: ALS, LightFM id, LightGCN, SASRec, BERT4Rec, SR-GNN. Bu
+     modellerdeki `COLD_SKOR = -1e9` S2 vektörüyle değişir; `cold_support = "S2"`.
+  2. **Pertürbasyon testi:** hedef penceresi işlemleri değişirse cold vektörleri değişmemeli (R11).
+  3. **Gerçek cold (T2, T3):** ek eğitim yok; ağırlıklarla tam havuz tahminleri; K42 üçlüsü
+     (`coverage_served`, `served_only`, `all_queries`) ve T2 alt/üst sınırı. `n_cold_targets` < 300 ise
+     cv1 + cv2 + val + test havuzlanır (R5).
+  4. **S1 (Kişi 2):** Two-Tower, GraphSAGE, LightFM hibrit zaten özellikle puanlar (ek iş yok, yalnızca T2/T3).
+  5. **Yapay cold (K43):** Two-Tower, GraphSAGE, LightFM hibrit ve SASRec için eğitim dönemindeki sıcak ürünlerin
+     rastgele %3'ünün etkileşimleri silinip ayrı eğitim; `val`'de değerlendirilir.
+  6. Zaman kalırsa S3 ve A5.
+- **Ortak araç durumu:** **S2 modülü, T2 puanlama adımı ve yapay cold için veri maskesi yazılacak.** Modellerin
+  `score_batch`'i S2 vektörlerini alabilecek şekilde küçük bir değişiklik ister (dondurmadan önce arayüz
+  belirlenmeli: S2 modülü ürün vektörlerini dışarıdan verir, model kodu değişmez).
+- **Bitti sayılır:** 8 modelin cold desteği tablosu ve T2/T3 sonuçları.
+
+## Aşama 11: birleştirme ve tablolar (8-10 Aralık, Kişi 1)
+
+- **Adımlar:**
+  1. Teslim kontrolü: her `results/{model}/{pencere}/` klasöründe K28 dosyaları; tahminler puanlayıcıdan
+     geçiyor; manifest alanları (sample_id, window_id, puanlayıcı sha256 …) aynı.
+  2. Seed dosyalarının birleştirilmesi (ortalama ± std, K23).
+  3. `tum_sonuclar_ortak.md`: Tablo 1 ana sonuçlar; 2 CV; 3 tekrar/yeni ve geçmiş uzunluğu; 4 cold; 5 popülerlik
+     yanlılığı; 6 süre/epoch/durma; 7 bootstrap; 8 ayar; 9 tam veri (Aşama 12 sonrası).
+  4. Grafikler; sınırlamalar listesi.
+- **Ortak araç durumu:** **birleştirme betiği yazılacak** (girdi: `summary_seed*.csv`, `groups_*`, `popbias`,
+  `params`; çıktı: tablolar).
+- **Bitti sayılır:** her sayının kaynağı bir sonuç dosyası.
+
+## Aşama 12: tam veri (%100), yalnızca graf modelleri (paket 1-5 Aralık, koşular 8-15 Aralık)
+
+- **Paket:** aynı kod, yalnızca `bucket < 1000` (K53). Aşama 1-5 tekrarlanır (Kaggle, ≈ 29 GB RAM); hash
+  karşılaştırması, 30 kontrol, birim testleri `hm-full` için de geçmeli.
+- **3 Aralık süre ölçümü:** LightGCN ve GraphSAGE için `hm-full`'da 1 epoch; batch ölçeklemesi gerekirse karar
+  `params.json`'a ve rapora yazılır (K52). Kaggle oturumu ≈ 12 sa ile sınırlı.
+- **Koşular:** `test` penceresi, dondurulmuş ayar ve sabit epoch, en az seed 42; R1-R4 yeniden hesaplanır.
+  Opsiyonel: ALS (CPU), SR-GNN.
+- **Çıktı:** `results/{model}/test_full/`, Tablo 9. %20 sonuçlarıyla birleştirilmez (K52, K54).
+
+## Sonrası (belgenin konusu değil, takvim Bölüm 6)
+
+- 10-19 Aralık: açıklama modülü (tam veride eğitilen graf modeli üstünde) ve kullanıcı çalışması.
+- 19 Aralık - 1 Ocak: rapor ve sunum. "Neden graf?" üç eksende, sonuca göre yazılır (K54).
+
+## Gecikme olursa atılacaklar (sırayla)
+
+(0) tam veride seed 3 → 1, opsiyonel SR-GNN/ALS tam veri; (1) A5; (2) S3; (3) A6; (4) yapay cold;
+(5) A1/A3; (6) CV'de 3 seed → 1 seed.
+**Asla atılmaz:** sızıntı denetimi, referanslar, 3 seed'li nihai test, sabit epoch kuralı, puanlayıcı kaba
+kuvvet testi.
+
+## Ortak araçlar: özet
+
+| Araç | Aşama | Durum |
+|:---|:---|:---|
+| Model şablonu (`sablon.py`, K21-K28, test kipi) | 6-9 | hazır, testli |
+| LightGCN, ALS, LightFM | 6-9 | hazır, smoke geçti |
+| Tuning csv üretici | 7 | yazılacak |
+| Sabit epoch hesaplayıcı (K35) | 8 | yazılacak |
+| Bootstrap (K37) | 9 | yazılacak |
+| S2 modülü + pertürbasyon testi, T2 puanlama, yapay cold maskesi | 10 | yazılacak |
+| Birleştirme / tablolar | 11 | yazılacak |
+| `hm-full` paketi | 12 | kod hazır (yalnızca tier eşiği), çalıştırılacak |

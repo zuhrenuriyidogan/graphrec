@@ -46,6 +46,7 @@ score_predictions_hm.py   Aşama 3: tek puanlayıcı (K18 sert kurallar, K19 man
 hm_model/sablon.py        Aşama 6-9 ortak model şablonu (kos, sorgu_ani_testi, PopulerlikModeli).
 hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
+hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
                           # importu olmayan, # %% hücreli, Kaggle not defterine
@@ -58,6 +59,7 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_Model_Sablonu_kaggle.py  model sahiplerinin iki hücreli not defteri (şablon gömülü).
   HM_LightGCN_kaggle.py     LightGCN not defteri (şablon + lightgcn.py gömülü; Hücre 3 batch süre ölçümü).
   HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
+  HM_LightFM_kaggle.py      LightFM not defteri (şablon + lightfm.py gömülü; KIP = hibrit | id).
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -190,5 +192,5 @@ Aşama 6-9 için ortak şablon hazır (`hm_model/sablon.py`, Kaggle: `HM_Model_S
 Doğrulama kapıları: R1/R2 farksız (smoke, v1), puanlayıcı sert kuralları, v1 bellek 1,6 GB, hatalı modeller
 duruyor (unit_tests/test_model_sablonu.py). Sırada: model sahipleri duman testine başlar (smoke).
 Açık: puanlayıcıya T2 (Aşama 10); kırılım/popbias tanımları ekip onayına açık (README §6).
-Kural: `hm_model/*.py` değişirse `HM_Model_Sablonu_kaggle.py`, `HM_LightGCN_kaggle.py`, `HM_ALS_kaggle.py` yeniden üretilir.
+Kural: `hm_model/*.py` değişirse `HM_Model_Sablonu_kaggle.py`, `HM_LightGCN_kaggle.py`, `HM_ALS_kaggle.py`, `HM_LightFM_kaggle.py` yeniden üretilir.
 LightGCN yazıldı ve smoke'ta uçtan uca çalıştı (yerel CPU); Kaggle GPU smoke koşusu bekleniyor.

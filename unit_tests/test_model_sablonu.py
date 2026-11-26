@@ -260,3 +260,30 @@ def test_als_calisir_ve_k27(tmp_path):
     assert r["params"]["stopped_by"] == "single_fit"
     assert (tmp_path / "t" / "val" / "best_seed42.pkl").exists()
     assert S.sorgu_ani_testi(A.model_kur, {"num_threads": 1, "factors": 16}, str(SMOKE)) is True
+
+
+# ---------------- LightFM ----------------
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+@pytest.mark.parametrize("kip", ["hibrit", "id"])
+def test_lightfm_k25_k27_ve_cold(kip):
+    from dataclasses import replace
+
+    from hm_model.lightfm import COLD_SKOR, LightFM, model_kur
+    pkg = S.paket_bul(str(SMOKE))
+    _, _, sp, _ = S.puanlayici_yukle(pkg)
+    v = S.veri_yukle(pkg, "val", sp)
+    m = LightFM(replace(v, wd=None), {"kip": kip, "device": "cpu"}, 42)
+    assert abs(m.initial_loss() - np.log(2)) <= 0.05                    # K25
+    cold = np.flatnonzero(m.is_cold)[:50]
+    s = m.score_batch(np.arange(3), np.concatenate([m.warm_items[:50], cold]))
+    assert np.isfinite(s).all() and (s[:, :50] > COLD_SKOR).all()
+    if kip == "id":
+        assert (s[:, 50:] == COLD_SKOR).all()                           # puanlanamaz (K42)
+    else:
+        assert (s[:, 50:] > COLD_SKOR).all()                            # S1: özelliklerle puanlanır
+        before = m.score_batch(np.arange(3), cold)
+        m.item_id.weight.data[cold] += 5.0                              # cold kimlik gömmesi kullanılmamalı
+        m._item_cache = None
+        assert np.allclose(before, m.score_batch(np.arange(3), cold))
+    kucuk = {"kip": kip, "d": 8, "batch": 65536, "device": "cpu"}
+    assert S.sorgu_ani_testi(model_kur, kucuk, str(SMOKE)) is True      # K27

@@ -41,7 +41,8 @@ kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya k
 hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (veri, K21-K28, maske, top-20, puanlama, kayıt)
 hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
-unit_tests/                  birim testleri (66 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
+unit_tests/                  birim testleri (68 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -214,7 +215,13 @@ ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18
 Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
 tanımlamıyor, ekip onayına açık). Epoch yok; iterasyon sayısı ayar parametresi (K21).
 
-**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
+**LightFM:** `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
+`"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
+gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
+özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
+batch/optimizer tanımlamıyor, ekip onayına açık). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
+
+**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
 
 **LightGCN batch:** belge tanımlamıyor; varsayılan 8192. Smoke/CPU'da 1 epoch: 2048 ≈ 18 sn, 8192 ≈ 4,7 sn,
