@@ -42,6 +42,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Kaggle duman testi (smoke, val):** şablon/popülerlik NDCG@10 = 0,01627 (= refs R2). LightGCN: ilk kayıp
   0,685 (K25), kayıp 0,685 -> 0,100, en iyi epoch 17, sabırla 27'de durdu, NDCG@10 = 0,00763 (K45: yorumlanmaz),
   puanlayıcıdan hatasız. Kalan: K27 testinin Kaggle'da bir kez çalıştırılması, cihaz/süre kaydı.
+- **Karar (veri boyutu):** danışman ana deney için tüm verinin %30–40'ı kadar bir alt küme önerdi; mevcut
+  %20 paketi (`hm-v1`, 274.008 müşteri) yeterli kabul edildi, yeni kademe üretilmeyecek (K2 değişmez).
+  Öncelik basit modeller (ALS, LightFM; istenirse MLP), sızıntı kanıtı ve ön işleme öncesi/sonrası sunumu.
 - Sırada: LightGCN tune (K31, `hm-v1-tune`, val, seed 42: baz + 4 varyant + baz tekrarı); diğer model
   sahipleri şablonla duman testine başlar.
 
