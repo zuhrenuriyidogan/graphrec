@@ -43,6 +43,8 @@ topk_helper_hm.py         Aşama 3: top-20 üretimi (K16/K17); denetim sözleşm
 score_predictions_hm.py   Aşama 3: tek puanlayıcı (K18 sert kurallar, K19 manifest); denetim sözleşmesi score_frame()
                           (Belgedeki paket düzeninde kökte durur; repo kökünden çalıştırınca import edilir.)
 
+hm_model/sablon.py        Aşama 6-9 ortak model şablonu (kos, sorgu_ani_testi, PopulerlikModeli).
+
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
                           # importu olmayan, # %% hücreli, Kaggle not defterine
                           # doğrudan yapıştırılabilir tek-dosya kopyalar.
@@ -51,6 +53,7 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_Asama3_kaggle.py       Aşama 3 (rec_eval/topk/puanlayıcı + R1-R4) -- 3 dosyayı /kaggle/working'e aynen
                             yazar, import eder, kaba kuvvet testini ve referansları çalıştırır (4 hücre).
   HM_Asama4_kaggle.py       Aşama 4 sızıntı denetiminin tek dosyalık kopyası (4 hücre).
+  HM_Model_Sablonu_kaggle.py  model sahiplerinin iki hücreli not defteri (şablon gömülü).
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -178,7 +181,9 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-Aşama 1-5 tamam. Üç paket Kaggle'da Private Dataset olarak yayınlandı ve `SHA256SUMS` ile doğrulandı:
-`zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (= hm-v1). Not defterinde
-yol: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`. Sırada: Aşama 6 (model duman testi, smoke).
-v1.3 açıklamaları kural belgesinin başına işlendi (gerekçe: `DEGISIKLIKLER_v1.3.md`).
+Aşama 1-5 tamam; paketler Kaggle'da yayınlandı (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`).
+Aşama 6-9 için ortak şablon hazır (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`; README §6).
+Doğrulama kapıları: R1/R2 farksız (smoke, v1), puanlayıcı sert kuralları, v1 bellek 1,6 GB, hatalı modeller
+duruyor (unit_tests/test_model_sablonu.py). Sırada: model sahipleri duman testine başlar (smoke).
+Açık: puanlayıcıya T2 (Aşama 10); kırılım/popbias tanımları ekip onayına açık (README §6).
+Kural: `hm_model/sablon.py` değişirse `HM_Model_Sablonu_kaggle.py` yeniden üretilir.

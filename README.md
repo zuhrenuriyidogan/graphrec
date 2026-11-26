@@ -11,6 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; modeller yazılacak |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -37,7 +38,8 @@ topk_helper_hm.py            top-20 üretimi (K16)
 score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
 kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
   HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
-unit_tests/                  birim testleri (46 test, gerçek veri gerekmez)
+hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (veri, K21-K28, maske, top-20, puanlama, kayıt)
+unit_tests/                  birim testleri (55 test; şablon testleri yerelde hm-v1-smoke paketi varsa çalışır)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -175,7 +177,38 @@ kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 
 Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınmış sonuçlar karıştırılmaz (K49).
 
-## 6. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
+## 6. Model yazma (Aşama 6-9): ortak şablon
+
+Her model sahibi Kaggle'da yeni bir not defterine `kaggle_pasteable/HM_Model_Sablonu_kaggle.py` dosyasının
+iki hücresini yapıştırır, **Add Input** ile paketi ekler ve yalnızca iki yeri değiştirir:
+
+1. Hücre 1'in başındaki ayarlar: `PAKET` (`hm-v1-smoke` → `hm-v1-tune` → `hm-v1-ana`), `PENCERE`,
+   `MODEL_ADI`, `VARYANT`, `SEED`, `CONFIG`, `COLD_SUPPORT`.
+2. "SİZİN MODELİNİZ" bölümü: `Model` sınıfı. Arayüz: `epoch_based`, `loss_type`, `initial_loss()`,
+   `n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
+   `get_state()` / `set_state()`.
+
+Şablonun yaptıkları: paketi bulur ve puanlayıcı sha256'sını doğrular (K18); kesim kontrolleri (K26);
+epoch 0 kontrolü (K25); en fazla 200 epoch ve 10 epoch sabırla erken durdurma, en iyi ağırlıkları geri yükleme
+(K21); sabit tohumlu 5.000 müşterilik doğrulama örneği (K22); süre bütçesi (K24); maskeler ve havuzlar
+puanlayıcıdan (K8, K9); top-20 ortak `topk_helper_hm` ile (K16, K17); metrikler yalnızca puanlayıcıdan (K18);
+manifest (K19); test penceresi `TEST_ONAY` olmadan çalışmaz (K6); `sorgu_ani_testi` (K27). Modele hedefler
+verilmez (`veri.wd = None`).
+
+Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'deki R1/R2 değerlerini **farksız**
+üretir (smoke ve v1'de ölçüldü). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
+hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
+bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
+
+Sonuç dosyaları `/kaggle/working/results/{model}/{pencere}/` altında, adlarında `_seed{seed}` ile
+(Bölüm 11 dosyaları; seed'ler Aşama 11'de birleştirilir).
+
+**Şablondaki tanımlar (belge pinlemiyor, ekip onayına açık):** geçmiş uzunluğu kırılımı 1, 2–4, 5–9, 10–19,
+20+ eğitim olayı; popülerlik yanlılığı top-10 önerileri üzerinden: kapsama@10 = farklı önerilen ürün / havuz,
+ilk-100 payı = en çok satan 100 ürünün payı, 5 kova = havuz eğitim satışına göre eşit sayılı 5 dilim (1 = en
+popüler). Puanlayıcıda T2 kapsamı (`coverage_served`, `served_only`, `all_queries`) yok; Aşama 10'da eklenecek.
+
+## 7. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
 
 - `item_dyn` ve sıcak havuz paketin kendi örnekleminden.
 - K12: null, kod −1 ya da etiketi Unknown/Undefined olan değerler `*_idx = 0`.

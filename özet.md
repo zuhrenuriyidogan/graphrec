@@ -27,7 +27,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   en az 6 karakter istediği için `-ana`). Kaggle'da her biri `SHA256SUMS` ile doğrulandı (tamam).
   Not defterinde bağlama yolu: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`.
 - Testler: 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
-- Sırada: Aşama 6 (model duman testi, `hm-v1-smoke` ile).
+- **Aşama 6-9 ortak model şablonu:** `hm_model/sablon.py` (Kaggle: `HM_Model_Sablonu_kaggle.py`, iki hücre).
+  Doğrulama: popülerlik modeli R1/R2'yi `refs_val.csv` ile farksız üretti (smoke ve v1); v1 tam pencere
+  ≈ 1,6 GB / ≈ 3 dk; hatalı modeller durduruldu (K6, K25, K27, NaN/şekil); 55 test geçiyor.
+  Kararlar: modele hedefler verilmez (`veri.wd = None`); K27 testi paketin kopyasında hedef haftasını bozarak
+  yapılır (diskten okumayı da yakalar); kırılım ve popbias tanımları README §6'da (ekip onayına açık).
+- Sırada: model sahipleri `hm-v1-smoke` ile duman testine başlar.
 
 ## 2. Son kararlar
 
