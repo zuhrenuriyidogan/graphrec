@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.2). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
+belgesidir** (v1.3; v1.3 açıklamaları belgenin başındaki tabloda). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -181,4 +181,4 @@ Hepsi `config.py`'de sabit:
 Aşama 1-5 tamam. Üç paket Kaggle'da Private Dataset olarak yayınlandı ve `SHA256SUMS` ile doğrulandı:
 `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (= hm-v1). Not defterinde
 yol: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`. Sırada: Aşama 6 (model duman testi, smoke).
-v1.3 açıklamaları `DEGISIKLIKLER_v1.3.md`'de; belgeye işlenmesi ekip onayında.
+v1.3 açıklamaları kural belgesinin başına işlendi (gerekçe: `DEGISIKLIKLER_v1.3.md`).

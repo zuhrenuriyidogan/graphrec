@@ -1,9 +1,19 @@
-# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.2)
+# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.3)
 
 **Proje:** GraphRec, COMP491 Senior Design Project I
 **Veri seti:** H&M Personalized Fashion Recommendations (Hugging Face kopyası: `einrafh/hnm-fashion-recommendations-data`)
 **Hazırlanma tarihi:** 18 Kasım 2026
 **Değişiklik (v1.1 ve v1.2):** Ana deney %20'dir; sonda **yalnızca graf modelleri (GraphSAGE, LightGCN) tam veride (%100)** eğitilir. K50-K54, Aşama 12, Tablo 9, takvim ve risk (R13) buna göre yazıldı. Geleneksel, dizi ve hibrit modeller %20'de **karşılaştırma** içindir ve "neden graf?" sorusunun kanıtını üretir (K54).
+**Değişiklik (v1.3, 26 Kasım 2026):** Kural değiştirilmedi; v1.2'nin açık bıraktığı beş nokta netleştirildi (aşağıdaki tablo; ayrıntı ve gerekçe `DEGISIKLIKLER_v1.3.md`). Yayınlanan `hm-v1-smoke`, `hm-v1-tune`, `hm-v1` paketleri bu açıklamalarla üretildi.
+
+| # | Kural | v1.3 açıklaması |
+|:---|:---|:---|
+| 1 | K12 | `*_idx` **kod** sütunu üzerinden atanır. Null, kod −1 ve etiketi (büyük-küçük harf duyarsız) "Unknown" ya da "Undefined" olan değerler **0**; kalan kodlar artan sırayla 1, 2, … |
+| 2 | K13 | Ürün tipi = `product_type_no`. Tip ortalaması = tipin eğitim olay fiyatlarının ortalaması (satış ağırlıklı); tipte satış yoksa tüm eğitim olaylarının ortalaması. Satılmamış ürünün `price_mean`'i = tip ortalaması; `rel_price = price_mean / tip ortalaması`; `price_last28` boşsa `price_mean`; `first_seen` ve `age_days` satılmamış üründe boş. `n_train` = eğitimdeki olay sayısı. Son N gün = `day_idx ≤ N` (`day_idx = cut − date`). |
+| 3 | K13 kapsamı | `item_dyn` ve sıcak havuz paketin kendi örnekleminden hesaplanır. Bölüm 7.2'deki "sıcak havuz ≈ 100 bin" tam veri tahminidir; %20 pakette ≈ 90–93 bin. |
+| 4 | K19 | İçerik hash'i: sabit anahtara göre sıralı, sabit sütun sıralı tablonun `polars.write_csv()` çıktısının sha256'sı; `cust_idx` yerine `customer_id`; float'lar 4 ondalığa yuvarlanır. `protocol_hash` ve `pool_policy_hash` `score_predictions_hm.PROTOCOL` tarifiyle; parmak izi = ilk 12 karakter. |
+| 5 | K38 | R3 ve R4'te müşterinin geçmiş ürünleri R2 popülerliğine göre sıralanır (eşitlikte `tie_key`); maskeden sonra R4 ilk 2 slotu alır. R2'nin W'si `val`'de seçilir (seçilen W = 14). |
+
 **Geçerlilik:** Bu belge **dondurulmuş kurallar belgesidir**. Bir kural değişecekse yeni sürüm numarası verilir ve tüm ekibe duyurulur; kimse kendi başına kuraldan sapmaz.
 
 > Bu belge, "H&M üzerinde ne yapacağız, nasıl yapacağız, ne zaman yapacağız" sorusunun tek cevabıdır. Geçmiş çalışmaların hikâyesi yoktur; yalnızca bundan sonra yapılacaklar vardır. Gerekçeler ayrıca `HM_Egitim_Plani_v1.1.md` dosyasındadır; **iki belge çelişirse bu belge geçerlidir.**
@@ -111,8 +121,8 @@ Eğitim verisi, pencerenin **kesiminden önceki** tüm olaylardır (`date < cut`
 
 | # | Kural |
 |:---|:---|
-| **K12** | **`item_static`**: yalnızca `articles.csv`'den, bir kez üretilir, tüm pencereler ve modeller için ortaktır. İşlemlerden türeyen **hiçbir** sütun içermez (ilk görülme tarihi, fiyat, satış sayısı yok). Sütunlar: `item_idx`, `article_id`, ürün tipi, ürün grubu, desen, renk grubu, algılanan renk değeri ve master, departman, dizin, dizin grubu, bölüm, giysi grubu (kodlar), `detail_desc`. Her kategorik sütun için 0'dan başlayan `*_idx`, **0 = bilinmiyor** |
-| **K13** | **`item_dyn_{pencere}`**: her pencere için ayrı, **yalnızca o pencerenin eğitim dönemi işlemlerinden**. Sütunlar: `item_idx`, `n_train`, `first_seen`, `age_days`, `n_last7`, `n_last14`, `n_last28`, `price_mean`, `price_last28`, `rel_price`, `is_warm`. Hiç satılmamış ürünün fiyatı = ürün tipinin **eğitim** ortalaması |
+| **K12** | **`item_static`**: yalnızca `articles.csv`'den, bir kez üretilir, tüm pencereler ve modeller için ortaktır. İşlemlerden türeyen **hiçbir** sütun içermez (ilk görülme tarihi, fiyat, satış sayısı yok). Sütunlar: `item_idx`, `article_id`, ürün tipi, ürün grubu, desen, renk grubu, algılanan renk değeri ve master, departman, dizin, dizin grubu, bölüm, giysi grubu (kodlar), `detail_desc`. Her kategorik sütun için 0'dan başlayan `*_idx`, **0 = bilinmiyor** *(v1.3 açıklaması: `*_idx` kod üzerinden; null, kod −1 ve etiketi Unknown/Undefined olanlar 0; değişiklik özeti madde 1)* |
+| **K13** | **`item_dyn_{pencere}`**: her pencere için ayrı, **yalnızca o pencerenin eğitim dönemi işlemlerinden**. Sütunlar: `item_idx`, `n_train`, `first_seen`, `age_days`, `n_last7`, `n_last14`, `n_last28`, `price_mean`, `price_last28`, `rel_price`, `is_warm`. Hiç satılmamış ürünün fiyatı = ürün tipinin **eğitim** ortalaması *(v1.3 açıklaması: ürün tipi = `product_type_no`, satış ağırlıklı tip ortalaması, son N gün = `day_idx ≤ N`, `item_dyn` paketin kendi örnekleminden; değişiklik özeti madde 2-3)* |
 | **K14** | Davranışsal ürün istatistiği (popülerlik, ilk görülme, fiyat) **hiçbir zaman tüm veriden hesaplanmaz**. Bu en sık yapılan sızıntı hatasıdır |
 
 ### 2.5 Metrikler ve puanlama
@@ -123,7 +133,7 @@ Eğitim verisi, pencerenin **kesiminden önceki** tüm olaylardır (`date < cut`
 | **K16** | **Modeller metrik hesaplamaz.** Her model, her havuz için **top-20 tahmin dosyası** yazar (`predictions_top20_warm.parquet`, `predictions_top20_full.parquet`; sütunlar `cust_idx, task, rank, item_idx, score`). Top-20'yi `topk_helper_hm.py` üretir. Tek istisna: erken durdurma örneği (K22) |
 | **K17** | Eşit skorlarda sabit anahtar: `tie_key(item_idx) = (item_idx × 2654435761) mod 2³²`, küçük olan önce. İndeks sırası avantaj sağlamaz |
 | **K18** | Metrikleri **tek bağımsız puanlayıcı** (`score_predictions_hm.py`, model kodundan bağımsız) hesaplar. **Sert kurallar** (ihlalde hata): her hedef müşteri tam bir kez ve 20 satır; rank 1-20 eksiksiz; yinelenen öneri yok; havuz dışı kimlik yok; maskelenen ürün (K8) önerilmemiş; manifest eşleşiyor. Puanlayıcı bir kez yazılır, sha256'sı kayıtlıdır; **kimse kendi puanlayıcısını yazmaz** |
-| **K19** | **Birleştirme kuralı:** iki sonuç kümesi yalnızca şu 8 alan eşleşirse aynı tabloya girer: `rules_version, data_version, sample_id, window_id, task_id, protocol_hash, target_hash, pool_policy_hash`. Puanlayıcı sha256'sı da aynı olmalıdır. Uyuşmazlıkta puanlayıcı hata verir |
+| **K19** | **Birleştirme kuralı:** iki sonuç kümesi yalnızca şu 8 alan eşleşirse aynı tabloya girer: `rules_version, data_version, sample_id, window_id, task_id, protocol_hash, target_hash, pool_policy_hash`. Puanlayıcı sha256'sı da aynı olmalıdır. Uyuşmazlıkta puanlayıcı hata verir *(v1.3 açıklaması: hash tarifleri; değişiklik özeti madde 4)* |
 
 ### 2.6 Eğitim protokolü (bütün modeller için aynı)
 
@@ -157,7 +167,7 @@ Eğitim verisi, pencerenin **kesiminden önceki** tüm olaylardır (`date < cut`
 
 | # | Kural |
 |:---|:---|
-| **K38** | Her sonuç tablosunda şu referanslar yer alır: **R1** Popülerlik (eğitim dönemi toplam satış); **R2** son W gün popülerliği (W ∈ {7, 14, 28}, `val`'de seçilir); **R3** geçmiş + popülerlik (önce müşterinin kendi geçmiş ürünleri kendi içinde popülerliğe göre, sonra R2; `next_distinct`'te son sepet çıkarılır); **R4** ilk 2 slot geçmiş, kalan R2. İsteğe bağlı: R5 ItemKNN |
+| **K38** | Her sonuç tablosunda şu referanslar yer alır: **R1** Popülerlik (eğitim dönemi toplam satış); **R2** son W gün popülerliği (W ∈ {7, 14, 28}, `val`'de seçilir); **R3** geçmiş + popülerlik (önce müşterinin kendi geçmiş ürünleri kendi içinde popülerliğe göre, sonra R2; `next_distinct`'te son sepet çıkarılır); **R4** ilk 2 slot geçmiş, kalan R2. İsteğe bağlı: R5 ItemKNN *(v1.3 açıklaması: R3/R4'te geçmiş ürünler R2 popülerliğine göre sıralanır; değişiklik özeti madde 5)* |
 
 ### 2.9 Cold-start (hiç satılmamış ürün)
 

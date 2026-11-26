@@ -3,8 +3,7 @@
 Bölüm 12 prosedürüyle hazırlanan değişiklik özeti. Bu maddeler kural **değiştirmez**; v1.2'nin açık
 bıraktığı noktaları netleştirir. Kod (`hm_pipeline/`, `score_predictions_hm.py` içindeki
 `RULES_VERSION = "1.3"`) ve yayın paketleri (`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`) bu maddelere göre
-üretilmiştir. Belgenin kendisi (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`) bu tablo eklenerek v1.3 olarak
-yayınlanır.
+üretilmiştir. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`) başına eklendi; belge artık v1.3.
 
 ## Değişiklik özeti
 

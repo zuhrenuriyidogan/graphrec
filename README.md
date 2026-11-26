@@ -186,5 +186,5 @@ Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınm�
 - v1 sıcak havuzu (92.769) Bölüm 7.2 tahmininden (≈100 bin) −%7,2 sapar: %20 örneklemde tüm zamanda
   satılmış ürün sayısı zaten 93.384; tahmin tam veriye göre yazılmış görünüyor.
 
-Bu açıklamaların tam metni ve değişiklik özeti tablosu: [`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md).
-Belgeye v1.3 olarak işlenecek; puanlayıcıdaki `RULES_VERSION` şimdiden `"1.3"`.
+Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
+[`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`.

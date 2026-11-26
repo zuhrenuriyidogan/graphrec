@@ -159,8 +159,6 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 ## 5. Açık işler
 
 - Dataset'lerin ekiple paylaşılması (Settings -> Sharing, Can edit) ve duyurusu (Aşama 5 madde 4).
-- Puanlayıcıdaki `RULES_VERSION = "1.3"`; K13 açıklamaları, %20 örneklem ve Unknown -> 0 kararlarının
-  belgeye v1.3 olarak işlenmesi.
 - Puanlayıcı sert kuralları ve S2 komşu havuzu için birim testleri (Aşama 7+ ile birlikte).
 - Paket kararları: paket başına `cust_static` örnekleme süzülmüş ve `cust_idx`'li; birim testleri
   repoda ve pakette `unit_tests/` (testler `hm_pipeline/` ve kökteki Aşama 3 dosyalarına bağlı); denetim kodu `sizinti_denetimi_hm.py` + `hm_pipeline/`.
