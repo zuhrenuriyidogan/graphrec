@@ -214,17 +214,20 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
 
-**Bekleyen ekip onayları (ayar koşularından önce; değişirse ayar koşuları yeniden yapılır):**
+**Ekip kararları (onaylı; belgenin açık bıraktığı noktalar, değişirse ayar koşuları yeniden yapılır):**
 1. Geçmiş uzunluğu kovaları: alışveriş günü sayısı 1, 2-4, 5-9, 10-19, 20+.
 2. Popülerlik kovaları: eşit satış payı (birikimli %20/40/60/80).
 3. ALS `yaş_gün` = çiftin eğitimdeki son alışverişinden kesime gün.
 4. LightGCN batch 8192.
 5. LightFM batch 8192 + Adam.
-6. **LightFM tek ayar bütçesi (öneri):** ayar hibrit kipte 6 koşu; seçilen ayar id kipinde aynen kullanılır.
+6. **LightFM tek ayar bütçesi:** ayar hibrit kipte 6 koşu; seçilen ayar id kipinde aynen kullanılır.
    Gerekçe: id kipinde `id_drop` anlamsızdır (kodda `_keep` id kipinde `None` döner, yani `id_drop0.5` varyantı
    id kipinde baz ile birebir aynıdır); K31 ayar sayısının bütün modellerde eşit olmasını ister; Two-Tower'ın
    ikinci sürümü de ayar bütçesi dışında tutulmuştur.
-7. v1.3 ek açıklama taslağı.
+7. **K33 doğrulama ölçütü:** eşiği aşan varyant `hm-v1` val'de 42/43/44 seed'leriyle koşulur, baz da aynı üç
+   seed'le; varyant ancak `ort3(varyant) − ort3(baz) > eşik` (K32 eşiği) ise doğrulanır (`hm_model/ayar_tablosu.py`).
+   Not: aynı paket ve ayarda yalnızca seed değişince NDCG@10 ≈ 0,0008 oynar; aynı seed tekrarı CPU'da birebir aynıdır,
+   bu yüzden K32 eşiği pratikte 0,001 tabanındadır.
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 

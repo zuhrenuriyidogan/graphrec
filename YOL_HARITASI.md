@@ -43,11 +43,10 @@ Danışmanın istedikleri ve durumu:
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` val sonuçları, referanslarla yan yana | koşuluyor |
+| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` val sonuçları, referanslarla yan yana (`özet.md` §1) | hazır (val; ekip kararları onaylı) |
 | İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; baz + 4 varyant ve belge notu (Bölüm 12) ekip kararı gerektirir | ekip kararı |
 
-Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12),
-kova tanımları onay bekliyor.
+Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
 
 ## Aşama 6: duman testi, %1 (22-24 Kasım; geride kalanlar hemen)
 
@@ -78,13 +77,9 @@ kova tanımları onay bekliyor.
 - **Ortak araç durumu:** hazır (`hm_model/ayar_tablosu.py`). 6 koşu bitmeden, eşiği aşan varyantın 3 seed
   doğrulaması gelmeden ya da birden çok varyant doğrulanıp `SECIM` verilmeden seçim yapmaz; doğrulanmamış varyant
   seçilemez. ALS ile `hm-v1-tune`'da denendi: baz ve baz_tekrar birebir aynı (CPU, deterministik), eşik 0,001.
-- **LightFM ayar bütçesi önerisi:** tek bütçe (hibritte 6 koşu, seçilen ayar id kipinde aynen); gerekçe
-  AGENTS.md "Bekleyen ekip onayları" madde 6.
-- **Bekleyen kararlar:** LightGCN batch (tune'da GPU'da 8192 / 32768 epoch süresi, `HM_LightGCN_kaggle.py`
-  Hücre 4); LightFM batch/Adam; ALS `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; **LightFM'in ayar
-  bütçesi** (K31 + Bölüm 3 satır 2: id kipi kendi 6 koşusunu mu alır, yoksa hibritte seçilen ayarla mı koşar?
-  Belge iki biçimi tek satırda veriyor; Two-Tower'ın ikinci sürümü ise açıkça ayar bütçesi dışında). Ekip onayı gerekir,
-  tune koşularından **önce** kesinleşmeli (sonra değişirse tune tekrar koşulur).
+- **Kesinleşen kararlar** (AGENTS.md "Ekip kararları"): LightGCN ve LightFM batch 8192 (LightFM Adam); ALS
+  `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; LightFM tek ayar bütçesi (hibritte 6 koşu, seçilen ayar id
+  kipinde aynen); K33 doğrulama ölçütü `ort3(varyant) − ort3(baz) > eşik`. Değişirse tune tekrar koşulur.
 - **Bitti sayılır:** her modelin 6 koşusu, eşik, seçilen ayar `config_hm_v1.json`'a yazılmış.
 
 ## Aşama 8: validation 3 seed + çapraz doğrulama + dondurma (29 Kasım - 3 Aralık)

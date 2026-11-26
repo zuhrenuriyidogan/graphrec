@@ -32,7 +32,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Doğrulama: popülerlik modeli R1/R2'yi `refs_val.csv` ile farksız üretti (smoke ve v1); v1 tam pencere
   ≈ 1,6 GB / ≈ 3 dk; hatalı modeller durduruldu (K6, K25, K27, NaN/şekil); 55 test geçiyor.
   Kararlar: modele hedefler verilmez (`veri.wd = None`); K27 testi paketin kopyasında hedef haftasını bozarak
-  yapılır (diskten okumayı da yakalar); kırılım ve popbias tanımları README §6'da (ekip onayına açık).
+  yapılır (diskten okumayı da yakalar); kırılım ve popbias tanımları README §6'da (sonradan ekipçe onaylandı).
 - Şablon düzeltmeleri: geçmiş uzunluğu = alışveriş günü sayısı; popülerlik kovaları eşit satış payı
   (birikimli %20/40/60/80); test kipi (`sabit_epoch` zorunlu, değerlendirme yok, son epoch); ağırlıklar
   `.pt`/`.pkl`; K27 sonraki pencerelerin klasörlerini siler ve tek iş parçacığında çalışır.
@@ -67,9 +67,23 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Referanslara göre (val, next_distinct T1 NDCG@10; K45: %1 ve %10 ana sonuç değildir):** smoke R2 0,01628,
   R4 0,02181; ALS 0,01620, LightGCN 0,00763, LightFM hibrit 0,00595 / id 0,00751. tune R2 0,01241, R3 0,01519,
   R4 0,01661; ALS baz 0,01630. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
+- **Ekip kararları kesinleşti** (AGENTS.md "Ekip kararları"): kova tanımları, ALS `yaş_gün`, LightGCN ve
+  LightFM batch 8192 (+ Adam), LightFM tek ayar bütçesi, K33 doğrulama ölçütü (3 seed ortalaması farkı > eşik).
+  Aşağıdaki ayar sonuçları bu tanımlarla üretildi; yeniden koşu gerekmez.
+- **Aşama 7 ayar sonuçları (yerel, `hm_model.calistir`).** Ölçüt val / next_distinct / T1 NDCG@10.
+  - ALS, `hm-v1-tune`: baz 0,01630 = baz_tekrar (eşik 0,001); τ14 0,01600, τ yok 0,01080, f256 0,01732,
+    α40 0,01597. f256 eşiği aştı (0,00102 > 0,001) -> K33, `hm-v1` 3 seed: baz 0,01851 / 0,01820 / 0,01898
+    (ort. 0,01856), f256 0,01945 / 0,01907 / 0,01906 (ort. 0,01919); fark 0,00063 < 0,001 -> **baz seçildi**.
+    Aynı paket ve ayarda yalnızca seed değişince oynama ≈ 0,0008; aynı seed tekrarı CPU'da birebir aynı.
+  - LightFM hibrit, `hm-v1-tune`: baz 0,00646 = baz_tekrar; d128 0,00720, lr5e-3 0,00578, id_drop0.5 0,00613,
+    L2 1e-5 0,00591; hiçbiri eşiği aşmadı -> **baz seçildi**. En iyi epoch'lar 2-6 (erken durdurma).
+  - `hm-v1` / val / seed 42, seçilen ayar: ALS 0,01851, LightFM hibrit 0,00597, LightFM id 0,00754.
+    Referanslar (`hm-v1` val): R1 0,00533, R2 0,01205, R3 0,01467, R4 0,01611. Tek seed; val iyimserdir,
+    nihai sonuç yalnızca test (K36).
+  - Sonuç dosyaları `~/hm_data/results/` (repoda değil), tablolar `~/hm_data/results/tuning/`.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar); öncesinde ekip
-  onayları (AGENTS.md "Bekleyen ekip onayları").
+- Sırada: LightGCN'in Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar; Kaggle GPU),
+  ALS ve LightFM sonuçlarının Kişi 4'e iletilmesi, sonra Aşama 8 (3 seed) ve sabit epoch.
 
 ## 2. Son kararlar
 

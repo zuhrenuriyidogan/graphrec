@@ -226,13 +226,13 @@ ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18
 
 **ALS:** `kaggle_pasteable/HM_ALS_kaggle.py` (şablon + `hm_model/als.py`; `implicit` yoksa kurar, CPU yeterli).
 Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
-tanımlamıyor, ekip onayına açık). Epoch yok; iterasyon sayısı ayar parametresi (K21).
+tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K21).
 
 **LightFM:** `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
 `"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
 gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
 özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
-batch/optimizer tanımlamıyor, ekip onayına açık). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
+batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
@@ -251,7 +251,7 @@ değerlendirme, erken durdurma ve en iyi epoch seçimi yoktur; son epoch puanlan
 **Ağırlıklar (K28):** PyTorch ağırlıkları `best_seed{s}.pt`, diğerleri `best_seed{s}.pkl`. `get_state()`
 gerçek kopya döndürmeli: `copy.deepcopy(model.state_dict())`.
 
-**Şablondaki tanımlar (belge pinlemiyor, ekip onayına açık):** geçmiş uzunluğu kırılımı = eğitimdeki
+**Şablondaki tanımlar (belge pinlemiyor, ekip kararı):** geçmiş uzunluğu kırılımı = eğitimdeki
 **alışveriş günü** sayısı, kovalar 1, 2–4, 5–9, 10–19, 20+; popülerlik yanlılığı top-10 önerileri üzerinden:
 kapsama@10 = farklı önerilen ürün / havuz, ilk-100 payı = en çok satan 100 ürünün payı, 5 kova = havuz
 `n_train`'e göre azalan (eşitlikte `tie_key`) sıralanıp birikimli **satış payı** %20/40/60/80 sınırlarıyla
