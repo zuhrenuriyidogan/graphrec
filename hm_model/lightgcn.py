@@ -9,7 +9,9 @@ K20: mini-batch; her epoch pozitif kenarlar yeniden karıştırılır; her adım
 düzgün dağılımla; pozitifle çakışan bir kez yeniden çekilir).
 
 Baz (Bölüm 3): d64, 2 katman, BPR, lr 1e-3, L2 1e-4. Varyantlar: 3 katman; d128; lr 3e-3; L2 1e-3.
-Belgede LightGCN için batch boyutu yok; varsayılan 2048 (config'te değiştirilebilir, params.json'a yazılır).
+Belgede LightGCN için batch boyutu yok; varsayılan 8192 (önceki projelerde 2048 çok yavaştı; tune'da 8192 ve
+32768 için epoch süresi ölçülür). lr Bölüm 3'teki değerdir, değiştirilmez.
+Cold ürünler (kenarı yok) skor olarak COLD_SKOR = -1e9 alır: rastgele başlangıç vektörüyle puanlanmazlar.
 """
 
 from __future__ import annotations
@@ -23,7 +25,8 @@ import torch
 
 warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant checks)")
 
-BAZ = {"d": 64, "katman": 2, "lr": 1e-3, "l2": 1e-4, "batch": 2048, "init_std": 0.1}
+BAZ = {"d": 64, "katman": 2, "lr": 1e-3, "l2": 1e-4, "batch": 8192, "init_std": 0.1}
+COLD_SKOR = -1e9   # eğitimde hiç kenarı olmayan ürün: model puanlayamaz (K42); S2 gelince (Aşama 10) kaldırılır
 VARYANTLAR = {"baz": {}, "katman3": {"katman": 3}, "d128": {"d": 128}, "lr3e-3": {"lr": 3e-3}, "l2_1e-3": {"l2": 1e-3}}
 
 
@@ -44,6 +47,8 @@ class LightGCN:
         self.i = pairs["item_idx"].to_numpy()
         self.pos_keys = np.sort(self.u * self.n_i + self.i)
         self.warm_items = np.unique(self.i)
+        self.is_cold = np.ones(self.n_i, dtype=bool)
+        self.is_cold[self.warm_items] = False
         self.adj = self._norm_adj().to(self.device)
         self.emb = torch.nn.Embedding(self.n_u + self.n_i, c["d"]).to(self.device)
         torch.nn.init.normal_(self.emb.weight, std=c["init_std"])
@@ -123,7 +128,11 @@ class LightGCN:
         uu = torch.as_tensor(np.asarray(cust_idx, dtype=np.int64), device=self.device)
         ii = torch.as_tensor(self.n_u + np.asarray(item_idx, dtype=np.int64), device=self.device)
         with torch.no_grad():
-            return (f[uu] @ f[ii].T).float().cpu().numpy()
+            s = (f[uu] @ f[ii].T).float().cpu().numpy()
+        cold = self.is_cold[np.asarray(item_idx, dtype=np.int64)]
+        if cold.any():
+            s[:, cold] = COLD_SKOR
+        return s
 
     def get_state(self):
         return copy.deepcopy(self.emb.state_dict())   # gerçek kopya (K28)

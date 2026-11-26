@@ -40,7 +40,8 @@ kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya k
   HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
 hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (veri, K21-K28, maske, top-20, puanlama, kayıt)
 hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
-unit_tests/                  birim testleri (64 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
+unit_tests/                  birim testleri (66 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -208,6 +209,16 @@ Sonuç dosyaları `/kaggle/working/results/{model}/{pencere}/` altında, adları
 **LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
 ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
+
+**ALS:** `kaggle_pasteable/HM_ALS_kaggle.py` (şablon + `hm_model/als.py`; `implicit` yoksa kurar, CPU yeterli).
+Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
+tanımlamıyor, ekip onayına açık). Epoch yok; iterasyon sayısı ayar parametresi (K21).
+
+**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
+(puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
+
+**LightGCN batch:** belge tanımlamıyor; varsayılan 8192. Smoke/CPU'da 1 epoch: 2048 ≈ 18 sn, 8192 ≈ 4,7 sn,
+32768 ≈ 1,4 sn. Karar tune'da (GPU) aynı sürede ulaşılan NDCG@10'a göre verilir; lr değişmez.
 
 **K27 testi** paketin geçici kopyasında kesim sonrası olayları ve bu pencerenin hedeflerini bozar, sonraki
 pencerelerin klasörlerini siler; PyTorch tek iş parçacığında çalıştırılır (çok iş parçacıklı toplama ≈ 1e-9

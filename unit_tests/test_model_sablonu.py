@@ -226,3 +226,37 @@ def test_agirlik_pt_kaydedilir(tmp_path):
     p = S.agirlik_kaydet({"w": torch.zeros(2)}, tmp_path, "_seed42")
     assert p.name == "best_seed42.pt" and torch.load(p)["w"].shape == (2,)
     assert S.agirlik_kaydet(None, tmp_path, "_seed42").name == "best_seed42.pkl"
+
+
+# ---------------- cold ürünler ve ALS ----------------
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+def test_lightgcn_cold_urun_puanlanmaz():
+    from dataclasses import replace
+
+    from hm_model.lightgcn import COLD_SKOR, LightGCN
+    pkg = S.paket_bul(str(SMOKE))
+    _, _, sp, _ = S.puanlayici_yukle(pkg)
+    v = S.veri_yukle(pkg, "val", sp)
+    m = LightGCN(replace(v, wd=None), {"d": 8, "katman": 1, "device": "cpu"}, 42)
+    cold = np.flatnonzero(m.is_cold)[:50]
+    warm = m.warm_items[:50]
+    s = m.score_batch(np.arange(3), np.concatenate([warm, cold]))
+    assert (s[:, 50:] == COLD_SKOR).all() and (s[:, :50] > COLD_SKOR).all()
+    assert set(v.item_dyn.filter(pl.col("n_train") == 0)["item_idx"].to_list()) == set(np.flatnonzero(m.is_cold).tolist())
+
+
+def _implicit_var():
+    try:
+        import implicit  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+@pytest.mark.skipif(not _implicit_var(), reason="implicit yok")
+def test_als_calisir_ve_k27(tmp_path):
+    from hm_model import als as A
+    r = _kos(A.model_kur, tmp_path, {"factors": 16, "num_threads": 1})
+    assert r["params"]["stopped_by"] == "single_fit"
+    assert (tmp_path / "t" / "val" / "best_seed42.pkl").exists()
+    assert S.sorgu_ani_testi(A.model_kur, {"num_threads": 1, "factors": 16}, str(SMOKE)) is True

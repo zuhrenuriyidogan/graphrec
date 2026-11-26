@@ -349,13 +349,13 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
                       time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, None)
 
     sample = dogrulama_ornegi(veri.wd)
-    m0 = ornek_ndcg10(model, veri.wd, tk, re, sample)
-    curve.append({"epoch": 0, "loss": model.initial_loss() if model.loss_type != "none" else None, **m0})
-    if epoch0 and model.epoch_based:
-        epoch0_kontrolu(model, veri.wd.pools["warm"].len(), m0)
-    best = {"epoch": 0, "ndcg@10": m0["ndcg@10"], "state": model.get_state()}
     stopped_by = "single_fit"
-    if model.epoch_based:
+    if model.epoch_based:   # epoch 0 ölçümü ve K25 yalnızca epoch'lu modellerde (ALS gibi modeller eğitimsiz puanlayamaz)
+        m0 = ornek_ndcg10(model, veri.wd, tk, re, sample)
+        curve.append({"epoch": 0, "loss": model.initial_loss() if model.loss_type != "none" else None, **m0})
+        if epoch0:
+            epoch0_kontrolu(model, veri.wd.pools["warm"].len(), m0)
+        best = {"epoch": 0, "ndcg@10": m0["ndcg@10"], "state": model.get_state()}
         stopped_by = "max_epochs"
         for ep in range(1, MAX_EPOCHS + 1):
             loss = model.fit_epoch(ep)

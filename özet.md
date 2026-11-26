@@ -42,6 +42,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Kaggle duman testi (smoke, val):** şablon/popülerlik NDCG@10 = 0,01627 (= refs R2). LightGCN: ilk kayıp
   0,685 (K25), kayıp 0,685 -> 0,100, en iyi epoch 17, sabırla 27'de durdu, NDCG@10 = 0,00763 (K45: yorumlanmaz),
   puanlayıcıdan hatasız. Kalan: K27 testinin Kaggle'da bir kez çalıştırılması, cihaz/süre kaydı.
+- **ALS** (`hm_model/als.py`, Kaggle: `HM_ALS_kaggle.py`): smoke/val NDCG@10 baz (τ 28) 0,01620, τ yok 0,00826
+  (yakın dönem ağırlığı belirleyici; K45: yalnızca gözlem). K27 geçti. Şablon düzeltmesi: epoch 0 ölçümü yalnızca
+  epoch'lu modellerde (ALS eğitimsiz puanlayamaz).
+- **LightGCN:** cold ürünler −1e9 (K42; S2'ye kadar); batch 8192 (smoke/CPU 1 epoch: 2048 18 sn, 8192 4,7 sn,
+  32768 1,4 sn); karar tune'da GPU'da. Dizi modelleri için ek nota gerek yok: 4096 negatif, popülerlik^0,75 ve
+  logQ zaten K29'da.
 - **Karar (veri boyutu):** danışman ana deney için tüm verinin %30–40'ı kadar bir alt küme önerdi; mevcut
   %20 paketi (`hm-v1`, 274.008 müşteri) yeterli kabul edildi, yeni kademe üretilmeyecek (K2 değişmez).
   Öncelik basit modeller (ALS, LightFM; istenirse MLP), sızıntı kanıtı ve ön işleme öncesi/sonrası sunumu.
