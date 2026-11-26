@@ -21,9 +21,55 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   `HM_Asama3_kaggle.py` Hücre 3-4); smoke, tune, v1 için `{tier}/refs/` üretildi.
 - **Aşama 5** (paket hazırlığı): `hm_pipeline/package.py`; `~/hm_data/packages/` altında
   `hm-v1-smoke` (23 MB), `hm-v1-tune` (156 MB), `hm-v1` (303 MB). Üçü de denetimden 30/30 geçti,
-  `SHA256SUMS` doğrulandı. Kaggle Dataset olarak yüklenmeleri kaldı.
-- Testler: 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
-- Sırada: paketlerin Kaggle Dataset olarak yüklenmesi, ardından Aşama 6 (model duman testi, %1).
+  `SHA256SUMS` doğrulandı.
+- **Yayın:** üç paket Kaggle'da Aşama 1 -> 5 zinciriyle üretilip Private Dataset olarak yayınlandı:
+  `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (hm-v1; Kaggle URL'si
+  en az 6 karakter istediği için `-ana`). Kaggle'da her biri `SHA256SUMS` ile doğrulandı (tamam).
+  Not defterinde bağlama yolu: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`.
+- Testler (Aşama 1-4): 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
+  Model tarafıyla birlikte toplam 71.
+- **Aşama 6-9 ortak model şablonu:** `hm_model/sablon.py` (Kaggle: `HM_Model_Sablonu_kaggle.py`, iki hücre).
+  Doğrulama: popülerlik modeli R1/R2'yi `refs_val.csv` ile farksız üretti (smoke ve v1); v1 tam pencere
+  ≈ 1,6 GB / ≈ 3 dk; hatalı modeller durduruldu (K6, K25, K27, NaN/şekil); 55 test geçiyor.
+  Kararlar: modele hedefler verilmez (`veri.wd = None`); K27 testi paketin kopyasında hedef haftasını bozarak
+  yapılır (diskten okumayı da yakalar); kırılım ve popbias tanımları README §6'da (ekip onayına açık).
+- Şablon düzeltmeleri: geçmiş uzunluğu = alışveriş günü sayısı; popülerlik kovaları eşit satış payı
+  (birikimli %20/40/60/80); test kipi (`sabit_epoch` zorunlu, değerlendirme yok, son epoch); ağırlıklar
+  `.pt`/`.pkl`; K27 sonraki pencerelerin klasörlerini siler ve tek iş parçacığında çalışır.
+  R1/R2 smoke'ta cv1, cv2, val'de farksız. Kaggle'da beklenen: smoke/val/next_distinct/T1 NDCG@10 = 0,016275.
+- **LightGCN** (`hm_model/lightgcn.py`, Kaggle: `HM_LightGCN_kaggle.py`): smoke'ta ilk BPR kaybı 0,6865
+  (K25), K27 geçti. Bulunan hata: polars `unique()` sıra korumadığı için aynı seed farklı eğitim veriyordu;
+  kenarlar sıralandı. 64 test geçiyor.
+- **Kaggle duman testi (smoke, val):** şablon/popülerlik NDCG@10 = 0,01627 (= refs R2). LightGCN: ilk kayıp
+  0,685 (K25), kayıp 0,685 -> 0,100, en iyi epoch 17, sabırla 27'de durdu, NDCG@10 = 0,00763 (K45: yorumlanmaz),
+  puanlayıcıdan hatasız. Kalan: K27 testinin Kaggle'da bir kez çalıştırılması, cihaz/süre kaydı.
+- **ALS** (`hm_model/als.py`, Kaggle: `HM_ALS_kaggle.py`): smoke/val NDCG@10 baz (τ 28) 0,01620, τ yok 0,00826
+  (yakın dönem ağırlığı belirleyici; K45: yalnızca gözlem). K27 geçti. Şablon düzeltmesi: epoch 0 ölçümü yalnızca
+  epoch'lu modellerde (ALS eğitimsiz puanlayamaz).
+- **LightGCN:** cold ürünler −1e9 (K42; S2'ye kadar); batch 8192 (smoke/CPU 1 epoch: 2048 18 sn, 8192 4,7 sn,
+  32768 1,4 sn); karar tune'da GPU'da. Dizi modelleri için ek nota gerek yok: 4096 negatif, popülerlik^0,75 ve
+  logQ zaten K29'da.
+- **Karar (veri boyutu):** danışman ana deney için tüm verinin %30–40'ı kadar bir alt küme önerdi; mevcut
+  %20 paketi (`hm-v1`, 274.008 müşteri) yeterli kabul edildi, yeni kademe üretilmeyecek (K2 değişmez).
+  Öncelik basit modeller (ALS, LightFM; istenirse MLP), sızıntı kanıtı ve ön işleme öncesi/sonrası sunumu.
+- **LightFM** (`hm_model/lightfm.py`, Kaggle: `HM_LightFM_kaggle.py`): hibrit (kimlik + 5 özellik gömmesi,
+  id_drop 0,2, cold = S1) ve id kipi (cold −1e9). Smoke/val NDCG@10 hibrit 0,00595 (en iyi epoch 8), id 0,00751
+  (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti.
+- **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
+  ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
+- **Ayar tablosu** (`hm_model/ayar_tablosu.py`, not defterlerinde Hücre 3): Bölüm 11 sütunları; 6 koşu ve K33
+  doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar = 0,01630 (CPU,
+  deterministik), eşik 0,001; τ yok 0,01080 (K45). 70 test geçiyor.
+- **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
+  yazar (not defterleri şablonun gömülü kopyasını taşıdığı için eski kopyayla üretilen kırılım/popbias tabloları
+  ayırt edilir). `params.device` modelin gerçek cihazından (K27 gibi CPU'ya zorlanan koşu "cuda" yazılmaz).
+  Not defteri üretici repoda: `kaggle_pasteable/uret_model_defterleri.py`. 71 test geçiyor.
+- **Referanslara göre (val, next_distinct T1 NDCG@10; K45: %1 ve %10 ana sonuç değildir):** smoke R2 0,01628,
+  R4 0,02181; ALS 0,01620, LightGCN 0,00763, LightFM hibrit 0,00595 / id 0,00751. tune R2 0,01241, R3 0,01519,
+  R4 0,01661; ALS baz 0,01630. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
+- Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
+- Sırada: Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar); öncesinde ekip
+  onayları (AGENTS.md "Bekleyen ekip onayları").
 
 ## 2. Son kararlar
 
@@ -154,10 +200,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 ## 5. Açık işler
 
-- Paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4); yüklemeden sonra
-  `shasum -a 256 -c SHA256SUMS`.
-- Puanlayıcıdaki `RULES_VERSION = "1.3"`; K13 açıklamaları, %20 örneklem ve Unknown -> 0 kararlarının
-  belgeye v1.3 olarak işlenmesi.
+- Dataset'lerin ekiple paylaşılması (Settings -> Sharing, Can edit) ve duyurusu (Aşama 5 madde 4).
 - Puanlayıcı sert kuralları ve S2 komşu havuzu için birim testleri (Aşama 7+ ile birlikte).
 - Paket kararları: paket başına `cust_static` örnekleme süzülmüş ve `cust_idx`'li; birim testleri
   repoda ve pakette `unit_tests/` (testler `hm_pipeline/` ve kökteki Aşama 3 dosyalarına bağlı); denetim kodu `sizinti_denetimi_hm.py` + `hm_pipeline/`.

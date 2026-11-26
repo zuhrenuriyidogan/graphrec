@@ -1,0 +1,193 @@
+"""hm_model/*.py değişince Kaggle model not defterlerini yeniden üretir (şablon ve model kodu gömülü).
+
+Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
+Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py
+"""
+import sys
+R=sys.argv[1]
+sablon=open(f"{R}/hm_model/sablon.py").read()
+ayar=open(f"{R}/hm_model/ayar_tablosu.py").read()
+lgcn=open(f"{R}/hm_model/lightgcn.py").read()
+
+def notebook(baslik, ayarlar, model_blok, ekstra_dosya=""):
+    return f'''"""{baslik}
+
+Hücre 1: ayarlar, ortak şablon kodu, veri yükleme + kesim kontrolleri (K26), model.
+Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 0 kontrolü), top-20 tahmin
+         dosyaları (K16), tek puanlayıcıyla metrikler (K18), kayıtlar (K28), sorgu anı testi (K27).
+Add Input ile paketi ekleyin (hm-v1-smoke / hm-v1-tune / hm-v1-ana).
+Çıktı: /kaggle/working/results/{{paket}}/{{MODEL_ADI}}/{{PENCERE}}/{{VARYANT}}/ (dosya adları _seed{{SEED}} ekli;
+paket = hm-v1-smoke | hm-v1-tune | hm-v1). Ayar (Aşama 7): 6 koşu (baz, 4 varyant, baz_tekrar) aynı oturumda
+VARYANT değiştirilerek; sonra Hücre 3 tuning/{{MODEL_ADI}}_tuning.csv yazar.
+Test kipi (K6, K35, K36): PENCERE="test" yalnızca TEST_ONAY=True ve (epoch'lu modelde) SABIT_EPOCH ile;
+testte epoch arası değerlendirme yoktur, son epoch puanlanır.
+"""
+
+# %% [Hücre 1: ayarlar, şablon, veri + kesim kontrolleri, model]
+import sys
+from pathlib import Path
+
+{ayarlar}
+TEST_ONAY = False            # K6: test penceresi yalnızca nihai testte True
+SABIT_EPOCH = None           # K35/K36: nihai testte cv1/cv2/val en iyi epoch'larının alt medyanı (int)
+SURE_BUTCESI_DK = 150        # K24: seed başına 150 dk; ayar koşusunda 90
+
+_SABLON = {sablon!r}
+Path("/kaggle/working/hm_model").mkdir(parents=True, exist_ok=True)
+Path("/kaggle/working/hm_model/__init__.py").write_text("")
+Path("/kaggle/working/hm_model/sablon.py").write_text(_SABLON)
+_AYAR = {ayar!r}
+Path("/kaggle/working/hm_model/ayar_tablosu.py").write_text(_AYAR)
+{ekstra_dosya}if "/kaggle/working" not in sys.path:
+    sys.path.insert(0, "/kaggle/working")
+import importlib  # noqa: E402
+
+import numpy as np  # noqa: E402
+import polars as pl  # noqa: E402
+
+import hm_model.sablon as S  # noqa: E402
+
+importlib.reload(S)
+
+# Veri yükleme ve kesim kontrolleri (K26: assert + 3.000 örneğin düz dilimlemeyle doğrulanması)
+_pkg = S.paket_bul(PAKET)
+_re, _tk, _sp, _cfg = S.puanlayici_yukle(_pkg)      # puanlayıcı sha256 kontrolü (K18)
+_veri = S.veri_yukle(_pkg, PENCERE, _sp, test_onay=TEST_ONAY)
+print(f"paket={{_pkg}}  pencere={{PENCERE}}  eğitim olayı={{_veri.train.height:,}}  müşteri={{_veri.n_customers:,}}  "
+      f"sıcak havuz={{_veri.wd.pools['warm'].len():,}}  -> K26 kontrolleri geçti")
+
+{model_blok}
+
+
+# %% [Hücre 2: eğitim, tahmin dosyaları, kayıtlar]
+sonuc = S.kos(model_kur, model_adi=MODEL_ADI, varyant=VARYANT, config=CONFIG, paket=PAKET, pencere=PENCERE,
+              seed=SEED, cold_support=COLD_SUPPORT, sure_butcesi=SURE_BUTCESI_DK * 60, test_onay=TEST_ONAY,
+              sabit_epoch=SABIT_EPOCH,
+              device="cuda" if "torch" in sys.modules and sys.modules["torch"].cuda.is_available() else "cpu")
+print(pl.read_csv(sonuc["out"] / f"summary_seed{{SEED}}.csv"))
+
+# K27: her model ailesi için en az bir kez; küçük yapılandırma ve CPU ile (test tek iş parçacığında çalışır).
+SORGU_ANI_TESTI = False
+if SORGU_ANI_TESTI:
+    assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
+
+
+# %% [Hücre 3 (Aşama 7): ayar tablosu -- 6 tune koşusu bitince; K33 doğrulaması hm-v1 / val / 3 seed]
+AYAR_TABLOSU = False
+SECIM = None                 # yalnızca birden çok varyant doğrulanırsa: en ucuz olanın adı (yargı kararı)
+if AYAR_TABLOSU:
+    import hm_model.ayar_tablosu as T
+    importlib.reload(T)
+    T.yaz("/kaggle/working/results", MODEL_ADI, "/kaggle/working/tuning", SECIM)
+'''
+
+genel_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
+PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
+MODEL_ADI = "populerlik"     # ör. "lightgcn", "sasrec", "als"
+VARYANT = "baz"              # Bölüm 3 tablosundaki yapılandırma adı; ayarda ayrıca "baz_tekrar" (K32)
+SEED = 42                    # K23: 42, 43, 44
+CONFIG = {"kolon": "n_last14"}   # modelinizin ayarları (params.json'a yazılır)
+K27_CONFIG = CONFIG          # K27 testi için küçük yapılandırma
+COLD_SUPPORT = "none"        # "native" | "S1" | "S2" | "none" (params.json)'''
+genel_model='''# ---------------- SİZİN MODELİNİZ ----------------
+# Modelin göreceği veri (hedefler modele VERİLMEZ, veri.wd = None):
+#   veri.train       : cust_idx, item_idx, date, day_idx, ord_key, price   (yalnızca date < cut)
+#   veri.item_static : ürün özellikleri (*_idx, 0 = bilinmiyor)    veri.item_dyn: bu pencerenin ürün istatistikleri
+#   veri.cust_static : müşteri özellikleri                          veri.n_items = 105.542, veri.n_customers
+# Arayüz (ayrıntı: S.ModelArayuzu): epoch_based, loss_type ("bpr" | "softmax" | "none"), initial_loss(),
+#   n_softmax_classes(), fit_epoch(epoch) -> ortalama kayıp, score_batch(cust_idx, item_idx) -> numpy skor
+#   matrisi, get_state() (GERÇEK KOPYA: copy.deepcopy(model.state_dict())) / set_state(state).
+# Maskeleme, top-20, puanlama ve kayıtları şablon yapar; model metrik hesaplamaz (K16).
+class Model(S.PopulerlikModeli):
+    """Hazır örnek: R2 popülerliği. Kendi modelinizi bu sınıfın yerine yazın.
+    Beklenen (smoke, val): next_distinct / T1 NDCG@10 = 0,016275 (refs_val.csv, R2)."""
+    pass
+
+
+def model_kur(veri, config, seed):
+    return Model(veri, config, seed)
+# -------------------------------------------------'''
+open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py","w").write(
+    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.", genel_ayar, genel_model))
+
+lgcn_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
+PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
+MODEL_ADI = "lightgcn"
+VARYANT = "baz"              # "baz" | "baz_tekrar" | "katman3" | "d128" | "lr3e-3" | "l2_1e-3"  (Bölüm 3)
+SEED = 42                    # K23: 42, 43, 44
+COLD_SUPPORT = "none"        # S2 Aşama 10'da eklenince "S2"'''
+lgcn_model='''# ---------------- LightGCN (hm_model/lightgcn.py) ----------------
+import hm_model.lightgcn as L  # noqa: E402
+
+importlib.reload(L)
+CONFIG = {**L.BAZ, **L.VARYANTLAR[VARYANT]}             # params.json'a tam yapılandırma yazılır
+K27_CONFIG = {"d": 8, "katman": 1, "batch": 65536, "device": "cpu"}   # K27: küçük, CPU
+model_kur = L.model_kur
+# Hızlandırıcı: Session options -> Accelerator -> GPU (T4). Smoke'ta CPU da yeterli.'''
+lgcn_dosya=f'''_LIGHTGCN = {lgcn!r}
+Path("/kaggle/working/hm_model/lightgcn.py").write_text(_LIGHTGCN)
+'''
+LGCN_SURE = '''
+
+# %% [Hücre 4 (isteğe bağlı): batch süre ölçümü -- PAKET = "hm-v1-tune", GPU açık]
+# Ana paketteki batch kararı için: 8192 ve 32768 ile birer epoch süresi (lr değişmez, Bölüm 3).
+SURE_OLCUMU = False
+if SURE_OLCUMU:
+    import time
+    from dataclasses import replace as _replace
+    for _b in (8192, 32768):
+        _m = L.LightGCN(_replace(_veri, wd=None), {**CONFIG, "batch": _b}, SEED)
+        _t = time.time(); _l = _m.fit_epoch(1)
+        print(f"batch={_b}: 1 epoch {time.time() - _t:.1f} sn, kayıp={_l:.4f}, cihaz={_m.device}")
+        del _m
+'''
+open(f"{R}/kaggle_pasteable/HM_LightGCN_kaggle.py","w").write(
+    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + LGCN_SURE)
+
+als=open(f"{R}/hm_model/als.py").read()
+als_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
+PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
+MODEL_ADI = "als"
+VARYANT = "baz"              # "baz" | "baz_tekrar" | "tau14" | "tau_yok" | "f256" | "alpha40"  (Bölüm 3)
+SEED = 42                    # K23: 42, 43, 44
+COLD_SUPPORT = "none"        # S2 Aşama 10'da eklenince "S2"'''
+als_model='''# ---------------- ALS (hm_model/als.py) ----------------
+try:
+    import implicit  # noqa: F401
+except ImportError:   # Kaggle'da yüklü gelmeyebilir (Internet açık olmalı)
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "implicit"], check=True)
+import hm_model.als as A  # noqa: E402
+
+importlib.reload(A)
+CONFIG = {**A.BAZ, **A.VARYANTLAR[VARYANT]}             # params.json'a tam yapılandırma yazılır
+K27_CONFIG = {"factors": 16, "num_threads": 1}          # K27: küçük, tek iş parçacığı (deterministik)
+model_kur = A.model_kur
+# CPU yeterli (Bölüm 3: "ALS CPU'da koşar"); hızlandırıcı gerekmez.'''
+als_dosya=f'''_ALS = {als!r}
+Path("/kaggle/working/hm_model/als.py").write_text(_ALS)
+'''
+open(f"{R}/kaggle_pasteable/HM_ALS_kaggle.py","w").write(
+    notebook("HM ALS not defteri (Bölüm 3, model 1; Kişi 4) -- ortak şablon + hm_model/als.py.\n\nGüven 1 + α·w, w = exp(-yaş_gün/τ); yaş_gün = çiftin son alışverişinden kesime gün. Epoch yok:\niterasyon sayısı ayar parametresi (K21). Cold ürünler -1e9 skor alır (S2 Aşama 10'da).", als_ayar, als_model, als_dosya))
+
+lfm=open(f"{R}/hm_model/lightfm.py").read()
+lfm_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
+PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
+KIP = "hibrit"               # "hibrit" (kimlik + özellikler) | "id" (yalnızca kimlik)  -- ikisi de koşulur
+MODEL_ADI = f"lightfm_{KIP}"
+VARYANT = "baz"              # "baz" | "baz_tekrar" | "d128" | "lr5e-3" | "id_drop0.5" | "l2_1e-5"  (Bölüm 3)
+SEED = 42                    # K23: 42, 43, 44
+COLD_SUPPORT = "S1" if KIP == "hibrit" else "none"   # hibrit: cold ürün özellikleriyle puanlanır; id: S2 Aşama 10'da'''
+lfm_model='''# ---------------- LightFM (hm_model/lightfm.py) ----------------
+import hm_model.lightfm as F  # noqa: E402
+
+importlib.reload(F)
+CONFIG = {**F.BAZ, **F.VARYANTLAR[VARYANT], "kip": KIP}  # params.json'a tam yapılandırma yazılır
+K27_CONFIG = {"kip": KIP, "d": 8, "batch": 65536, "device": "cpu"}   # K27: küçük, CPU
+model_kur = F.model_kur
+# Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
+lfm_dosya=f'''_LIGHTFM = {lfm!r}
+Path("/kaggle/working/hm_model/lightfm.py").write_text(_LIGHTFM)
+'''
+open(f"{R}/kaggle_pasteable/HM_LightFM_kaggle.py","w").write(
+    notebook("HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.\n\nKIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.\nHibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca\nözelliklerle puanlanır (S1). id kipi: cold ürünler -1e9 (S2 Aşama 10'da).", lfm_ayar, lfm_model, lfm_dosya))

@@ -1,0 +1,5 @@
+# Model tarafı (Aşama 6+). Kaggle'da torch ve scipy yüklü gelir; implicit not defterinde kurulur.
+-r requirements-stage1.txt
+torch>=2.2
+scipy>=1.10
+implicit>=0.7

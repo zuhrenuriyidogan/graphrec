@@ -10,7 +10,8 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
-| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | hazır, Dataset olarak yüklenecek |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; modeller yazılacak |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -37,7 +38,18 @@ topk_helper_hm.py            top-20 üretimi (K16)
 score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
 kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
   HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
-unit_tests/                  birim testleri (46 test, gerçek veri gerekmez)
+hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (veri, K21-K28, maske, top-20, puanlama, kayıt)
+hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
+hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
+hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
+hm_model/ayar_tablosu.py     Aşama 7: tuning/{model}_tuning.csv (K31-K33)
+hm_model/calistir.py         yerel koşucu (varyant/seed döngüsü, not defteriyle aynı kod yolu)
+hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
+ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
+requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
+kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
+YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
+unit_tests/                  birim testleri (76 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -114,6 +126,11 @@ Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı):
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
+**Yayınlanan Dataset'ler (Private):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
+`zhrenurydoan/hm-v1-ana` (= `hm-v1`). Not defterinde **Add Input** ile eklenir ve
+`/kaggle/input/datasets/zhrenurydoan/<url-adı>/` altına bağlanır. Aşağıdaki adımlar yeniden yayın
+(ör. `hm-v1.1`) gerekirse diye duruyor.
+
 Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de aynı veriyi üretir
 (parquet dosyaları bayt bayt aynıdır).
 
@@ -138,8 +155,9 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 2. kaggle.com → sol menü **Datasets** → **+ New Dataset**.
 3. `~/hm_data/packages/hm-v1` klasörünün **içindeki her şeyi** (klasörler dahil) yükleme alanına sürükle.
    Kaggle klasör yapısını korur.
-4. Başlık 6-50 karakter olmalı: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`, tune:
-   `hm-v1-tune H&M %10 paket`). URL kısmını paket adı yap: `hm-v1`, `hm-v1-smoke`, `hm-v1-tune`.
+4. Başlık ve URL 6-50 karakter olmalı. Başlık: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`,
+   tune: `hm-v1-tune H&M %10 paket`). URL: `hm-v1-smoke`, `hm-v1-tune` ve **`hm-v1-ana`** (`hm-v1` 5 karakter;
+   paketin adı içeride yine `hm-v1`).
 5. Görünürlük: **Private**. **Create**'e bas; yükleme ve işleme birkaç dakika sürer.
 6. Dataset sayfası → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
 7. Diğer iki paket için 1-6'yı tekrarla.
@@ -149,17 +167,17 @@ Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de a
 ```bash
 pip install kaggle      # kaggle.com → Settings → API → Create New Token -> ~/.kaggle/kaggle.json
 kaggle datasets init -p ~/hm_data/packages/hm-v1
-# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1"
+# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1-ana"
 kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 ```
 
 ### Yayından sonra (herkes)
 
-1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1`.
+1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1-ana` (ve/veya smoke, tune).
 2. Doğrulama hücresi (Kaggle'ın bağlama yolu değişebildiği için klasör glob ile bulunur):
    ```python
    import glob, os, subprocess
-   PAKET = "hm-v1"   # hm-v1-smoke / hm-v1-tune
+   PAKET = "hm-v1-ana"   # Kaggle URL adı: hm-v1-smoke / hm-v1-tune / hm-v1-ana
    d = os.path.dirname([p for p in glob.glob("/kaggle/input/**/SHA256SUMS", recursive=True)
                         if os.path.basename(os.path.dirname(p)) == PAKET][0])
    print(d)
@@ -169,7 +187,77 @@ kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 
 Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınmış sonuçlar karıştırılmaz (K49).
 
-## 6. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
+## 6. Model yazma (Aşama 6-9): ortak şablon
+
+Her model sahibi Kaggle'da yeni bir not defterine `kaggle_pasteable/HM_Model_Sablonu_kaggle.py` dosyasının
+iki hücresini yapıştırır, **Add Input** ile paketi ekler ve yalnızca iki yeri değiştirir:
+
+1. Hücre 1'in başındaki ayarlar: `PAKET` (`hm-v1-smoke` → `hm-v1-tune` → `hm-v1-ana`), `PENCERE`,
+   `MODEL_ADI`, `VARYANT`, `SEED`, `CONFIG`, `COLD_SUPPORT`.
+2. "SİZİN MODELİNİZ" bölümü: `Model` sınıfı. Arayüz: `epoch_based`, `loss_type`, `initial_loss()`,
+   `n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
+   `get_state()` / `set_state()`.
+
+Şablonun yaptıkları: paketi bulur ve puanlayıcı sha256'sını doğrular (K18); kesim kontrolleri (K26);
+epoch 0 kontrolü (K25); en fazla 200 epoch ve 10 epoch sabırla erken durdurma, en iyi ağırlıkları geri yükleme
+(K21); sabit tohumlu 5.000 müşterilik doğrulama örneği (K22); süre bütçesi (K24); maskeler ve havuzlar
+puanlayıcıdan (K8, K9); top-20 ortak `topk_helper_hm` ile (K16, K17); metrikler yalnızca puanlayıcıdan (K18);
+manifest (K19); test penceresi `TEST_ONAY` olmadan çalışmaz (K6); `sorgu_ani_testi` (K27). Modele hedefler
+verilmez (`veri.wd = None`).
+
+Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'deki R1/R2 değerlerini **farksız**
+üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü). Kaggle'da ilk çalıştırmada smoke / `val` /
+`next_distinct` / T1 için **NDCG@10 = 0,016275** çıkmalıdır (`refs_val.csv`, R2). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
+hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
+bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
+
+Sonuç dosyaları `/kaggle/working/results/{paket}/{model}/{pencere}/{varyant}/` altında, adlarında `_seed{seed}` ile
+(Bölüm 11 dosyaları; seed'ler Aşama 11'de birleştirilir). `paket` = sample_id (hm-v1-smoke | hm-v1-tune | hm-v1):
+ayar, K33 doğrulaması ve asıl koşular üst üste yazılmaz. Her modelin `VARYANTLAR`'ında `baz_tekrar` (K32) vardır.
+`params_seed*.json` içinde `code` (şablon ve model dosyasının sha256'sı; run_manifest'te de) ve modelin gerçek
+cihazı (`device`) bulunur.
+
+**Ayar tablosu (Aşama 7):** `hm_model/ayar_tablosu.py` 6 tune koşusundan `tuning/{model}_tuning.csv` yazar
+(eşik = max(|baz − baz_tekrar|, 0,001); K33 için `hm-v1`/val 3 seed klasörlerini okur). Not defterinde Hücre 3.
+
+**LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
+varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
+ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
+
+**ALS:** `kaggle_pasteable/HM_ALS_kaggle.py` (şablon + `hm_model/als.py`; `implicit` yoksa kurar, CPU yeterli).
+Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
+tanımlamıyor, ekip onayına açık). Epoch yok; iterasyon sayısı ayar parametresi (K21).
+
+**LightFM:** `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
+`"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
+gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
+özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
+batch/optimizer tanımlamıyor, ekip onayına açık). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
+
+**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
+(puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
+
+**LightGCN batch:** belge tanımlamıyor; varsayılan 8192. Smoke/CPU'da 1 epoch: 2048 ≈ 18 sn, 8192 ≈ 4,7 sn,
+32768 ≈ 1,4 sn. Karar tune'da (GPU) aynı sürede ulaşılan NDCG@10'a göre verilir; lr değişmez.
+
+**K27 testi** paketin geçici kopyasında kesim sonrası olayları ve bu pencerenin hedeflerini bozar, sonraki
+pencerelerin klasörlerini siler; PyTorch tek iş parçacığında çalıştırılır (çok iş parçacıklı toplama ≈ 1e-9
+gürültü üretir). Model kenar/örnek sırasını sabitlemelidir (ör. polars `unique()` sıra korumaz).
+
+**Test kipi (K6, K35, K36):** `PENCERE="test"` yalnızca `TEST_ONAY=True` ve epoch'lu modellerde
+`SABIT_EPOCH` (cv1/cv2/val en iyi epoch'larının alt medyanı) ile çalışır. Testte epoch 0 metriği, epoch arası
+değerlendirme, erken durdurma ve en iyi epoch seçimi yoktur; son epoch puanlanır.
+
+**Ağırlıklar (K28):** PyTorch ağırlıkları `best_seed{s}.pt`, diğerleri `best_seed{s}.pkl`. `get_state()`
+gerçek kopya döndürmeli: `copy.deepcopy(model.state_dict())`.
+
+**Şablondaki tanımlar (belge pinlemiyor, ekip onayına açık):** geçmiş uzunluğu kırılımı = eğitimdeki
+**alışveriş günü** sayısı, kovalar 1, 2–4, 5–9, 10–19, 20+; popülerlik yanlılığı top-10 önerileri üzerinden:
+kapsama@10 = farklı önerilen ürün / havuz, ilk-100 payı = en çok satan 100 ürünün payı, 5 kova = havuz
+`n_train`'e göre azalan (eşitlikte `tie_key`) sıralanıp birikimli **satış payı** %20/40/60/80 sınırlarıyla
+bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıda T2 kapsamı (`coverage_served`, `served_only`, `all_queries`) yok; Aşama 10'da eklenecek.
+
+## 7. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
 
 - `item_dyn` ve sıcak havuz paketin kendi örnekleminden.
 - K12: null, kod −1 ya da etiketi Unknown/Undefined olan değerler `*_idx = 0`.
@@ -180,4 +268,5 @@ Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınm�
 - v1 sıcak havuzu (92.769) Bölüm 7.2 tahmininden (≈100 bin) −%7,2 sapar: %20 örneklemde tüm zamanda
   satılmış ürün sayısı zaten 93.384; tahmin tam veriye göre yazılmış görünüyor.
 
-Bu açıklamalar belgeye v1.3 olarak işlenecek; puanlayıcıdaki `RULES_VERSION` şimdiden `"1.3"`.
+Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
+[`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`.

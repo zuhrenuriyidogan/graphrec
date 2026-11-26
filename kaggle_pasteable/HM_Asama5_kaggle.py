@@ -97,11 +97,13 @@ if PUBLISH:
     os.environ["KAGGLE_USERNAME"] = _sec.get_secret("KAGGLE_USERNAME")
     os.environ["KAGGLE_KEY"] = _sec.get_secret("KAGGLE_KEY")
     _user = os.environ["KAGGLE_USERNAME"]
-    # Kaggle başlığı 6-50 karakter olmalı ("hm-v1" 5 karakter); URL (id) paket adı olarak kalır.
+    # Kaggle'da başlık VE URL (slug) 6-50 karakter olmalı; "hm-v1" 5 karakter olduğu için URL "hm-v1-ana".
     _titles = {"hm-v1-smoke": "hm-v1-smoke H&M %1 paket", "hm-v1-tune": "hm-v1-tune H&M %10 paket",
                "hm-v1": "hm-v1 H&M %20 paket", "hm-full": "hm-full H&M %100 paket"}
+    _slugs = {"hm-v1": "hm-v1-ana"}
     for _d in built:
-        _meta = {"title": _titles[_d.name], "id": f"{_user}/{_d.name}", "licenses": [{"name": "other"}]}
+        _slug = _slugs.get(_d.name, _d.name)
+        _meta = {"title": _titles[_d.name], "id": f"{_user}/{_slug}", "licenses": [{"name": "other"}]}
         (_d / "dataset-metadata.json").write_text(json.dumps(_meta, indent=2))
         _r = subprocess.run(["kaggle", "datasets", "create", "-p", str(_d), "--dir-mode", "zip"],
                             capture_output=True, text=True)

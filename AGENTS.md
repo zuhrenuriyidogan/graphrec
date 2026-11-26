@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.2). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
+belgesidir** (v1.3; v1.3 açıklamaları belgenin başındaki tabloda). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -43,6 +43,14 @@ topk_helper_hm.py         Aşama 3: top-20 üretimi (K16/K17); denetim sözleşm
 score_predictions_hm.py   Aşama 3: tek puanlayıcı (K18 sert kurallar, K19 manifest); denetim sözleşmesi score_frame()
                           (Belgedeki paket düzeninde kökte durur; repo kökünden çalıştırınca import edilir.)
 
+hm_model/sablon.py        Aşama 6-9 ortak model şablonu (kos, sorgu_ani_testi, PopulerlikModeli).
+hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
+hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
+hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
+hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33); not defterlerinde Hücre 3.
+hm_model/calistir.py      yerel koşucu: bir modelin varyant/seed'lerini sırayla şablondan geçirir.
+hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
+
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
                           # importu olmayan, # %% hücreli, Kaggle not defterine
                           # doğrudan yapıştırılabilir tek-dosya kopyalar.
@@ -51,6 +59,11 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_Asama3_kaggle.py       Aşama 3 (rec_eval/topk/puanlayıcı + R1-R4) -- 3 dosyayı /kaggle/working'e aynen
                             yazar, import eder, kaba kuvvet testini ve referansları çalıştırır (4 hücre).
   HM_Asama4_kaggle.py       Aşama 4 sızıntı denetiminin tek dosyalık kopyası (4 hücre).
+  HM_Model_Sablonu_kaggle.py  model sahiplerinin iki hücreli not defteri (şablon gömülü).
+  HM_LightGCN_kaggle.py     LightGCN not defteri (şablon + lightgcn.py gömülü; Hücre 3 batch süre ölçümü).
+  HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
+  HM_LightFM_kaggle.py      LightFM not defteri (şablon + lightfm.py gömülü; KIP = hibrit | id).
+  uret_model_defterleri.py  yukarıdaki 4 model not defterini hm_model/*.py'den yeniden üretir.
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -178,8 +191,43 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-Aşama 1-4 tamam; R1-R4 referansları (Aşama 3 madde 4-5) üretildi (W = 14, val'de seçildi).
-Üç paket (`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`) `~/hm_data/packages/` altında hazır: her biri
-denetimden 30/30 geçti, `shasum -a 256 -c SHA256SUMS` doğru, birim testleri paket içinden çalışıyor.
-Sırada: paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4), ardından Aşama 6 (model
-duman testi, %1). Not: puanlayıcıdaki `RULES_VERSION = "1.3"`; v1.3 açıklamaları henüz belgeye işlenmedi.
+Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
+`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM için yerelde tamam; şimdi
+**Aşama 7 (ayar, 25-29 Kasım)**. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+
+**Herkes aynı kodla eğitir.** Model sahibi yalnızca `ModelArayuzu`'nu yazar; geri kalan her şey
+`hm_model/sablon.py`'dedir (README §6). Kaggle not defterleri şablonun ve model dosyasının **gömülü kopyasını**
+taşır; `hm_model/*.py` değişince `python kaggle_pasteable/uret_model_defterleri.py .` ile hepsi yeniden üretilir
+ve ekip yeni kopyayı kullanır.
+
+**Kod sürümü:** her koşu `params_seed*.json` (`code`) ve `run_manifest_seed*.json` içine
+`template_sha256` ve `model_sha256` yazar. Güncel değerler (bu değerlerle üretilmemiş sonuçların kırılım/popbias
+tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
+
+| Dosya | sha256 |
+|:---|:---|
+| hm_model/sablon.py | `3f63a9e30f30f4fe2025553ab0c30634af53fb60482d4f137703f264ba4182f2` |
+| hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
+| hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
+| hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
+
+**Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
+`params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
+
+**Bekleyen ekip onayları (ayar koşularından önce; değişirse ayar koşuları yeniden yapılır):**
+1. Geçmiş uzunluğu kovaları: alışveriş günü sayısı 1, 2-4, 5-9, 10-19, 20+.
+2. Popülerlik kovaları: eşit satış payı (birikimli %20/40/60/80).
+3. ALS `yaş_gün` = çiftin eğitimdeki son alışverişinden kesime gün.
+4. LightGCN batch 8192.
+5. LightFM batch 8192 + Adam.
+6. **LightFM tek ayar bütçesi (öneri):** ayar hibrit kipte 6 koşu; seçilen ayar id kipinde aynen kullanılır.
+   Gerekçe: id kipinde `id_drop` anlamsızdır (kodda `_keep` id kipinde `None` döner, yani `id_drop0.5` varyantı
+   id kipinde baz ile birebir aynıdır); K31 ayar sayısının bütün modellerde eşit olmasını ister; Two-Tower'ın
+   ikinci sürümü de ayar bütçesi dışında tutulmuştur.
+7. v1.3 ek açıklama taslağı.
+
+ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
+
+**Yerel koşucu:** `python -m hm_model.calistir --model <als|lightgcn|lightfm> [--kip hibrit|id] --paket <paket>
+--sonuclar <klasör> [--varyant ...] [--seed ...]` (not defteriyle aynı kod yolu; test penceresi yok).
+**Ön işleme raporu:** `python -m hm_pipeline.onisleme_raporu ... --tier v1 --out ONISLEME_RAPORU.md`.
