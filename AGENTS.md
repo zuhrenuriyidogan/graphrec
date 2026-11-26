@@ -1,0 +1,182 @@
+# AGENTS.md -- Bu repoda çalışan AI asistanları için talimatlar
+
+Bu dosya, bu repoda (GraphRec / H&M Projesi) çalışan herhangi bir AI asistanının
+ilk okuması gereken dosyadır. **Her anlamlı adımdan sonra bu dosya ve `özet.md`
+otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
+
+## Bağlayıcı kurallar belgesi
+
+`HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
+belgesidir** (v1.2). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
+kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
+belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
+
+Kısa hatırlatma (ayrıntı için belgeye bak):
+- K1: ham veri HF'den **pinlenmiş revision** ile indirilir, sha256 doğrulanır.
+- K2: müşteri örneklemi `bucket = int(customer_id[:8], 16) % 1000`.
+- K5: `item_idx`, `article_id` artan sırayla 0..105541 (cold ürünler dahil).
+- K12/K14: `item_static` yalnızca `articles.csv`'den; işlemden türeyen hiçbir
+  sütun (fiyat, popülerlik, first_seen) içermez -- en sık yapılan sızıntı hatası.
+- K6/K7/K26/K27: her pencere kendi kesiminden önceki veriyle baştan eğitilir;
+  test pencerelerine ayar sırasında dokunulmaz.
+
+## Depo yapısı
+
+```
+hm_pipeline/              # Üretim kodu (paket). Burada mantık yaşar.
+  config.py                 sabitler: HF repo, bucket eşikleri, referans sayılar, K12 kolon listesi
+  download.py                K1: revision pinleme + get_paths_info ile sha256 doğrulama
+  item_tables.py              K5/K12: item_index, item_static
+  customer_tables.py          Aşama1 madde4: cust_static
+  sampling.py                 K2: %1/%10/%20/%100 örneklem + sample_vs_full raporu
+  run_stage1.py               Aşama 1 orkestratörü (CLI)
+  fingerprint.py              Aşama 4 içerik hash'leri (content_hash)
+  events.py                   Aşama 2: K3/K4 olay tablosu + events_stats
+  windows.py                  Aşama 2: blocks_train, item_dyn (K13), targets (Bölüm 2.3)
+  run_stage2.py               Aşama 2 orkestratörü (CLI, --tier smoke|tune|v1|full)
+  sizinti_denetimi.py         Aşama 4: 30 kontrollük sızıntı denetimi + enjeksiyon testi (CLI)
+  refs.py                     Aşama 3 madde 4-5: R1-R4 referansları (K38) + yeni müşteri raporu (CLI)
+  package.py                  Aşama 5: paket hazırlığı (Bölüm 7.2 düzeni, SHA256SUMS; denetim 30/30 değilse DUR)
+
+rec_eval_hm.py            Aşama 3: metrikler (K15), tie_key (K17); metrics_one (saf) + metrics_fast (polars)
+topk_helper_hm.py         Aşama 3: top-20 üretimi (K16/K17); denetim sözleşmesi top_k()
+score_predictions_hm.py   Aşama 3: tek puanlayıcı (K18 sert kurallar, K19 manifest); denetim sözleşmesi score_frame()
+                          (Belgedeki paket düzeninde kökte durur; repo kökünden çalıştırınca import edilir.)
+
+kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
+                          # importu olmayan, # %% hücreli, Kaggle not defterine
+                          # doğrudan yapıştırılabilir tek-dosya kopyalar.
+  HM_Asama1_kaggle.py       Aşama 1'in tek dosyalık kopyası (9 hücre).
+  HM_Asama2_kaggle.py       Aşama 2'nin tek dosyalık kopyası (6 hücre); girdisi Aşama 1 Kaggle çıktıları.
+  HM_Asama3_kaggle.py       Aşama 3 (rec_eval/topk/puanlayıcı + R1-R4) -- 3 dosyayı /kaggle/working'e aynen
+                            yazar, import eder, kaba kuvvet testini ve referansları çalıştırır (4 hücre).
+  HM_Asama4_kaggle.py       Aşama 4 sızıntı denetiminin tek dosyalık kopyası (4 hücre).
+  # Kaggle'da AYNI not defterinde sırayla: Asama1 -> Asama2 -> Asama3 -> Asama4.
+  # Kök dizindeki Aşama 3 dosyaları değişirse HM_Asama3_kaggle.py yeniden üretilir.
+  # Her yeni aşama hem hm_pipeline/'a hem buraya (HM_AsamaN_kaggle.py) eklenir.
+
+unit_tests/test_stage1.py Sentetik verilerle birim testleri (gerçek veri gerekmez).
+unit_tests/test_stage2.py Aşama 2: elle kurulmuş minik vakalar (birleştirme, ord_key, n_last7 sınırı, hedef günü, bayraklar).
+unit_tests/test_stage4.py Aşama 4: sentetik paket üzerinde denetim + enjeksiyon, 14 bayrak vakası, ord_key, pencere sınırı, hash.
+                          (Belgedeki adıyla `unit_tests/`; testler hm_pipeline/ ve kökteki Aşama 3 dosyalarını import eder.)
+requirements-stage1.txt   polars, huggingface_hub, pytest, numpy.
+AGENTS.md                 Bu dosya.
+özet.md                   Kronolojik iş günlüğü -- "ne yaptık, ne bulduk, neden".
+```
+
+**Veri konumu (repo İÇİNDE DEĞİL):** `~/Desktop` iCloud ile senkronize olduğu
+için büyük dosyalar (3,5 GB `transactions_train.csv`) sürekli evict/re-download
+döngüsüne giriyordu. Veri bu yüzden repo dışına, iCloud senkronizasyonu
+olmayan `~/hm_data/` altına taşındı:
+- `~/hm_data/raw/` -- ham CSV'ler (`--data-dir` buraya işaret eder)
+- `~/hm_data/stage1/` -- Aşama 1 çıktıları (`--out-dir` buraya işaret eder)
+- `~/hm_data/stage2/{smoke,tune,v1}/` -- Aşama 2 çıktıları (events, pencere klasörleri, config, refs/, denetim raporu)
+- `~/hm_data/packages/{hm-v1-smoke,hm-v1-tune,hm-v1}/` -- Aşama 5 yayın paketleri (SHA256SUMS ile)
+
+`data/` artık repoda yok ve `.gitignore`'daki eski `data/` satırı artık
+kullanılmıyor (zararsız, kalabilir). Yeni bir aşama eklerken `--data-dir`/`--out-dir`
+varsayılanlarını veya çağrılarını `~/hm_data/...`'a göre ver.
+
+## Çalışma kuralları (bu proje için)
+
+1. **`hm_pipeline/` ile `kaggle_pasteable/*.py` arasında mantık farkı olmaz.**
+   Pakette bir fonksiyon değişirse, karşılığı Kaggle dosyasında da değişir.
+   Her ikisi de aynı oturumda güncellenir, tek başına biri güncel kalmaz.
+2. **Gerçek veri önce, sentetik veri ikinci.** Yeni bir aşama yazıldığında,
+   sentetik birim testi geçmesi yetmez; gerçek H&M verisiyle çalıştırılıp
+   Bölüm 1'deki referans sayılarla karşılaştırılır. Sentetik test gerçek veride
+   bulunamayacak null/kenar-durum hatalarını kaçırabilir (bkz. özet.md'deki
+   `club_member_status` null-join hatası).
+3. **HF deposu keşfinde tam liste taramasına güvenme.** Bu depoda ~105k dosya
+   var (çoğu ürün görseli); `dataset_info(..., files_metadata=True)` gibi
+   "tüm sibling'leri tek seferde getir" çağrıları **sessizce kırpılabiliyor**.
+   Belirli bir dosyanın var/yok olduğunu veya özetini öğrenmek için her zaman
+   `HfApi().get_paths_info(repo_id, [tam_yol], ...)` kullan (tek tek sorgu),
+   `list_repo_files` (sayfalı) ile çapraz doğrula. Bu depoda gerçekten bulunan
+   dosyalar: `data/raw/articles.csv`, `data/raw/customers.csv`,
+   `data/raw/transactions_train.csv` (ham CSV'ler) + `data/processed/*.parquet`
+   (işlenmiş kopyalar, kullanmıyoruz).
+4. **K1'deki dosya adları doğru.** `transactions_train.csv`, `customers.csv`,
+   `articles.csv` gerçekten `data/raw/` altında var.
+5. **polars join'de null==null eşleşmez** (`nulls_equal=False` varsayılan).
+   Nullable bir sütunda `group_by().join()` yapılacaksa önce sentinel değerle
+   `fill_null` yapılır, join sonrası geri çevrilir (bkz. `sampling.py`
+   `sample_vs_full_report`).
+6. **"Bitti sayılır" kriterleri kod içinde `assert`/`sys.exit` ile uygulanır**,
+   yalnızca yorum olarak yazılmaz -- belgedeki "DUR" kuralları (K1 sha256,
+   Aşama1 madde2 referans sayılar, K5 item_idx tekilliği) çalışma zamanında
+   gerçekten durdurmalı.
+7. **`data/` asla commit edilmez** (`.gitignore`'da). Gerçek veri ~3.7 GB.
+
+## Pinlenmiş revision (şu an bilinen)
+
+HF deposu `einrafh/hnm-fashion-recommendations-data`, doğrulanmış commit sha:
+`acde210b0090be673abdba5f989c48925c856f78`
+
+Doğrulanmış dosya özetleri (K1):
+- `data/raw/articles.csv` -- sha256 `25f21882053517f7684ea43f524225a9481a7bb9aab9cf0abfc7fe8c4576a72b` (36.127.865 bayt)
+- `data/raw/customers.csv` -- sha256 `abf3450c37ee1c16124e0d3379371153f5371148742efdcfe44c97c0445df6b2` (207.135.859 bayt)
+- `data/raw/transactions_train.csv` -- sha256 `fff5e3b35c1b26016aa0bf2231be9525bc766eed32c94f1653420b465aef84fa` (3.488.002.253 bayt)
+
+## İçerik hash'leri
+
+Ham dosya sha256'sı (K1) ile çıktı tablolarının **içerik hash'i** farklı şeylerdir. Çıktı
+tabloları için parquet byte'ları değil, `hm_pipeline/fingerprint.py::content_hash` kullanılır:
+satır sırası sabit bir anahtara göre sort edilir, sütun sırası sabitlenir, `write_csv()`
+varsayılanlarıyla CSV'ye serileştirilip sha256 alınır. Parquet byte'ları yazıcı/sürüm farkıyla
+değişebilir; içerik hash'i değişmez. Değerler `config_hm_v1.json`'un `content_hashes` alanında.
+
+`cust_idx` hash'e girmez (atanma sırası K5'te pinli değil), yerine `customer_id` kullanılır.
+Değerler ve tam tarif: `özet.md` bölüm 2 "İçerik hash'leri".
+
+## Son kararlar -- belgenin pinlemediği seçimler (K12, K13 vb.)
+
+Hepsi `config.py`'de sabit:
+- `item_dyn` ve sıcak havuz **paketin örneklemindeki** olaylardan (Bölüm 9 sınırlamalar:
+  "havuz ve popülerlik tam veriye göre farklı"; K48; K53).
+- `n_train` = eğitimdeki OLAY sayısı (K3 sonrası), ham satır değil.
+- "son N gün" = `day_idx <= N`; `day_idx = cut - date` (>= 1). Yani son 7 gün = cut-7..cut-1.
+- "ürün tipi" = `product_type_no` (132 kod; `product_type_name` 131 değer).
+- Tip ortalaması = tipin eğitim olay fiyatlarının ortalaması (olay ağırlıklı); tipte hiç
+  satış yoksa tüm eğitim olaylarının ortalaması. `rel_price = price_mean / tip ortalaması`.
+- `price_last28`: son 28 günde satış yoksa `price_mean` (yedekli).
+- `in_last_basket`: müşterinin son geçmiş günündeki ürünler.
+- K12 `*_idx = 0`: null, kod -1 veya etiketi Unknown/Undefined (`config.UNKNOWN_*`). Veride null
+  yok, bilinmeyenler kodla yazılmış; yalnızca null'a bakmak 0'ı hiç kullanmaz.
+- Hash tarifleri (`run_stage2.py::stage2_hashes`): `cust_idx` yerine `customer_id`; float
+  sütunlar 4 ondalığa yuvarlanıp Float64 yazılır; events/blocks sort `customer_id,item_idx,date`,
+  targets sort `customer_id,item_idx`, item_dyn sort `item_idx`, pool = sıcak `item_idx` listesi.
+
+## Sızıntı denetimi (Aşama 4) -- kurallar
+
+- Kontrollerin yeniden hesaplamaları üretici kodu (`events.py`, `windows.py`) KULLANMAZ;
+  tanımlar `sizinti_denetimi.py`'de ayrıca yazılı. Tek istisna kontrol 23 (pertürbasyon),
+  çünkü üreticinin kendisini sınar.
+- Kontrol 21 `n_train`'i ham `transactions_train.csv`'den bağımsız sayar; kontrol 9 örneklemi
+  `customers.csv`'den yeniden kurar.
+- Enjeksiyonlarda config hash'leri bozuk dosyaya göre yeniden yazılır (tutarlı ama hatalı
+  üretici); her enjeksiyon kendi HEDEF kontrolünce yakalanmalıdır, herhangi bir kontrolce değil.
+  Yakalanmayan enjeksiyon olursa enjeksiyon silinmez, kontrol eklenir.
+- Kontrol 7 olay kümesini ham işlemlerin (müşteri, ürün, gün) kümesiyle iki yönlü karşılaştırır;
+  kontrol 21 `item_dyn`'in TÜM sütunlarını (`n_last*`, fiyatlar, `rel_price`, `first_seen`,
+  `age_days`) `blocks_train`'den bağımsız yeniden hesaplar (`day_idx < 7` türü hatalar burada yakalanır).
+- 26-29 Aşama 3'e bağlı; fonksiyonlar yoksa BEKLEMEDE, asla GEÇTİ değil. Beklemede/başarısız
+  varken sonuç "paket YAYINLANAMAZ". Test mantığı denetimde (tie_key, NumPy'sız saf Python kaba
+  kuvvet metrikleri, rastgele ve kâhin model); Aşama 3 kendini denetlemez. Aşama 3'ten beklenen
+  iki saf fonksiyon (repo kökündeki Aşama 3 dosyalarında var):
+  - `topk_helper_hm.top_k(scores, k=20)`: girdi `cust_idx, item_idx, score`; çıktı
+    `cust_idx, rank (1..k), item_idx, score`; yüksek skor önce, eşitlikte `tie_key` küçük önce (K17).
+  - `score_predictions_hm.score_frame(predictions, relevant)`: girdi `cust_idx, rank, item_idx`
+    ve `cust_idx, item_idx` (|R| >= 1); çıktı müşteri başına `cust_idx, recall@5/10/20,
+    ndcg@5/10/20, hitrate@10, mrr@10` (K15).
+  - Kaggle'da bu fonksiyonlar aynı not defterinde tanımlıysa (globals) kullanılır; değilse import
+    denenir. `run(..., stage3={"top_k": f, "score_frame": g})` ile de verilebilir.
+- `~/hm_data/stage2/*` veri dosyalarına denetim yazmaz; yalnızca `sizinti_denetimi_cikti.txt`.
+
+## Şu an nerede kaldık
+
+Aşama 1-4 tamam; R1-R4 referansları (Aşama 3 madde 4-5) üretildi (W = 14, val'de seçildi).
+Üç paket (`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`) `~/hm_data/packages/` altında hazır: her biri
+denetimden 30/30 geçti, `shasum -a 256 -c SHA256SUMS` doğru, birim testleri paket içinden çalışıyor.
+Sırada: paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4), ardından Aşama 6 (model
+duman testi, %1). Not: puanlayıcıdaki `RULES_VERSION = "1.3"`; v1.3 açıklamaları henüz belgeye işlenmedi.
