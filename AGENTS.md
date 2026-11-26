@@ -48,6 +48,8 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33); not defterlerinde Hücre 3.
+hm_model/calistir.py      yerel koşucu: bir modelin varyant/seed'lerini sırayla şablondan geçirir.
+hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
                           # importu olmayan, # %% hücreli, Kaggle not defterine
@@ -212,7 +214,20 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
 
-**Bekleyen ekip onayları (tune koşularından önce):** geçmiş uzunluğu kovaları (alışveriş günü 1, 2-4, 5-9,
-10-19, 20+), popülerlik kovaları (eşit satış payı %20/40/60/80), ALS `yaş_gün`, LightGCN batch 8192, LightFM
-batch 8192 + Adam, LightFM ayar bütçesi (id kipi ayrı 6 koşu mu). ALS ve LightFM Kişi 4'ün modelleridir: buradaki
-kod ortak başlangıçtır, Kişi 4'e haber verilir.
+**Bekleyen ekip onayları (ayar koşularından önce; değişirse ayar koşuları yeniden yapılır):**
+1. Geçmiş uzunluğu kovaları: alışveriş günü sayısı 1, 2-4, 5-9, 10-19, 20+.
+2. Popülerlik kovaları: eşit satış payı (birikimli %20/40/60/80).
+3. ALS `yaş_gün` = çiftin eğitimdeki son alışverişinden kesime gün.
+4. LightGCN batch 8192.
+5. LightFM batch 8192 + Adam.
+6. **LightFM tek ayar bütçesi (öneri):** ayar hibrit kipte 6 koşu; seçilen ayar id kipinde aynen kullanılır.
+   Gerekçe: id kipinde `id_drop` anlamsızdır (kodda `_keep` id kipinde `None` döner, yani `id_drop0.5` varyantı
+   id kipinde baz ile birebir aynıdır); K31 ayar sayısının bütün modellerde eşit olmasını ister; Two-Tower'ın
+   ikinci sürümü de ayar bütçesi dışında tutulmuştur.
+7. v1.3 ek açıklama taslağı.
+
+ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
+
+**Yerel koşucu:** `python -m hm_model.calistir --model <als|lightgcn|lightfm> [--kip hibrit|id] --paket <paket>
+--sonuclar <klasör> [--varyant ...] [--seed ...]` (not defteriyle aynı kod yolu; test penceresi yok).
+**Ön işleme raporu:** `python -m hm_pipeline.onisleme_raporu ... --tier v1 --out ONISLEME_RAPORU.md`.

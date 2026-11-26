@@ -34,6 +34,21 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 
 ---
 
+## Danışman toplantısı (Cumartesi 28 Kasım) için
+
+Danışmanın istedikleri ve durumu:
+
+| İstek | Karşılığı | Durum |
+|:---|:---|:---|
+| Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
+| Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
+| Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
+| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` val sonuçları, referanslarla yan yana | koşuluyor |
+| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; baz + 4 varyant ve belge notu (Bölüm 12) ekip kararı gerektirir | ekip kararı |
+
+Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12),
+kova tanımları onay bekliyor.
+
 ## Aşama 6: duman testi, %1 (22-24 Kasım; geride kalanlar hemen)
 
 - **Girdi:** `hm-v1-smoke`, `PENCERE = "val"`, seed 42.
@@ -63,6 +78,8 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 - **Ortak araç durumu:** hazır (`hm_model/ayar_tablosu.py`). 6 koşu bitmeden, eşiği aşan varyantın 3 seed
   doğrulaması gelmeden ya da birden çok varyant doğrulanıp `SECIM` verilmeden seçim yapmaz; doğrulanmamış varyant
   seçilemez. ALS ile `hm-v1-tune`'da denendi: baz ve baz_tekrar birebir aynı (CPU, deterministik), eşik 0,001.
+- **LightFM ayar bütçesi önerisi:** tek bütçe (hibritte 6 koşu, seçilen ayar id kipinde aynen); gerekçe
+  AGENTS.md "Bekleyen ekip onayları" madde 6.
 - **Bekleyen kararlar:** LightGCN batch (tune'da GPU'da 8192 / 32768 epoch süresi, `HM_LightGCN_kaggle.py`
   Hücre 4); LightFM batch/Adam; ALS `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; **LightFM'in ayar
   bütçesi** (K31 + Bölüm 3 satır 2: id kipi kendi 6 koşusunu mu alır, yoksa hibritte seçilen ayarla mı koşar?
@@ -176,6 +193,9 @@ kuvvet testi.
 | Not defteri üretici (`kaggle_pasteable/uret_model_defterleri.py`) | 6-9 | hazır |
 | LightGCN, ALS, LightFM | 6-9 | hazır, smoke geçti |
 | Tuning csv üretici (`hm_model/ayar_tablosu.py`) | 7 | hazır, testli |
+| Yerel koşucu (`hm_model/calistir.py`) | 7-8 | hazır |
+| Ön işleme raporu (`hm_pipeline/onisleme_raporu.py`) | sunum | hazır |
+| Gömülü kopya / sha256 tablosu testi (`unit_tests/test_kod_kopyalari.py`) | 6-9 | hazır |
 | Sabit epoch hesaplayıcı (K35) | 8 | yazılacak |
 | Bootstrap (K37) | 9 | yazılacak |
 | S2 modülü + pertürbasyon testi, T2 puanlama, yapay cold maskesi | 10 | yazılacak |
