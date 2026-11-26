@@ -178,8 +178,7 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-Aşama 1-4 tamam; R1-R4 referansları (Aşama 3 madde 4-5) üretildi (W = 14, val'de seçildi).
-Üç paket (`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`) `~/hm_data/packages/` altında hazır: her biri
-denetimden 30/30 geçti, `shasum -a 256 -c SHA256SUMS` doğru, birim testleri paket içinden çalışıyor.
-Sırada: paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4), ardından Aşama 6 (model
-duman testi, %1). Not: puanlayıcıdaki `RULES_VERSION = "1.3"`; v1.3 açıklamaları henüz belgeye işlenmedi.
+Aşama 1-5 tamam. Üç paket Kaggle'da Private Dataset olarak yayınlandı ve `SHA256SUMS` ile doğrulandı:
+`zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (= hm-v1). Not defterinde
+yol: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`. Sırada: Aşama 6 (model duman testi, smoke).
+v1.3 açıklamaları `DEGISIKLIKLER_v1.3.md`'de; belgeye işlenmesi ekip onayında.

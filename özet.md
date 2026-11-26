@@ -21,9 +21,13 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   `HM_Asama3_kaggle.py` Hücre 3-4); smoke, tune, v1 için `{tier}/refs/` üretildi.
 - **Aşama 5** (paket hazırlığı): `hm_pipeline/package.py`; `~/hm_data/packages/` altında
   `hm-v1-smoke` (23 MB), `hm-v1-tune` (156 MB), `hm-v1` (303 MB). Üçü de denetimden 30/30 geçti,
-  `SHA256SUMS` doğrulandı. Kaggle Dataset olarak yüklenmeleri kaldı.
+  `SHA256SUMS` doğrulandı.
+- **Yayın:** üç paket Kaggle'da Aşama 1 -> 5 zinciriyle üretilip Private Dataset olarak yayınlandı:
+  `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`, `zhrenurydoan/hm-v1-ana` (hm-v1; Kaggle URL'si
+  en az 6 karakter istediği için `-ana`). Kaggle'da her biri `SHA256SUMS` ile doğrulandı (tamam).
+  Not defterinde bağlama yolu: `/kaggle/input/datasets/zhrenurydoan/<url-adı>/`.
 - Testler: 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
-- Sırada: paketlerin Kaggle Dataset olarak yüklenmesi, ardından Aşama 6 (model duman testi, %1).
+- Sırada: Aşama 6 (model duman testi, `hm-v1-smoke` ile).
 
 ## 2. Son kararlar
 
@@ -154,8 +158,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 ## 5. Açık işler
 
-- Paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4); yüklemeden sonra
-  `shasum -a 256 -c SHA256SUMS`.
+- Dataset'lerin ekiple paylaşılması (Settings -> Sharing, Can edit) ve duyurusu (Aşama 5 madde 4).
 - Puanlayıcıdaki `RULES_VERSION = "1.3"`; K13 açıklamaları, %20 örneklem ve Unknown -> 0 kararlarının
   belgeye v1.3 olarak işlenmesi.
 - Puanlayıcı sert kuralları ve S2 komşu havuzu için birim testleri (Aşama 7+ ile birlikte).

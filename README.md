@@ -10,7 +10,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
-| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | hazır, Dataset olarak yüklenecek |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -113,6 +113,11 @@ hm-v1/
 Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
+
+**Yayınlanan Dataset'ler (Private):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
+`zhrenurydoan/hm-v1-ana` (= `hm-v1`). Not defterinde **Add Input** ile eklenir ve
+`/kaggle/input/datasets/zhrenurydoan/<url-adı>/` altına bağlanır. Aşağıdaki adımlar yeniden yayın
+(ör. `hm-v1.1`) gerekirse diye duruyor.
 
 Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de aynı veriyi üretir
 (parquet dosyaları bayt bayt aynıdır).
