@@ -1,0 +1,163 @@
+# Özet -- Son kararlar ve mevcut durum
+
+Bu dosya her anlamlı adımdan sonra güncellenir. Amaç: bir sonraki konuşmanın (insan ya da
+AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı kurallar
+`HM_Donmus_Kurallar_ve_Is_Plani (1).md`'de, kod/çalışma kuralları `AGENTS.md`'de.
+
+## 1. Durum
+
+- **Aşama 1** (ham veri, örneklem, `item_index`, `item_static`, `cust_static`): tamam.
+- **Aşama 2** (olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`,
+  `targets`): tamam; smoke (%1), tune (%10) ve v1 (%20) için üretildi.
+- Her iki aşama hem `hm_pipeline/` paketinde hem `kaggle_pasteable/` tek dosya
+  kopyalarında var; ikisi aynı çıktıyı üretiyor (yerelde ve Kaggle'da çalıştırıldı).
+- **Aşama 3** dosyaları repo kökünde: `rec_eval_hm.py`, `topk_helper_hm.py`, `score_predictions_hm.py`;
+  Kaggle kopyası `kaggle_pasteable/HM_Asama3_kaggle.py` (dosyaları aynen yazıp import eder, çünkü
+  puanlayıcı kendi sha256'sını dosyadan okur). scorer_sha256 = `09fc22f7dcd7…`.
+- Kaggle çalıştırma sırası (aynı not defteri): Aşama 1 -> 2 -> 3 -> 4.
+- **Aşama 4** (sızıntı denetimi, enjeksiyon testi, birim testleri): smoke ve v1'de **30/30 kontrol
+  geçti** -> denetim sonucu "paket yayınlanabilir".
+- **Aşama 3 madde 4-5** (R1-R4 referansları, yeni müşteri raporu): `hm_pipeline/refs.py` (Kaggle:
+  `HM_Asama3_kaggle.py` Hücre 3-4); smoke, tune, v1 için `{tier}/refs/` üretildi.
+- **Aşama 5** (paket hazırlığı): `hm_pipeline/package.py`; `~/hm_data/packages/` altında
+  `hm-v1-smoke` (23 MB), `hm-v1-tune` (156 MB), `hm-v1` (303 MB). Üçü de denetimden 30/30 geçti,
+  `SHA256SUMS` doğrulandı. Kaggle Dataset olarak yüklenmeleri kaldı.
+- Testler: 46 (Aşama 1: 8, Aşama 2: 11, Aşama 3-4: 27), hepsi geçiyor; paket içinden de çalışıyor.
+- Sırada: paketlerin Kaggle Dataset olarak yüklenmesi, ardından Aşama 6 (model duman testi, %1).
+
+## 2. Son kararlar
+
+### Veri ve ortam
+- Ham veri HF `einrafh/hnm-fashion-recommendations-data`, sabit revision
+  `acde210b0090be673abdba5f989c48925c856f78` (K1). Kaggle dosyasında da bu değer sabit.
+- Veri repo dışında: `~/hm_data/raw`, `~/hm_data/stage1`, `~/hm_data/stage2/{tier}`.
+  Sebep: `~/Desktop` iCloud ile senkronize, 3,5 GB'lık dosya sürekli evict ediliyordu.
+- Pencereler 7 gün kalır (Bölüm 2.2). Eğitim verisi kesimden önceki 2 yılın tamamıdır;
+  7 gün yalnızca tahmin edilen haftadır. 7/14/28 günlük `item_dyn` sütunları da belgedeki
+  gibi kalır (K13, K38).
+
+### Aşama 1
+- `item_idx`: `article_id` artan sırayla 0..105.541 (K5).
+- `item_static` yalnızca `articles.csv`'den; işlemden türeyen sütun yok (K12/K14).
+- **K12 `*_idx = 0` (bilinmiyor):** null, kod -1 ya da etiketi "Unknown"/"Undefined"
+  (küçük harfle karşılaştırılır) olan satırlar 0; kalan KODLAR artan sırayla 1..
+  `articles.csv`'de kategorik sütunlarda null yoktur, bilinmeyenler kodla yazılmıştır
+  (-1/Unknown, garment_group 1001/Unknown, algılanan renk 6/Undefined ve 14/undefined).
+  0 alan satırlar: product_type 121, product_group 121, graphical_appearance 52,
+  colour_group 28, perceived_colour_value 133, perceived_colour_master 790,
+  garment_group 3.873.
+- `cust_static`: `customer_id, age, age_missing, club_member_status, fashion_news_frequency`;
+  null'lar doldurulmaz; `postal_code`, `FN`, `Active` kullanılmaz.
+- Örneklem (K2): smoke 13.624, tune 136.872, v1 274.008, full 1.371.980; `cust_idx`
+  örneklem içinde `customer_id` artan sırayla.
+
+### Aşama 2
+- Olay (K3): aynı (müşteri, ürün, gün) tek olay; `price` ortalama, `channel` en küçük
+  `sales_channel_id`, `n_rows` birleşen satır sayısı. Yalnızca paketin örneklem müşterileri.
+- `ord_key` (K4): `((article_id * 2654435761) + int(customer_id[:8], 16)) mod 2^32`.
+- `blocks_train`: `date < cut`; `day_idx = cut - date` (>= 1).
+- **`item_dyn` ve sıcak havuz paketin örnekleminden** hesaplanır (Bölüm 9 sınırlamalar:
+  "havuz ve popülerlik tam veriye göre farklı"; K48; K53).
+- **K13 ayrıntıları:**
+  - `n_train` = eğitimdeki olay sayısı.
+  - Son N gün = `day_idx <= N` (son 7 gün = cut-7 .. cut-1).
+  - Ürün tipi = `product_type_no` (132 kod; `product_type_name` 131 değer, bir isim iki koda karşılık geliyor).
+  - Tip ortalaması = tipin eğitim olay fiyatlarının ortalaması (satış ağırlıklı); tipte hiç
+    satış yoksa tüm eğitim olaylarının ortalaması.
+  - Hiç satılmamış ürünün `price_mean`'i = tip ortalaması; `rel_price = price_mean / tip ortalaması`.
+  - `price_last28`: son 28 günde satış yoksa `price_mean`.
+  - `first_seen` / `age_days`: hiç satılmamış üründe boş kalır.
+- Hedef (Bölüm 2.3): pencere içindeki ilk alışveriş günündeki farklı ürünler; geçmişi
+  olmayan müşteri hedefe girmez, `new_customer` olarak sayılır. Bayraklar `is_repeat`,
+  `in_last_basket` (son geçmiş günün ürünleri), `is_cold` (`n_train == 0`).
+
+### İçerik hash'leri
+- Parquet byte'ları değil, `fingerprint.py::content_hash` ile: sabit anahtara göre sort,
+  sabit sütun sırası, `polars.write_csv()` varsayılanları (başlık var, `,`, `\n`, null boş
+  hücre), UTF-8 sha256.
+- `cust_idx` hash'e girmez, yerine `customer_id` kullanılır. Aşama 2'de float sütunlar 4
+  ondalığa yuvarlanıp Float64 yazılır.
+- Aşama 1 değerleri:
+  - `item_index_hash` = `8d14707e7767f51ee82fd3b3cfd21ef2f0ce5267784457045b274a6c11a9a87e`
+  - `sample_v1_members_hash` = `e05fa1d1077722748188e05d0d0c2454eb768f9446f1fd30afed473a0bde9ec5`
+  - `item_static_hash` (25 sütun, `*_idx` dahil, sort `item_idx`) = `fa340c025785f3d428d47583fd9e5e042bff1f7c6aa6c102e6d85dcd6f2c9d58`
+  - `item_static_decoded_hash` (14 sütun, `*_name` etiketleri) = `a2af5de30396a4fdebf8b5d60ee15ab49bd0ca18b4a08ba9ad14a8743a40b950`
+  - `cust_static_hash` = `69917104018711304aaf8db27b8f18c29befed2446b5104b8e81dae0620e0138`
+  - `sample_v1_hash` (`customer_id, bucket`) = `e805dfe3ffce17f732b40b80a72419e942b5a2bb9e9f470acb14d240d63c9a94`
+- Aşama 2 değerleri: `~/hm_data/stage2/{tier}/config_hm_v1.json` → `stage2.content_hashes`
+  (17 hash). v1 `item_dyn_hash`: cv1 `709f44bbe5ad`, cv2 `26d304af65fe`, val `25d7dc1ed5a4`,
+  test `1ff512325eed`.
+
+### Aşama 4 (sızıntı denetimi)
+- `hm_pipeline/sizinti_denetimi.py` (Kaggle: `HM_Asama4_kaggle.py`), yayınlanan parquet
+  dosyaları üzerinden, tüm müşteriler için 30 kontrol. Çıktı: `{tier}/sizinti_denetimi_cikti.txt`.
+- Yeniden hesaplamalar üretici koddan bağımsız; kontrol 21 ham işlemlerden, kontrol 9
+  `customers.csv`'den. Kontrol 23 (pertürbasyon) üreticinin kendisini çağırır.
+- Kontrol 7 olayları ham işlemlerle, kontrol 21 `item_dyn`'in tüm sütunlarını bağımsız hesapla karşılaştırır.
+- Enjeksiyon testi: 21 hata türü (aralarında `day_idx < 7` hatası, test haftasından düşen olay ve
+  hata vermeyen sızıntılı üretici), her biri kendi hedef kontrolüyle eşlenmiş; config hash'leri
+  bozuk dosyaya göre yeniden yazılır ki kontrol 18 her şeyi bedavaya yakalamasın.
+- 26-29: test mantığı denetimde; Aşama 3'ten yalnızca `top_k` ve `score_frame` beklenir
+  (önerilen sözleşme `AGENTS.md`'de). Yoksa BEKLEMEDE (K46).
+
+## 3. Gerçek veri sonuçları
+
+- Ham dosyalar: 105.542 ürün, 1.371.980 müşteri, 31.788.324 işlem, 2018-09-20 → 2020-09-22;
+  3 dosyanın sha256'sı HF özetleriyle aynı.
+- v1 (%20): ham satır 6.344.658 (≈6,4 M, -%0,9), olay 5.699.733 (≈5,8 M, -%1,7),
+  birleştirme kaybı %10,2, tekrar çifti oranı %4,2, müşteri başına olay medyanı 9.
+
+| Pencere | Hedef müşteri | Yeni müşteri | Soğuk hedef | Sıcak havuz |
+|---|---|---|---|---|
+| cv1 | 14.850 | 1.206 | 1.937 | 90.346 |
+| cv2 | 13.930 | 1.162 | 2.680 | 91.126 |
+| val | 13.129 | 1.102 | 2.671 | 91.999 |
+| test | 12.575 | 1.079 | 2.025 | 92.769 |
+
+- Test: 12.575 + 1.079 yeni = 13.654 (Bölüm 7.2 ≈13.800, -%1,1).
+- Soğuk hedef her pencerede 300'ün üstünde; R5 havuzlaması gerekmiyor.
+- tune (%10): 2.842.634 olay (≈2,9 M), val hedef 6.553 (belge ≈6.000-6.900).
+- **Sıcak havuz sapması (-%7,2):** belge ≈100 bin diyor, v1'de 92.769. %20 örneklemde tüm
+  zamanda satılmış ürün sayısı zaten 93.384; sıcak havuz bundan büyük olamaz. ≈100 bin tahmini
+  tam veriye (104.547 satın alınan ürün) göre yazılmış görünüyor. Bu yüzden v1
+  `--accept-deviation` ile çalıştırılır; sapma config'teki `expected_check`'te kayıtlı.
+
+- Sızıntı denetimi: smoke ve v1'de 25 kontrol (1-25) geçti, 21 enjeksiyonun 21'i kendi hedef
+  kontrolünce yakalandı (kontrol 30 geçti), Aşama 3 dosyalarıyla 26-29 da geçti (v1: kaba kuvvet
+  5.000 müşteride en büyük fark 2,2e-16; rastgele recall@20 0,00027 ≈ rastgele düzey 0,00022;
+  kâhin ndcg@10 = 1,0 -> alarm). Sonuç: 30/30.
+- Kaggle'da Aşama 1 -> 2 -> 3 -> 4 zinciri çalıştırıldı: smoke ve v1 denetim raporları yereldekilerle
+  aynı sonucu verdi, ikisi de 30/30 ("paket yayınlanabilir"); scorer_sha256 `09fc22f7dcd7…`.
+- tune denetimi de 30/30.
+- **R1-R4 (K38):** R2'nin W'si val'de (next_distinct, T1, NDCG@10) üç kademede de **14** seçildi
+  (v1: W=7 0,01124; W=14 0,01205; W=28 0,00955). v1 next_distinct/T1 NDCG@10:
+
+| Pencere | R1 | R2 (W=14) | R3 | R4 |
+|---|---|---|---|---|
+| cv1 | 0,00652 | 0,01153 | 0,01467 | 0,01549 |
+| cv2 | 0,00590 | 0,01218 | 0,01563 | 0,01729 |
+| val | 0,00533 | 0,01205 | 0,01467 | 0,01611 |
+| test | 0,00528 | 0,01488 | 0,01593 | 0,01901 |
+
+  Her pencerede R4 ≥ R3 > R2 > R1: müşterinin kendi geçmişi ve yakın dönem popülerliği en güçlü
+  eğitimsiz sinyaller. Tüm görev × kapsam satırları `refs/refs_{pencere}.csv`'de.
+
+## 4. Öğrenilen dersler
+
+- polars join'de `null == null` eşleşmez; nullable sütunda önce sentinel ile doldurulur
+  (`sampling.py`).
+- HF'de ~105 bin dosyalı depoda tam liste sorguları sessizce kırpılır; dosyalar
+  `get_paths_info` ile tek tek sorgulanır.
+- `articles.csv`'de bilinmeyen değerler null değil, kodla yazılmış; yalnızca null'a bakmak
+  K12'deki 0'ı hiç kullanmaz.
+- Sentetik test yetmez; her aşama gerçek veriyle Bölüm 7.2 büyüklüklerine karşı denenir.
+
+## 5. Açık işler
+
+- Paketlerin Kaggle Dataset olarak yüklenmesi (Aşama 5 madde 1-4); yüklemeden sonra
+  `shasum -a 256 -c SHA256SUMS`.
+- Puanlayıcıdaki `RULES_VERSION = "1.3"`; K13 açıklamaları, %20 örneklem ve Unknown -> 0 kararlarının
+  belgeye v1.3 olarak işlenmesi.
+- Puanlayıcı sert kuralları ve S2 komşu havuzu için birim testleri (Aşama 7+ ile birlikte).
+- Paket kararları: paket başına `cust_static` örnekleme süzülmüş ve `cust_idx`'li; birim testleri
+  repoda ve pakette `unit_tests/` (testler `hm_pipeline/` ve kökteki Aşama 3 dosyalarına bağlı); denetim kodu `sizinti_denetimi_hm.py` + `hm_pipeline/`.

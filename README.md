@@ -1,0 +1,162 @@
+# GraphRec -- H&M veri hattı (Aşama 1-5)
+
+H&M Personalized Fashion Recommendations verisinden, "H&M Projesi: Donmuş Kurallar ve İş Planı"
+belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **veri paketlerini**
+üreten kod. Modeller (Aşama 6+) bu paketleri kullanır; kimse kendi veri kopyasını üretmez (K48).
+
+| Aşama | Ne üretir | Durum |
+|---|---|---|
+| 1 | Ham veri (sabit HF revision + sha256), örneklem, `item_index`, `item_static`, `cust_static` | tamam |
+| 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
+| 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
+| 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | hazır, Dataset olarak yüklenecek |
+
+Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
+
+---
+
+## 1. Depo yapısı
+
+```
+hm_pipeline/                 veri hattının kodu (Python paketi)
+  config.py                    sabitler (HF revision, kademeler, pencereler, K12/K13 seçimleri)
+  download.py                  K1: sabit revision ile indirme + sha256 doğrulama
+  item_tables.py               K5/K12: item_index, item_static (Unknown/Undefined -> 0)
+  customer_tables.py           cust_static
+  sampling.py                  K2: %1 / %10 / %20 / %100 örneklem
+  run_stage1.py                Aşama 1 komutu
+  events.py, windows.py        Aşama 2: olaylar (K3/K4), blocks_train, item_dyn (K13), targets
+  run_stage2.py                Aşama 2 komutu
+  refs.py                      Aşama 3 madde 4-5: R1-R4 referansları (K38)
+  sizinti_denetimi.py          Aşama 4: 30 kontrol + enjeksiyon testi
+  package.py                   Aşama 5: paket hazırlığı
+  fingerprint.py               içerik hash'leri
+rec_eval_hm.py               metrikler (K15) ve tie_key (K17)
+topk_helper_hm.py            top-20 üretimi (K16)
+score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
+kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
+  HM_Asama1_kaggle.py ... HM_Asama4_kaggle.py
+unit_tests/                  birim testleri (46 test, gerçek veri gerekmez)
+```
+
+Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
+`raw/` (ham CSV), `stage1/`, `stage2/{smoke,tune,v1}/`, `packages/` (yayın paketleri).
+
+## 2. Yerelde çalıştırma
+
+Komutlar repo kökünden çalıştırılır (kökteki Aşama 3 dosyaları adıyla import edilir).
+
+```bash
+pip install -r requirements-stage1.txt
+python -m pytest unit_tests/                       # 46 test
+
+# Aşama 1 (ilk seferde ham veriyi indirir ve doğrular)
+python -m hm_pipeline.run_stage1 --data-dir ~/hm_data/raw --out-dir ~/hm_data/stage1 \
+    --revision acde210b0090be673abdba5f989c48925c856f78
+
+# Aşama 2 (her kademe için; v1'de sıcak havuz sapması açıklandığı için --accept-deviation)
+python -m hm_pipeline.run_stage2 --data-dir ~/hm_data/raw --stage1-dir ~/hm_data/stage1 \
+    --out-dir ~/hm_data/stage2 --tier smoke
+python -m hm_pipeline.run_stage2 ... --tier v1 --accept-deviation
+
+# Aşama 3 madde 4-5: referanslar
+python -m hm_pipeline.refs --stage1-dir ~/hm_data/stage1 --stage2-dir ~/hm_data/stage2 --tier v1
+
+# Aşama 4: sızıntı denetimi (rapor: ~/hm_data/stage2/{tier}/sizinti_denetimi_cikti.txt)
+python -m hm_pipeline.sizinti_denetimi --data-dir ~/hm_data/raw --stage1-dir ~/hm_data/stage1 \
+    --stage2-dir ~/hm_data/stage2 --tier v1
+
+# Aşama 5: paket (denetim 30/30 değilse durur)
+python -m hm_pipeline.package --stage1-dir ~/hm_data/stage1 --stage2-dir ~/hm_data/stage2 \
+    --out-dir ~/hm_data/packages --tier v1
+```
+
+## 3. Kaggle'da çalıştırma
+
+Aynı not defterinde, sırayla, her dosyanın tamamını bir hücreye yapıştırın. Not defteri ayarlarında
+**Internet açık** olmalı (Hugging Face'ten indirme için).
+
+| Sıra | Dosya | Süre (yaklaşık) | Son satırlarda beklenen |
+|---|---|---|---|
+| 1 | `HM_Asama1_kaggle.py` | indirme dahil birkaç dk | `item_static_hash = fa340c025785…` |
+| 2 | `HM_Asama2_kaggle.py` | 1-2 dk | v1 test: `hedef müşteri=12575 yeni müşteri=1079 … sıcak havuz=92769` |
+| 3 | `HM_Asama3_kaggle.py` | 1-2 dk | `scorer_sha256 = 09fc22f7dcd7…`, R2 için `W=14` |
+| 4 | `HM_Asama4_kaggle.py` | v1'de 10-20 dk | `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
+
+Not defteri yeniden başlarsa `/kaggle/working` silinir; 1'den başlayın. Bittiğinde **Save Version** yapın.
+
+## 4. Paketler (Aşama 5)
+
+Her paket Bölüm 7.2 düzenindedir:
+
+```
+hm-v1/
+  README.md  config_hm_v1.json  SHA256SUMS
+  rec_eval_hm.py  topk_helper_hm.py  score_predictions_hm.py
+  sizinti_denetimi_hm.py  sizinti_denetimi_cikti.txt  unit_tests/  hm_pipeline/
+  item_index.parquet  item_static.parquet  cust_static.parquet  customer_index.parquet
+  events.parquet  events_stats.txt  window_stats.json
+  cv1/ cv2/ val/ test/      blocks_train.parquet, targets.parquet, item_dyn.parquet
+  refs/                     refs_{cv1,cv2,val,test}.csv, refs_new_customer.csv
+```
+
+| Paket | Müşteri | Olay | Boyut | Denetim |
+|---|---|---|---|---|
+| `hm-v1-smoke` | 13.624 | 280.462 | 23 MB | 30/30 |
+| `hm-v1-tune` | 136.872 | 2.842.634 | 156 MB | 30/30 |
+| `hm-v1` | 274.008 | 5.699.733 | 303 MB | 30/30 |
+
+Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
+
+## 5. Paketleri Kaggle Dataset olarak yayınlama
+
+Paketler yerelde `~/hm_data/packages/` altında hazırdır; Kaggle'da yeniden üretmek gerekmez
+(veri aynı, hash'lerle doğrulandı). Her paket için **ayrı bir Dataset** oluşturulur.
+
+### Web arayüzüyle (önerilen)
+
+1. Paketi doğrula:
+   ```bash
+   cd ~/hm_data/packages/hm-v1 && shasum -a 256 -c SHA256SUMS --quiet && echo tamam
+   ```
+2. kaggle.com → sol menü **Datasets** → **+ New Dataset**.
+3. `~/hm_data/packages/hm-v1` klasörünün **içindeki her şeyi** (klasörler dahil) yükleme alanına sürükle.
+   Kaggle klasör yapısını korur.
+4. Başlık: `hm-v1` (smoke için `hm-v1-smoke`, tune için `hm-v1-tune`). URL kısmı da aynı olsun.
+5. Görünürlük: **Private**. **Create**'e bas; yükleme ve işleme birkaç dakika sürer.
+6. Dataset sayfası → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
+7. Diğer iki paket için 1-6'yı tekrarla.
+
+### Komut satırıyla (isteğe bağlı)
+
+```bash
+pip install kaggle      # kaggle.com → Settings → API → Create New Token -> ~/.kaggle/kaggle.json
+kaggle datasets init -p ~/hm_data/packages/hm-v1
+# oluşan dataset-metadata.json içinde: "title": "hm-v1", "id": "<kullanıcı-adı>/hm-v1"
+kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
+```
+
+### Yayından sonra (herkes)
+
+1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1`.
+2. Doğrulama hücresi:
+   ```python
+   !cd /kaggle/input/hm-v1 && sha256sum -c SHA256SUMS --quiet && echo tamam
+   ```
+3. Puanlayıcı sha256'sının `09fc22f7dcd7…` olduğunu kontrol et (`config_hm_v1.json` → `package.scorer_sha256`).
+
+Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınmış sonuçlar karıştırılmaz (K49).
+
+## 6. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
+
+- `item_dyn` ve sıcak havuz paketin kendi örnekleminden.
+- K12: null, kod −1 ya da etiketi Unknown/Undefined olan değerler `*_idx = 0`.
+- K13: `n_train` olay sayısı; son N gün `day_idx ≤ N`; ürün tipi `product_type_no`; tip ortalaması
+  satış ağırlıklı (tipte satış yoksa genel ortalama); satılmamış ürün fiyatı = tip ortalaması;
+  `price_last28` boşsa `price_mean`; `first_seen`/`age_days` satılmamış üründe boş.
+- K38: R3 ve R4'te müşterinin geçmiş ürünleri R2 popülerliğine göre sıralanır (eşitlikte `tie_key`).
+- v1 sıcak havuzu (92.769) Bölüm 7.2 tahmininden (≈100 bin) −%7,2 sapar: %20 örneklemde tüm zamanda
+  satılmış ürün sayısı zaten 93.384; tahmin tam veriye göre yazılmış görünüyor.
+
+Bu açıklamalar belgeye v1.3 olarak işlenecek; puanlayıcıdaki `RULES_VERSION` şimdiden `"1.3"`.
