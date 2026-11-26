@@ -39,7 +39,8 @@ score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
 kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
   HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
 hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (veri, K21-K28, maske, top-20, puanlama, kayıt)
-unit_tests/                  birim testleri (55 test; şablon testleri yerelde hm-v1-smoke paketi varsa çalışır)
+hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
+unit_tests/                  birim testleri (64 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -196,17 +197,34 @@ manifest (K19); test penceresi `TEST_ONAY` olmadan çalışmaz (K6); `sorgu_ani_
 verilmez (`veri.wd = None`).
 
 Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'deki R1/R2 değerlerini **farksız**
-üretir (smoke ve v1'de ölçüldü). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
+üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü). Kaggle'da ilk çalıştırmada smoke / `val` /
+`next_distinct` / T1 için **NDCG@10 = 0,016275** çıkmalıdır (`refs_val.csv`, R2). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
 hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
 bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
 
 Sonuç dosyaları `/kaggle/working/results/{model}/{pencere}/` altında, adlarında `_seed{seed}` ile
 (Bölüm 11 dosyaları; seed'ler Aşama 11'de birleştirilir).
 
-**Şablondaki tanımlar (belge pinlemiyor, ekip onayına açık):** geçmiş uzunluğu kırılımı 1, 2–4, 5–9, 10–19,
-20+ eğitim olayı; popülerlik yanlılığı top-10 önerileri üzerinden: kapsama@10 = farklı önerilen ürün / havuz,
-ilk-100 payı = en çok satan 100 ürünün payı, 5 kova = havuz eğitim satışına göre eşit sayılı 5 dilim (1 = en
-popüler). Puanlayıcıda T2 kapsamı (`coverage_served`, `served_only`, `all_queries`) yok; Aşama 10'da eklenecek.
+**LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
+varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
+ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
+
+**K27 testi** paketin geçici kopyasında kesim sonrası olayları ve bu pencerenin hedeflerini bozar, sonraki
+pencerelerin klasörlerini siler; PyTorch tek iş parçacığında çalıştırılır (çok iş parçacıklı toplama ≈ 1e-9
+gürültü üretir). Model kenar/örnek sırasını sabitlemelidir (ör. polars `unique()` sıra korumaz).
+
+**Test kipi (K6, K35, K36):** `PENCERE="test"` yalnızca `TEST_ONAY=True` ve epoch'lu modellerde
+`SABIT_EPOCH` (cv1/cv2/val en iyi epoch'larının alt medyanı) ile çalışır. Testte epoch 0 metriği, epoch arası
+değerlendirme, erken durdurma ve en iyi epoch seçimi yoktur; son epoch puanlanır.
+
+**Ağırlıklar (K28):** PyTorch ağırlıkları `best_seed{s}.pt`, diğerleri `best_seed{s}.pkl`. `get_state()`
+gerçek kopya döndürmeli: `copy.deepcopy(model.state_dict())`.
+
+**Şablondaki tanımlar (belge pinlemiyor, ekip onayına açık):** geçmiş uzunluğu kırılımı = eğitimdeki
+**alışveriş günü** sayısı, kovalar 1, 2–4, 5–9, 10–19, 20+; popülerlik yanlılığı top-10 önerileri üzerinden:
+kapsama@10 = farklı önerilen ürün / havuz, ilk-100 payı = en çok satan 100 ürünün payı, 5 kova = havuz
+`n_train`'e göre azalan (eşitlikte `tie_key`) sıralanıp birikimli **satış payı** %20/40/60/80 sınırlarıyla
+bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıda T2 kapsamı (`coverage_served`, `served_only`, `all_queries`) yok; Aşama 10'da eklenecek.
 
 ## 7. Belgenin açık bıraktığı noktalarda verilen kararlar (özet)
 

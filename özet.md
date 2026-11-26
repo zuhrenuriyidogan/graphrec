@@ -32,7 +32,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   ≈ 1,6 GB / ≈ 3 dk; hatalı modeller durduruldu (K6, K25, K27, NaN/şekil); 55 test geçiyor.
   Kararlar: modele hedefler verilmez (`veri.wd = None`); K27 testi paketin kopyasında hedef haftasını bozarak
   yapılır (diskten okumayı da yakalar); kırılım ve popbias tanımları README §6'da (ekip onayına açık).
-- Sırada: model sahipleri `hm-v1-smoke` ile duman testine başlar.
+- Şablon düzeltmeleri: geçmiş uzunluğu = alışveriş günü sayısı; popülerlik kovaları eşit satış payı
+  (birikimli %20/40/60/80); test kipi (`sabit_epoch` zorunlu, değerlendirme yok, son epoch); ağırlıklar
+  `.pt`/`.pkl`; K27 sonraki pencerelerin klasörlerini siler ve tek iş parçacığında çalışır.
+  R1/R2 smoke'ta cv1, cv2, val'de farksız. Kaggle'da beklenen: smoke/val/next_distinct/T1 NDCG@10 = 0,016275.
+- **LightGCN** (`hm_model/lightgcn.py`, Kaggle: `HM_LightGCN_kaggle.py`): smoke'ta ilk BPR kaybı 0,6865
+  (K25), K27 geçti. Bulunan hata: polars `unique()` sıra korumadığı için aynı seed farklı eğitim veriyordu;
+  kenarlar sıralandı. 64 test geçiyor.
+- Sırada: LightGCN'in Kaggle GPU'da smoke koşusu; diğer model sahipleri şablonla duman testine başlar.
 
 ## 2. Son kararlar
 

@@ -46,8 +46,8 @@ K26_SAMPLE_N = 3_000        # K26
 BATCH = 512                 # skor matrisi müşteri parçası (bellek)
 SEEDS = (42, 43, 44)        # K23
 TIME_BUDGET_SEC = 150 * 60  # K24 (seed başına); ayar koşusunda 90 dk verin
-HIST_BUCKETS = [(1, 1), (2, 4), (5, 9), (10, 19), (20, None)]  # geçmiş uzunluğu kırılımı (olay sayısı)
-POP_BUCKETS = 5             # popülerlik yanlılığı: havuz, eğitim satışına göre eşit sayılı 5 dilim
+HIST_BUCKETS = [(1, 1), (2, 4), (5, 9), (10, 19), (20, None)]  # geçmiş uzunluğu = eğitimdeki alışveriş GÜNÜ sayısı
+POP_BUCKETS = 5             # popülerlik yanlılığı: eşit satış payı (birikimli %20/40/60/80 sınırları)
 
 
 # --------------------------------------------------------------------------------------
@@ -69,7 +69,9 @@ class ModelArayuzu(Protocol):
     def fit_epoch(self, epoch: int) -> float | None: ... # bir epoch; ortalama kayıp
     def score_batch(self, cust_idx: np.ndarray, item_idx: np.ndarray) -> np.ndarray: ...
     # (len(cust_idx), len(item_idx)) skor matrisi; büyük skor = önce. NaN olmamalı.
-    def get_state(self) -> Any: ...                      # en iyi epoch ağırlıkları (kopya)
+    def get_state(self) -> Any: ...
+    # En iyi epoch ağırlıklarının GERÇEK KOPYASI: PyTorch'ta copy.deepcopy(model.state_dict()).
+    # state_dict() tensörleri referansla döndürür; kopyalanmazsa sonraki epoch'lar 'en iyi' ağırlığı ezer.
     def set_state(self, state: Any) -> None: ...
 
 
@@ -198,7 +200,8 @@ def tam_puanla(model, wd, tk, sp, data_version: str, sample_id: str):
 def kirilimlar(res: dict, veri: Veri, re, sp) -> pl.DataFrame:
     """Aşama 6: geçmiş uzunluğu ve tekrar/yeni kırılımları (next_distinct ve new_item, T1 ve T3)."""
     wd = veri.wd
-    hist_len = veri.train.group_by("cust_idx").len().rename({"len": "hist_len"}).with_columns(pl.col("cust_idx").cast(pl.Int32))
+    hist_len = (veri.train.group_by("cust_idx").agg(pl.col("date").n_unique().alias("hist_len"))  # alışveriş günü sayısı
+                .with_columns(pl.col("cust_idx").cast(pl.Int32)))
     rows = []
     for pool, r in res.items():
         for task in sp.TASKS:
@@ -222,16 +225,28 @@ def kirilimlar(res: dict, veri: Veri, re, sp) -> pl.DataFrame:
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
+def pop_kovalari(items: pl.DataFrame) -> pl.DataFrame:
+    """items: item_idx, n_train, tk (tie_key). Döner: + pop_rank (0 = en popüler), bucket (1..5).
+    Eşit satış payı: ürünün kendisinden ÖNCEKİ birikimli satış payı hangi %20 dilimindeyse o kova
+    (sınırlar birikimli %20/40/60/80); hiç satılmamış ürünler kova 5."""
+    items = items.sort(["n_train", "tk"], descending=[True, False]).with_row_index("pop_rank")
+    total = max(int(items["n_train"].sum()), 1)
+    return (items.with_columns(((pl.col("n_train").cum_sum() - pl.col("n_train")) / total).alias("cum_before"))
+            .with_columns(pl.when(pl.col("n_train") == 0).then(POP_BUCKETS)
+                          .otherwise((pl.col("cum_before") * POP_BUCKETS).floor().clip(0, POP_BUCKETS - 1) + 1)
+                          .cast(pl.Int32).alias("bucket")))
+
+
 def populerlik_yanliligi(res: dict, veri: Veri, sp) -> pl.DataFrame:
-    """Aşama 6: kapsama@10, ilk-100 payı, 5 kovalı pay (top-10 önerileri üzerinden)."""
+    """Aşama 6: kapsama@10, ilk-100 payı, 5 kovalı pay (top-10 önerileri üzerinden).
+    Kovalar eşit SATIŞ payıdır: havuz n_train'e göre azalan (eşitlikte tie_key) sıralanır; birikimli satış payı
+    %20, %40, %60, %80 sınırlarıyla 5 kova (1 = en popüler; hiç satılmamış ürünler kova 5)."""
     tie = (veri.item_dyn.select("item_idx", "n_train")
            .with_columns(((pl.col("item_idx").cast(pl.UInt64) * 2654435761) % 2**32).alias("tk")))
     rows = []
     for pool, r in res.items():
-        items = pl.DataFrame({"item_idx": veri.wd.pools[pool]}).join(tie, on="item_idx", how="left") \
-            .sort(["n_train", "tk"], descending=[True, False]).with_row_index("pop_rank")
+        items = pop_kovalari(pl.DataFrame({"item_idx": veri.wd.pools[pool]}).join(tie, on="item_idx", how="left"))
         n = items.height
-        items = items.with_columns((pl.col("pop_rank") * POP_BUCKETS // n + 1).cast(pl.Int32).alias("bucket"))
         for task in sp.TASKS:
             top10 = r["preds"].filter((pl.col("task") == task) & (pl.col("rank") <= 10)) \
                 .join(items.select("item_idx", "pop_rank", "bucket"), on="item_idx", how="left")
@@ -260,6 +275,33 @@ def epoch0_kontrolu(model, pool_size: int, m0: dict) -> None:
         f"DUR (K25): eğitimsiz recall@20 {m0['recall@20']:.4f} rastgele düzeyin ({level:.5f}) çok üstünde"
 
 
+def _torch_mu(state) -> bool:
+    try:
+        import torch
+    except ImportError:
+        return False
+    if torch.is_tensor(state):
+        return True
+    if isinstance(state, dict):
+        return any(_torch_mu(v) for v in state.values())
+    if isinstance(state, (list, tuple)):
+        return any(_torch_mu(v) for v in state)
+    return False
+
+
+def agirlik_kaydet(state, out: Path, sfx: str) -> Path:
+    """K28: PyTorch ağırlıkları best{sfx}.pt (torch.save), diğerleri best{sfx}.pkl."""
+    if _torch_mu(state):
+        import torch
+        p = out / f"best{sfx}.pt"
+        torch.save(state, p)
+    else:
+        p = out / f"best{sfx}.pkl"
+        with open(p, "wb") as f:
+            pickle.dump(state, f)
+    return p
+
+
 def _versions() -> dict:
     out = {"python": platform.python_version(), "polars": pl.__version__, "numpy": np.__version__}
     for lib in ("torch", "implicit", "torch_geometric", "scipy"):
@@ -273,21 +315,40 @@ def _versions() -> dict:
 def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant: str, config: dict,
         paket: str, pencere: str, seed: int = 42, cikti: str = "/kaggle/working/results",
         cold_support: str = "none", sure_butcesi: int = TIME_BUDGET_SEC, test_onay: bool = False,
-        epoch0: bool = True, device: str = "cpu") -> dict:
+        sabit_epoch: int | None = None, epoch0: bool = True, device: str = "cpu") -> dict:
     """Bir koşu: (paket, pencere, seed). model_kur(veri, config, seed) -> ModelArayuzu nesnesi.
-    Çıktı: {cikti}/{model_adi}/{pencere}/ altında K28 dosyaları (seed'li adlarla)."""
+    Çıktı: {cikti}/{model_adi}/{pencere}/ altında K28 dosyaları (seed'li adlarla).
+
+    Test kipi (K6, K35, K36): pencere="test" yalnızca test_onay=True ile; epoch'lu modellerde sabit_epoch
+    zorunludur. Testte epoch 0 metriği, epoch arası değerlendirme, erken durdurma ve en iyi epoch seçimi
+    YOKTUR; tam olarak sabit_epoch kadar eğitilir ve son epoch puanlanır."""
     pkg = paket_bul(paket)
     re, tk, sp, cfg = puanlayici_yukle(pkg)
     data_version, sample_id = cfg["data_version"], cfg["package"]["sample_id"]
     veri = veri_yukle(pkg, pencere, sp, test_onay=test_onay)
     np.random.seed(seed)
     model = model_kur(replace(veri, wd=None), config, seed)   # model hedeflere erişemez
-    sample = dogrulama_ornegi(veri.wd)
+    test_kipi = pencere == "test"
+    if test_kipi and model.epoch_based and (sabit_epoch is None or sabit_epoch < 1):
+        raise ValueError("DUR (K35/K36): test penceresinde sabit_epoch (cv1/cv2/val en iyi epoch'larının alt "
+                         "medyanı) zorunludur")
     out = Path(cikti) / model_adi / pencere
     out.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
     curve = []
+    if test_kipi:  # K36: değerlendirme yok, sabit epoch, son epoch puanlanır
+        n_ep = sabit_epoch if model.epoch_based else 1
+        for ep in range(1, n_ep + 1):
+            loss = model.fit_epoch(ep)
+            curve.append({"epoch": ep, "loss": loss})
+            print(f"  epoch {ep:3d} kayıp={loss}", flush=True)
+        best = {"epoch": n_ep, "state": model.get_state()}
+        stopped_by = "fixed_epochs" if model.epoch_based else "single_fit"
+        return _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by,
+                      time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, None)
+
+    sample = dogrulama_ornegi(veri.wd)
     m0 = ornek_ndcg10(model, veri.wd, tk, re, sample)
     curve.append({"epoch": 0, "loss": model.initial_loss() if model.loss_type != "none" else None, **m0})
     if epoch0 and model.epoch_based:
@@ -315,8 +376,12 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
         m = ornek_ndcg10(model, veri.wd, tk, re, sample)
         curve.append({"epoch": 1, "loss": None, **m})
         best = {"epoch": 1, "ndcg@10": m["ndcg@10"], "state": model.get_state()}
-    train_seconds = time.time() - t0
+    return _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by,
+                  time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, sample)
 
+
+def _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by, train_seconds,
+           model_adi, varyant, pencere, paket, device, cold_support, config, sample) -> dict:
     res = tam_puanla(model, veri.wd, tk, sp, data_version, sample_id)   # tam pencere bir kez (K22)
     sfx = f"_seed{seed}"
     pl.concat([r["summary"] for r in res.values()]).with_columns(pl.lit(seed).alias("seed")) \
@@ -327,15 +392,14 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
     kirilimlar(res, veri, re, sp).write_csv(out / f"groups{sfx}.csv")
     populerlik_yanliligi(res, veri, sp).write_csv(out / f"popbias{sfx}.csv")
     pl.DataFrame(curve, infer_schema_length=None).write_csv(out / f"curve{sfx}.csv")
-    with open(out / f"best{sfx}.pkl", "wb") as f:
-        pickle.dump(best["state"], f)
+    agirlik_kaydet(best["state"], out, sfx)
     (out / f"run_manifest{sfx}.json").write_text(json.dumps(
         {p: r["manifest"] for p, r in res.items()}, indent=2, ensure_ascii=False))
     params = {"model": model_adi, "variant": varyant, "seed": seed, "window": pencere, "package": paket,
               "sample_id": sample_id, "best_epoch": best["epoch"], "stopped_by": stopped_by,
               "train_seconds": round(train_seconds, 1), "device": device, "library_versions": _versions(),
               "cold_support": cold_support, "config": config,
-              "val_sample": {"n": int(sample.size), "seed": VAL_SAMPLE_SEED}}
+              "val_sample": None if sample is None else {"n": int(sample.size), "seed": VAL_SAMPLE_SEED}}
     (out / f"params{sfx}.json").write_text(json.dumps(params, indent=2, ensure_ascii=False, default=str))
     t1 = res["warm"]["summary"].filter(pl.col("task") == "next_distinct")
     print(f"[{model_adi}/{varyant}/{pencere}/seed{seed}] en iyi epoch={best['epoch']} durma={stopped_by} "
@@ -344,14 +408,26 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
 
 
 def sorgu_ani_testi(model_kur, config: dict, paket: str, pencere: str = "val", n: int = 60, seed: int = 42) -> bool:
-    """K27: hedef penceresindeki (cut ve sonrası) TÜM olaylar ve hedefler rastgele ürünlerle değiştirilince
-    60 müşterinin top-20'si değişmemeli. Bozma paketin geçici bir KOPYASINDA yapılır; böylece modelin
-    bellekten ya da diskten (events.parquet, targets.parquet) okuduğu gelecek bilgisi de yakalanır.
+    """K27: kesim ve sonrasındaki TÜM olaylar ve bu pencerenin hedefleri rastgele ürünlerle değiştirilir,
+    sonraki pencerelerin klasörleri silinir; 60 müşterinin top-20'si değişmemeli. Bozma paketin geçici bir
+    KOPYASINDA yapılır; modelin bellekten ya da diskten okuduğu gelecek bilgisi de yakalanır.
     Model aynı seed'le deterministik eğitilmeli (gerekirse küçük yapılandırma + CPU)."""
     pkg = paket_bul(paket)
     re, tk, sp, _ = puanlayici_yukle(pkg)
     cut = date.fromisoformat(sp.WINDOWS[pencere][0])
     rng = np.random.default_rng(seed)
+    torch_mod = sys.modules.get("torch")
+    eski_thread = torch_mod.get_num_threads() if torch_mod else None
+    if torch_mod:   # çok iş parçacıklı toplama sırası ~1e-9 gürültü üretir; test bit bit deterministik olsun
+        torch_mod.set_num_threads(1)
+    try:
+        return _sorgu_ani(model_kur, config, pkg, pencere, n, seed, re, tk, sp, cut, rng)
+    finally:
+        if torch_mod:
+            torch_mod.set_num_threads(eski_thread)
+
+
+def _sorgu_ani(model_kur, config, pkg, pencere, n, seed, re, tk, sp, cut, rng) -> bool:
 
     def _run(p: Path, custs=None):
         v = veri_yukle(p, pencere, sp)
@@ -374,11 +450,18 @@ def sorgu_ani_testi(model_kur, config: dict, paket: str, pencere: str = "val", n
         ev.with_columns(pl.when(fut).then(pl.Series(rng.integers(0, 105_542, ev.height), dtype=pl.Int32))
                         .otherwise(pl.col("item_idx")).alias("item_idx")).write_parquet(cp / "events.parquet")
         for w in sp.WINDOWS:
-            t = pl.read_parquet(cp / w / "targets.parquet")
-            if date.fromisoformat(sp.WINDOWS[w][0]) >= cut:
+            wcut = date.fromisoformat(sp.WINDOWS[w][0])
+            if wcut > cut:      # sonraki pencereler (ör. test/blocks_train bu pencerenin hedef haftasını içerir)
+                shutil.rmtree(cp / w)
+            elif wcut == cut:
+                t = pl.read_parquet(cp / w / "targets.parquet")
                 t.with_columns(pl.Series("item_idx", rng.integers(0, 105_542, t.height), dtype=pl.Int32)) \
                     .write_parquet(cp / w / "targets.parquet")
-        _, b = _run(cp, custs)
+        try:
+            _, b = _run(cp, custs)
+        except Exception as e:  # noqa: BLE001 -- silinen gelecek dosyasına erişim de sızıntıdır
+            print(f"[K27] sorgu anı değişmezliği: BAŞARISIZ (bozulmuş kopyada hata: {type(e).__name__}: {e})")
+            return False
     ok = a.select("cust_idx", "rank", "item_idx").equals(b.select("cust_idx", "rank", "item_idx"))
     print(f"[K27] sorgu anı değişmezliği: {'GEÇTİ' if ok else 'BAŞARISIZ'} ({custs.size} müşteri)")
     return ok

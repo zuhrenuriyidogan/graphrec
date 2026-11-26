@@ -131,3 +131,98 @@ class _Bozuk(S.PopulerlikModeli):
 def test_bozuk_skor_durdurur(tmp_path, mode):
     with pytest.raises(ValueError):
         _kos(_Bozuk, tmp_path, {"mode": mode})
+
+
+# ---------------- test kipi (K6, K35, K36) ----------------
+def test_test_kipi_sabit_epoch_zorunlu(tmp_path):
+    with pytest.raises(ValueError, match="sabit_epoch"):
+        _kos(_EpochModel, tmp_path, pencere="test", test_onay=True)
+
+
+def test_test_kipi_degerlendirme_yok_son_epoch_puanlanir(tmp_path):
+    r = _kos(_EpochModel, tmp_path, pencere="test", test_onay=True, sabit_epoch=5)
+    p = r["params"]
+    assert p["stopped_by"] == "fixed_epochs" and p["best_epoch"] == 5 and p["val_sample"] is None
+    curve = pl.read_csv(r["out"] / "curve_seed42.csv")
+    assert curve["epoch"].to_list() == [1, 2, 3, 4, 5] and "ndcg@10" not in curve.columns
+
+
+def test_test_kipi_epochsuz_model(tmp_path):
+    r = _kos(S.PopulerlikModeli, tmp_path, pencere="test", test_onay=True)
+    assert r["params"]["stopped_by"] == "single_fit"
+
+
+# ---------------- K27: diğer sızıntı yolları ----------------
+class _SonrakiPencereOkuyan(S.PopulerlikModeli):
+    """val koşusunda test/blocks_train'i (val haftasını içerir) okuyup val haftasında satılanları öne alır."""
+    def __init__(self, veri, config, seed):
+        super().__init__(veri, config, seed)
+        b = pl.read_parquet(veri.pkg / "test" / "blocks_train.parquet")
+        hafta = b.filter(pl.col("date") >= veri.cut)["item_idx"].to_numpy()
+        self.score[np.unique(hafta)] += 1e9
+
+
+class _OlaylardanOkuyan(S.PopulerlikModeli):
+    """events.parquet'ten kesim sonrasını okur."""
+    def __init__(self, veri, config, seed):
+        super().__init__(veri, config, seed)
+        ev = pl.read_parquet(veri.pkg / "events.parquet")
+        self.score[np.unique(ev.filter(pl.col("date") >= veri.cut)["item_idx"].to_numpy())] += 1e9
+
+
+@pytest.mark.parametrize("model", [_SonrakiPencereOkuyan, _OlaylardanOkuyan])
+def test_k27_dosyadan_gelecek_okuyan_yakalanir(model):
+    assert S.sorgu_ani_testi(model, {}, str(SMOKE)) is False
+
+
+# ---------------- kovalar ----------------
+def test_pop_kovalari_esit_satis_payi():
+    rng = np.random.default_rng(0)
+    n = rng.zipf(1.6, 5000).clip(0, 5000).astype(np.int64)
+    n[:300] = 0
+    items = pl.DataFrame({"item_idx": np.arange(5000), "n_train": n,
+                          "tk": (np.arange(5000, dtype=np.uint64) * 2654435761) % 2**32})
+    k = S.pop_kovalari(items)
+    assert set(k.filter(pl.col("n_train") == 0)["bucket"].unique().to_list()) == {5}
+    pay = k.group_by("bucket").agg(pl.col("n_train").sum()).sort("bucket")["n_train"].to_numpy() / n.sum()
+    en_buyuk = n.max() / n.sum()
+    assert np.all(np.abs(pay - 0.2) <= en_buyuk + 1e-9), pay      # her kova ≈ %20 satış (tek ürün payı kadar sapma)
+    assert (k["bucket"].diff().drop_nulls() >= 0).all()           # popülerlik sırasıyla monoton
+
+
+def test_kirilim_alisveris_gunu_sayisi(tmp_path):
+    r = _kos(S.PopulerlikModeli, tmp_path)
+    g = pl.read_csv(r["out"] / "groups_seed42.csv").filter(
+        (pl.col("breakdown") == "hist_len") & (pl.col("task") == "next_distinct") & (pl.col("scope") == "T1"))
+    n_kirilim = int(g["n"].sum())
+    n_toplam = r["results"]["warm"]["summary"].filter(pl.col("task") == "next_distinct")["n"][0]
+    assert n_kirilim == n_toplam   # her müşteri tam bir kovada
+
+
+# ---------------- LightGCN (PyTorch varsa) ----------------
+def _torch_var():
+    try:
+        import torch  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+def test_lightgcn_k25_ilk_kayip_ve_k27():
+    from hm_model.lightgcn import LightGCN, model_kur
+    pkg = S.paket_bul(str(SMOKE))
+    _, _, sp, _ = S.puanlayici_yukle(pkg)
+    v = S.veri_yukle(pkg, "val", sp)
+    m = LightGCN(v, {"device": "cpu"}, 42)
+    assert abs(m.initial_loss() - np.log(2)) <= 0.05          # K25
+    kucuk = {"d": 8, "katman": 1, "batch": 65536, "device": "cpu"}
+    assert S.sorgu_ani_testi(model_kur, kucuk, str(SMOKE)) is True   # K27 (deterministik, CPU)
+
+
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+def test_agirlik_pt_kaydedilir(tmp_path):
+    import torch
+    p = S.agirlik_kaydet({"w": torch.zeros(2)}, tmp_path, "_seed42")
+    assert p.name == "best_seed42.pt" and torch.load(p)["w"].shape == (2,)
+    assert S.agirlik_kaydet(None, tmp_path, "_seed42").name == "best_seed42.pkl"
