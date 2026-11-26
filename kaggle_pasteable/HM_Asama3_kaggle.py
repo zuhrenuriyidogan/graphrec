@@ -618,7 +618,7 @@ def run(stage1_dir: Path, stage2_dir: Path, tier: str) -> None:
 # Aşama 1/2 Kaggle dosyalarıyla aynı yollar. Çıktı: {STAGE2_DIR}/{tier}/refs/refs_*.csv
 STAGE1_DIR = Path("/kaggle/working/data/stage1")
 STAGE2_DIR = Path("/kaggle/working/data/stage2")
-REF_TIERS = ["smoke", "v1"]
+REF_TIERS = ["smoke", "tune", "v1"]
 for _tier in REF_TIERS:
     print(f"\n===== refs: {_tier} =====")
     run(STAGE1_DIR, STAGE2_DIR, _tier)

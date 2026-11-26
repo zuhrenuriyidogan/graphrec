@@ -2,6 +2,8 @@
 
 HF_REPO_ID = "einrafh/hnm-fashion-recommendations-data"
 HF_REPO_TYPE = "dataset"
+# K1: sabit (doğrulanmış) commit sha; `main` kullanılmaz.
+PINNED_REVISION = "acde210b0090be673abdba5f989c48925c856f78"
 
 # K1: depodaki ham CSV'ler (`data/raw/` altında). Önceki bir sürümde bu dosya
 # yanlışlıkla `data/processed/transactions_train.parquet`'e yönlendirilmişti --

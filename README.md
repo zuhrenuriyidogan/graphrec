@@ -36,7 +36,7 @@ rec_eval_hm.py               metrikler (K15) ve tie_key (K17)
 topk_helper_hm.py            top-20 üretimi (K16)
 score_predictions_hm.py      tek puanlayıcı (K18 sert kurallar, K19 manifest)
 kaggle_pasteable/            Kaggle not defterine yapıştırılacak tek dosya kopyalar (aynı mantık)
-  HM_Asama1_kaggle.py ... HM_Asama4_kaggle.py
+  HM_Asama1_kaggle.py ... HM_Asama5_kaggle.py
 unit_tests/                  birim testleri (46 test, gerçek veri gerekmez)
 ```
 
@@ -82,9 +82,12 @@ Aynı not defterinde, sırayla, her dosyanın tamamını bir hücreye yapıştı
 | 1 | `HM_Asama1_kaggle.py` | indirme dahil birkaç dk | `item_static_hash = fa340c025785…` |
 | 2 | `HM_Asama2_kaggle.py` | 1-2 dk | v1 test: `hedef müşteri=12575 yeni müşteri=1079 … sıcak havuz=92769` |
 | 3 | `HM_Asama3_kaggle.py` | 1-2 dk | `scorer_sha256 = 09fc22f7dcd7…`, R2 için `W=14` |
-| 4 | `HM_Asama4_kaggle.py` | v1'de 10-20 dk | `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
+| 4 | `HM_Asama4_kaggle.py` | 15-30 dk (3 paket) | her paket için `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
+| 5 | `HM_Asama5_kaggle.py` | 1-2 dk (+ yükleme) | `SHA256SUMS hatalı satır = 0` (×3), `46 passed`; `PUBLISH = True` ile Dataset'ler oluşur |
 
-Not defteri yeniden başlarsa `/kaggle/working` silinir; 1'den başlayın. Bittiğinde **Save Version** yapın.
+Aşama 2-4 smoke, tune ve v1'i birlikte çalıştırır. Not defteri yeniden başlarsa `/kaggle/working`
+silinir; 1'den başlayın. Uzun sürdüğü için **Save Version → Save & Run All (Commit)** ile arka planda
+çalıştırmak da mümkündür.
 
 ## 4. Paketler (Aşama 5)
 
@@ -107,14 +110,26 @@ hm-v1/
 | `hm-v1-tune` | 136.872 | 2.842.634 | 156 MB | 30/30 |
 | `hm-v1` | 274.008 | 5.699.733 | 303 MB | 30/30 |
 
-Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
+Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
-Paketler yerelde `~/hm_data/packages/` altında hazırdır; Kaggle'da yeniden üretmek gerekmez
-(veri aynı, hash'lerle doğrulandı). Her paket için **ayrı bir Dataset** oluşturulur.
+Her paket için **ayrı bir Dataset** oluşturulur. İki yol vardır; ikisi de aynı veriyi üretir
+(parquet dosyaları bayt bayt aynıdır).
 
-### Web arayüzüyle (önerilen)
+### A) Kaggle not defterinde üretip oradan yayınlama
+
+1. kaggle.com → profil → **Settings → API → Create New Token** (kaggle.json iner).
+2. Yeni not defteri → ayarlar: **Internet on** (telefon doğrulaması gerekir).
+3. Not defteri menüsü **Add-ons → Secrets**: `KAGGLE_USERNAME` ve `KAGGLE_KEY` ekle
+   (değerler kaggle.json'da), ikisini de bu not defterine bağla.
+4. `HM_Asama1_kaggle.py` … `HM_Asama5_kaggle.py` dosyalarını sırayla ayrı hücrelere yapıştırıp çalıştır
+   (bölüm 3'teki beklenen çıktıları kontrol et).
+5. Aşama 5'in son hücresinde `PUBLISH = True` yapıp yalnızca o hücreyi tekrar çalıştır.
+   `hm-v1-smoke`, `hm-v1-tune`, `hm-v1` hesabında **Private** Dataset olarak oluşur.
+6. Her Dataset → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
+
+### B) Yerelde üretilmiş paketleri web arayüzüyle yükleme
 
 1. Paketi doğrula:
    ```bash
@@ -123,7 +138,8 @@ Paketler yerelde `~/hm_data/packages/` altında hazırdır; Kaggle'da yeniden ü
 2. kaggle.com → sol menü **Datasets** → **+ New Dataset**.
 3. `~/hm_data/packages/hm-v1` klasörünün **içindeki her şeyi** (klasörler dahil) yükleme alanına sürükle.
    Kaggle klasör yapısını korur.
-4. Başlık: `hm-v1` (smoke için `hm-v1-smoke`, tune için `hm-v1-tune`). URL kısmı da aynı olsun.
+4. Başlık 6-50 karakter olmalı: `hm-v1 H&M %20 paket` (smoke: `hm-v1-smoke H&M %1 paket`, tune:
+   `hm-v1-tune H&M %10 paket`). URL kısmını paket adı yap: `hm-v1`, `hm-v1-smoke`, `hm-v1-tune`.
 5. Görünürlük: **Private**. **Create**'e bas; yükleme ve işleme birkaç dakika sürer.
 6. Dataset sayfası → **Settings → Sharing** → ekip üyelerini **Can edit** ile ekle.
 7. Diğer iki paket için 1-6'yı tekrarla.
@@ -133,16 +149,21 @@ Paketler yerelde `~/hm_data/packages/` altında hazırdır; Kaggle'da yeniden ü
 ```bash
 pip install kaggle      # kaggle.com → Settings → API → Create New Token -> ~/.kaggle/kaggle.json
 kaggle datasets init -p ~/hm_data/packages/hm-v1
-# oluşan dataset-metadata.json içinde: "title": "hm-v1", "id": "<kullanıcı-adı>/hm-v1"
+# oluşan dataset-metadata.json içinde: "title": "hm-v1 H&M %20 paket", "id": "<kullanıcı-adı>/hm-v1"
 kaggle datasets create -p ~/hm_data/packages/hm-v1 --dir-mode zip
 ```
 
 ### Yayından sonra (herkes)
 
 1. Not defterinde **Add Input → Datasets → Your Datasets** (ya da paylaşılanlar) → `hm-v1`.
-2. Doğrulama hücresi:
+2. Doğrulama hücresi (Kaggle'ın bağlama yolu değişebildiği için klasör glob ile bulunur):
    ```python
-   !cd /kaggle/input/hm-v1 && sha256sum -c SHA256SUMS --quiet && echo tamam
+   import glob, os, subprocess
+   PAKET = "hm-v1"   # hm-v1-smoke / hm-v1-tune
+   d = os.path.dirname([p for p in glob.glob("/kaggle/input/**/SHA256SUMS", recursive=True)
+                        if os.path.basename(os.path.dirname(p)) == PAKET][0])
+   print(d)
+   print(subprocess.run(["sha256sum", "-c", "SHA256SUMS", "--quiet"], cwd=d).returncode == 0 and "tamam")
    ```
 3. Puanlayıcı sha256'sının `09fc22f7dcd7…` olduğunu kontrol et (`config_hm_v1.json` → `package.scorer_sha256`).
 
