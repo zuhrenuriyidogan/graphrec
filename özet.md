@@ -39,7 +39,11 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **LightGCN** (`hm_model/lightgcn.py`, Kaggle: `HM_LightGCN_kaggle.py`): smoke'ta ilk BPR kaybı 0,6865
   (K25), K27 geçti. Bulunan hata: polars `unique()` sıra korumadığı için aynı seed farklı eğitim veriyordu;
   kenarlar sıralandı. 64 test geçiyor.
-- Sırada: LightGCN'in Kaggle GPU'da smoke koşusu; diğer model sahipleri şablonla duman testine başlar.
+- **Kaggle duman testi (smoke, val):** şablon/popülerlik NDCG@10 = 0,01627 (= refs R2). LightGCN: ilk kayıp
+  0,685 (K25), kayıp 0,685 -> 0,100, en iyi epoch 17, sabırla 27'de durdu, NDCG@10 = 0,00763 (K45: yorumlanmaz),
+  puanlayıcıdan hatasız. Kalan: K27 testinin Kaggle'da bir kez çalıştırılması, cihaz/süre kaydı.
+- Sırada: LightGCN tune (K31, `hm-v1-tune`, val, seed 42: baz + 4 varyant + baz tekrarı); diğer model
+  sahipleri şablonla duman testine başlar.
 
 ## 2. Son kararlar
 
