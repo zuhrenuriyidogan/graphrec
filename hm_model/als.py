@@ -22,7 +22,7 @@ except ImportError as e:  # Kaggle'da: !pip install -q implicit
     raise ImportError("ALS için `implicit` gerekli: pip install implicit") from e
 
 BAZ = {"factors": 128, "reg": 0.1, "alpha": 10.0, "iterations": 3, "tau": 28.0, "num_threads": 0}
-VARYANTLAR = {"baz": {}, "tau14": {"tau": 14.0}, "tau_yok": {"tau": None}, "f256": {"factors": 256},
+VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "tau14": {"tau": 14.0}, "tau_yok": {"tau": None}, "f256": {"factors": 256},
               "alpha40": {"alpha": 40.0}}
 COLD_SKOR = -1e9
 

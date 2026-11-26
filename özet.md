@@ -53,7 +53,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Öncelik basit modeller (ALS, LightFM; istenirse MLP), sızıntı kanıtı ve ön işleme öncesi/sonrası sunumu.
 - **LightFM** (`hm_model/lightfm.py`, Kaggle: `HM_LightFM_kaggle.py`): hibrit (kimlik + 5 özellik gömmesi,
   id_drop 0,2, cold = S1) ve id kipi (cold −1e9). Smoke/val NDCG@10 hibrit 0,00595 (en iyi epoch 8), id 0,00751
-  (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti; 68 test geçiyor.
+  (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti.
+- **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
+  ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
+- **Ayar tablosu** (`hm_model/ayar_tablosu.py`, not defterlerinde Hücre 3): Bölüm 11 sütunları; 6 koşu ve K33
+  doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar = 0,01630 (CPU,
+  deterministik), eşik 0,001; τ yok 0,01080 (K45). 70 test geçiyor.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
 - Sırada: LightGCN tune (K31, `hm-v1-tune`, val, seed 42: baz + 4 varyant + baz tekrarı); diğer model
   sahipleri şablonla duman testine başlar.

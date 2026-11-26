@@ -27,7 +27,7 @@ warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant 
 
 BAZ = {"d": 64, "katman": 2, "lr": 1e-3, "l2": 1e-4, "batch": 8192, "init_std": 0.1}
 COLD_SKOR = -1e9   # eğitimde hiç kenarı olmayan ürün: model puanlayamaz (K42); S2 gelince (Aşama 10) kaldırılır
-VARYANTLAR = {"baz": {}, "katman3": {"katman": 3}, "d128": {"d": 128}, "lr3e-3": {"lr": 3e-3}, "l2_1e-3": {"l2": 1e-3}}
+VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "katman3": {"katman": 3}, "d128": {"d": 128}, "lr3e-3": {"lr": 3e-3}, "l2_1e-3": {"l2": 1e-3}}
 
 
 class LightGCN:

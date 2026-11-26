@@ -28,8 +28,9 @@ Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" 
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
 modelleri kaybı K29'a göre kurar (4096 negatif, popülerlik^0,75, logQ, yalnızca gün sonu pozisyonları; K30).
 
-Kişi 4'ün LightFM için koşması gereken sayı: K31'e göre **hibrit ve id ayrı model sayılır**, her biri baz + 4
-varyant + baz tekrarı = 6 tune koşusu.
+**Çıktı düzeni (şablon):** `results/{paket}/{model}/{pencere}/{varyant}/` (`paket` = hm-v1-smoke | hm-v1-tune |
+hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne yazılmaz. Her modelin `VARYANTLAR`'ında
+`baz_tekrar` vardır (K32 çifti).
 
 ---
 
@@ -48,9 +49,8 @@ varyant + baz tekrarı = 6 tune koşusu.
 
 - **Girdi:** `PAKET = "hm-v1-tune"`, `PENCERE = "val"`, `SEED = 42`, `SURE_BUTCESI_DK = 90` (K24).
 - **Adımlar (her model için):**
-  1. 6 koşu: `VARYANT = "baz"`, 4 varyant, sonra `"baz"` **bir kez daha** (K31). Her koşu ayrı çıktı
-     klasörüne gider (aynı klasöre yazmamak için `MODEL_ADI` sonuna varyant eklenebilir ya da her koşudan sonra
-     klasör indirilir).
+  1. 6 koşu: `VARYANT = "baz"`, 4 varyant, `"baz_tekrar"` (K31). Aynı Kaggle oturumunda `VARYANT` değiştirilip
+     Hücre 1-2 yeniden çalıştırılır; her koşu kendi `{varyant}/` klasörüne yazar.
   2. Eşik (K32): `|NDCG@10(baz₁) − NDCG@10(baz₂)|`, en az 0,001. CPU'da deterministik koşan modellerde iki baz
      aynı çıkar; eşik o zaman 0,001'dir.
   3. `delta_vs_base = NDCG@10(varyant) − NDCG@10(baz₁)`; `exceeded = delta > eşik`.
@@ -58,11 +58,15 @@ varyant + baz tekrarı = 6 tune koşusu.
      3 seed ortalamasında kazanç eşiği aşmıyorsa **baz seçilir**. Birden çok varyant birbirine eşik içinde
      yakınsa en ucuzu seçilir ve gerekçe yazılır.
   5. `tuning/{model}_tuning.csv` (Bölüm 11 sütunları: `variant, seed, best_epoch, ndcg10_val, recall10_val,
-     delta_vs_base, threshold, exceeded, validated_3seed, selected`).
-- **Ortak araç durumu:** şablon koşuları yapar; **tuning csv'sini `summary_seed42.csv` dosyalarından üreten
-  küçük betik henüz yok** (yazılacak, herkes aynısını kullanacak).
+     delta_vs_base, threshold, exceeded, validated_3seed, selected`): not defterinde Hücre 3
+     (`AYAR_TABLOSU = True`) ya da `python -m hm_model.ayar_tablosu --sonuclar results --model <ad>`.
+- **Ortak araç durumu:** hazır (`hm_model/ayar_tablosu.py`). 6 koşu bitmeden, eşiği aşan varyantın 3 seed
+  doğrulaması gelmeden ya da birden çok varyant doğrulanıp `SECIM` verilmeden seçim yapmaz; doğrulanmamış varyant
+  seçilemez. ALS ile `hm-v1-tune`'da denendi: baz ve baz_tekrar birebir aynı (CPU, deterministik), eşik 0,001.
 - **Bekleyen kararlar:** LightGCN batch (tune'da GPU'da 8192 / 32768 epoch süresi, `HM_LightGCN_kaggle.py`
-  Hücre 3); LightFM batch/Adam; ALS `yaş_gün` tanımı; `groups`/`popbias` kova tanımları. Ekip onayı gerekir,
+  Hücre 4); LightFM batch/Adam; ALS `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; **LightFM'in ayar
+  bütçesi** (K31 + Bölüm 3 satır 2: id kipi kendi 6 koşusunu mu alır, yoksa hibritte seçilen ayarla mı koşar?
+  Belge iki biçimi tek satırda veriyor; Two-Tower'ın ikinci sürümü ise açıkça ayar bütçesi dışında). Ekip onayı gerekir,
   tune koşularından **önce** kesinleşmeli (sonra değişirse tune tekrar koşulur).
 - **Bitti sayılır:** her modelin 6 koşusu, eşik, seçilen ayar `config_hm_v1.json`'a yazılmış.
 
@@ -74,7 +78,8 @@ varyant + baz tekrarı = 6 tune koşusu.
      birikir.
   2. `PENCERE = "cv1"` ve `"cv2"`: aynı ayarla, baştan eğitim (K34). Seed sayısı tabloya yazılır (takvim
      gecikirse 1 seed'e inilebilir, gecikme listesinde madde 6).
-  3. Her pencerenin en iyi epoch'u `params_seed{s}.json` içinde (`best_epoch`).
+  3. Her pencerenin en iyi epoch'u `results/hm-v1/{model}/{pencere}/{seçilen}/params_seed{s}.json` içinde
+     (`best_epoch`).
   4. **3 Aralık dondurma (Kişi 1):** her model için `e = [cv1, cv2, val en iyi epoch'ları]`,
      `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan, K35) ve `config_hm_v1.json`'a yazılır. Birden çok
      seed varsa hangi değerlerin `e`'ye girdiği de dosyaya yazılır. **Bundan sonra kod, ayar, epoch değişmez.**
@@ -116,7 +121,8 @@ varyant + baz tekrarı = 6 tune koşusu.
   6. Zaman kalırsa S3 ve A5.
 - **Ortak araç durumu:** **S2 modülü, T2 puanlama adımı ve yapay cold için veri maskesi yazılacak.** Modellerin
   `score_batch`'i S2 vektörlerini alabilecek şekilde küçük bir değişiklik ister (dondurmadan önce arayüz
-  belirlenmeli: S2 modülü ürün vektörlerini dışarıdan verir, model kodu değişmez).
+  belirlenmeli: S2 modülü ürün vektörlerini dışarıdan verir, model kodu değişmez). **Bu arayüz 3 Aralık
+  dondurmasından önce kodda olmalı**; yoksa Aşama 10 dondurmadan sonra kod değişikliği ister.
 - **Bitti sayılır:** 8 modelin cold desteği tablosu ve T2/T3 sonuçları.
 
 ## Aşama 11: birleştirme ve tablolar (8-10 Aralık, Kişi 1)
@@ -160,7 +166,7 @@ kuvvet testi.
 |:---|:---|:---|
 | Model şablonu (`sablon.py`, K21-K28, test kipi) | 6-9 | hazır, testli |
 | LightGCN, ALS, LightFM | 6-9 | hazır, smoke geçti |
-| Tuning csv üretici | 7 | yazılacak |
+| Tuning csv üretici (`hm_model/ayar_tablosu.py`) | 7 | hazır, testli |
 | Sabit epoch hesaplayıcı (K35) | 8 | yazılacak |
 | Bootstrap (K37) | 9 | yazılacak |
 | S2 modülü + pertürbasyon testi, T2 puanlama, yapay cold maskesi | 10 | yazılacak |

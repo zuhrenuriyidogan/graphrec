@@ -258,7 +258,7 @@ def test_als_calisir_ve_k27(tmp_path):
     from hm_model import als as A
     r = _kos(A.model_kur, tmp_path, {"factors": 16, "num_threads": 1})
     assert r["params"]["stopped_by"] == "single_fit"
-    assert (tmp_path / "t" / "val" / "best_seed42.pkl").exists()
+    assert (r["out"] / "best_seed42.pkl").exists()
     assert S.sorgu_ani_testi(A.model_kur, {"num_threads": 1, "factors": 16}, str(SMOKE)) is True
 
 
@@ -287,3 +287,47 @@ def test_lightfm_k25_k27_ve_cold(kip):
         assert np.allclose(before, m.score_batch(np.arange(3), cold))
     kucuk = {"kip": kip, "d": 8, "batch": 65536, "device": "cpu"}
     assert S.sorgu_ani_testi(model_kur, kucuk, str(SMOKE)) is True      # K27
+
+
+# ---------------- Aşama 7 ayar tablosu (sentetik sonuç klasörleri) ----------------
+def _sahte(kok, paket, model, varyant, seed, ndcg):
+    d = kok / paket / model / "val" / varyant
+    d.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"task": ["next_distinct", "new_item"], "scope": ["T1", "T1"], "ndcg@10": [ndcg, 0.0],
+                  "recall@10": [ndcg * 2, 0.0]}).write_csv(d / f"summary_seed{seed}.csv")
+    (d / f"params_seed{seed}.json").write_text('{"best_epoch": 7}')
+
+
+def _tune(kok, degerler):
+    for v, x in degerler.items():
+        _sahte(kok, "hm-v1-tune", "m", v, 42, x)
+
+
+def test_ayar_tablosu_esik_ve_secim(tmp_path):
+    from hm_model import ayar_tablosu as T
+    _tune(tmp_path, {"baz": 0.0200, "baz_tekrar": 0.0185, "a": 0.0210, "b": 0.0230, "c": 0.0100, "d": 0.0201})
+    df, sec = T.ayar_tablosu(tmp_path, "m")
+    assert abs(df["threshold"][0] - 0.0015) < 1e-12                       # K32: |baz - tekrar| > 0,001
+    assert df.filter(pl.col("exceeded"))["variant"].to_list() == ["b"]
+    assert sec is None                                                    # K33 doğrulaması bekleniyor
+    for s, (xb, xv) in zip((42, 43, 44), ((0.020, 0.023), (0.021, 0.022), (0.019, 0.020))):
+        _sahte(tmp_path, "hm-v1", "m", "baz", s, xb)
+        _sahte(tmp_path, "hm-v1", "m", "b", s, xv)
+    df, sec = T.ayar_tablosu(tmp_path, "m")                                # ort. fark 0,00167 > 0,0015
+    assert sec == "b" and df.filter(pl.col("variant") == "b")["validated_3seed"][0] is True
+    _sahte(tmp_path, "hm-v1", "m", "b", 44, 0.018)                         # ort. fark 0,0003: tutmaz
+    df, sec = T.ayar_tablosu(tmp_path, "m")
+    assert sec == "baz" and df.filter(pl.col("selected"))["variant"].to_list() == ["baz"]
+
+
+def test_ayar_tablosu_eksik_kosu(tmp_path):
+    from hm_model import ayar_tablosu as T
+    _tune(tmp_path, {"baz": 0.02, "baz_tekrar": 0.02, "a": 0.01})
+    df, sec = T.ayar_tablosu(tmp_path, "m")
+    assert sec is None and df["threshold"][0] == 0.001                    # 3/6 koşu: seçim yok; eşik alt sınır
+    _tune(tmp_path / "x", {"baz": 0.02, "a": 0.01})
+    with pytest.raises(ValueError, match="baz_tekrar"):
+        T.ayar_tablosu(tmp_path / "x", "m")
+    with pytest.raises(ValueError, match="K33"):
+        _tune(tmp_path / "y", {"baz": 0.02, "baz_tekrar": 0.02, "a": 0.03, "b": 0.01, "c": 0.01, "d": 0.01})
+        T.ayar_tablosu(tmp_path / "y", "m", secim="a")                    # doğrulanmamış varyant seçilemez

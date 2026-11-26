@@ -23,7 +23,7 @@ import polars as pl
 import torch
 
 BAZ = {"kip": "hibrit", "d": 64, "lr": 2e-3, "l2": 1e-4, "id_drop": 0.2, "batch": 8192, "init_std": 0.01}
-VARYANTLAR = {"baz": {}, "d128": {"d": 128}, "lr5e-3": {"lr": 5e-3}, "id_drop0.5": {"id_drop": 0.5},
+VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d128": {"d": 128}, "lr5e-3": {"lr": 5e-3}, "id_drop0.5": {"id_drop": 0.5},
               "l2_1e-5": {"l2": 1e-5}}
 OZELLIKLER = ["product_type_idx", "department_idx", "section_idx", "colour_group_idx", "graphical_appearance_idx"]
 COLD_SKOR = -1e9

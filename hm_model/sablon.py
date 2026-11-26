@@ -317,7 +317,9 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
         cold_support: str = "none", sure_butcesi: int = TIME_BUDGET_SEC, test_onay: bool = False,
         sabit_epoch: int | None = None, epoch0: bool = True, device: str = "cpu") -> dict:
     """Bir koşu: (paket, pencere, seed). model_kur(veri, config, seed) -> ModelArayuzu nesnesi.
-    Çıktı: {cikti}/{model_adi}/{pencere}/ altında K28 dosyaları (seed'li adlarla).
+    Çıktı: {cikti}/{sample_id}/{model_adi}/{pencere}/{varyant}/ altında K28 dosyaları (seed'li adlarla).
+    sample_id paketten gelir (hm-v1-smoke | hm-v1-tune | hm-v1): ayar koşuları, K33 doğrulaması ve asıl
+    koşular birbirinin üstüne yazılmaz; Aşama 11 seçilen varyantın klasörünü alır.
 
     Test kipi (K6, K35, K36): pencere="test" yalnızca test_onay=True ile; epoch'lu modellerde sabit_epoch
     zorunludur. Testte epoch 0 metriği, epoch arası değerlendirme, erken durdurma ve en iyi epoch seçimi
@@ -332,7 +334,7 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
     if test_kipi and model.epoch_based and (sabit_epoch is None or sabit_epoch < 1):
         raise ValueError("DUR (K35/K36): test penceresinde sabit_epoch (cv1/cv2/val en iyi epoch'larının alt "
                          "medyanı) zorunludur")
-    out = Path(cikti) / model_adi / pencere
+    out = Path(cikti) / sample_id / model_adi / pencere / varyant
     out.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()

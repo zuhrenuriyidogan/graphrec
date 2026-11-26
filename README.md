@@ -42,7 +42,9 @@ hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (ver
 hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
-unit_tests/                  birim testleri (68 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+hm_model/ayar_tablosu.py     Aşama 7: tuning/{model}_tuning.csv (K31-K33)
+YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
+unit_tests/                  birim testleri (70 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -204,8 +206,12 @@ Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'dek
 hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
 bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
 
-Sonuç dosyaları `/kaggle/working/results/{model}/{pencere}/` altında, adlarında `_seed{seed}` ile
-(Bölüm 11 dosyaları; seed'ler Aşama 11'de birleştirilir).
+Sonuç dosyaları `/kaggle/working/results/{paket}/{model}/{pencere}/{varyant}/` altında, adlarında `_seed{seed}` ile
+(Bölüm 11 dosyaları; seed'ler Aşama 11'de birleştirilir). `paket` = sample_id (hm-v1-smoke | hm-v1-tune | hm-v1):
+ayar, K33 doğrulaması ve asıl koşular üst üste yazılmaz. Her modelin `VARYANTLAR`'ında `baz_tekrar` (K32) vardır.
+
+**Ayar tablosu (Aşama 7):** `hm_model/ayar_tablosu.py` 6 tune koşusundan `tuning/{model}_tuning.csv` yazar
+(eşik = max(|baz − baz_tekrar|, 0,001); K33 için `hm-v1`/val 3 seed klasörlerini okur). Not defterinde Hücre 3.
 
 **LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,

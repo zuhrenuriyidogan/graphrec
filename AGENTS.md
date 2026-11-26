@@ -47,6 +47,7 @@ hm_model/sablon.py        Aşama 6-9 ortak model şablonu (kos, sorgu_ani_testi,
 hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
+hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33); not defterlerinde Hücre 3.
 
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
                           # importu olmayan, # %% hücreli, Kaggle not defterine
