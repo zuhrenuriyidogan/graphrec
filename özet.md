@@ -67,9 +67,17 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Referanslara göre (val, next_distinct T1 NDCG@10; K45: %1 ve %10 ana sonuç değildir):** smoke R2 0,01628,
   R4 0,02181; ALS 0,01620, LightGCN 0,00763, LightFM hibrit 0,00595 / id 0,00751. tune R2 0,01241, R3 0,01519,
   R4 0,01661; ALS baz 0,01630. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
+- **LightFM hibrit tamamlandı (Aşama 7-9, Kaggle T4):** ayar (`hm-v1-tune`, 6 koşu): baz = baz_tekrar
+  (0,00692), hiçbir varyant eşiği (0,001) aşmadı -> **baz** seçildi, K33 gerekmedi. `hm-v1-ana` val/cv1/cv2 ×
+  seed 42/43/44: NDCG@10 val 0,00621 ± 0,0004, cv1 0,00669, cv2 0,00641. **Sabit epoch = 5** (9 en iyi epoch'un
+  hepsi `e`'ye girdi: [1,2,2,4,5,6,7,9,12], alt medyan). **Test (3 seed, next_distinct T1): NDCG@10 0,00596 ±
+  0,0002**, Recall@10 0,00947; R1 0,00528 < LightFM < R2 0,01488 < R3 0,01593 < R4 0,01901. Önerilerin %78'i en
+  popüler kovadan; tekrar alımlarda NDCG 0,054, yeni ürünlerde 0,0045; 20+ alışveriş günü olan müşterilerde en
+  düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
+  Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar); öncesinde ekip
-  onayları (AGENTS.md "Bekleyen ekip onayları").
+- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS ve LightGCN'in
+  aynı protokolü.
 
 ## 2. Son kararlar
 
