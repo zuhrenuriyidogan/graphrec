@@ -21,7 +21,8 @@ Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterler
 | Referanslarla (test, NDCG@10) | R1 0,00528 < R2 0,01488 < R3 0,01593 < R4 0,01901 ≈ **ALS 0,01917** |
 
 **Bir cümleyle:** ALS dört pencerenin hepsinde R1-R3'ü açıkça geçiyor; R4'ü (müşterinin kendi geçmişi + popülerlik)
-val ve cv1'de geçiyor, cv2 ve testte R4 ile başa baş (fark seed yayılmasının içinde, anlamlılık bootstrap ile, K37).
+val ve cv1'de geçiyor; cv2'de üç seed'in üçü de R4'ün az üstünde (+0,0002-0,0003), testte ise başa baş (üç seed'in
+ikisi R4'ün altında). Anlamlılık bootstrap ile (K37).
 
 ---
 
@@ -114,8 +115,11 @@ NDCG@10; referanslar aynı pencerenin `refs_{pencere}.csv`'sinden.
 - **Tutarlı:** dört pencerede 0,0166-0,0192; seed'ler arası en büyük fark 0,0001-0,0012.
 - **R1-R3'ü her pencerede açıkça geçiyor.** Genel ve yakın dönem popülerliğinden (R1, R2) ve müşterinin son
   ürünlerinden (R3) daha iyi.
-- **R4 ile karşılaştırma pencereye bağlı:** val'de +0,0024, cv1'de +0,0011; cv2 ve testte +0,0002, yani seed
-  yayılmasının (testte 0,0012) içinde. "ALS R4'ten iyi" demek için bootstrap gerekir (K37, Aşama 9).
+- **R4 ile karşılaştırma pencereye bağlı:** val'de +0,0024, cv1'de +0,0011 (üç seed'in üçü de R4'ün üstünde).
+  cv2'de ortalama fark +0,0002: seed'ler çok yakın (yayılma 0,0001) ve üçü de R4'ün az üstünde (0,01747-0,01758
+  > 0,01729), ama fark çok küçük. Testte ortalama fark +0,0002 seed yayılmasının (0,0012) içinde: seed 42 ve 44
+  R4'ün altında (0,01873, 0,01887 < 0,01901), yalnızca seed 43 üstünde. "ALS R4'ten iyi" demek için müşteri
+  düzeyinde bootstrap gerekir (K37, Aşama 9); seed yayılması müşteri örnekleme belirsizliğini ölçmez.
 - Testte R2'nin sıçraması (0,0121 -> 0,0149) son haftalarda trendin güçlendiğini gösteriyor; ALS τ sayesinde bu
   trendi kısmen yakalıyor (LightFM hibrit yakalayamıyor: `sonuclar/LIGHTFM_HIBRIT.md`).
 

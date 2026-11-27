@@ -75,7 +75,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   baz 0,01849 / 0,01821 / 0,01888 (ort. 0,01853), f256 0,01943 / 0,01916 / 0,01905 (ort. 0,01921); fark 0,00069 <
   0,001 -> **baz seçildi**. Baz, 3 seed ortalaması: cv1 0,01657, cv2 0,01753, val 0,01853, **test 0,01917**
   (0,01873 / 0,01990 / 0,01887). R1-R3'ü her pencerede açıkça geçiyor; R4'e göre val +0,0024, cv1 +0,0011, cv2 ve
-  test +0,0002 (testte R4 0,01901; fark seed yayılmasının içinde, bootstrap K37 ile bakılacak). τ kaldırılınca skor
+  test +0,0002 (cv2'de üç seed de R4'ün az üstünde; testte R4 0,01901, seed'lerin ikisi altında, başa baş;
+  bootstrap K37 ile bakılacak). τ kaldırılınca skor
   %34 düşüyor: zaman ağırlığı ALS'nin ana gücü. Test danışmanın isteğiyle 28 Kasım'da, dondurmadan önce koşuldu;
   seçim testten önce val'de yapılmıştı, ALS epoch'suz olduğundan sabit epoch gerekmez. Ayrıntı: `sonuclar/ALS.md`;
   koşu hücreleri: `kaggle_pasteable/kosular/HM_ALS_kosulari.py`.
