@@ -5,7 +5,10 @@ test (Aşama 9) tamamlandı. Bütün koşular ortak şablonla (`hm_model/sablon.
 CPU üzerinde yapıldı; not defteri `kaggle_pasteable/HM_ALS_kaggle.py` (şablon ve model kodu değiştirilmeden), koşu
 hücreleri [`kaggle_pasteable/kosular/HM_ALS_kosulari.py`](../kaggle_pasteable/kosular/HM_ALS_kosulari.py).
 
-Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterlerinin sürüm çıktılarındadır.
+Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterlerinin çıktılarındadır (herkese açık):
+`aysuulusoy/hm-als-tune` (ayar), `aysuulusoy/hm-als-ana` (K33 + cv1/cv2), `aysuulusoy/hm-als-test` (test).
+Girişsiz indirme: `https://www.kaggle.com/api/v1/kernels/output?userName=aysuulusoy&kernelSlug=<ad>` dosya
+listesini ve indirme adreslerini verir (Aşama 11 birleştirmesi buradan okur).
 Ölçüt her yerde `next_distinct`, T1 (sıcak havuz), NDCG@10.
 
 ---
@@ -58,7 +61,9 @@ ikisi R4'ün altında). Anlamlılık bootstrap ile (K37).
 
 Duman testi: K26 ve K27 geçti, NDCG@10 0,01689. Her koşuda şablon puanlayıcı sha256'sını (K18) ve kesim
 kontrollerini (K26: eğitimde kesimden sonra olay yok + 3.000 örneğin düz dilimlemeyle karşılaştırılması) koşudan
-önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından.
+önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından; tahmin ve puanlama dahildir ve Kaggle oturumuna göre
+değişir (`hm-als-ana`'nın iki kayıtlı sürümünde K33 baz 1,5 / 2,4-2,5 dk, cv 1,6-1,8 / 2,5-2,9 dk). Saf eğitim
+süresi (`params.train_seconds`): baz 14-17 sn, f256 52-60 sn, test 8-10 sn.
 
 Paket boyutları (yükleme çıktısından):
 
@@ -157,10 +162,13 @@ olduğu için sabit epoch (K35) gerekmez. Her seed bir kez koşuldu.
 - **Ayar** `hm-v1-tune`'da tek seed ile; doğrulama yalnızca eşiği aşan f256 için (K31-K33).
 - **Bu belgede tek metrik var** (next_distinct, T1, NDCG@10). Recall, T3, new_item, kırılımlar ve popülerlik
   yanlılığı her koşunun `summary`, `groups`, `popbias` dosyalarında; Aşama 11'de eklenecek.
-- **Kod sürümü:** tune f256, val, cv1 ve test `params_seed42.json` dosyalarında `code` = şablon `3f63a9e3…`, model
-  `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); cihaz `cpu`, `implicit` 0.7.3, Python 3.13. Test koşusunda
-  `val_sample = null` (testte ara değerlendirme yok, K36). Bütün seed ve varyantların tam kontrolü Aşama 11
-  birleştirmesinde yapılır.
+- **Kod ve kayıt kontrolü (21 koşunun hepsi, Kaggle çıktılarından betikle):** her `params_seed*.json`'da `code` =
+  şablon `3f63a9e3…`, model `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); `config` varyantın beklenen ayarıyla
+  aynı; cihaz `cpu` (`implicit` 0.7.3, Python 3.13). Her `run_manifest`'te (warm ve full) aynı iki sha256 ve
+  `rules_version` 1.3. Her `summary`'de puanlayıcı alarmı yok. Hedef müşteri sayıları: tune 6.215, cv1 14.312,
+  cv2 13.354, val 12.548, test 11.991. Ayar/val/cv koşularında doğrulama örneği 5.000 müşteri, seed 22 (K22);
+  test koşularında yok (K36). `tuning/als_tuning.csv` K33 sonrası `f256 validated_3seed = false`, `baz selected`.
+  Bütün NDCG@10 değerleri bu belgedeki tablolarla birebir aynı.
 - **Cold-start** henüz ölçülmedi: ALS cold ürünü puanlayamaz; S2 ve T2 Aşama 10'da.
 - **%20 örneklem:** sonuçlar `hm-v1` içindir; tam veriye genellenmez (K52, K54).
 
