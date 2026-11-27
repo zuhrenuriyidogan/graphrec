@@ -42,13 +42,14 @@ hm_model/sablon.py           Aşama 6-9: modelden bağımsız ortak şablon (ver
 hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
+hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
 hm_model/ayar_tablosu.py     Aşama 7: tuning/{model}_tuning.csv (K31-K33)
 hm_model/calistir.py         yerel koşucu (varyant/seed döngüsü, not defteriyle aynı kod yolu)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
 requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
 kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
-kaggle_pasteable/kosular/    modellerin Kaggle'da kullanılan oturum ayarları ve Hücre 2 döngüleri (ayar, val/CV, test)
+kaggle_pasteable/kosular/    modellerin koşu oturumları (ayar, val/CV, test): Kaggle Hücre 2 döngüleri; MLP'ninki yerelde çalışır
 sonuclar/                    model başına sonuç ve yorum belgeleri (sonuç dosyaları repoda değil)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
 unit_tests/                  birim testleri (76 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
@@ -235,6 +236,15 @@ tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K
 gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
 özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
 batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
+
+**MLP (ek model, danışman isteği):** `hm_model/mlp.py`, not defteri `kaggle_pasteable/HM_MLP_kaggle.py`. LightFM
+hibritle aynı girdi ve eğitim (kimlik + 5 özellik gömmesi, id_drop, BPR, batch 8192, Adam, cold S1); tek fark skor:
+`MLP([müşteri ; ürün])` + ürün sapması. Puanlama parça parça (ilk katman ayrık; GPU belleği < 1 GB), dropout
+yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki koşuda birebir aynı). L2 yalnızca
+gömmelere, MLP ağırlıklarını dropout düzenler. Yerelde koşu oturumları:
+`python kaggle_pasteable/kosular/HM_MLP_kosulari.py --oturum 1|2|3` (3 = test, `--test-onay --sabit-epoch N`).
+Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
+tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.

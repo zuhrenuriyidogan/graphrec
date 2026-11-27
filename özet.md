@@ -87,8 +87,21 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   popüler kovadan; tekrar alımlarda NDCG 0,054, yeni ürünlerde 0,0045; 20+ alışveriş günü olan müşterilerde en
   düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
   Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
+- **MLP (danışmanın istediği ek klasik model; Bölüm 3'teki 8 modelin dışında, ek model olarak raporlanır):**
+  `hm_model/mlp.py` (dal `mlp-model`). LightFM hibritle aynı girdi ve eğitim düzeni (kimlik + 5 özellik gömmesi,
+  id_drop 0,2, BPR, batch 8192, Adam, cold S1); tek fark skor = `MLP([müşteri ; ürün])` + ürün sapması, böylece
+  "iç çarpım yerine MLP ne kazandırır?" doğrudan ölçülür. Baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4;
+  varyantlar d128, lr5e-3, katman3 [256, 128, 64], dropout0.5 (ayarlar ekip onayında). Puanlama parça parça
+  (512 müşteri × 92 bin ürün × gizli boyut belleğe sığmaz), dropout yalnızca eğitimde, GPU'da deterministik
+  algoritmalar (gömme geri yayılımındaki atomik toplama ~1e-7 fark üretiyordu; şimdi aynı seed birebir aynı).
+  Yerelde RTX 4060 ile koşulur (`kaggle_pasteable/kosular/HM_MLP_kosulari.py`, test dahil üç oturum). Smoke (val,
+  baz, seed 42): ilk kayıp 0,694, en iyi epoch 9 (sabırla 19'da durdu), puanlayıcı hatasız, K27 geçti; aynı
+  seed iki GPU koşusunda birebir aynı (K45: sayılar yorumlanmaz). Tune'da epoch 12 sn + doğrulama 14 sn.
+- **Windows'ta satır sonu:** Git for Windows `core.autocrlf=true` ile dosyaları CRLF açıyor; şablonun sha256'sı
+  `3f63a9e3…` yerine farklı çıkıyor, koşular "başka kod sürümü" sayılacaktı. Çözüm: `core.autocrlf false`, dosyalar
+  LF; not defteri üretici UTF-8 ve LF yazar (Linux/Mac çıktısı değişmez). AGENTS.md çalışma kuralı 8.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS ve LightFM hibrit
+- Sırada: MLP ayar koşuları (ekip onayından sonra); LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS ve LightFM hibrit
   için bootstrap (K37); LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
 
 ## 2. Son kararlar
