@@ -227,7 +227,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
 | hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
 | hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
-| hm_model/mlp.py | `344f7a3ea3986c2278969a5aa7cc745894779b0f688ef9936aa2ee91ae29f82d` |
+| hm_model/mlp.py | `e02572395e14de86d307ccce4c15f36edd95d92be6cdb0a9a4c5dc256bdf37db` |
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).

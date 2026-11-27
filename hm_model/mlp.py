@@ -15,10 +15,11 @@ Puanlama: ilk katman W·[u ; v] = W_u·u + W_v·v olarak ayrılır; W_v·v büt�
 ürünler parça parça işlenir (512 müşteri × 92 bin ürün × gizli boyut belleğe sığmaz).
 Dropout yalnızca fit_epoch'ta açıktır; skor ve ilk kayıp eval kipinde (deterministik, K27).
 
-Baz (öneri, ekip onayı bekliyor; LightFM hibritin baz ayarı + MLP katmanları): d64, katmanlar [128, 64],
-dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2, batch 8192, Adam.
+Baz (LightFM hibritin baz ayarı + MLP katmanları): d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4,
+id_drop 0,2, batch 8192, Adam.
 Varyantlar (K31: baz + 4 + baz_tekrar): d128; lr 5e-3 (ikisi LightFM'le ortak); 3 katman [256, 128, 64];
-dropout 0,5 (ikisi MLP'ye özgü).
+dropout 0,5 (ikisi MLP'ye özgü). Ayarların durumu: AGENTS.md "Ekip kararları".
+L2 (LightFM gibi) yalnızca batch'teki gömmelere uygulanır; MLP ağırlıklarını dropout düzenler.
 """
 
 from __future__ import annotations
