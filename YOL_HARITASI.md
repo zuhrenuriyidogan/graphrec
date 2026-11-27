@@ -14,7 +14,7 @@ sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_l
 
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | smoke geçti |
+| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **test bitti** (baz; `sonuclar/ALS.md`) |
 | 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | **test bitti** (baz, sabit epoch 5; `sonuclar/LIGHTFM_HIBRIT.md`) |
 | 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti; ayar = hibritten `baz`, Aşama 8'den başlar |
 | 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
@@ -43,7 +43,7 @@ Danışmanın istedikleri ve durumu:
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | LightFM hibrit test dahil bitti (`sonuclar/LIGHTFM_HIBRIT.md`); ALS val hazır (yerel), test ve LightFM id koşuluyor |
+| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | ALS ve LightFM hibrit test dahil bitti (`sonuclar/ALS.md`, `sonuclar/LIGHTFM_HIBRIT.md`); LightFM id koşuluyor |
 | İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; baz + 4 varyant ve belge notu (Bölüm 12) ekip kararı gerektirir | ekip kararı |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).

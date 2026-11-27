@@ -194,8 +194,9 @@ Hepsi `config.py`'de sabit:
 Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
 `hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM için yerelde tamam.
 **LightFM hibrit Aşama 7-9'u bitirdi** (ayar -> baz; sabit epoch 5; test NDCG@10 0,00596 ± 0,0002; sonuçlar ve
-yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). Sırada LightFM id, ALS,
-LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). **ALS Aşama 7-9'u bitirdi** (ayar ->
+baz, K33'te f256 eşiği geçemedi; test NDCG@10 0,01917, 3 seed; `sonuclar/ALS.md`); ALS testi danışmanın isteğiyle
+28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
 **Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
 

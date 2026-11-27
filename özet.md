@@ -58,25 +58,27 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
   ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
 - **Ayar tablosu** (`hm_model/ayar_tablosu.py`, not defterlerinde Hücre 3): Bölüm 11 sütunları; 6 koşu ve K33
-  doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar = 0,01630 (CPU,
-  deterministik), eşik 0,001; τ yok 0,01080 (K45). 70 test geçiyor.
+  doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar (CPU,
+  deterministik), eşik 0,001 (resmî ALS sayıları aşağıda, K45). 70 test geçiyor.
 - **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
   yazar (not defterleri şablonun gömülü kopyasını taşıdığı için eski kopyayla üretilen kırılım/popbias tabloları
   ayırt edilir). `params.device` modelin gerçek cihazından (K27 gibi CPU'ya zorlanan koşu "cuda" yazılmaz).
   Not defteri üretici repoda: `kaggle_pasteable/uret_model_defterleri.py`. 71 test geçiyor.
 - **Referanslara göre (val, next_distinct T1 NDCG@10; K45: %1 ve %10 ana sonuç değildir):** smoke R2 0,01628,
   R4 0,02181; ALS 0,01620, LightGCN 0,00763, LightFM hibrit 0,00595 / id 0,00751. tune R2 0,01241, R3 0,01519,
-  R4 0,01661; ALS baz 0,01630. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
+  R4 0,01661; ALS baz 0,01626. Ana karşılaştırma `hm-v1` (%20) ve testte yapılır.
 - **Ekip kararları kesinleşti** (AGENTS.md "Ekip kararları"): kova tanımları, ALS `yaş_gün`, LightGCN ve
   LightFM batch 8192 (+ Adam), LightFM tek ayar bütçesi, K33 doğrulama ölçütü (3 seed ortalaması farkı > eşik).
   Aşağıdaki ayar sonuçları bu tanımlarla üretildi; yeniden koşu gerekmez.
-- **ALS Aşama 7 (yerel CPU, `hm_model.calistir`; val / next_distinct / T1 NDCG@10):** `hm-v1-tune`: baz 0,01630 =
-  baz_tekrar (eşik 0,001); τ14 0,01600, τ yok 0,01080, f256 0,01732, α40 0,01597. f256 eşiği aştı (0,00102 > 0,001)
-  -> K33, `hm-v1` 3 seed: baz 0,01851 / 0,01820 / 0,01898 (ort. 0,01856), f256 0,01945 / 0,01907 / 0,01906
-  (ort. 0,01919); fark 0,00063 < 0,001 -> **baz seçildi**. Aynı paket ve ayarda yalnızca seed değişince oynama
-  ≈ 0,0008; aynı seed tekrarı birebir aynı. Referanslar (`hm-v1` val): R1 0,00533, R2 0,01205, R3 0,01467,
-  R4 0,01611; ALS bütün referansları geçiyor. Val iyimserdir, nihai sonuç yalnızca test (K36). Sonuç dosyaları
-  `~/hm_data/results/` (repoda değil).
+- **ALS tamamlandı (Aşama 7-9, Kaggle CPU):** ayar (`hm-v1-tune`, 6 koşu): baz = baz_tekrar (0,016261), eşik
+  0,001; τ14 0,016149, τ yok 0,010794, f256 0,017371 (eşiği aştı), α40 0,015972. K33 (`hm-v1-ana` val, 3 seed):
+  baz 0,01849 / 0,01821 / 0,01888 (ort. 0,01853), f256 0,01943 / 0,01916 / 0,01905 (ort. 0,01921); fark 0,00069 <
+  0,001 -> **baz seçildi**. Baz, 3 seed ortalaması: cv1 0,01657, cv2 0,01753, val 0,01853, **test 0,01917**
+  (0,01873 / 0,01990 / 0,01887). R1-R3'ü her pencerede açıkça geçiyor; R4'e göre val +0,0024, cv1 +0,0011, cv2 ve
+  test +0,0002 (testte R4 0,01901; fark seed yayılmasının içinde, bootstrap K37 ile bakılacak). τ kaldırılınca skor
+  %34 düşüyor: zaman ağırlığı ALS'nin ana gücü. Test danışmanın isteğiyle 28 Kasım'da, dondurmadan önce koşuldu;
+  seçim testten önce val'de yapılmıştı, ALS epoch'suz olduğundan sabit epoch gerekmez. Ayrıntı: `sonuclar/ALS.md`;
+  koşu hücreleri: `kaggle_pasteable/kosular/HM_ALS_kosulari.py`.
 - **LightFM hibrit tamamlandı (Aşama 7-9, Kaggle T4):** ayar (`hm-v1-tune`, 6 koşu): baz = baz_tekrar
   (0,00692), hiçbir varyant eşiği (0,001) aşmadı -> **baz** seçildi, K33 gerekmedi. `hm-v1-ana` val/cv1/cv2 ×
   seed 42/43/44: NDCG@10 val 0,00621 ± 0,0004, cv1 0,00669, cv2 0,00641. **Sabit epoch = 5** (9 en iyi epoch'un
@@ -86,8 +88,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
   Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS'nin cv1/cv2 ve testi;
-  LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
+- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS ve LightFM hibrit
+  için bootstrap (K37); LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
 
 ## 2. Son kararlar
 
