@@ -70,20 +70,24 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Ekip kararları kesinleşti** (AGENTS.md "Ekip kararları"): kova tanımları, ALS `yaş_gün`, LightGCN ve
   LightFM batch 8192 (+ Adam), LightFM tek ayar bütçesi, K33 doğrulama ölçütü (3 seed ortalaması farkı > eşik).
   Aşağıdaki ayar sonuçları bu tanımlarla üretildi; yeniden koşu gerekmez.
-- **Aşama 7 ayar sonuçları (yerel, `hm_model.calistir`).** Ölçüt val / next_distinct / T1 NDCG@10.
-  - ALS, `hm-v1-tune`: baz 0,01630 = baz_tekrar (eşik 0,001); τ14 0,01600, τ yok 0,01080, f256 0,01732,
-    α40 0,01597. f256 eşiği aştı (0,00102 > 0,001) -> K33, `hm-v1` 3 seed: baz 0,01851 / 0,01820 / 0,01898
-    (ort. 0,01856), f256 0,01945 / 0,01907 / 0,01906 (ort. 0,01919); fark 0,00063 < 0,001 -> **baz seçildi**.
-    Aynı paket ve ayarda yalnızca seed değişince oynama ≈ 0,0008; aynı seed tekrarı CPU'da birebir aynı.
-  - LightFM hibrit, `hm-v1-tune`: baz 0,00646 = baz_tekrar; d128 0,00720, lr5e-3 0,00578, id_drop0.5 0,00613,
-    L2 1e-5 0,00591; hiçbiri eşiği aşmadı -> **baz seçildi**. En iyi epoch'lar 2-6 (erken durdurma).
-  - `hm-v1` / val / seed 42, seçilen ayar: ALS 0,01851, LightFM hibrit 0,00597, LightFM id 0,00754.
-    Referanslar (`hm-v1` val): R1 0,00533, R2 0,01205, R3 0,01467, R4 0,01611. Tek seed; val iyimserdir,
-    nihai sonuç yalnızca test (K36).
-  - Sonuç dosyaları `~/hm_data/results/` (repoda değil), tablolar `~/hm_data/results/tuning/`.
+- **ALS Aşama 7 (yerel CPU, `hm_model.calistir`; val / next_distinct / T1 NDCG@10):** `hm-v1-tune`: baz 0,01630 =
+  baz_tekrar (eşik 0,001); τ14 0,01600, τ yok 0,01080, f256 0,01732, α40 0,01597. f256 eşiği aştı (0,00102 > 0,001)
+  -> K33, `hm-v1` 3 seed: baz 0,01851 / 0,01820 / 0,01898 (ort. 0,01856), f256 0,01945 / 0,01907 / 0,01906
+  (ort. 0,01919); fark 0,00063 < 0,001 -> **baz seçildi**. Aynı paket ve ayarda yalnızca seed değişince oynama
+  ≈ 0,0008; aynı seed tekrarı birebir aynı. Referanslar (`hm-v1` val): R1 0,00533, R2 0,01205, R3 0,01467,
+  R4 0,01611; ALS bütün referansları geçiyor. Val iyimserdir, nihai sonuç yalnızca test (K36). Sonuç dosyaları
+  `~/hm_data/results/` (repoda değil).
+- **LightFM hibrit tamamlandı (Aşama 7-9, Kaggle T4):** ayar (`hm-v1-tune`, 6 koşu): baz = baz_tekrar
+  (0,00692), hiçbir varyant eşiği (0,001) aşmadı -> **baz** seçildi, K33 gerekmedi. `hm-v1-ana` val/cv1/cv2 ×
+  seed 42/43/44: NDCG@10 val 0,00621 ± 0,0004, cv1 0,00669, cv2 0,00641. **Sabit epoch = 5** (9 en iyi epoch'un
+  hepsi `e`'ye girdi: [1,2,2,4,5,6,7,9,12], alt medyan). **Test (3 seed, next_distinct T1): NDCG@10 0,00596 ±
+  0,0002**, Recall@10 0,00947; R1 0,00528 < LightFM < R2 0,01488 < R3 0,01593 < R4 0,01901. Önerilerin %78'i en
+  popüler kovadan; tekrar alımlarda NDCG 0,054, yeni ürünlerde 0,0045; 20+ alışveriş günü olan müşterilerde en
+  düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
+  Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: LightGCN'in Aşama 7 ayar koşuları (`hm-v1-tune`, val, seed 42: baz + 4 varyant + baz_tekrar; Kaggle GPU),
-  ALS ve LightFM sonuçlarının Kişi 4'e iletilmesi, sonra Aşama 8 (3 seed) ve sabit epoch.
+- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS'nin cv1/cv2 ve testi;
+  LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
 
 ## 2. Son kararlar
 

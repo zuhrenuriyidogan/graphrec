@@ -15,8 +15,8 @@ sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_l
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | smoke geçti |
-| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | smoke geçti |
-| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti |
+| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | **test bitti** (baz, sabit epoch 5; `sonuclar/LIGHTFM_HIBRIT.md`) |
+| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti; ayar = hibritten `baz`, Aşama 8'den başlar |
 | 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
 | 4 | BERT4Rec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
 | 5 | SR-GNN | Kişi 4 | yazılacak | şablondan | none → S2 | - |
@@ -43,7 +43,7 @@ Danışmanın istedikleri ve durumu:
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` val sonuçları, referanslarla yan yana (`özet.md` §1) | hazır (val; ekip kararları onaylı) |
+| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | LightFM hibrit test dahil bitti (`sonuclar/LIGHTFM_HIBRIT.md`); ALS val hazır (yerel), test ve LightFM id koşuluyor |
 | İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; baz + 4 varyant ve belge notu (Bölüm 12) ekip kararı gerektirir | ekip kararı |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
@@ -94,7 +94,8 @@ Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kan
      (`best_epoch`).
   4. **3 Aralık dondurma (Kişi 1):** her model için `e = [cv1, cv2, val en iyi epoch'ları]`,
      `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan, K35) ve `config_hm_v1.json`'a yazılır. Birden çok
-     seed varsa hangi değerlerin `e`'ye girdiği de dosyaya yazılır. **Bundan sonra kod, ayar, epoch değişmez.**
+     seed varsa **bütün seed'lerin değerleri** `e`'ye girer (3 pencere × 3 seed = 9 değer; LightFM hibritte
+     böyle uygulandı, sonuç 5) ve bu dosyaya yazılır. **Bundan sonra kod, ayar, epoch değişmez.**
   5. Sabit epoch dosyası **cv1, cv2 ve val koşuları bittikten sonra** açılır (önce değil).
   6. Test not defteri hazırlanır (`PENCERE = "test"`, `TEST_ONAY = True`, `SABIT_EPOCH = <değer>`), çalıştırılmaz.
 - **Ortak araç durumu:** şablon cv1/cv2/val koşularını yapar. **Sabit epoch'u sonuç klasörlerinden okuyup

@@ -11,7 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; modeller yazılacak |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; LightFM hibrit test dahil bitti ([`sonuclar/LIGHTFM_HIBRIT.md`](sonuclar/LIGHTFM_HIBRIT.md)), diğerleri sürüyor |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -48,6 +48,8 @@ hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> ol
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
 requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
 kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
+kaggle_pasteable/kosular/    modellerin Kaggle'da kullanılan oturum ayarları ve Hücre 2 döngüleri (ayar, val/CV, test)
+sonuclar/                    model başına sonuç ve yorum belgeleri (sonuç dosyaları repoda değil)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
 unit_tests/                  birim testleri (76 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
