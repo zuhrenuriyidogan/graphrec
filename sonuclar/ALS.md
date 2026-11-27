@@ -50,14 +50,14 @@ val ve cv1'de geçiyor, cv2 ve testte R4 ile başa baş (fark seed yayılmasın�
 | Aşama | Paket | Pencere | Ayar | Seed | Koşu | Süre (koşu başına) |
 |:---|:---|:---|:---|:---|---:|:---|
 | 6 (duman) | `hm-v1-smoke` (%1) | val | baz | 42 | 1 | - |
-| 7 (ayar) | `hm-v1-tune` (%10) | val | baz, baz_tekrar + 4 varyant | 42 | 6 | ~1,5 dk |
-| 7 (K33) | `hm-v1-ana` (%20) | val | baz, f256 | 42, 43, 44 | 6 | 1,5 / 2,4 dk |
-| 8 (CV) | `hm-v1-ana` | cv1, cv2 | baz | 42, 43, 44 | 6 | 1,6-1,8 dk |
-| 9 (test) | `hm-v1-ana` | test | baz | 42, 43, 44 | 3 | ~1,5 dk |
+| 7 (ayar) | `hm-v1-tune` (%10) | val | baz, baz_tekrar + 4 varyant | 42 | 6 | ~1,4 dk (f256: 2,0 dk) |
+| 7 (K33) | `hm-v1-ana` (%20) | val | baz, f256 | 42, 43, 44 | 6 | baz 2,4-2,5 dk, f256 3,6-3,7 dk |
+| 8 (CV) | `hm-v1-ana` | cv1, cv2 | baz | 42, 43, 44 | 6 | 2,5-2,9 dk |
+| 9 (test) | `hm-v1-ana` | test | baz | 42, 43, 44 | 3 | 1,3-1,4 dk |
 
 Duman testi: K26 ve K27 geçti, NDCG@10 0,01689. Her koşuda şablon puanlayıcı sha256'sını (K18) ve kesim
 kontrollerini (K26: eğitimde kesimden sonra olay yok + 3.000 örneğin düz dilimlemeyle karşılaştırılması) koşudan
-önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti.
+önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından.
 
 Paket boyutları (yükleme çıktısından):
 
@@ -153,7 +153,7 @@ olduğu için sabit epoch (K35) gerekmez. Her seed bir kez koşuldu.
 - **Ayar** `hm-v1-tune`'da tek seed ile; doğrulama yalnızca eşiği aşan f256 için (K31-K33).
 - **Bu belgede tek metrik var** (next_distinct, T1, NDCG@10). Recall, T3, new_item, kırılımlar ve popülerlik
   yanlılığı her koşunun `summary`, `groups`, `popbias` dosyalarında; Aşama 11'de eklenecek.
-- **Kod sürümü:** val, cv1 ve test `params_seed42.json` dosyalarında `code` = şablon `3f63a9e3…`, model
+- **Kod sürümü:** tune f256, val, cv1 ve test `params_seed42.json` dosyalarında `code` = şablon `3f63a9e3…`, model
   `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); cihaz `cpu`, `implicit` 0.7.3, Python 3.13. Test koşusunda
   `val_sample = null` (testte ara değerlendirme yok, K36). Bütün seed ve varyantların tam kontrolü Aşama 11
   birleştirmesinde yapılır.
