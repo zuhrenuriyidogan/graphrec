@@ -123,6 +123,10 @@ varsayılanlarını veya çağrılarını `~/hm_data/...`'a göre ver.
    Aşama1 madde2 referans sayılar, K5 item_idx tekilliği) çalışma zamanında
    gerçekten durdurmalı.
 7. **`data/` asla commit edilmez** (`.gitignore`'da). Gerçek veri ~3.7 GB.
+8. **Windows'ta satır sonu:** Git for Windows varsayılanı `core.autocrlf=true` dosyaları CRLF ile açar; o zaman
+   `hm_model/*.py` sha256'sı (koşuların `template_sha256` / `model_sha256` alanı) ekibinkinden farklı çıkar ve
+   koşu "başka kod sürümü" sayılır. Repoda `git config core.autocrlf false` yapılır, dosyalar LF ile açılır;
+   not defteri üretici `PYTHONUTF8=1` ile çalıştırılır (üretici UTF-8 ve LF yazar; Linux/Mac çıktısı aynıdır).
 
 ## Pinlenmiş revision (şu an bilinen)
 
@@ -223,6 +227,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
 | hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
 | hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
+| hm_model/mlp.py | `344f7a3ea3986c2278969a5aa7cc745894779b0f688ef9936aa2ee91ae29f82d` |
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).

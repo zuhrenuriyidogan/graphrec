@@ -13,20 +13,21 @@ DEFTERLER = {
     "HM_LightGCN_kaggle.py": ["sablon.py", "ayar_tablosu.py", "lightgcn.py"],
     "HM_ALS_kaggle.py": ["sablon.py", "ayar_tablosu.py", "als.py"],
     "HM_LightFM_kaggle.py": ["sablon.py", "ayar_tablosu.py", "lightfm.py"],
+    "HM_MLP_kaggle.py": ["sablon.py", "ayar_tablosu.py", "mlp.py"],
 }
 
 
 @pytest.mark.parametrize("defter,dosyalar", DEFTERLER.items())
 def test_defterler_guncel_kodu_gomer(defter, dosyalar):
-    metin = (KOK / "kaggle_pasteable" / defter).read_text()
+    metin = (KOK / "kaggle_pasteable" / defter).read_text(encoding="utf-8")
     for f in dosyalar:
-        assert repr((KOK / "hm_model" / f).read_text()) in metin, \
+        assert repr((KOK / "hm_model" / f).read_text(encoding="utf-8")) in metin, \
             f"{defter} eski {f} kopyası taşıyor: python kaggle_pasteable/uret_model_defterleri.py ."
 
 
 def test_agents_sha_tablosu_guncel():
-    metin = (KOK / "AGENTS.md").read_text()
-    for f in ("sablon.py", "lightgcn.py", "als.py", "lightfm.py"):
+    metin = (KOK / "AGENTS.md").read_text(encoding="utf-8")
+    for f in ("sablon.py", "lightgcn.py", "als.py", "lightfm.py", "mlp.py"):
         m = re.search(rf"\| hm_model/{re.escape(f)} \| `([0-9a-f]{{64}})` \|", metin)
         assert m, f"AGENTS.md sha256 tablosunda {f} yok"
         assert m.group(1) == hashlib.sha256((KOK / "hm_model" / f).read_bytes()).hexdigest(), \
