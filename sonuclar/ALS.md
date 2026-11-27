@@ -5,7 +5,10 @@ test (Aşama 9) tamamlandı. Bütün koşular ortak şablonla (`hm_model/sablon.
 CPU üzerinde yapıldı; not defteri `kaggle_pasteable/HM_ALS_kaggle.py` (şablon ve model kodu değiştirilmeden), koşu
 hücreleri [`kaggle_pasteable/kosular/HM_ALS_kosulari.py`](../kaggle_pasteable/kosular/HM_ALS_kosulari.py).
 
-Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterlerinin sürüm çıktılarındadır.
+Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterlerinin çıktılarındadır (herkese açık):
+`aysuulusoy/hm-als-tune` (ayar), `aysuulusoy/hm-als-ana` (K33 + cv1/cv2), `aysuulusoy/hm-als-test` (test).
+Girişsiz indirme: `https://www.kaggle.com/api/v1/kernels/output?userName=aysuulusoy&kernelSlug=<ad>` dosya
+listesini ve indirme adreslerini verir (Aşama 11 birleştirmesi buradan okur).
 Ölçüt her yerde `next_distinct`, T1 (sıcak havuz), NDCG@10.
 
 ---
@@ -21,7 +24,8 @@ Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterler
 | Referanslarla (test, NDCG@10) | R1 0,00528 < R2 0,01488 < R3 0,01593 < R4 0,01901 ≈ **ALS 0,01917** |
 
 **Bir cümleyle:** ALS dört pencerenin hepsinde R1-R3'ü açıkça geçiyor; R4'ü (müşterinin kendi geçmişi + popülerlik)
-val ve cv1'de geçiyor, cv2 ve testte R4 ile başa baş (fark seed yayılmasının içinde, anlamlılık bootstrap ile, K37).
+val ve cv1'de geçiyor; cv2'de üç seed'in üçü de R4'ün az üstünde (+0,0002-0,0003), testte ise başa baş (üç seed'in
+ikisi R4'ün altında). Anlamlılık bootstrap ile (K37).
 
 ---
 
@@ -57,7 +61,12 @@ val ve cv1'de geçiyor, cv2 ve testte R4 ile başa baş (fark seed yayılmasın�
 
 Duman testi: K26 ve K27 geçti, NDCG@10 0,01689. Her koşuda şablon puanlayıcı sha256'sını (K18) ve kesim
 kontrollerini (K26: eğitimde kesimden sonra olay yok + 3.000 örneğin düz dilimlemeyle karşılaştırılması) koşudan
-önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından.
+önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından; tahmin ve puanlama dahildir ve Kaggle oturumuna göre
+değişir. `hm-als-ana` iki kez kaydedildi (Version 1 ve 2); ikisinde de bütün NDCG@10 değerleri birebir aynı, yalnızca
+süreler farklı: K33 baz 2,4-2,5 / 1,5 dk, f256 3,6-3,7 / 2,4 dk, cv 2,5-2,9 / 1,6-1,8 dk (v1 / v2). Saf eğitim
+süresi (`params.train_seconds`): v1'de baz ~22 sn, v2'de baz 14-17 sn ve f256 52-60 sn; test 8-10 sn. Bu belgedeki
+dosya kontrolleri (bölüm 7) not defterlerinin güncel sürümünün çıktısından yapıldı: `hm-als-tune` v4,
+`hm-als-ana` v2, `hm-als-test` v1.
 
 Paket boyutları (yükleme çıktısından):
 
@@ -114,8 +123,11 @@ NDCG@10; referanslar aynı pencerenin `refs_{pencere}.csv`'sinden.
 - **Tutarlı:** dört pencerede 0,0166-0,0192; seed'ler arası en büyük fark 0,0001-0,0012.
 - **R1-R3'ü her pencerede açıkça geçiyor.** Genel ve yakın dönem popülerliğinden (R1, R2) ve müşterinin son
   ürünlerinden (R3) daha iyi.
-- **R4 ile karşılaştırma pencereye bağlı:** val'de +0,0024, cv1'de +0,0011; cv2 ve testte +0,0002, yani seed
-  yayılmasının (testte 0,0012) içinde. "ALS R4'ten iyi" demek için bootstrap gerekir (K37, Aşama 9).
+- **R4 ile karşılaştırma pencereye bağlı:** val'de +0,0024, cv1'de +0,0011 (üç seed'in üçü de R4'ün üstünde).
+  cv2'de ortalama fark +0,0002: seed'ler çok yakın (yayılma 0,0001) ve üçü de R4'ün az üstünde (0,01747-0,01758
+  > 0,01729), ama fark çok küçük. Testte ortalama fark +0,0002 seed yayılmasının (0,0012) içinde: seed 42 ve 44
+  R4'ün altında (0,01873, 0,01887 < 0,01901), yalnızca seed 43 üstünde. "ALS R4'ten iyi" demek için müşteri
+  düzeyinde bootstrap gerekir (K37, Aşama 9); seed yayılması müşteri örnekleme belirsizliğini ölçmez.
 - Testte R2'nin sıçraması (0,0121 -> 0,0149) son haftalarda trendin güçlendiğini gösteriyor; ALS τ sayesinde bu
   trendi kısmen yakalıyor (LightFM hibrit yakalayamıyor: `sonuclar/LIGHTFM_HIBRIT.md`).
 
@@ -151,12 +163,15 @@ olduğu için sabit epoch (K35) gerekmez. Her seed bir kez koşuldu.
   boyutuna bağlı değildir; kod aynı olduğu için yeterli sayıldı.
 - **K25** (epoch 0 kontrolü) epoch'suz ALS için uygulanmaz.
 - **Ayar** `hm-v1-tune`'da tek seed ile; doğrulama yalnızca eşiği aşan f256 için (K31-K33).
-- **Bu belgede tek metrik var** (next_distinct, T1, NDCG@10). Recall, T3, new_item, kırılımlar ve popülerlik
-  yanlılığı her koşunun `summary`, `groups`, `popbias` dosyalarında; Aşama 11'de eklenecek.
-- **Kod sürümü:** tune f256, val, cv1 ve test `params_seed42.json` dosyalarında `code` = şablon `3f63a9e3…`, model
-  `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); cihaz `cpu`, `implicit` 0.7.3, Python 3.13. Test koşusunda
-  `val_sample = null` (testte ara değerlendirme yok, K36). Bütün seed ve varyantların tam kontrolü Aşama 11
-  birleştirmesinde yapılır.
+- **Kırılımlar ve popülerlik yanlılığı** bu belgede yok (her koşunun `groups` ve `popbias` dosyalarında);
+  Aşama 11'de eklenecek. Bütün test metrikleri bölüm 6'da.
+- **Kod ve kayıt kontrolü (21 koşunun hepsi, Kaggle çıktılarından betikle):** her `params_seed*.json`'da `code` =
+  şablon `3f63a9e3…`, model `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); `config` varyantın beklenen ayarıyla
+  aynı; cihaz `cpu` (`implicit` 0.7.3, Python 3.13). Her `run_manifest`'te (warm ve full) aynı iki sha256 ve
+  `rules_version` 1.3. Her `summary`'de puanlayıcı alarmı yok. Hedef müşteri sayıları: tune 6.215, cv1 14.312,
+  cv2 13.354, val 12.548, test 11.991. Ayar/val/cv koşularında doğrulama örneği 5.000 müşteri, seed 22 (K22);
+  test koşularında yok (K36). `tuning/als_tuning.csv` K33 sonrası `f256 validated_3seed = false`, `baz selected`.
+  Bütün NDCG@10 değerleri bu belgedeki tablolarla birebir aynı.
 - **Cold-start** henüz ölçülmedi: ALS cold ürünü puanlayamaz; S2 ve T2 Aşama 10'da.
 - **%20 örneklem:** sonuçlar `hm-v1` içindir; tam veriye genellenmez (K52, K54).
 
