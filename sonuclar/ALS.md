@@ -17,6 +17,7 @@ Sonuç dosyaları (`results/`, `tuning/`) repoda değildir; Kaggle not defterler
 | Seçilen ayar | `baz` (factors 128, reg 0,1, α 10, 3 iterasyon, τ 28 gün) |
 | Sabit epoch (K35) | yok: ALS epoch'suz, iterasyon sayısı ayar parametresi (K21) |
 | **Test, `next_distinct`, T1, NDCG@10** | **0,01917** (3 seed ortalaması; 0,01873 / 0,01990 / 0,01887) |
+| Test, `next_distinct`, T1, Recall@10 / HitRate@10 | 0,02816 / 0,05707 |
 | Referanslarla (test, NDCG@10) | R1 0,00528 < R2 0,01488 < R3 0,01593 < R4 0,01901 ≈ **ALS 0,01917** |
 
 **Bir cümleyle:** ALS dört pencerenin hepsinde R1-R3'ü açıkça geçiyor; R4'ü (müşterinin kendi geçmişi + popülerlik)
@@ -120,7 +121,23 @@ NDCG@10; referanslar aynı pencerenin `refs_{pencere}.csv`'sinden.
 
 ---
 
-## 6. Nihai test hakkında not
+## 6. Nihai test: bütün metrikler
+
+`summary_seed{42,43,44}.csv`'den; ortalama ± std (3 seed). Puanlayıcı alarmı hiçbir satırda yok.
+
+| Görev | Kapsam | n | NDCG@10 | Recall@10 | Recall@20 | HitRate@10 | MRR@10 |
+|:---|:---|---:|---:|---:|---:|---:|---:|
+| next_distinct | **T1** | 11.991 | **0,01917 ± 0,00064** | 0,02816 ± 0,00116 | 0,03997 ± 0,00092 | 0,05707 ± 0,00169 | 0,02410 ± 0,00035 |
+| new_item | T1 | 11.847 | 0,01573 ± 0,00067 | 0,02341 ± 0,00086 | 0,03493 ± 0,00104 | 0,04823 ± 0,00157 | 0,01965 ± 0,00053 |
+| next_distinct | T3 | 12.310 | 0,01846 ± 0,00056 | 0,02696 ± 0,00101 | 0,03815 ± 0,00090 | 0,05559 ± 0,00165 | 0,02347 ± 0,00034 |
+| new_item | T3 | 12.169 | 0,01509 ± 0,00059 | 0,02234 ± 0,00073 | 0,03321 ± 0,00102 | 0,04695 ± 0,00153 | 0,01913 ± 0,00052 |
+
+**Somut anlamı:** müşterilerin ~%5,7'sinde ilk 10 öneriden en az biri o hafta gerçekten satın alındı
+(HitRate@10; LightFM hibritte %2,2). Satın alınan ürünlerin ~%4'ü ilk 20 öneride. Yeni ürün görevinde (`new_item`)
+de skor yüksek kalıyor (0,0157): ALS yalnızca tekrar alımları değil, yeni ürünleri de yakalıyor. T3 (cold ürünler
+dahil tam havuz) T1'den biraz düşük; ALS cold ürünü puanlayamadığı için beklenen (S2 Aşama 10'da).
+
+### Nihai test hakkında not
 
 Test penceresi danışmanın isteğiyle 28 Kasım'da, 3 Aralık dondurmasından önce koşuldu (`TEST_ONAY=True`). Seçim
 (baz) test görülmeden, val üzerinde yapılmıştı; testten sonra hiçbir şey değiştirilmedi (K36). ALS epoch'suz
