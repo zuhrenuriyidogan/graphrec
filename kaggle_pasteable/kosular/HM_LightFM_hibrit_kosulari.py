@@ -87,6 +87,8 @@ AYAR_TABLOSU = False
 # Sabit epoch (K35): cv1, cv2, val'in 3'er seed'lik en iyi epoch'larının HEPSİ (9 değer) alınır,
 # sabit_epoch = sorted(e)[(len(e) - 1) // 2]  (alt medyan).
 # LightFM hibrit: e = [1, 2, 2, 4, 5, 6, 7, 9, 12] -> SABIT_EPOCH = 5.
+# Oturum 3'ten ÖNCE (K35): 9 değer ve SABIT_EPOCH Kişi 1'e verilir, config_hm_v1.json'a yazılır;
+# test ancak bundan sonra koşulur (AGENTS.md "Ekip kararları" madde 8).
 
 # =====================================================================================================
 # OTURUM 3 -- Aşama 9: nihai test, hm-v1-ana, test penceresi, sabit epoch, seed 42/43/44 (K36)

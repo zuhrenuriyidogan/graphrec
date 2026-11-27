@@ -197,14 +197,15 @@ Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, 
 yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). Sırada LightFM id, ALS,
 LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
-**Sabit epoch yöntemi (K35, belgenin açık bıraktığı nokta):** birden çok seed varsa `e`'ye cv1, cv2 ve val'in
-**bütün seed'lerinin** en iyi epoch'ları girer (3 pencere × 3 seed = 9 değer); `sabit_epoch = sorted(e)[(len(e)-1)//2]`.
-Bütün modellerde aynı yöntem kullanılır; hangi değerlerin girdiği sonuç belgesine yazılır.
+**Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
 
 **Kaggle koşu düzeni (model sahipleri için):** not defteri `HM_<Model>_kaggle.py`; Hücre 2 bir döngüyle
 değiştirilip her oturum **Save & Run All (Commit)** ile arka planda koşulur (`/kaggle/working` oturum kapanınca
-silinir). Oturum 1: `hm-v1-tune` 6 ayar koşusu + Hücre 3; Oturum 2: `hm-v1-ana` val/cv1/cv2 × 3 seed; Oturum 3:
-test × 3 seed, `TEST_ONAY=True`, `SABIT_EPOCH`. Örnek: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
+silinir). Oturum 1: `hm-v1-tune` 6 ayar koşusu + Hücre 3; Oturum 2: `hm-v1-ana` val/cv1/cv2 × 3 seed;
+**Oturum 2 ile 3 arasında (K35):** 9 en iyi epoch ve hesaplanan `SABIT_EPOCH` Kişi 1'e verilir ve
+`config_hm_v1.json`'a yazılır; test ancak bundan sonra koşulur. Oturum 3: test × 3 seed, `TEST_ONAY=True`,
+`SABIT_EPOCH`; her seed bir kez, sonuca bakıp hiçbir şey değişmez (K36). Örnek:
+`kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
 
 **Herkes aynı kodla eğitir.** Model sahibi yalnızca `ModelArayuzu`'nu yazar; geri kalan her şey
 `hm_model/sablon.py`'dedir (README §6). Kaggle not defterleri şablonun ve model dosyasının **gömülü kopyasını**
@@ -239,6 +240,10 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    seed'le; varyant ancak `ort3(varyant) − ort3(baz) > eşik` (K32 eşiği) ise doğrulanır (`hm_model/ayar_tablosu.py`).
    Not: aynı paket ve ayarda yalnızca seed değişince NDCG@10 ≈ 0,0008 oynar; aynı seed tekrarı CPU'da birebir aynıdır,
    bu yüzden K32 eşiği pratikte 0,001 tabanındadır.
+8. **Sabit epoch yöntemi (K35):** birden çok seed varsa `e`'ye cv1, cv2 ve val'in **bütün seed'lerinin** en iyi
+   epoch'ları girer (3 pencere × 3 seed = 9 değer); `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan). Bütün
+   modellerde aynı yöntem; hangi değerlerin girdiği `config_hm_v1.json`'a ve sonuç belgesine yazılır, test
+   hücreleri bundan **sonra** çalıştırılır.
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 
