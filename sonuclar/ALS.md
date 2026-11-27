@@ -62,8 +62,11 @@ ikisi R4'ün altında). Anlamlılık bootstrap ile (K37).
 Duman testi: K26 ve K27 geçti, NDCG@10 0,01689. Her koşuda şablon puanlayıcı sha256'sını (K18) ve kesim
 kontrollerini (K26: eğitimde kesimden sonra olay yok + 3.000 örneğin düz dilimlemeyle karşılaştırılması) koşudan
 önce yapar; biri geçmese koşu durur. Bütün koşular hatasız bitti. Süreler kaydedilen (Save & Run All) oturumların log'larından; tahmin ve puanlama dahildir ve Kaggle oturumuna göre
-değişir (`hm-als-ana`'nın iki kayıtlı sürümünde K33 baz 1,5 / 2,4-2,5 dk, cv 1,6-1,8 / 2,5-2,9 dk). Saf eğitim
-süresi (`params.train_seconds`): baz 14-17 sn, f256 52-60 sn, test 8-10 sn.
+değişir. `hm-als-ana` iki kez kaydedildi (Version 1 ve 2); ikisinde de bütün NDCG@10 değerleri birebir aynı, yalnızca
+süreler farklı: K33 baz 2,4-2,5 / 1,5 dk, f256 3,6-3,7 / 2,4 dk, cv 2,5-2,9 / 1,6-1,8 dk (v1 / v2). Saf eğitim
+süresi (`params.train_seconds`): v1'de baz ~22 sn, v2'de baz 14-17 sn ve f256 52-60 sn; test 8-10 sn. Bu belgedeki
+dosya kontrolleri (bölüm 7) not defterlerinin güncel sürümünün çıktısından yapıldı: `hm-als-tune` v4,
+`hm-als-ana` v2, `hm-als-test` v1.
 
 Paket boyutları (yükleme çıktısından):
 
@@ -160,8 +163,8 @@ olduğu için sabit epoch (K35) gerekmez. Her seed bir kez koşuldu.
   boyutuna bağlı değildir; kod aynı olduğu için yeterli sayıldı.
 - **K25** (epoch 0 kontrolü) epoch'suz ALS için uygulanmaz.
 - **Ayar** `hm-v1-tune`'da tek seed ile; doğrulama yalnızca eşiği aşan f256 için (K31-K33).
-- **Bu belgede tek metrik var** (next_distinct, T1, NDCG@10). Recall, T3, new_item, kırılımlar ve popülerlik
-  yanlılığı her koşunun `summary`, `groups`, `popbias` dosyalarında; Aşama 11'de eklenecek.
+- **Kırılımlar ve popülerlik yanlılığı** bu belgede yok (her koşunun `groups` ve `popbias` dosyalarında);
+  Aşama 11'de eklenecek. Bütün test metrikleri bölüm 6'da.
 - **Kod ve kayıt kontrolü (21 koşunun hepsi, Kaggle çıktılarından betikle):** her `params_seed*.json`'da `code` =
   şablon `3f63a9e3…`, model `als.py` `bf84f965…` (AGENTS.md tablosuyla aynı); `config` varyantın beklenen ayarıyla
   aynı; cihaz `cpu` (`implicit` 0.7.3, Python 3.13). Her `run_manifest`'te (warm ve full) aynı iki sha256 ve
