@@ -5,6 +5,12 @@ Ayrıntı ve model başına yorum: [`ALS.md`](ALS.md), [`LIGHTFM_HIBRIT.md`](LIG
 Bütün sayılar `hm-v1` (%20 örneklem) paketinden, ana ölçüt `next_distinct` görevi, T1 (sıcak havuz), NDCG@10.
 Nihai sonuç test penceresidir (K36); val/CV seçimin ve tutarlılığın kanıtıdır.
 
+**Referanslar (K38), öğrenmeyen basit kurallar:** R1 = eğitim dönemindeki toplam satışa göre en popüler ürünler
+(herkese aynı liste). R2 = son 14 günün en popülerleri (herkese aynı; W = 14 val'de seçildi). R3 = müşterinin daha
+önce aldığı ürünler (R2 popülerliğine göre sıralı; `next_distinct`'te son sepet çıkarılır), liste dolmazsa R2.
+R4 = ilk 2 sıra müşterinin geçmişinden, kalanı R2. Bir model bu kuralları geçemiyorsa öğrenmesi bir şey
+kazandırmıyor demektir.
+
 ---
 
 ## 1. Üç model nedir?
@@ -36,8 +42,8 @@ ne kazandırır?" sorusu doğrudan ölçülür. ALS ile diğer ikisi arasındaki
 | MLP | 0,00559 ± 0,0002 | 0,00867 | 0,01566 | 0,02121 | 0,00755 |
 | R1 (tüm zaman popülerliği) | 0,00528 | | | | |
 | R2 (son 14 günün popülerliği) | 0,01488 | | | | |
-| R3 (müşterinin son ürünleri) | 0,01593 | | | | |
-| R4 (müşterinin geçmişi + popülerlik) | 0,01901 | | | | |
+| R3 (müşterinin daha önce aldığı ürünler, popülerliğe göre; boş kalan yer R2) | 0,01593 | | | | |
+| R4 (ilk 2 sıra müşterinin geçmişinden, kalan 8 sıra R2) | 0,01901 | | | | |
 
 **Sıralama (test, NDCG@10):** R1 0,00528 < MLP 0,00559 < LightFM 0,00596 < R2 0,01488 < R3 0,01593 < R4 0,01901
 ≈ ALS 0,01917.
