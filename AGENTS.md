@@ -263,7 +263,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    | Model | Sabit epoch | e (9 değer) | Kayıt |
    |:---|---:|:---|:---|
    | LightFM hibrit | 5 | [1,2,2,4,5,6,7,9,12] | test sonuçlarıyla aynı commit (`642580d`); test öncesi ayrı kayıt yok |
-   | MLP | 20 | [6,12,12,17,20,21,24,25,33] | test öncesi commit `4b4891b` (28.11.2026 09:18), `kosular/HM_MLP_kosulari.py` |
+   | MLP | 20 | [6,12,12,17,20,21,24,25,33] | test öncesi commit `4b4891b` (push 28.11.2026 09:18), `kosular/HM_MLP_kosulari.py`; test seed 42 hemen ardından başladı, 09:27'de bitti (8,8 dk) |
    | ALS | - | epoch'suz (K21) | gerekmez |
 9. **MLP (ek model, danışman isteği):** Bölüm 3'teki 8 modelin dışında, ayrı satırda "ek model" olarak raporlanır;
    kurallar (K20-K36) aynen uygulanır. LightFM hibritle aynı girdi ve eğitim, skor `MLP([müşteri ; ürün])` + ürün
