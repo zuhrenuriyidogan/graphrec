@@ -11,7 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; ALS ve LightFM hibrit test dahil bitti ([`sonuclar/ALS.md`](sonuclar/ALS.md), [`sonuclar/LIGHTFM_HIBRIT.md`](sonuclar/LIGHTFM_HIBRIT.md)), diğerleri sürüyor |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; ALS, LightFM hibrit ve ek model MLP test dahil bitti ([`sonuclar/ALS.md`](sonuclar/ALS.md), [`sonuclar/LIGHTFM_HIBRIT.md`](sonuclar/LIGHTFM_HIBRIT.md), [`sonuclar/MLP.md`](sonuclar/MLP.md)), diğerleri sürüyor |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -244,7 +244,8 @@ yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki ko
 gömmelere, MLP ağırlıklarını dropout düzenler. Yerelde koşu oturumları:
 `python kaggle_pasteable/kosular/HM_MLP_kosulari.py --oturum 1|2|3` (3 = test, `--test-onay --sabit-epoch N`).
 Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
-tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn.
+tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. Aşama 7-9 bitti: baz seçildi, sabit epoch 20, test (3 seed, next_distinct T1)
+NDCG@10 0,00559 ± 0,0002 (R1 0,00528, LightFM hibrit 0,00596, R2 0,01488); `sonuclar/MLP.md`.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.

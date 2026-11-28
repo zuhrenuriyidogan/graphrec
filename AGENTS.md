@@ -204,8 +204,10 @@ Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, 
 yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). **ALS Aşama 7-9'u bitirdi** (ayar ->
 baz, K33'te f256 eşiği geçemedi; test NDCG@10 0,01917, 3 seed; `sonuclar/ALS.md`); ALS testi danışmanın isteğiyle
 28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). **MLP** (danışmanın istediği ek klasik model,
-Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`, dal `mlp-model`): kod hazır ve incelendi, smoke geçti; yerelde
-(RTX 4060) `kaggle_pasteable/kosular/HM_MLP_kosulari.py` ile koşulur, ayar koşuları ekip onayından sonra.
+Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`, dal `mlp-model`) **Aşama 7-9'u bitirdi**, yerelde (RTX 4060)
+`kaggle_pasteable/kosular/HM_MLP_kosulari.py` ile: ayar -> baz (hiçbir varyant eşiği aşmadı); sabit epoch 20
+(e = [6,12,12,17,20,21,24,25,33], testten önce commit `4b4891b`); test NDCG@10 0,00559 ± 0,0002 (val/CV'de
+LightFM'in biraz üstünde, testte biraz altında); `sonuclar/MLP.md`.
 Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
 **Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
