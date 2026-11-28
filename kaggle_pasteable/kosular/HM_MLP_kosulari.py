@@ -94,9 +94,19 @@ def oturum2(a) -> None:
           f"(config_hm_v1.json'a yazılmadan test koşulmaz)", flush=True)
 
 
+# Sabit epoch (K35, Ekip kararları madde 8): cv1, cv2, val'in 3'er seed'lik en iyi epoch'larının HEPSİ (9 değer),
+# sabit_epoch = sorted(e)[(len(e) - 1) // 2]  (alt medyan). Oturum 2 çıktısı (hm-v1, baz, sablon 3f63a9e3, mlp e0257239):
+#   val 42/43/44: 12, 6, 17   cv1 42/43/44: 20, 24, 12   cv2 42/43/44: 21, 25, 33
+# MLP: e = [6, 12, 12, 17, 20, 21, 24, 25, 33] -> SABIT_EPOCH = 20.
+# Bu sayı test hücresinden ÖNCE bu dosyaya yazılıp git'e gönderildi; testten sonra değiştirilmez.
+SABIT_EPOCH = 20
+
+
 def oturum3(a) -> None:
     if not a.test_onay or a.sabit_epoch is None:
         raise SystemExit("DUR (K6, K35, K36): test için --test-onay ve --sabit-epoch gerekir")
+    if a.sabit_epoch != SABIT_EPOCH:
+        raise SystemExit(f"DUR (K35): --sabit-epoch {a.sabit_epoch}, kayıtlı SABIT_EPOCH {SABIT_EPOCH} ile aynı değil")
     secilen = secilen_ayar(a)
     for s in SEEDLER:
         kos_pencere(a, "hm-v1", "test", secilen, s, 150, test_onay=True, sabit_epoch=a.sabit_epoch)
