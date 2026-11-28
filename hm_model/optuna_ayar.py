@@ -9,7 +9,7 @@ Protokol:
   (eşik K32 = max(|d0 − d1|, 0,001); baz her zaman karşılaştırmada). Kalanlar TPE ile modelin `ARAMA_ALANI`'ndan.
   Örnekleyici her denemede `TPESampler(seed=42 + tamamlanan deneme sayısı)` ile yeniden kurulur: oturum yarıda
   kesilip devam ettirilse de aynı geçmişten aynı deneme gelir. Denemeler sırayla (paralel değil) koşulur.
-  Hedef: tam pencere `next_distinct` T1 NDCG@10 (`summary_seed42.csv`, ayar_tablosu ile aynı ölçüt).
+  Hedef: tam pencere `next_distinct` T1 NDCG@10 (`summary_seed42.csv`).
   Durum SQLite'ta ({sonuclar}/optuna/{model}.db): Kaggle oturumu kapanırsa önceki çıktı Input olarak eklenip
   kaldığı yerden sürer. Yarıda kalan deneme FAIL sayılır, yerine yenisi koşulur.
 - Doğrulama (`dogrula`, K33): en iyi deneme bazı eşikten fazla geçtiyse o deneme ve baz `hm-v1` val'de seed

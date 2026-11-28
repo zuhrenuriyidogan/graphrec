@@ -11,11 +11,11 @@ sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_l
 `fit_epoch`, `score_batch`, `get_state`, `set_state`) ve `VARYANTLAR`'ı Bölüm 3'ten alır.
 
 
-## İkinci tur: Optuna ile baştan (danışmanın isteği, AGENTS.md "Ekip kararları" madde 10)
+## Optuna ile baştan (danışmanın isteği, AGENTS.md "Ekip kararları" madde 10)
 
 Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen. Her model için sırayla:
 
-| Adım | Komut (`python -m hm_model.optuna_ayar ... --model <m>`; Kaggle'da Hücre 4 `OPTUNA_ADIM`) | Çıktı |
+| Adım | Komut (`python -m hm_model.optuna_ayar ... --model <m>`; Kaggle'da Hücre 3 `OPTUNA_ADIM`) | Çıktı |
 |:---|:---|:---|
 | 1. Ayar | `ayar` (20 deneme, `hm-v1-tune`, val, seed 42; yarıda kalırsa aynı komut kaldığı yerden sürer) | `tuning/{model}_optuna.csv` |
 | 2. K33 | `dogrula` (en iyi deneme eşiği aşarsa onu ve bazı `hm-v1` val'de 3 seed) | `selected` sütunu |
@@ -24,14 +24,14 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Öncelik: ALS (CPU, deneme ~1,5 dk) -> LightFM hibrit (T4, ~3 dk) ve id -> MLP (RTX 4060, 9-24 dk) -> LightGCN.
-İlk turun sonuçları (`sonuclar/*.md`) saklanır, ikinci turla aynı tabloya konmaz.
+Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
 
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **test bitti** (baz; `sonuclar/ALS.md`) |
-| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | **test bitti** (baz, sabit epoch 5; `sonuclar/LIGHTFM_HIBRIT.md`) |
+| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | Optuna ile yeniden (1. bulgu: `eski_dosyalar/sonuclar/ALS.md`) |
+| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | Optuna ile yeniden (1. bulgu: `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md`) |
 | 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti; ayar = hibritten `baz`, Aşama 8'den başlar |
 | 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
 | 4 | BERT4Rec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
@@ -39,7 +39,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | smoke geçti |
 | 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
-| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py`; koşular yerelde `kosular/HM_MLP_kosulari.py` | S1 | Aşama 7-9 bitti (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
+| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | Optuna ile yeniden (1. bulgu: `eski_dosyalar/sonuclar/MLP.md`) |
 
 Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
@@ -60,8 +60,8 @@ Danışmanın istedikleri ve durumu:
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | ALS ve LightFM hibrit test dahil bitti (`sonuclar/ALS.md`, `sonuclar/LIGHTFM_HIBRIT.md`); LightFM id koşuluyor |
-| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; ek model olarak raporlanır (kurallar değişmez). LightFM hibritle aynı girdi ve eğitim, skor MLP'den; baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2; varyantlar d128, lr5e-3, katman3, dropout0.5 | test dahil bitti (`sonuclar/MLP.md`): test NDCG@10 0,00559, LightFM hibrite (0,00596) yakın |
+| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | Optuna ile yeniden koşulacak (1. bulgu `eski_dosyalar/sonuclar/`) |
+| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; ek model olarak raporlanır (kurallar değişmez). LightFM hibritle aynı girdi ve eğitim, skor MLP'den; baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2; varyantlar d128, lr5e-3, katman3, dropout0.5 | Optuna ile yeniden koşulacak (1. bulgu `eski_dosyalar/sonuclar/MLP.md`) |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
 
@@ -76,11 +76,11 @@ Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kan
 - **Açık işler:** LightGCN için Kaggle'da K27 hücresi ve `.pt` kaydının görülmesi; ALS ve LightFM'in Kaggle'da bir
   kez çalıştırılması; diğer 5 modelin kodu.
 
-## Aşama 7: ayar taraması, %10 ← şu an buradayız (ikinci tur: Optuna)
+## Aşama 7: ayar (Optuna), %10 ← şu an buradayız
 
-**İkinci turda Aşama 7 Optuna ile yapılır** (yukarıdaki "İkinci tur" tablosu, AGENTS.md madde 10): 20 deneme,
+**Aşama 7 Optuna ile yapılır** (yukarıdaki "Optuna ile baştan" tablosu, AGENTS.md madde 10): 20 deneme,
 deneme 0-1 baz, K32 eşiği ve K33 doğrulaması aynı mantıkla; araç `hm_model/optuna_ayar.py`, tablo
-`tuning/{model}_optuna.csv`. **Aşağıdaki adımlar 1. bulgunun (ilk tur, K31 sabit tarama) kaydıdır.**
+`tuning/{model}_optuna.csv`. **Aşağıdaki adımlar 1. bulgunun (eski K31 sabit tarama) kaydıdır; araçları `eski_dosyalar/` altındadır, kullanılmaz.**
 
 - **Girdi:** `PAKET = "hm-v1-tune"`, `PENCERE = "val"`, `SEED = 42`, `SURE_BUTCESI_DK = 90` (K24).
 - **Adımlar (her model için):**
@@ -93,15 +93,15 @@ deneme 0-1 baz, K32 eşiği ve K33 doğrulaması aynı mantıkla; araç `hm_mode
      3 seed ortalamasında kazanç eşiği aşmıyorsa **baz seçilir**. Birden çok varyant birbirine eşik içinde
      yakınsa en ucuzu seçilir ve gerekçe yazılır.
   5. `tuning/{model}_tuning.csv` (Bölüm 11 sütunları: `variant, seed, best_epoch, ndcg10_val, recall10_val,
-     delta_vs_base, threshold, exceeded, validated_3seed, selected`): not defterinde Hücre 3
-     (`AYAR_TABLOSU = True`) ya da `python -m hm_model.ayar_tablosu --sonuclar results --model <ad>`.
-- **Ortak araç durumu:** hazır (`hm_model/ayar_tablosu.py`). 6 koşu bitmeden, eşiği aşan varyantın 3 seed
+     delta_vs_base, threshold, exceeded, validated_3seed, selected`): eski `ayar_tablosu.py`
+     (`eski_dosyalar/hm_model/`).
+- **Ortak araç durumu (eski):** `eski_dosyalar/hm_model/ayar_tablosu.py`. 6 koşu bitmeden, eşiği aşan varyantın 3 seed
   doğrulaması gelmeden ya da birden çok varyant doğrulanıp `SECIM` verilmeden seçim yapmaz; doğrulanmamış varyant
   seçilemez. ALS ile `hm-v1-tune`'da denendi: baz ve baz_tekrar birebir aynı (CPU, deterministik), eşik 0,001.
 - **Kesinleşen kararlar** (AGENTS.md "Ekip kararları"): LightGCN ve LightFM batch 8192 (LightFM Adam); ALS
   `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; LightFM tek ayar bütçesi (hibritte 6 koşu, seçilen ayar id
   kipinde aynen); K33 doğrulama ölçütü `ort3(varyant) − ort3(baz) > eşik`. Değişirse tune tekrar koşulur.
-- **Bitti sayılır (ikinci tur):** her modelin 20 denemesi, eşik, K33 kararı ve seçilen deneme
+- **Bitti sayılır:** her modelin 20 denemesi, eşik, K33 kararı ve seçilen deneme
   `tuning/{model}_optuna.csv`'de (`selected`).
 
 ## Aşama 8: validation 3 seed + çapraz doğrulama + dondurma (29 Kasım - 3 Aralık)
@@ -176,7 +176,7 @@ deneme 0-1 baz, K32 eşiği ve K33 doğrulaması aynı mantıkla; araç `hm_mode
   - Manifest alanları (sample_id, window_id, puanlayıcı sha256 …) bütün modellerde aynı olmalı (K19).
   - **Ayar bütçesi eşitliği (K31, madde 10):** her modelin `hm-v1-tune` klasöründe tam 20 Optuna denemesi
     (`optuna_000`..) ve `tuning/{model}_optuna.csv` var; eksik ya da fazla ise tabloda işaretlenir. Her koşunun
-    `config.ayar_yontemi` = `optuna-v1` olmalı; 1. bulgunun koşuları ikinci turla aynı tabloya konmaz.
+    `config.ayar_yontemi` = `optuna-v1` olmalı; 1. bulgunun koşuları (`eski_dosyalar/`) aynı tabloya konmaz.
   - **Kod sürümü:** `template_sha256` farklı koşuların `groups`/`popbias` tabloları aynı yan tabloya konmaz
     (ana metrikler puanlayıcıdan geldiği için etkilenmez); farklı sürüm varsa yan tablo güncel şablonla yeniden
     üretilir (tahmin dosyalarından, yeniden eğitim gerekmez).
@@ -211,8 +211,7 @@ kuvvet testi.
 | Model şablonu (`sablon.py`, K21-K28, test kipi, kod sha256, gerçek cihaz) | 6-9 | hazır, testli |
 | Not defteri üretici (`kaggle_pasteable/uret_model_defterleri.py`) | 6-9 | hazır |
 | LightGCN, ALS, LightFM | 6-9 | hazır, smoke geçti |
-| Tuning csv üretici (`hm_model/ayar_tablosu.py`) | 7 | hazır, testli |
-| Yerel koşucu (`hm_model/calistir.py`) | 7-8 | hazır |
+| Optuna ayar + K33 + Aşama 8 + test (`hm_model/optuna_ayar.py`) | 7-9 | hazır, testli |
 | Ön işleme raporu (`hm_pipeline/onisleme_raporu.py`) | sunum | hazır |
 | Gömülü kopya / sha256 tablosu testi (`unit_tests/test_kod_kopyalari.py`) | 6-9 | hazır |
 | Sabit epoch hesaplayıcı (K35) | 8 | yazılacak |

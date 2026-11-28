@@ -1,8 +1,5 @@
 """LightFM hibrit -- Kaggle'da kullanılan koşu hücreleri (Aşama 7, 8, 9).
 
-1. BULGU (İLK TUR) KAYDI: bu dosya ilk turun (K31 sabit tarama) nasıl koşulduğunu belgeler. İkinci turda
-(Optuna, Ekip kararları madde 10) not defterinin Hücre 4'ü ya da `python -m hm_model.optuna_ayar` kullanılır.
-
 Not defteri = `kaggle_pasteable/HM_LightFM_kaggle.py` (üç hücre, `# %%` satırlarından bölünür) + aşağıdaki
 değişiklikler. Şablon ve model kodu değişmez; yalnızca Hücre 1'in başındaki ayarlar ve Hücre 2'nin içi
 değişir (Hücre 2, not defterinin kendi `S.kos(...)` çağrısının döngüye alınmış hâlidir). Hücre 3 yalnızca

@@ -1,8 +1,5 @@
 """MLP -- koşu oturumları (Aşama 7, 8, 9). LightFM hibrit ve ALS'nin koşu hücreleriyle aynı protokol.
 
-1. BULGU (İLK TUR) KAYDI: bu dosya ilk turun (K31 sabit tarama) nasıl koşulduğunu belgeler. İkinci turda
-(Optuna, Ekip kararları madde 10) not defterinin Hücre 4'ü ya da `python -m hm_model.optuna_ayar` kullanılır.
-
 MLP yerelde (RTX 4060, Windows) bu betikle koşulur; bütün MLP koşuları aynı makinede yapılır. Kaggle'da koşmak
 isteyen için aynı döngüler `HM_MLP_kaggle.py` Hücre 1'den sonra kullanılabilir (paket adları hm-v1-tune /
 hm-v1-ana, çıktı /kaggle/working/results). Şablon ve model kodu değişmez; betik yalnızca `S.kos(...)` çağrısını

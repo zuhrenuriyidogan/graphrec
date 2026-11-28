@@ -9,11 +9,11 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 DEFTERLER = {
-    "HM_Model_Sablonu_kaggle.py": ["sablon.py", "ayar_tablosu.py"],
-    "HM_LightGCN_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "lightgcn.py"],
-    "HM_ALS_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "als.py"],
-    "HM_LightFM_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "lightfm.py"],
-    "HM_MLP_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "mlp.py"],
+    "HM_Model_Sablonu_kaggle.py": ["sablon.py"],
+    "HM_LightGCN_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightgcn.py"],
+    "HM_ALS_kaggle.py": ["sablon.py", "optuna_ayar.py", "als.py"],
+    "HM_LightFM_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightfm.py"],
+    "HM_MLP_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py"],
 }
 
 

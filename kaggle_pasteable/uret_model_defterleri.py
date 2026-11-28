@@ -1,20 +1,20 @@
 """hm_model/*.py değişince Kaggle model not defterlerini yeniden üretir (şablon ve model kodu gömülü).
 
 Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
-Model not defterlerine Hücre 4 (Optuna, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
+Model not defterlerine Hücre 3 (Optuna ile ayar, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
+Eski sabit tarama dosyaları eski_dosyalar/ altındadır; bu üretici onları kullanmaz.
 Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py, HM_MLP_kaggle.py
 """
 import sys
 R=sys.argv[1]
 sablon=open(f"{R}/hm_model/sablon.py", encoding="utf-8").read()
-ayar=open(f"{R}/hm_model/ayar_tablosu.py", encoding="utf-8").read()
 optuna_kod=open(f"{R}/hm_model/optuna_ayar.py", encoding="utf-8").read()
 lgcn=open(f"{R}/hm_model/lightgcn.py", encoding="utf-8").read()
 
 def optuna_hucre(modul, kip_ifadesi="None"):
     return f'''
 
-# %% [Hücre 4 (Ekip kararları madde 10): Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test]
+# %% [Hücre 3 (Ekip kararları madde 10): Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test]
 # Sırayla bir adım seçip Save & Run All (Commit). Her adım bir önceki adımın sonuç klasörünü ister: önceki sürümün
 # çıktısını Add Input ile ekleyin; aşağıdaki döngü onu /kaggle/working/results altına kopyalar (Optuna
 # çalışması da {{sonuclar}}/optuna/*.db içinde, kaldığı yerden sürer). Paketler: hm-v1-tune ve hm-v1-ana.
@@ -47,10 +47,10 @@ Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 
 Add Input ile paketi ekleyin (hm-v1-smoke / hm-v1-tune / hm-v1-ana).
 Çıktı: /kaggle/working/results/{{paket}}/{{MODEL_ADI}}/{{PENCERE}}/{{VARYANT}}/ (dosya adları _seed{{SEED}} ekli;
 paket = hm-v1-smoke | hm-v1-tune | hm-v1).
-AYAR VE SONRASI (ikinci tur, Ekip kararları madde 10): Hücre 1'i çalıştırın, sonra Hücre 4'te OPTUNA_ADIM sırayla
-"ayar" (20 Optuna denemesi) -> "dogrula" (K33) -> "ana" (val/cv1/cv2 × 3 seed, sabit epoch) -> "test"; her adım
-ayrı Save & Run All (Commit), önceki oturumun çıktısı Add Input ile eklenir. Hücre 2 tek koşu/duman testi içindir;
-Hücre 3 yalnızca 1. bulgu (ilk tur, 6 koşuluk sabit tarama) kaydıdır.
+Hücre 3: Optuna ile ayar ve sonrası (Ekip kararları madde 10). Hücre 1'i çalıştırın, sonra Hücre 3'te OPTUNA_ADIM
+sırayla "ayar" (20 Optuna denemesi) -> "dogrula" (K33) -> "ana" (val/cv1/cv2 × 3 seed, sabit epoch) -> "test";
+her adım ayrı Save & Run All (Commit), önceki oturumun çıktısı Add Input ile eklenir. Hücre 2 tek koşu/duman
+testi içindir.
 Test kipi (K6, K35, K36): PENCERE="test" yalnızca TEST_ONAY=True ve (epoch'lu modelde) SABIT_EPOCH ile;
 testte epoch arası değerlendirme yoktur, son epoch puanlanır.
 """
@@ -68,8 +68,6 @@ _SABLON = {sablon!r}
 Path("/kaggle/working/hm_model").mkdir(parents=True, exist_ok=True)
 Path("/kaggle/working/hm_model/__init__.py").write_text("")
 Path("/kaggle/working/hm_model/sablon.py").write_text(_SABLON)
-_AYAR = {ayar!r}
-Path("/kaggle/working/hm_model/ayar_tablosu.py").write_text(_AYAR)
 _OPTUNA = {optuna_kod!r}
 Path("/kaggle/working/hm_model/optuna_ayar.py").write_text(_OPTUNA)
 {ekstra_dosya}if "/kaggle/working" not in sys.path:
@@ -104,15 +102,6 @@ print(pl.read_csv(sonuc["out"] / f"summary_seed{{SEED}}.csv"))
 SORGU_ANI_TESTI = False
 if SORGU_ANI_TESTI:
     assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
-
-
-# %% [Hücre 3 (1. bulgu / ilk tur, ikinci turda kullanılmaz): 6 koşuluk sabit taramanın ayar tablosu]
-AYAR_TABLOSU = False
-SECIM = None                 # yalnızca birden çok varyant doğrulanırsa: en ucuz olanın adı (yargı kararı)
-if AYAR_TABLOSU:
-    import hm_model.ayar_tablosu as T
-    importlib.reload(T)
-    T.yaz("/kaggle/working/results", MODEL_ADI, "/kaggle/working/tuning", SECIM)
 '''
 
 genel_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -142,12 +131,12 @@ def model_kur(veri, config, seed):
     return Model(veri, config, seed)
 # -------------------------------------------------'''
 open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 4): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).", genel_ayar, genel_model))
+    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).", genel_ayar, genel_model))
 
 lgcn_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 MODEL_ADI = "lightgcn"
-VARYANT = "baz"              # "baz" | "baz_tekrar" | "katman3" | "d128" | "lr3e-3" | "l2_1e-3"  (Bölüm 3)
+VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 SEED = 42                    # K23: 42, 43, 44
 COLD_SUPPORT = "none"        # S2 Aşama 10'da eklenince "S2"'''
 lgcn_model='''# ---------------- LightGCN (hm_model/lightgcn.py) ----------------
@@ -176,13 +165,13 @@ if SURE_OLCUMU:
         del _m
 '''
 open(f"{R}/kaggle_pasteable/HM_LightGCN_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + LGCN_SURE + optuna_hucre("lightgcn"))
+    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + optuna_hucre("lightgcn") + LGCN_SURE)
 
 als=open(f"{R}/hm_model/als.py", encoding="utf-8").read()
 als_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 MODEL_ADI = "als"
-VARYANT = "baz"              # "baz" | "baz_tekrar" | "tau14" | "tau_yok" | "f256" | "alpha40"  (Bölüm 3)
+VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 SEED = 42                    # K23: 42, 43, 44
 COLD_SUPPORT = "none"        # S2 Aşama 10'da eklenince "S2"'''
 als_model='''# ---------------- ALS (hm_model/als.py) ----------------
@@ -209,7 +198,7 @@ lfm_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 KIP = "hibrit"               # "hibrit" (kimlik + özellikler) | "id" (yalnızca kimlik)  -- ikisi de koşulur
 MODEL_ADI = f"lightfm_{KIP}"
-VARYANT = "baz"              # "baz" | "baz_tekrar" | "d128" | "lr5e-3" | "id_drop0.5" | "l2_1e-5"  (Bölüm 3)
+VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 SEED = 42                    # K23: 42, 43, 44
 COLD_SUPPORT = "S1" if KIP == "hibrit" else "none"   # hibrit: cold ürün özellikleriyle puanlanır; id: S2 Aşama 10'da'''
 lfm_model='''# ---------------- LightFM (hm_model/lightfm.py) ----------------
@@ -230,7 +219,7 @@ mlp=open(f"{R}/hm_model/mlp.py", encoding="utf-8").read()
 mlp_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 MODEL_ADI = "mlp"
-VARYANT = "baz"              # "baz" | "baz_tekrar" | "d128" | "lr5e-3" | "katman3" | "dropout0.5"
+VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 SEED = 42                    # K23: 42, 43, 44
 COLD_SUPPORT = "S1"          # cold ürün özelliklerle puanlanır (LightFM hibritle aynı ürün temsili)'''
 mlp_model='''# ---------------- MLP (hm_model/mlp.py) ----------------

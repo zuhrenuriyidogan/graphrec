@@ -57,7 +57,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti.
 - **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
   ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
-- **Ayar tablosu** (`hm_model/ayar_tablosu.py`, not defterlerinde Hücre 3): Bölüm 11 sütunları; 6 koşu ve K33
+- **Ayar tablosu** (eski `ayar_tablosu.py`, şimdi `eski_dosyalar/hm_model/`): Bölüm 11 sütunları; 6 koşu ve K33
   doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar (CPU,
   deterministik), eşik 0,001 (resmî ALS sayıları aşağıda, K45). 70 test geçiyor.
 - **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
@@ -78,8 +78,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   test +0,0002 (cv2'de üç seed de R4'ün az üstünde; testte R4 0,01901, seed'lerin ikisi altında, başa baş;
   bootstrap K37 ile bakılacak). τ kaldırılınca skor
   %34 düşüyor: zaman ağırlığı ALS'nin ana gücü. Test danışmanın isteğiyle 28 Kasım'da, dondurmadan önce koşuldu;
-  seçim testten önce val'de yapılmıştı, ALS epoch'suz olduğundan sabit epoch gerekmez. Ayrıntı: `sonuclar/ALS.md`;
-  koşu hücreleri: `kaggle_pasteable/kosular/HM_ALS_kosulari.py`.
+  seçim testten önce val'de yapılmıştı, ALS epoch'suz olduğundan sabit epoch gerekmez. Ayrıntı: `eski_dosyalar/sonuclar/ALS.md`;
+  koşu hücreleri: `eski_dosyalar/kosular/HM_ALS_kosulari.py`.
 - **LightFM hibrit tamamlandı (Aşama 7-9, Kaggle T4):** ayar (`hm-v1-tune`, 6 koşu): baz = baz_tekrar
   (0,00692), hiçbir varyant eşiği (0,001) aşmadı -> **baz** seçildi, K33 gerekmedi. `hm-v1-ana` val/cv1/cv2 ×
   seed 42/43/44: NDCG@10 val 0,00621 ± 0,0004, cv1 0,00669, cv2 0,00641. **Sabit epoch = 5** (9 en iyi epoch'un
@@ -87,7 +87,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   0,0002**, Recall@10 0,00947; R1 0,00528 < LightFM < R2 0,01488 < R3 0,01593 < R4 0,01901. Önerilerin %78'i en
   popüler kovadan; tekrar alımlarda NDCG 0,054, yeni ürünlerde 0,0045; 20+ alışveriş günü olan müşterilerde en
   düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
-  Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
+  Ayrıntı ve yorum: `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `eski_dosyalar/kosular/HM_LightFM_hibrit_kosulari.py`.
 - **MLP (danışmanın istediği ek klasik model; Bölüm 3'teki 8 modelin dışında, ek model olarak raporlanır):**
   `hm_model/mlp.py`. LightFM hibritle aynı girdi ve eğitim düzeni (kimlik + 5 özellik gömmesi,
   id_drop 0,2, BPR, batch 8192, Adam, cold S1); tek fark skor = `MLP([müşteri ; ürün])` + ürün sapması, böylece
@@ -95,7 +95,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   varyantlar d128, lr5e-3, katman3 [256, 128, 64], dropout0.5 (ekip kararı, AGENTS.md madde 9). Puanlama parça parça
   (512 müşteri × 92 bin ürün × gizli boyut belleğe sığmaz), dropout yalnızca eğitimde, GPU'da deterministik
   algoritmalar (gömme geri yayılımındaki atomik toplama ~1e-7 fark üretiyordu; şimdi aynı seed birebir aynı).
-  Yerelde RTX 4060 ile koşulur (`kaggle_pasteable/kosular/HM_MLP_kosulari.py`, test dahil üç oturum). Smoke (val,
+  Yerelde RTX 4060 ile koşulur (`eski_dosyalar/kosular/HM_MLP_kosulari.py`, test dahil üç oturum). Smoke (val,
   baz, seed 42): ilk kayıp 0,694, en iyi epoch 9 (sabırla 19'da durdu), puanlayıcı hatasız, K27 geçti; aynı
   seed iki GPU koşusunda birebir aynı (K45: sayılar yorumlanmaz). Tune'da epoch 12 sn + doğrulama 14 sn.
 - **MLP Aşama 7-9 bitti (yerelde, RTX 4060, 18 koşu).** Ayar (`hm-v1-tune`, val, seed 42): baz = baz_tekrar
@@ -107,24 +107,29 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   0,01488. Önerilerin %82'si en popüler kovadan (LightFM %78), kapsama %5,4; tekrar alımlarda NDCG 0,049.
   Yorum: iç çarpım yerine MLP koymak sonucu değiştirmiyor, darboğaz girdide (zaman sinyali yok); val/CV'deki
   küçük üstünlüğün testte kaybolması erken durdurmadaki seçim etkisi ya da test haftasının farkı olabilir
-  (ölçülmedi). Ayrıntı: `sonuclar/MLP.md`.
+  (ölçülmedi). Ayrıntı: `eski_dosyalar/sonuclar/MLP.md`.
 - **Windows'ta satır sonu:** Git for Windows `core.autocrlf=true` ile dosyaları CRLF açıyor; şablonun sha256'sı
   `3f63a9e3…` yerine farklı çıkıyor, koşular "başka kod sürümü" sayılacaktı. Çözüm: `core.autocrlf false`, dosyalar
   LF; not defteri üretici UTF-8 ve LF yazar (Linux/Mac çıktısı değişmez). AGENTS.md çalışma kuralı 8.
-- **Üç klasik modelin karşılaştırması** (`sonuclar/KARSILASTIRMA.md`): test NDCG@10 ALS 0,01917 ≈ R4 0,01901 >
+- **Üç klasik modelin karşılaştırması** (`eski_dosyalar/sonuclar/KARSILASTIRMA.md`): test NDCG@10 ALS 0,01917 ≈ R4 0,01901 >
   LightFM hibrit 0,00596 > MLP 0,00559 > R1 0,00528. Fark zaman bilgisinden: yalnızca ALS yakın alışverişlere
   ağırlık veriyor; LightFM ve MLP popülerliğe çöküyor (önerilerin %78-82'si en popüler kovadan, ALS'de %42).
-- **İkinci tur: Optuna ile baştan (danışmanın isteği; AGENTS.md madde 10).** ALS, LightFM hibrit (+ id) ve MLP
+- **Optuna ile baştan (danışmanın isteği; AGENTS.md madde 10).** ALS, LightFM hibrit (+ id) ve MLP
   Aşama 7'den itibaren yeniden koşulur, sonraki modeller doğrudan bu protokolle. Her modele 20 deneme
   (`hm-v1-tune`, val, seed 42): deneme 0-1 baz (eşik K32), 18 deneme TPE ile modelin `ARAMA_ALANI`'ndan
   (Bölüm 3'teki baz ve 4 varyantı içerir); örnekleyici `TPESampler(seed=42 + tamamlanan deneme)`, yarıda kalan
   çalışma kaldığı yerden aynı denemelerle sürer (smoke'ta doğrulandı: kesintisiz ile 2+1 devam birebir aynı).
   K33 aynen (en iyi deneme 3 seed'de ort3 farkı > eşik ise seçilir). Kod `hm_model/optuna_ayar.py`
-  (`ayar|dogrula|ana|test`), Kaggle'da Hücre 4. Veri, paketler, puanlayıcı ve şablon değişmez; model dosyalarına
-  yalnızca `ARAMA_ALANI` eklendi (sha256 değişti). İlk turun sonuçları saklanır, ikinci turla aynı tabloya
-  konmaz; ikinci tur bu üç modelin testi görüldükten sonra başladı.
+  (`ayar|dogrula|ana|test`), Kaggle'da Hücre 3. Veri, paketler, puanlayıcı ve şablon değişmez; model dosyalarına
+  yalnızca `ARAMA_ALANI` eklendi (sha256 değişti). Optuna koşuları bu üç modelin testi görüldükten sonra
+  başladı.
+- **Eski dosyalar arşive taşındı (`eski_dosyalar/`, 1. bulgu):** eski sabit taramanın sonuç belgeleri (ALS,
+  LightFM hibrit, MLP, karşılaştırma), koşu hücreleri (`kosular/`), `ayar_tablosu.py` ve `calistir.py`, o zamanki
+  not defterleri (commit `cbcf12c`). Kullanılmazlar; yeni sonuçlarla aynı tabloya konmazlar. Not defterleri yeniden
+  üretildi: Hücre 1 kurulum, Hücre 2 duman testi, Hücre 3 Optuna; ekip Kaggle'da main'den baştan yapıştırır. Yeni
+  sonuç belgeleri `sonuclar/` altına yazılır.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada (ikinci tur): ALS, LightFM hibrit, MLP için `optuna_ayar ayar` (20 deneme) -> `dogrula` -> `ana` ->
+- Sırada: ALS, LightFM hibrit, MLP için `optuna_ayar ayar` (20 deneme) -> `dogrula` -> `ana` ->
   sabit epoch commit -> `test`; LightFM id (hibritin seçimiyle); LightGCN aynı protokolle; sonra bootstrap (K37).
 
 ## 2. Son kararlar
