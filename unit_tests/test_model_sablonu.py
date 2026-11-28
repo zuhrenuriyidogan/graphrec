@@ -289,6 +289,41 @@ def test_lightfm_k25_k27_ve_cold(kip):
     assert S.sorgu_ani_testi(model_kur, kucuk, str(SMOKE)) is True      # K27
 
 
+# ---------------- MLP (NCF-tarzı) ----------------
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+def test_mlp_k25_k27_cold_ve_parcali_puanlama():
+    from dataclasses import replace
+
+    import torch
+
+    from hm_model import mlp as M
+    try:
+        pkg = S.paket_bul(str(SMOKE))
+        _, _, sp, _ = S.puanlayici_yukle(pkg)
+        v = S.veri_yukle(pkg, "val", sp)
+        m = M.MLP(replace(v, wd=None), {"device": "cpu"}, 42)
+        assert abs(m.initial_loss() - np.log(2)) <= 0.05                    # K25
+        cold = np.flatnonzero(m.is_cold)[:50]
+        items = np.concatenate([m.warm_items[:50], cold])
+        s = m.score_batch(np.arange(3), items)
+        assert s.shape == (3, 100) and np.isfinite(s).all()                 # S1: cold ürün özelliklerle puanlanır
+        before = m.score_batch(np.arange(3), cold)
+        m.item_id.weight.data[cold] += 5.0                                  # cold kimlik gömmesi kullanılmamalı
+        m._item_cache = None
+        assert np.allclose(before, m.score_batch(np.arange(3), cold))
+        eski = M.PARCA                                                      # parçalı puanlama = tek parça
+        try:
+            M.PARCA = 1 << 40
+            tek = m.score_batch(np.arange(3), items)
+        finally:
+            M.PARCA = eski
+        assert np.allclose(tek, m.score_batch(np.arange(3), items), atol=1e-6)
+        kucuk = {"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu"}
+        assert S.sorgu_ani_testi(M.model_kur, kucuk, str(SMOKE)) is True    # K27
+    finally:
+        torch.use_deterministic_algorithms(False)                           # MLP genel ayarı diğer testlere taşmasın
+
+
 # ---------------- Aşama 7 ayar tablosu (sentetik sonuç klasörleri) ----------------
 def _sahte(kok, paket, model, varyant, seed, ndcg):
     d = kok / paket / model / "val" / varyant

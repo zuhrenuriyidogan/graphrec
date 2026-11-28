@@ -23,6 +23,7 @@ sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_l
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | smoke geçti |
 | 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
+| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` (dal `mlp-model`) | `HM_MLP_kaggle.py`; koşular yerelde `kosular/HM_MLP_kosulari.py` | S1 | Aşama 7-9 bitti (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
 Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
@@ -44,7 +45,7 @@ Danışmanın istedikleri ve durumu:
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
 | En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | ALS ve LightFM hibrit test dahil bitti (`sonuclar/ALS.md`, `sonuclar/LIGHTFM_HIBRIT.md`); LightFM id koşuluyor |
-| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; baz + 4 varyant ve belge notu (Bölüm 12) ekip kararı gerektirir | ekip kararı |
+| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; ek model olarak raporlanır (kurallar değişmez). LightFM hibritle aynı girdi ve eğitim, skor MLP'den; baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2; varyantlar d128, lr5e-3, katman3, dropout0.5 | test dahil bitti (`sonuclar/MLP.md`): test NDCG@10 0,00559, LightFM hibrite (0,00596) yakın |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
 

@@ -88,8 +88,31 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   popüler kovadan; tekrar alımlarda NDCG 0,054, yeni ürünlerde 0,0045; 20+ alışveriş günü olan müşterilerde en
   düşük. Yorum: zaman sinyali olmadığı için model popülerliğe çöküyor, yakın dönem kurallarını geçemiyor.
   Ayrıntı ve yorum: `sonuclar/LIGHTFM_HIBRIT.md`; koşu hücreleri: `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
+- **MLP (danışmanın istediği ek klasik model; Bölüm 3'teki 8 modelin dışında, ek model olarak raporlanır):**
+  `hm_model/mlp.py` (dal `mlp-model`). LightFM hibritle aynı girdi ve eğitim düzeni (kimlik + 5 özellik gömmesi,
+  id_drop 0,2, BPR, batch 8192, Adam, cold S1); tek fark skor = `MLP([müşteri ; ürün])` + ürün sapması, böylece
+  "iç çarpım yerine MLP ne kazandırır?" doğrudan ölçülür. Baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4;
+  varyantlar d128, lr5e-3, katman3 [256, 128, 64], dropout0.5 (ayarlar ekip onayında). Puanlama parça parça
+  (512 müşteri × 92 bin ürün × gizli boyut belleğe sığmaz), dropout yalnızca eğitimde, GPU'da deterministik
+  algoritmalar (gömme geri yayılımındaki atomik toplama ~1e-7 fark üretiyordu; şimdi aynı seed birebir aynı).
+  Yerelde RTX 4060 ile koşulur (`kaggle_pasteable/kosular/HM_MLP_kosulari.py`, test dahil üç oturum). Smoke (val,
+  baz, seed 42): ilk kayıp 0,694, en iyi epoch 9 (sabırla 19'da durdu), puanlayıcı hatasız, K27 geçti; aynı
+  seed iki GPU koşusunda birebir aynı (K45: sayılar yorumlanmaz). Tune'da epoch 12 sn + doğrulama 14 sn.
+- **MLP Aşama 7-9 bitti (yerelde, RTX 4060, 18 koşu).** Ayar (`hm-v1-tune`, val, seed 42): baz = baz_tekrar
+  0,00673 (eşik 0,001); d128 ve lr5e-3 +0,0005, katman3 ve dropout0.5 +0,0002; hiçbiri eşiği aşmadı, **baz
+  seçildi**. `hm-v1`, 3 seed: NDCG@10 val 0,00674 ± 0,0005, cv1 0,00781 ± 0,0002, cv2 0,00741 ± 0,0003 (üçünde
+  de LightFM hibritin +0,0005–0,0011 üstünde). **Sabit epoch = 20** (e = [6,12,12,17,20,21,24,25,33], alt
+  medyan; testten önce koşu betiğine yazılıp `mlp-model` dalına gönderildi, commit `4b4891b`). **Test (3 seed,
+  next_distinct T1): NDCG@10 0,00559 ± 0,0002**, Recall@10 0,00867; R1 0,00528 < MLP < LightFM 0,00596 < R2
+  0,01488. Önerilerin %82'si en popüler kovadan (LightFM %78), kapsama %5,4; tekrar alımlarda NDCG 0,049.
+  Yorum: iç çarpım yerine MLP koymak sonucu değiştirmiyor, darboğaz girdide (zaman sinyali yok); val/CV'deki
+  küçük üstünlüğün testte kaybolması erken durdurmadaki seçim etkisi ya da test haftasının farkı olabilir
+  (ölçülmedi). Ayrıntı: `sonuclar/MLP.md`.
+- **Windows'ta satır sonu:** Git for Windows `core.autocrlf=true` ile dosyaları CRLF açıyor; şablonun sha256'sı
+  `3f63a9e3…` yerine farklı çıkıyor, koşular "başka kod sürümü" sayılacaktı. Çözüm: `core.autocrlf false`, dosyalar
+  LF; not defteri üretici UTF-8 ve LF yazar (Linux/Mac çıktısı değişmez). AGENTS.md çalışma kuralı 8.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS ve LightFM hibrit
+- Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS, LightFM hibrit ve MLP
   için bootstrap (K37); LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
 
 ## 2. Son kararlar

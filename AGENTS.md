@@ -47,6 +47,7 @@ hm_model/sablon.py        Aşama 6-9 ortak model şablonu (kos, sorgu_ani_testi,
 hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
+hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
 hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33); not defterlerinde Hücre 3.
 hm_model/calistir.py      yerel koşucu: bir modelin varyant/seed'lerini sırayla şablondan geçirir.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
@@ -63,7 +64,9 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_LightGCN_kaggle.py     LightGCN not defteri (şablon + lightgcn.py gömülü; Hücre 3 batch süre ölçümü).
   HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
   HM_LightFM_kaggle.py      LightFM not defteri (şablon + lightfm.py gömülü; KIP = hibrit | id).
-  uret_model_defterleri.py  yukarıdaki 4 model not defterini hm_model/*.py'den yeniden üretir.
+  HM_MLP_kaggle.py          MLP not defteri (şablon + mlp.py gömülü).
+  uret_model_defterleri.py  yukarıdaki 5 model not defterini hm_model/*.py'den yeniden üretir.
+  kosular/                  modellerin koşu oturumları (ayar, val/CV, test); HM_MLP_kosulari.py yerelde doğrudan çalışır.
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -123,6 +126,10 @@ varsayılanlarını veya çağrılarını `~/hm_data/...`'a göre ver.
    Aşama1 madde2 referans sayılar, K5 item_idx tekilliği) çalışma zamanında
    gerçekten durdurmalı.
 7. **`data/` asla commit edilmez** (`.gitignore`'da). Gerçek veri ~3.7 GB.
+8. **Windows'ta satır sonu:** Git for Windows varsayılanı `core.autocrlf=true` dosyaları CRLF ile açar; o zaman
+   `hm_model/*.py` sha256'sı (koşuların `template_sha256` / `model_sha256` alanı) ekibinkinden farklı çıkar ve
+   koşu "başka kod sürümü" sayılır. Repoda `git config core.autocrlf false` yapılır, dosyalar LF ile açılır;
+   not defteri üretici `PYTHONUTF8=1` ile çalıştırılır (üretici UTF-8 ve LF yazar; Linux/Mac çıktısı aynıdır).
 
 ## Pinlenmiş revision (şu an bilinen)
 
@@ -196,7 +203,12 @@ Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, 
 **LightFM hibrit Aşama 7-9'u bitirdi** (ayar -> baz; sabit epoch 5; test NDCG@10 0,00596 ± 0,0002; sonuçlar ve
 yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). **ALS Aşama 7-9'u bitirdi** (ayar ->
 baz, K33'te f256 eşiği geçemedi; test NDCG@10 0,01917, 3 seed; `sonuclar/ALS.md`); ALS testi danışmanın isteğiyle
-28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). **MLP** (danışmanın istediği ek klasik model,
+Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`, dal `mlp-model`) **Aşama 7-9'u bitirdi**, yerelde (RTX 4060)
+`kaggle_pasteable/kosular/HM_MLP_kosulari.py` ile: ayar -> baz (hiçbir varyant eşiği aşmadı); sabit epoch 20
+(e = [6,12,12,17,20,21,24,25,33], testten önce commit `4b4891b`); test NDCG@10 0,00559 ± 0,0002 (val/CV'de
+LightFM'in biraz üstünde, testte biraz altında); `sonuclar/MLP.md`.
+Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
 **Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
 
@@ -223,6 +235,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
 | hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
 | hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
+| hm_model/mlp.py | `e02572395e14de86d307ccce4c15f36edd95d92be6cdb0a9a4c5dc256bdf37db` |
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
@@ -248,6 +261,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 
-**Yerel koşucu:** `python -m hm_model.calistir --model <als|lightgcn|lightfm> [--kip hibrit|id] --paket <paket>
---sonuclar <klasör> [--varyant ...] [--seed ...]` (not defteriyle aynı kod yolu; test penceresi yok).
+**Yerel koşucu:** `python -m hm_model.calistir --model <als|lightgcn|lightfm|mlp> [--kip hibrit|id] --paket <paket>
+--sonuclar <klasör> [--varyant ...] [--seed ...]` (not defteriyle aynı kod yolu; test penceresi yok). MLP'nin üç oturumu
+(test dahil, `--test-onay --sabit-epoch N` ile) `python kaggle_pasteable/kosular/HM_MLP_kosulari.py --oturum 1|2|3`.
 **Ön işleme raporu:** `python -m hm_pipeline.onisleme_raporu ... --tier v1 --out ONISLEME_RAPORU.md`.

@@ -17,12 +17,12 @@ import importlib
 
 from hm_model import sablon as S
 
-COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1"}
+COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1"}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightgcn | lightfm")
+    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightgcn | lightfm | mlp")
     ap.add_argument("--kip", default=None, help="lightfm için: hibrit | id")
     ap.add_argument("--paket", required=True)
     ap.add_argument("--pencere", default="val", choices=["cv1", "cv2", "val"])
