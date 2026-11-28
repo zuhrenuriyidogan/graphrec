@@ -1,5 +1,8 @@
 """ALS -- Kaggle'da kullanılan koşu hücreleri (Aşama 7, 8, 9).
 
+1. BULGU (İLK TUR) KAYDI: bu dosya ilk turun (K31 sabit tarama) nasıl koşulduğunu belgeler. İkinci turda
+(Optuna, Ekip kararları madde 10) not defterinin Hücre 4'ü ya da `python -m hm_model.optuna_ayar` kullanılır.
+
 Not defteri = `kaggle_pasteable/HM_ALS_kaggle.py` (Hücre 1 aynen) + aşağıdaki döngü hücreleri. Şablon ve model kodu
 değişmez; döngüler not defterinin kendi `S.kos(...)` çağrısını varyant, seed ve pencere üzerinde tekrarlar.
 CPU yeterli (hızlandırıcı gerekmez). Her oturum Save Version -> Save & Run All (Commit) ile kaydedilir.

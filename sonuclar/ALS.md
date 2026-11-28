@@ -1,6 +1,6 @@
 # ALS: sonuçlar ve yorum
 
-> **İlk tur (v1.3 protokolü: K31 sabit tarama, baz + 4 varyant).** Danışmanın isteğiyle bütün modeller Optuna ile
+> **1. bulgu (ilk tur; v1.3 protokolü: K31 sabit tarama, baz + 4 varyant).** Danışmanın isteğiyle bütün modeller Optuna ile
 > baştan ayarlanıyor (ikinci tur, AGENTS.md "Ekip kararları" madde 10). Bu belgedeki sayılar ikinci turla aynı
 > tabloya konmaz; ikinci tur bu testler görüldükten sonra başladı.
 

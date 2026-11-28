@@ -46,8 +46,11 @@ Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 
          dosyaları (K16), tek puanlayıcıyla metrikler (K18), kayıtlar (K28), sorgu anı testi (K27).
 Add Input ile paketi ekleyin (hm-v1-smoke / hm-v1-tune / hm-v1-ana).
 Çıktı: /kaggle/working/results/{{paket}}/{{MODEL_ADI}}/{{PENCERE}}/{{VARYANT}}/ (dosya adları _seed{{SEED}} ekli;
-paket = hm-v1-smoke | hm-v1-tune | hm-v1). Ayar (Aşama 7): 6 koşu (baz, 4 varyant, baz_tekrar) aynı oturumda
-VARYANT değiştirilerek; sonra Hücre 3 tuning/{{MODEL_ADI}}_tuning.csv yazar.
+paket = hm-v1-smoke | hm-v1-tune | hm-v1).
+AYAR VE SONRASI (ikinci tur, Ekip kararları madde 10): Hücre 1'i çalıştırın, sonra Hücre 4'te OPTUNA_ADIM sırayla
+"ayar" (20 Optuna denemesi) -> "dogrula" (K33) -> "ana" (val/cv1/cv2 × 3 seed, sabit epoch) -> "test"; her adım
+ayrı Save & Run All (Commit), önceki oturumun çıktısı Add Input ile eklenir. Hücre 2 tek koşu/duman testi içindir;
+Hücre 3 yalnızca 1. bulgu (ilk tur, 6 koşuluk sabit tarama) kaydıdır.
 Test kipi (K6, K35, K36): PENCERE="test" yalnızca TEST_ONAY=True ve (epoch'lu modelde) SABIT_EPOCH ile;
 testte epoch arası değerlendirme yoktur, son epoch puanlanır.
 """
@@ -103,7 +106,7 @@ if SORGU_ANI_TESTI:
     assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
 
 
-# %% [Hücre 3 (Aşama 7): ayar tablosu -- 6 tune koşusu bitince; K33 doğrulaması hm-v1 / val / 3 seed]
+# %% [Hücre 3 (1. bulgu / ilk tur, ikinci turda kullanılmaz): 6 koşuluk sabit taramanın ayar tablosu]
 AYAR_TABLOSU = False
 SECIM = None                 # yalnızca birden çok varyant doğrulanırsa: en ucuz olanın adı (yargı kararı)
 if AYAR_TABLOSU:
@@ -139,7 +142,7 @@ def model_kur(veri, config, seed):
     return Model(veri, config, seed)
 # -------------------------------------------------'''
 open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.", genel_ayar, genel_model))
+    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 4): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).", genel_ayar, genel_model))
 
 lgcn_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)

@@ -48,7 +48,7 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
-hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33, ilk tur); not defterlerinde Hücre 3.
+hm_model/ayar_tablosu.py  1. bulgu (ilk tur) tuning csv üretici (K31-K33); not defterlerinde Hücre 3 (ikinci turda kullanılmaz).
 hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 4.
 hm_model/calistir.py      yerel koşucu: bir modelin varyant/seed'lerini sırayla şablondan geçirir.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
@@ -208,7 +208,7 @@ protokolle. Veri, paketler ve puanlayıcı değişmez. Komut: `python -m hm_mode
 --model <model> [--kip hibrit|id]` (Kaggle: not defterlerinde Hücre 4). Sonuç klasörü yerelde varsayılan
 `~/hm_data/results_optuna/` (ilk turla karışmaz).
 
-**İlk tur (v1.3 protokolü: K31 sabit tarama, baz + 4 varyant) tamamlandı ve saklanır; ikinci turla aynı tabloya
+**1. bulgu (ilk tur; v1.3 protokolü: K31 sabit tarama, baz + 4 varyant) tamamlandı ve saklanır; ikinci turla aynı tabloya
 konmaz.** Testi görülmüş üç model: ALS (test NDCG@10 0,01917), LightFM hibrit (0,00596; sabit epoch 5), MLP
 (0,00559; sabit epoch 20). Ayrıntı `sonuclar/ALS.md`, `sonuclar/LIGHTFM_HIBRIT.md`, `sonuclar/MLP.md`,
 karşılaştırma `sonuclar/KARSILASTIRMA.md`. **Not:** ikinci tur bu üç modelin testi görüldükten sonra başladı;
@@ -217,13 +217,15 @@ Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
 **Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
 
-**Kaggle koşu düzeni (model sahipleri için):** not defteri `HM_<Model>_kaggle.py`; Hücre 2 bir döngüyle
-değiştirilip her oturum **Save & Run All (Commit)** ile arka planda koşulur (`/kaggle/working` oturum kapanınca
-silinir). Oturum 1: `hm-v1-tune` 6 ayar koşusu + Hücre 3; Oturum 2: `hm-v1-ana` val/cv1/cv2 × 3 seed;
-**Oturum 2 ile 3 arasında (K35):** 9 en iyi epoch ve hesaplanan `SABIT_EPOCH` Kişi 1'e verilir ve
-`config_hm_v1.json`'a ya da koşu dosyasına yazılıp commit edilir (madde 8); test ancak bundan sonra koşulur. Oturum 3: test × 3 seed, `TEST_ONAY=True`,
-`SABIT_EPOCH`; her seed bir kez, sonuca bakıp hiçbir şey değişmez (K36). Örnek:
-`kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
+**Kaggle koşu düzeni (ikinci tur, model sahipleri için):** main'den güncel `kaggle_pasteable/HM_<Model>_kaggle.py`
+yapıştırılır (eski not defteri eski kod sürümüdür). Hücre 1 çalışır, sonra **Hücre 4**'te `OPTUNA_ADIM` sırayla
+`"ayar"` (20 deneme) -> `"dogrula"` (K33) -> `"ana"` (val/cv1/cv2 × 3 seed, sabit epoch yazdırılır) -> `"test"`
+verilir; Hücre 2-3 kullanılmaz. Her adım ayrı **Save & Run All (Commit)** oturumu; bir önceki oturumun çıktısı Add
+Input ile eklenir, Hücre 4 onu `/kaggle/working/results` altına kopyalar (Optuna kaldığı yerden sürer). Paketler:
+`hm-v1-tune` ve `hm-v1-ana`. **"ana" ile "test" arasında (K35, madde 8):** 9 en iyi epoch ve `sabit_epoch`
+commit edilir; test ancak bundan sonra (`OPTUNA_SABIT_EPOCH`), her seed bir kez (K36). Yerelde aynısı:
+`python -m hm_model.optuna_ayar ayar|dogrula|ana|test --model <m>`. 1. bulgu (ilk tur) koşu hücreleri:
+`kaggle_pasteable/kosular/` (yalnızca kayıt için).
 
 **Herkes aynı kodla eğitir.** Model sahibi yalnızca `ModelArayuzu`'nu yazar; geri kalan her şey
 `hm_model/sablon.py`'dedir (README §6). Kaggle not defterleri şablonun ve model dosyasının **gömülü kopyasını**

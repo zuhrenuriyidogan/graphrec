@@ -221,8 +221,10 @@ ayar, K33 doğrulaması ve asıl koşular üst üste yazılmaz. Her modelin `VAR
 `params_seed*.json` içinde `code` (şablon ve model dosyasının sha256'sı; run_manifest'te de) ve modelin gerçek
 cihazı (`device`) bulunur.
 
-**Ayar tablosu (Aşama 7):** `hm_model/ayar_tablosu.py` 6 tune koşusundan `tuning/{model}_tuning.csv` yazar
-(eşik = max(|baz − baz_tekrar|, 0,001); K33 için `hm-v1`/val 3 seed klasörlerini okur). Not defterinde Hücre 3.
+**Ayar (Aşama 7, ikinci tur):** `hm_model/optuna_ayar.py` her modele 20 Optuna denemesi (deneme 0-1 baz, eşik =
+max(|baz − baz tekrarı|, 0,001)), K33 doğrulaması, Aşama 8 ve test; `tuning/{model}_optuna.csv`. Not defterinde
+Hücre 4 (`OPTUNA_ADIM`). 1. bulgu (ilk tur): `hm_model/ayar_tablosu.py` 6 tune koşusundan `tuning/{model}_tuning.csv`
+(Hücre 3).
 
 **LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,

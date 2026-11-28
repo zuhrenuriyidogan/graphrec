@@ -76,7 +76,11 @@ Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kan
 - **Açık işler:** LightGCN için Kaggle'da K27 hücresi ve `.pt` kaydının görülmesi; ALS ve LightFM'in Kaggle'da bir
   kez çalıştırılması; diğer 5 modelin kodu.
 
-## Aşama 7: ayar taraması, %10 (25-29 Kasım) ← şu an buradayız
+## Aşama 7: ayar taraması, %10 ← şu an buradayız (ikinci tur: Optuna)
+
+**İkinci turda Aşama 7 Optuna ile yapılır** (yukarıdaki "İkinci tur" tablosu, AGENTS.md madde 10): 20 deneme,
+deneme 0-1 baz, K32 eşiği ve K33 doğrulaması aynı mantıkla; araç `hm_model/optuna_ayar.py`, tablo
+`tuning/{model}_optuna.csv`. **Aşağıdaki adımlar 1. bulgunun (ilk tur, K31 sabit tarama) kaydıdır.**
 
 - **Girdi:** `PAKET = "hm-v1-tune"`, `PENCERE = "val"`, `SEED = 42`, `SURE_BUTCESI_DK = 90` (K24).
 - **Adımlar (her model için):**
@@ -97,7 +101,8 @@ Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kan
 - **Kesinleşen kararlar** (AGENTS.md "Ekip kararları"): LightGCN ve LightFM batch 8192 (LightFM Adam); ALS
   `yaş_gün` tanımı; `groups`/`popbias` kova tanımları; LightFM tek ayar bütçesi (hibritte 6 koşu, seçilen ayar id
   kipinde aynen); K33 doğrulama ölçütü `ort3(varyant) − ort3(baz) > eşik`. Değişirse tune tekrar koşulur.
-- **Bitti sayılır:** her modelin 6 koşusu, eşik, seçilen ayar `config_hm_v1.json`'a yazılmış.
+- **Bitti sayılır (ikinci tur):** her modelin 20 denemesi, eşik, K33 kararı ve seçilen deneme
+  `tuning/{model}_optuna.csv`'de (`selected`).
 
 ## Aşama 8: validation 3 seed + çapraz doğrulama + dondurma (29 Kasım - 3 Aralık)
 
@@ -169,8 +174,9 @@ Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kan
   - `summary_seed*.csv`'ye güvenmez: her koşunun `predictions_top20_{warm,full}_seed*.parquet` dosyalarını
     paketteki puanlayıcıyla **yeniden puanlar** (K18) ve özetle farkı sıfır değilse durur.
   - Manifest alanları (sample_id, window_id, puanlayıcı sha256 …) bütün modellerde aynı olmalı (K19).
-  - **Ayar bütçesi eşitliği (K31):** her modelin `hm-v1-tune` klasöründe tam 6 koşu (baz + 4 varyant +
-    baz_tekrar) ve `tuning/{model}_tuning.csv` var; eksik ya da fazla ise tabloda işaretlenir.
+  - **Ayar bütçesi eşitliği (K31, madde 10):** her modelin `hm-v1-tune` klasöründe tam 20 Optuna denemesi
+    (`optuna_000`..) ve `tuning/{model}_optuna.csv` var; eksik ya da fazla ise tabloda işaretlenir. Her koşunun
+    `config.ayar_yontemi` = `optuna-v1` olmalı; 1. bulgunun koşuları ikinci turla aynı tabloya konmaz.
   - **Kod sürümü:** `template_sha256` farklı koşuların `groups`/`popbias` tabloları aynı yan tabloya konmaz
     (ana metrikler puanlayıcıdan geldiği için etkilenmez); farklı sürüm varsa yan tablo güncel şablonla yeniden
     üretilir (tahmin dosyalarından, yeniden eğitim gerekmez).

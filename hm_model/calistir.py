@@ -1,5 +1,7 @@
 """Yerel/komut satırı koşucusu: bir modelin varyantlarını ve seed'lerini sırayla şablondan (kos) geçirir.
 Kaggle not defterleriyle aynı kod yolunu kullanır; yalnızca döngüyü kolaylaştırır.
+İkinci turda (Optuna, Ekip kararları madde 10) ayar, Aşama 8 ve test `python -m hm_model.optuna_ayar` ile yapılır;
+aşağıdaki 6 koşuluk tarama 1. bulgunun (ilk tur) yoludur. Tek koşu / duman testi için kullanılabilir.
 
 Örnekler (repo kökünden):
   # Aşama 7: 6 ayar koşusu (baz, baz_tekrar, 4 varyant), hm-v1-tune / val / seed 42

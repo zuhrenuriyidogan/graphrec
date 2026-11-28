@@ -1,4 +1,5 @@
-"""Aşama 7: `tuning/{model}_tuning.csv` üretici (K31-K33, Bölüm 11 sütunları). Bütün modeller aynı betiği kullanır.
+"""1. bulgu (ilk tur) Aşama 7: `tuning/{model}_tuning.csv` üretici (K31-K33, Bölüm 11 sütunları).
+İkinci turda ayar `hm_model/optuna_ayar.py` ile yapılır (Ekip kararları madde 10); bu betik ilk turun kaydıdır.
 
 Girdi: şablonun yazdığı klasörler
   {sonuclar}/hm-v1-tune/{model}/val/{varyant}/summary_seed42.csv, params_seed42.json   (ayar, K31)
