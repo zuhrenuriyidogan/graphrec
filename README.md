@@ -11,7 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; ALS, LightFM hibrit ve ek model MLP test dahil bitti ([`sonuclar/ALS.md`](sonuclar/ALS.md), [`sonuclar/LIGHTFM_HIBRIT.md`](sonuclar/LIGHTFM_HIBRIT.md), [`sonuclar/MLP.md`](sonuclar/MLP.md)), diğerleri sürüyor |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır; ALS, LightFM hibrit ve ek model MLP test dahil bitti ([`sonuclar/ALS.md`](sonuclar/ALS.md), [`sonuclar/LIGHTFM_HIBRIT.md`](sonuclar/LIGHTFM_HIBRIT.md), [`sonuclar/MLP.md`](sonuclar/MLP.md); karşılaştırma [`sonuclar/KARSILASTIRMA.md`](sonuclar/KARSILASTIRMA.md)), diğerleri sürüyor |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 

@@ -111,6 +111,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Windows'ta satır sonu:** Git for Windows `core.autocrlf=true` ile dosyaları CRLF açıyor; şablonun sha256'sı
   `3f63a9e3…` yerine farklı çıkıyor, koşular "başka kod sürümü" sayılacaktı. Çözüm: `core.autocrlf false`, dosyalar
   LF; not defteri üretici UTF-8 ve LF yazar (Linux/Mac çıktısı değişmez). AGENTS.md çalışma kuralı 8.
+- **Üç klasik modelin karşılaştırması** (`sonuclar/KARSILASTIRMA.md`): test NDCG@10 ALS 0,01917 ≈ R4 0,01901 >
+  LightFM hibrit 0,00596 > MLP 0,00559 > R1 0,00528. Fark zaman bilgisinden: yalnızca ALS yakın alışverişlere
+  ağırlık veriyor; LightFM ve MLP popülerliğe çöküyor (önerilerin %78-82'si en popüler kovadan, ALS'de %42).
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
 - Sırada: LightFM id (`KIP="id"`, baz, val/cv1/cv2 × 3 seed, kendi sabit epoch'u, test); ALS, LightFM hibrit ve MLP
   için bootstrap (K37); LightGCN'in Aşama 7 ayar koşuları (Kaggle GPU) ve aynı protokol.
