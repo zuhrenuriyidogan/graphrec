@@ -12,7 +12,8 @@ Kullanım (repo kökünden; Windows'ta PYTHONUTF8=1):
       K33 (eşiği aşan varyant varsa hm-v1 val 3 seed, baz da) + Aşama 8: seçilen ayar, val/cv1/cv2 × 42/43/44 (K34);
       sonunda 9 en iyi epoch ve alt medyan (K35, Ekip kararları madde 8) yazdırılır.
   python kaggle_pasteable/kosular/HM_MLP_kosulari.py --oturum 3 --test-onay --sabit-epoch N
-      Aşama 9: nihai test, 3 seed, her seed BİR KEZ (K36). Yalnızca N config_hm_v1.json'a yazıldıktan sonra.
+      Aşama 9: nihai test, 3 seed, her seed BİR KEZ (K36). Yalnızca N bu dosyaya (SABIT_EPOCH) yazılıp commit edildikten sonra
+      (Ekip kararları madde 8; config_hm_v1.json'a yazmak da geçerli).
 
 Kullanılan kod sürümü: sablon.py 3f63a9e3..., mlp.py e0257239... (AGENTS.md sha256 tablosu).
 Sonuçlar ve yorum: sonuclar/MLP.md.
@@ -91,7 +92,7 @@ def oturum2(a) -> None:
             print(f"  {pencere} seed{s}: en iyi epoch {b}")
             e.append(b)
     print(f"K35 (madde 8): e = {sorted(e)} -> sabit_epoch = {sorted(e)[(len(e) - 1) // 2]} "
-          f"(config_hm_v1.json'a yazılmadan test koşulmaz)", flush=True)
+          f"(bu dosyaya yazılıp commit edilmeden test koşulmaz, madde 8)", flush=True)
 
 
 # Sabit epoch (K35, Ekip kararları madde 8): cv1, cv2, val'in 3'er seed'lik en iyi epoch'larının HEPSİ (9 değer),

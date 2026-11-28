@@ -23,7 +23,7 @@ sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_l
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | smoke geçti |
 | 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
-| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` (dal `mlp-model`) | `HM_MLP_kaggle.py`; koşular yerelde `kosular/HM_MLP_kosulari.py` | S1 | Aşama 7-9 bitti (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
+| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py`; koşular yerelde `kosular/HM_MLP_kosulari.py` | S1 | Aşama 7-9 bitti (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
 Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi

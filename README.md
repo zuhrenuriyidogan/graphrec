@@ -52,7 +52,7 @@ kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not 
 kaggle_pasteable/kosular/    modellerin koşu oturumları (ayar, val/CV, test): Kaggle Hücre 2 döngüleri; MLP'ninki yerelde çalışır
 sonuclar/                    model başına sonuç ve yorum belgeleri (sonuç dosyaları repoda değil)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
-unit_tests/                  birim testleri (76 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+unit_tests/                  birim testleri (78 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:

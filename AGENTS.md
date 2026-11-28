@@ -204,7 +204,7 @@ Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, 
 yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). **ALS Aşama 7-9'u bitirdi** (ayar ->
 baz, K33'te f256 eşiği geçemedi; test NDCG@10 0,01917, 3 seed; `sonuclar/ALS.md`); ALS testi danışmanın isteğiyle
 28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). **MLP** (danışmanın istediği ek klasik model,
-Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`, dal `mlp-model`) **Aşama 7-9'u bitirdi**, yerelde (RTX 4060)
+Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`; Ekip kararları madde 9) **Aşama 7-9'u bitirdi**, yerelde (RTX 4060)
 `kaggle_pasteable/kosular/HM_MLP_kosulari.py` ile: ayar -> baz (hiçbir varyant eşiği aşmadı); sabit epoch 20
 (e = [6,12,12,17,20,21,24,25,33], testten önce commit `4b4891b`); test NDCG@10 0,00559 ± 0,0002 (val/CV'de
 LightFM'in biraz üstünde, testte biraz altında); `sonuclar/MLP.md`.
@@ -216,7 +216,7 @@ Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçlar�
 değiştirilip her oturum **Save & Run All (Commit)** ile arka planda koşulur (`/kaggle/working` oturum kapanınca
 silinir). Oturum 1: `hm-v1-tune` 6 ayar koşusu + Hücre 3; Oturum 2: `hm-v1-ana` val/cv1/cv2 × 3 seed;
 **Oturum 2 ile 3 arasında (K35):** 9 en iyi epoch ve hesaplanan `SABIT_EPOCH` Kişi 1'e verilir ve
-`config_hm_v1.json`'a yazılır; test ancak bundan sonra koşulur. Oturum 3: test × 3 seed, `TEST_ONAY=True`,
+`config_hm_v1.json`'a ya da koşu dosyasına yazılıp commit edilir (madde 8); test ancak bundan sonra koşulur. Oturum 3: test × 3 seed, `TEST_ONAY=True`,
 `SABIT_EPOCH`; her seed bir kez, sonuca bakıp hiçbir şey değişmez (K36). Örnek:
 `kaggle_pasteable/kosular/HM_LightFM_hibrit_kosulari.py`.
 
@@ -256,8 +256,19 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    bu yüzden K32 eşiği pratikte 0,001 tabanındadır.
 8. **Sabit epoch yöntemi (K35):** birden çok seed varsa `e`'ye cv1, cv2 ve val'in **bütün seed'lerinin** en iyi
    epoch'ları girer (3 pencere × 3 seed = 9 değer); `sabit_epoch = sorted(e)[(len(e)-1)//2]` (alt medyan). Bütün
-   modellerde aynı yöntem; hangi değerlerin girdiği `config_hm_v1.json`'a ve sonuç belgesine yazılır, test
-   hücreleri bundan **sonra** çalıştırılır.
+   modellerde aynı yöntem; hangi değerlerin girdiği sonuç belgesine yazılır. **Kayıt:** sabit epoch ve 9 değer test
+   hücreleri çalıştırılmadan **önce** `config_hm_v1.json`'a ya da repoya tarihli bir commit olarak (koşu dosyası)
+   yazılır; ikisi de geçerli kayıttır. Test bundan **sonra** çalıştırılır. Kayıtlı değerler:
+
+   | Model | Sabit epoch | e (9 değer) | Kayıt |
+   |:---|---:|:---|:---|
+   | LightFM hibrit | 5 | [1,2,2,4,5,6,7,9,12] | test sonuçlarıyla aynı commit (`642580d`); test öncesi ayrı kayıt yok |
+   | MLP | 20 | [6,12,12,17,20,21,24,25,33] | test öncesi commit `4b4891b` (28.11.2026 09:18), `kosular/HM_MLP_kosulari.py` |
+   | ALS | - | epoch'suz (K21) | gerekmez |
+9. **MLP (ek model, danışman isteği):** Bölüm 3'teki 8 modelin dışında, ayrı satırda "ek model" olarak raporlanır;
+   kurallar (K20-K36) aynen uygulanır. LightFM hibritle aynı girdi ve eğitim, skor `MLP([müşteri ; ürün])` + ürün
+   sapması; cold desteği S1. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2, batch 8192,
+   Adam. Varyantlar (K31): d128; lr 5e-3; 3 katman [256, 128, 64]; dropout 0,5 (+ baz_tekrar).
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 

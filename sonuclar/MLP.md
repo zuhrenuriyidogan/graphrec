@@ -127,7 +127,7 @@ Tüm metrikler (T1; T3 = cold ürünler dahil tam havuz):
 **Yorum:**
 - **val/cv1/cv2'de tutarlı:** NDCG@10 0,0067–0,0078; seed'ler arası std ≤ 0,0005. Üç pencerede de sıralama
   R1 < LightFM < MLP < R2 < R3 < R4; MLP LightFM'in +0,0005–0,0011 üstünde.
-- **Testte sıra değişiyor:** MLP 0,00559, LightFM 0,00596. MLP'nin R1'e oranı cv1/cv2/val'de 1,20–1,26 iken
+- **Testte sıra değişiyor:** MLP 0,00559, LightFM 0,00596. MLP'nin R1'e oranı cv1/cv2/val'de 1,20–1,27 iken
   testte 1,06; LightFM'inki pencereler boyunca 1,03–1,17 arasında kalıyor. Olası sebepler bölüm 7'de.
 - Zamanla düşüş üç modelde de var (cv1 → test: MLP −%28, R1 −%19, LightFM −%11): ileriki haftalarda tüm zaman
   popülerliği daha az işe yarıyor; testte R2'nin sıçraması (0,0122 → 0,0149) son haftalarda trendin daha
@@ -147,7 +147,7 @@ Her koşunun `params_seed*.json`'undaki en iyi epoch (erken durdurma, sabır 10)
 
 **Karar (Ekip kararları madde 8, bütün modellerde aynı):** 9 değerin hepsi `e`'ye girer;
 `e = [6, 12, 12, 17, 20, 21, 24, 25, 33]`, alt medyan `sorted(e)[(9−1)//2]` = **20**. Sayı ve 9 değer, test
-koşulmadan önce koşu betiğine yazılıp git'e gönderildi (`mlp-model` dalı, commit `4b4891b`, 28.11.2026 09:18);
+koşulmadan önce koşu betiğine yazılıp git'e gönderildi (commit `4b4891b`, 28.11.2026 09:18; AGENTS.md "Ekip kararları" madde 8 test öncesi tarihli commit'i geçerli kayıt sayar);
 test bunun hemen ardından başladı. Betik farklı bir `--sabit-epoch` ile testi başlatmaz.
 
 **En iyi epoch'un dağınıklığı:** LightFM'de olduğu gibi doğrulama eğrisi birkaç epoch'tan sonra yatay ve
@@ -161,7 +161,9 @@ epoch bu düzlükte rastgele bir noktaya düşüyor (cv1/cv2'de 12–33, val'de 
 ## 7. Nihai test (Aşama 9)
 
 Eğitim: 16 Eylül 2020 öncesinin tamamı (train + val), tam 20 epoch, ara değerlendirme ve erken durdurma yok,
-son epoch puanlandı (K36). Her seed bir kez koşuldu; testten sonra hiçbir şey değiştirilmedi.
+son epoch puanlandı (K36). Her seed bir kez koşuldu; testten sonra hiçbir şey değiştirilmedi. Test, ALS gibi
+danışmanın isteğiyle 28 Kasım'da, 3 Aralık dondurmasından önce koşuldu; seçim (baz) ve sabit epoch
+testten önce belirlenmişti.
 
 | Görev | Kapsam | n | NDCG@10 | Recall@10 | Recall@20 | HitRate@10 | MRR@10 |
 |:---|:---|---:|---:|---:|---:|---:|---:|
@@ -272,7 +274,7 @@ yazılır, ana tabloya girmez.
 ## 11. Sınırlamalar ve açık işler
 
 - **MLP Bölüm 3'te tanımlı değil.** Baz ayar ve 4 varyant (d128, lr5e-3 LightFM'le ortak; katman3, dropout0.5
-  MLP'ye özgü) ekip onayıyla belirlendi; kurallar (K20–K36) aynen uygulandı.
+  MLP'ye özgü) ekip kararıyla belirlendi (AGENTS.md "Ekip kararları" madde 9); kurallar (K20–K36) aynen uygulandı.
 - **LightFM'e karşı fark küçük** (testte −0,0004, val/CV'de +0,0005–0,0011). Farkın anlamlı olup olmadığını
   bootstrap (K37) gösterecek; girdi `per_user_metrics_seed*.parquet`. R1'e karşı testte fark +0,0003.
 - **Cold-start henüz ölçülmedi.** T3 T1'e yakın (0,00535 vs 0,00559), ama test hedeflerinin küçük bir kısmı
