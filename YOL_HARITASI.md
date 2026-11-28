@@ -10,6 +10,22 @@ dosyalarını yazar (K16), tek puanlayıcıdan geçirir (K18), kayıtları tutar
 sahibi yalnızca `ModelArayuzu`'nu yazar (`epoch_based`, `loss_type`, `initial_loss`, `n_softmax_classes`,
 `fit_epoch`, `score_batch`, `get_state`, `set_state`) ve `VARYANTLAR`'ı Bölüm 3'ten alır.
 
+
+## İkinci tur: Optuna ile baştan (danışmanın isteği, AGENTS.md "Ekip kararları" madde 10)
+
+Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen. Her model için sırayla:
+
+| Adım | Komut (`python -m hm_model.optuna_ayar ... --model <m>`; Kaggle'da Hücre 4 `OPTUNA_ADIM`) | Çıktı |
+|:---|:---|:---|
+| 1. Ayar | `ayar` (20 deneme, `hm-v1-tune`, val, seed 42; yarıda kalırsa aynı komut kaldığı yerden sürer) | `tuning/{model}_optuna.csv` |
+| 2. K33 | `dogrula` (en iyi deneme eşiği aşarsa onu ve bazı `hm-v1` val'de 3 seed) | `selected` sütunu |
+| 3. Aşama 8 | `ana` (seçilen ayar, val/cv1/cv2 × 42/43/44; 9 en iyi epoch ve alt medyan yazdırılır) | sabit epoch |
+| 4. Kayıt | sabit epoch ve 9 değer test öncesi commit edilir (madde 8) | commit |
+| 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
+
+Öncelik: ALS (CPU, deneme ~1,5 dk) -> LightFM hibrit (T4, ~3 dk) ve id -> MLP (RTX 4060, 9-24 dk) -> LightGCN.
+İlk turun sonuçları (`sonuclar/*.md`) saklanır, ikinci turla aynı tabloya konmaz.
+
 ## Model durumu
 
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |

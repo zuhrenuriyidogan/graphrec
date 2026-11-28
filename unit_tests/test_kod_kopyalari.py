@@ -10,10 +10,10 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 DEFTERLER = {
     "HM_Model_Sablonu_kaggle.py": ["sablon.py", "ayar_tablosu.py"],
-    "HM_LightGCN_kaggle.py": ["sablon.py", "ayar_tablosu.py", "lightgcn.py"],
-    "HM_ALS_kaggle.py": ["sablon.py", "ayar_tablosu.py", "als.py"],
-    "HM_LightFM_kaggle.py": ["sablon.py", "ayar_tablosu.py", "lightfm.py"],
-    "HM_MLP_kaggle.py": ["sablon.py", "ayar_tablosu.py", "mlp.py"],
+    "HM_LightGCN_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "lightgcn.py"],
+    "HM_ALS_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "als.py"],
+    "HM_LightFM_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "lightfm.py"],
+    "HM_MLP_kaggle.py": ["sablon.py", "ayar_tablosu.py", "optuna_ayar.py", "mlp.py"],
 }
 
 
@@ -27,7 +27,7 @@ def test_defterler_guncel_kodu_gomer(defter, dosyalar):
 
 def test_agents_sha_tablosu_guncel():
     metin = (KOK / "AGENTS.md").read_text(encoding="utf-8")
-    for f in ("sablon.py", "lightgcn.py", "als.py", "lightfm.py", "mlp.py"):
+    for f in ("sablon.py", "lightgcn.py", "als.py", "lightfm.py", "mlp.py", "optuna_ayar.py"):
         m = re.search(rf"\| hm_model/{re.escape(f)} \| `([0-9a-f]{{64}})` \|", metin)
         assert m, f"AGENTS.md sha256 tablosunda {f} yok"
         assert m.group(1) == hashlib.sha256((KOK / "hm_model" / f).read_bytes()).hexdigest(), \

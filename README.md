@@ -43,7 +43,8 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
-hm_model/ayar_tablosu.py     Aşama 7: tuning/{model}_tuning.csv (K31-K33)
+hm_model/ayar_tablosu.py     Aşama 7 (ilk tur): tuning/{model}_tuning.csv (K31-K33)
+hm_model/optuna_ayar.py      ikinci tur: Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_model/calistir.py         yerel koşucu (varyant/seed döngüsü, not defteriyle aynı kod yolu)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
@@ -52,7 +53,7 @@ kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not 
 kaggle_pasteable/kosular/    modellerin koşu oturumları (ayar, val/CV, test): Kaggle Hücre 2 döngüleri; MLP'ninki yerelde çalışır
 sonuclar/                    model başına sonuç ve yorum belgeleri (sonuç dosyaları repoda değil)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
-unit_tests/                  birim testleri (78 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+unit_tests/                  birim testleri (80 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:

@@ -1,5 +1,9 @@
 # Klasik modellerin karşılaştırması: ALS, LightFM hibrit, MLP
 
+> **İlk tur (v1.3 protokolü: K31 sabit tarama, baz + 4 varyant).** Danışmanın isteğiyle bütün modeller Optuna ile
+> baştan ayarlanıyor (ikinci tur, AGENTS.md "Ekip kararları" madde 10). Bu belgedeki sayılar ikinci turla aynı
+> tabloya konmaz; ikinci tur bu testler görüldükten sonra başladı.
+
 Üç klasik modelin (Aşama 7-9 tamamlanmış) aynı protokolle alınmış sonuçlarının yan yana karşılaştırması.
 Ayrıntı ve model başına yorum: [`ALS.md`](ALS.md), [`LIGHTFM_HIBRIT.md`](LIGHTFM_HIBRIT.md), [`MLP.md`](MLP.md).
 Bütün sayılar `hm-v1` (%20 örneklem) paketinden, ana ölçüt `next_distinct` görevi, T1 (sıcak havuz), NDCG@10.

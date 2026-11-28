@@ -24,6 +24,9 @@ except ImportError as e:  # Kaggle'da: !pip install -q implicit
 BAZ = {"factors": 128, "reg": 0.1, "alpha": 10.0, "iterations": 3, "tau": 28.0, "num_threads": 0}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "tau14": {"tau": 14.0}, "tau_yok": {"tau": None}, "f256": {"factors": 256},
               "alpha40": {"alpha": 40.0}}
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
+ARAMA_ALANI = {"factors": ("kat", [64, 128, 256]), "reg": ("log", 0.01, 1.0), "alpha": ("log", 1.0, 100.0),
+               "iterations": ("kat", [3, 5, 10]), "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None])}
 COLD_SKOR = -1e9
 
 

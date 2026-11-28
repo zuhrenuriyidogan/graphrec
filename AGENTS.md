@@ -48,7 +48,8 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
-hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33); not defterlerinde Hücre 3.
+hm_model/ayar_tablosu.py  Aşama 7 tuning csv üretici (K31-K33, ilk tur); not defterlerinde Hücre 3.
+hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 4.
 hm_model/calistir.py      yerel koşucu: bir modelin varyant/seed'lerini sırayla şablondan geçirir.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
@@ -199,16 +200,20 @@ Hepsi `config.py`'de sabit:
 ## Şu an nerede kaldık
 
 Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
-`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM için yerelde tamam.
-**LightFM hibrit Aşama 7-9'u bitirdi** (ayar -> baz; sabit epoch 5; test NDCG@10 0,00596 ± 0,0002; sonuçlar ve
-yorum `sonuclar/LIGHTFM_HIBRIT.md`, Kaggle hücreleri `kaggle_pasteable/kosular/`). **ALS Aşama 7-9'u bitirdi** (ayar ->
-baz, K33'te f256 eşiği geçemedi; test NDCG@10 0,01917, 3 seed; `sonuclar/ALS.md`); ALS testi danışmanın isteğiyle
-28 Kasım'da, dondurmadan önce koşuldu (epoch'suz, K35 gerekmez). **MLP** (danışmanın istediği ek klasik model,
-Bölüm 3'teki 8 modelin dışında; `hm_model/mlp.py`; Ekip kararları madde 9) **Aşama 7-9'u bitirdi**, yerelde (RTX 4060)
-`kaggle_pasteable/kosular/HM_MLP_kosulari.py` ile: ayar -> baz (hiçbir varyant eşiği aşmadı); sabit epoch 20
-(e = [6,12,12,17,20,21,24,25,33], testten önce commit `4b4891b`); test NDCG@10 0,00559 ± 0,0002 (val/CV'de
-LightFM'in biraz üstünde, testte biraz altında); `sonuclar/MLP.md`.
-Sırada LightFM id, LightGCN. Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM, MLP için tamam.
+
+**İkinci tur: Optuna ile baştan (danışmanın isteği, Ekip kararları madde 10).** ALS, LightFM hibrit (+ id) ve MLP
+Aşama 7'den itibaren Optuna ile yeniden koşulur; sonraki modeller (LightGCN, dizi ve graf modelleri) doğrudan bu
+protokolle. Veri, paketler ve puanlayıcı değişmez. Komut: `python -m hm_model.optuna_ayar ayar|dogrula|ana|test
+--model <model> [--kip hibrit|id]` (Kaggle: not defterlerinde Hücre 4). Sonuç klasörü yerelde varsayılan
+`~/hm_data/results_optuna/` (ilk turla karışmaz).
+
+**İlk tur (v1.3 protokolü: K31 sabit tarama, baz + 4 varyant) tamamlandı ve saklanır; ikinci turla aynı tabloya
+konmaz.** Testi görülmüş üç model: ALS (test NDCG@10 0,01917), LightFM hibrit (0,00596; sabit epoch 5), MLP
+(0,00559; sabit epoch 20). Ayrıntı `sonuclar/ALS.md`, `sonuclar/LIGHTFM_HIBRIT.md`, `sonuclar/MLP.md`,
+karşılaştırma `sonuclar/KARSILASTIRMA.md`. **Not:** ikinci tur bu üç modelin testi görüldükten sonra başladı;
+sonuç belgelerinde bu açıkça yazılır.
+Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
 
 **Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
 
@@ -232,10 +237,14 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | Dosya | sha256 |
 |:---|:---|
 | hm_model/sablon.py | `3f63a9e30f30f4fe2025553ab0c30634af53fb60482d4f137703f264ba4182f2` |
-| hm_model/lightgcn.py | `432a53b832fe8c3929263ac6d2110233a64393a3daa6ba264071e24ab4616ba0` |
-| hm_model/als.py | `bf84f965fdfd88a7fff2e66b82e63a5d35dbcef8490e8e3607a66eb922d61ce8` |
-| hm_model/lightfm.py | `50e6109f5e369503621f9c1b7b63f25d5847305553ce60e9ac4f41c4fc9f197c` |
-| hm_model/mlp.py | `e02572395e14de86d307ccce4c15f36edd95d92be6cdb0a9a4c5dc256bdf37db` |
+| hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
+| hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
+| hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
+| hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
+| hm_model/optuna_ayar.py | `3dbf1f5fc9fbddd55492b85b9512e10e4927a76741ee278d4a120e08790e3c83` |
+
+İlk turun model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
+`432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. İkinci turun koşuları yukarıdaki değerleri taşır.
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
@@ -269,6 +278,17 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    kurallar (K20-K36) aynen uygulanır. LightFM hibritle aynı girdi ve eğitim, skor `MLP([müşteri ; ürün])` + ürün
    sapması; cold desteği S1. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2, batch 8192,
    Adam. Varyantlar (K31): d128; lr 5e-3; 3 katman [256, 128, 64]; dropout 0,5 (+ baz_tekrar).
+10. **Optuna ile ayar (ikinci tur, danışmanın isteği; K31'in sabit taramasının yerine):** her modele **20
+   tamamlanmış deneme** (eşit bütçe ilkesi korunur), `hm-v1-tune`, val, seed 42, denemeler sırayla. Deneme 0 ve 1
+   baz ayar: eşik (K32) = max(|d0 − d1|, 0,001). Kalan 18 deneme TPE ile modelin `ARAMA_ALANI`'ndan (alan Bölüm
+   3'teki baz ve 4 varyantı içerir, ilk denemeden önce commit edilir, sonradan değişmez); örnekleyici her denemede
+   `TPESampler(seed=42 + tamamlanan deneme)`: yarıda kesilip devam eden çalışma kesintisizle aynı denemeleri verir.
+   Hedef: tam pencere `next_distinct` T1 NDCG@10. **K33 aynen:** en iyi deneme bazı eşikten fazla geçerse o deneme
+   ve baz `hm-v1` val'de 3 seed; ancak ort3 farkı > eşik ise seçilir, yoksa baz. Aşama 8-9 ve madde 8 aynen (sabit
+   epoch bu turda **her model için** test öncesi commit edilir). LightFM: ayar hibrit kipte, id kipi aynı ayarı
+   kullanır (madde 6 sürer). MLP'nin 4 varyantı (madde 9) yerine `ARAMA_ALANI`. Kod: `hm_model/optuna_ayar.py`;
+   her koşunun `config`'inde `ayar_yontemi: optuna-v1`, `optuna_deneme`. Puanlayıcı ve paketler değişmez
+   (`RULES_VERSION` 1.3 kalır; değişen yalnızca ayar seçme yöntemi).
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 

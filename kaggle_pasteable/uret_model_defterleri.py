@@ -1,13 +1,42 @@
 """hm_model/*.py değişince Kaggle model not defterlerini yeniden üretir (şablon ve model kodu gömülü).
 
 Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
+Model not defterlerine Hücre 4 (Optuna, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
 Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py, HM_MLP_kaggle.py
 """
 import sys
 R=sys.argv[1]
 sablon=open(f"{R}/hm_model/sablon.py", encoding="utf-8").read()
 ayar=open(f"{R}/hm_model/ayar_tablosu.py", encoding="utf-8").read()
+optuna_kod=open(f"{R}/hm_model/optuna_ayar.py", encoding="utf-8").read()
 lgcn=open(f"{R}/hm_model/lightgcn.py", encoding="utf-8").read()
+
+def optuna_hucre(modul, kip_ifadesi="None"):
+    return f'''
+
+# %% [Hücre 4 (Ekip kararları madde 10): Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test]
+# Sırayla bir adım seçip Save & Run All (Commit). Her adım bir önceki adımın sonuç klasörünü ister: önceki sürümün
+# çıktısını Add Input ile ekleyin; aşağıdaki döngü onu /kaggle/working/results altına kopyalar (Optuna
+# çalışması da {{sonuclar}}/optuna/*.db içinde, kaldığı yerden sürer). Paketler: hm-v1-tune ve hm-v1-ana.
+OPTUNA_ADIM = None           # "ayar" | "dogrula" | "ana" | "test"
+OPTUNA_SABIT_EPOCH = None    # yalnızca "test" (epoch'lu model): Aşama 8'in alt medyanı, test öncesi commit edilmiş
+if OPTUNA_ADIM:
+    import glob
+    import shutil
+
+    for _onceki in glob.glob("/kaggle/input/**/results/optuna", recursive=True):   # önceki oturumun sonuçları
+        shutil.copytree(Path(_onceki).parent, "/kaggle/working/results", dirs_exist_ok=True)
+    import hm_model.optuna_ayar as O
+    importlib.reload(O)
+    _arg = [OPTUNA_ADIM, "--model", "{modul}", "--paketler", "", "--paket-ana", "hm-v1-ana",
+            "--sonuclar", "/kaggle/working/results"]
+    if {kip_ifadesi} is not None:
+        _arg += ["--kip", {kip_ifadesi}]
+    if OPTUNA_ADIM == "test":
+        _arg += ["--test-onay"] + ([] if OPTUNA_SABIT_EPOCH is None else ["--sabit-epoch", str(OPTUNA_SABIT_EPOCH)])
+    O.main(_arg)
+'''
+
 
 def notebook(baslik, ayarlar, model_blok, ekstra_dosya=""):
     return f'''"""{baslik}
@@ -38,6 +67,8 @@ Path("/kaggle/working/hm_model/__init__.py").write_text("")
 Path("/kaggle/working/hm_model/sablon.py").write_text(_SABLON)
 _AYAR = {ayar!r}
 Path("/kaggle/working/hm_model/ayar_tablosu.py").write_text(_AYAR)
+_OPTUNA = {optuna_kod!r}
+Path("/kaggle/working/hm_model/optuna_ayar.py").write_text(_OPTUNA)
 {ekstra_dosya}if "/kaggle/working" not in sys.path:
     sys.path.insert(0, "/kaggle/working")
 import importlib  # noqa: E402
@@ -142,7 +173,7 @@ if SURE_OLCUMU:
         del _m
 '''
 open(f"{R}/kaggle_pasteable/HM_LightGCN_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + LGCN_SURE)
+    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + LGCN_SURE + optuna_hucre("lightgcn"))
 
 als=open(f"{R}/hm_model/als.py", encoding="utf-8").read()
 als_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -168,7 +199,7 @@ als_dosya=f'''_ALS = {als!r}
 Path("/kaggle/working/hm_model/als.py").write_text(_ALS)
 '''
 open(f"{R}/kaggle_pasteable/HM_ALS_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM ALS not defteri (Bölüm 3, model 1; Kişi 4) -- ortak şablon + hm_model/als.py.\n\nGüven 1 + α·w, w = exp(-yaş_gün/τ); yaş_gün = çiftin son alışverişinden kesime gün. Epoch yok:\niterasyon sayısı ayar parametresi (K21). Cold ürünler -1e9 skor alır (S2 Aşama 10'da).", als_ayar, als_model, als_dosya))
+    notebook("HM ALS not defteri (Bölüm 3, model 1; Kişi 4) -- ortak şablon + hm_model/als.py.\n\nGüven 1 + α·w, w = exp(-yaş_gün/τ); yaş_gün = çiftin son alışverişinden kesime gün. Epoch yok:\niterasyon sayısı ayar parametresi (K21). Cold ürünler -1e9 skor alır (S2 Aşama 10'da).", als_ayar, als_model, als_dosya) + optuna_hucre("als"))
 
 lfm=open(f"{R}/hm_model/lightfm.py", encoding="utf-8").read()
 lfm_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -190,7 +221,7 @@ lfm_dosya=f'''_LIGHTFM = {lfm!r}
 Path("/kaggle/working/hm_model/lightfm.py").write_text(_LIGHTFM)
 '''
 open(f"{R}/kaggle_pasteable/HM_LightFM_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.\n\nKIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.\nHibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca\nözelliklerle puanlanır (S1). id kipi: cold ürünler -1e9 (S2 Aşama 10'da).", lfm_ayar, lfm_model, lfm_dosya))
+    notebook("HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.\n\nKIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.\nHibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca\nözelliklerle puanlanır (S1). id kipi: cold ürünler -1e9 (S2 Aşama 10'da).", lfm_ayar, lfm_model, lfm_dosya) + optuna_hucre("lightfm", "KIP"))
 
 mlp=open(f"{R}/hm_model/mlp.py", encoding="utf-8").read()
 mlp_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -211,4 +242,4 @@ mlp_dosya=f'''_MLP = {mlp!r}
 Path("/kaggle/working/hm_model/mlp.py").write_text(_MLP)
 '''
 open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya))
+    notebook("HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))

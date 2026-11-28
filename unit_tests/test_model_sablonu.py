@@ -384,3 +384,63 @@ def test_kod_surumu_ve_gercek_cihaz(tmp_path):
     man = json.loads((r["out"] / "run_manifest_seed42.json").read_text())
     assert all(m["template_sha256"] == p["code"]["template_sha256"] for m in man.values())
     assert S.kod_surumu(S.PopulerlikModeli.__new__(S.PopulerlikModeli))["model_sha256"]   # şablon içi model
+
+
+# ---------------- Optuna ile ayar (Ekip kararları madde 10) ----------------
+def _optuna_var():
+    try:
+        import optuna  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _ns(kok, n):
+    import argparse
+    return argparse.Namespace(sonuclar=str(kok), tuning=str(kok / "tuning"), n_deneme=n, paketler=str(SMOKE.parent),
+                              paket_tune="hm-v1-tune", paket_ana="hm-v1", sure_dk=90, model="als", kip=None)
+
+
+@pytest.mark.skipif(not _optuna_var(), reason="optuna yok")
+def test_optuna_tablo_esik_ve_k33(tmp_path):
+    """Sentetik çalışma: deneme 0-1 baz (eşik), aşan deneme K33'te 3 seed ortalamasıyla seçilir ya da elenir."""
+    import optuna
+    from optuna.distributions import CategoricalDistribution, FloatDistribution
+
+    from hm_model import als as A
+    from hm_model import optuna_ayar as O
+    dist = {k: (CategoricalDistribution(s[1]) if s[0] == "kat" else FloatDistribution(s[1], s[2], log=s[0] == "log"))
+            for k, s in A.ARAMA_ALANI.items()}
+    baz = O.baz_params(A)
+    iyi = {**baz, "factors": 256}
+    for kok, (mi, mb, beklenen) in {"gecer": (0.0200, 0.0180, 2), "elenir": (0.0185, 0.0180, 0)}.items():
+        a = _ns(tmp_path / kok, 4)
+        st = O.calisma(a, "als")
+        for p, v in ((baz, 0.0160), (baz, 0.0160), (iyi, 0.0175), ({**baz, "tau": None}, 0.0108)):
+            st.add_trial(optuna.trial.create_trial(params=p, distributions=dist, value=v))
+        df, d = O.tablo(a, "als", A)
+        assert d["esik"] == 0.001 and d["en_iyi"] == 2 and d["asti"] and d["secilen"] is None   # K33 bekleniyor
+        for n, x in ((2, mi), (0, mb)):
+            for s in (42, 43, 44):
+                _sahte(tmp_path / kok, "hm-v1", "als", O.varyant_adi(n), s, x)
+        df, d = O.tablo(a, "als", A)
+        assert d["secilen"] == beklenen and df.filter(pl.col("selected"))["deneme"].to_list() == [beklenen]
+        assert df.filter(pl.col("deneme") == 2)["validated_3seed"][0] == (beklenen == 2)
+
+
+@pytest.mark.skipif(not (_optuna_var() and SMOKE.exists()), reason="optuna ya da smoke paketi yok")
+def test_optuna_als_belirlenimci_ve_devam(tmp_path):
+    """Aynı seed aynı denemeleri verir; yarıda kesilip devam ettirilen çalışma kesintisizle aynıdır."""
+    from hm_model import optuna_ayar as O
+    pytest.importorskip("implicit")
+    ortak = ["--model", "als", "--paketler", str(SMOKE.parent), "--paket-tune", SMOKE.name, "--paket-ana", SMOKE.name]
+    O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "a"), "--n-deneme", "3"])
+    O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "b"), "--n-deneme", "2"])
+    O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "b"), "--n-deneme", "3"])
+    a = pl.read_csv(tmp_path / "a" / "tuning" / "als_optuna.csv")
+    b = pl.read_csv(tmp_path / "b" / "tuning" / "als_optuna.csv")
+    assert a.select("params", "ndcg10_val").equals(b.select("params", "ndcg10_val"))
+    assert a["ndcg10_val"][0] == a["ndcg10_val"][1]                    # baz = baz tekrarı (K32)
+    cfg = __import__("json").loads((tmp_path / "a" / SMOKE.name / "als" / "val" / "optuna_002" /
+                                    "params_seed42.json").read_text())["config"]
+    assert cfg["ayar_yontemi"] == "optuna-v1" and cfg["optuna_deneme"] == 2

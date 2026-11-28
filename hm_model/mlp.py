@@ -39,6 +39,18 @@ BAZ = {"d": 64, "katmanlar": [128, 64], "dropout": 0.2, "lr": 2e-3, "l2": 1e-4, 
 # aynı seed birebir aynı sonucu verir (K32 eşiği gürültüden değil gerçek farktan gelsin; LightFM'de de baz = baz_tekrar).
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d128": {"d": 128}, "lr5e-3": {"lr": 5e-3},
               "katman3": {"katmanlar": [256, 128, 64]}, "dropout0.5": {"dropout": 0.5}}
+# Optuna arama alanı (Ekip kararları madde 10); katmanlar metin olarak örneklenir, ayar_coz listeye çevirir.
+ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "katmanlar": ("kat", ["64-32", "128-64", "256-128", "256-128-64"]),
+               "dropout": ("float", 0.0, 0.5), "lr": ("log", 5e-4, 1e-2), "l2": ("log", 1e-6, 1e-3),
+               "id_drop": ("float", 0.0, 0.6)}
+
+
+def ayar_coz(params: dict) -> dict:
+    """Optuna parametreleri -> yapılandırma ('128-64' -> [128, 64])."""
+    q = dict(params)
+    if isinstance(q.get("katmanlar"), str):
+        q["katmanlar"] = [int(x) for x in q["katmanlar"].split("-")]
+    return q
 OZELLIKLER = ["product_type_idx", "department_idx", "section_idx", "colour_group_idx", "graphical_appearance_idx"]
 PARCA = 1 << 25            # puanlamada bir parçadaki (müşteri × ürün × ilk gizli boyut) eleman sayısı üst sınırı
 

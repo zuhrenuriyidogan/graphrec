@@ -28,6 +28,9 @@ warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant 
 BAZ = {"d": 64, "katman": 2, "lr": 1e-3, "l2": 1e-4, "batch": 8192, "init_std": 0.1}
 COLD_SKOR = -1e9   # eğitimde hiç kenarı olmayan ürün: model puanlayamaz (K42); S2 gelince (Aşama 10) kaldırılır
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "katman3": {"katman": 3}, "d128": {"d": 128}, "lr3e-3": {"lr": 3e-3}, "l2_1e-3": {"l2": 1e-3}}
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
+ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "katman": ("kat", [1, 2, 3]), "lr": ("log", 3e-4, 1e-2),
+               "l2": ("log", 1e-5, 1e-2)}
 
 
 class LightGCN:

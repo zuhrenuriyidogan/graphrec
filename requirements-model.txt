@@ -3,3 +3,4 @@
 torch>=2.2
 scipy>=1.10
 implicit>=0.7
+optuna            # Optuna ile ayar (Ekip kararları madde 10)

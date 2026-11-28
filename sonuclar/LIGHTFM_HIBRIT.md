@@ -1,5 +1,9 @@
 # LightFM hibrit: sonuçlar ve yorum
 
+> **İlk tur (v1.3 protokolü: K31 sabit tarama, baz + 4 varyant).** Danışmanın isteğiyle bütün modeller Optuna ile
+> baştan ayarlanıyor (ikinci tur, AGENTS.md "Ekip kararları" madde 10). Bu belgedeki sayılar ikinci turla aynı
+> tabloya konmaz; ikinci tur bu testler görüldükten sonra başladı.
+
 Bölüm 3, model 2 (LightFM-tarzı, hibrit kip). Ayar taraması (Aşama 7), validation + çapraz doğrulama (Aşama 8)
 ve nihai test (Aşama 9) tamamlandı. Bütün koşular ortak şablonla (`hm_model/sablon.py`) ve tek puanlayıcıyla
 (K18) Kaggle'da GPU (T4) üzerinde yapıldı. Koşu hücreleri:
