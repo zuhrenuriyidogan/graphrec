@@ -278,6 +278,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    | LightFM hibrit | 5 | [1,2,2,4,5,6,7,9,12] | test sonuçlarıyla aynı commit (`642580d`); test öncesi ayrı kayıt yok |
    | MLP | 20 | [6,12,12,17,20,21,24,25,33] | test öncesi commit `4b4891b` (push 28.11.2026 09:18), `eski_dosyalar/kosular/HM_MLP_kosulari.py`; test seed 42 hemen ardından başladı, 09:27'de bitti (8,8 dk; koşuyu yapanın beyanı, push saati GitHub'dan ayrıca doğrulanmadı) |
    | ALS | - | epoch'suz (K21) | gerekmez |
+   | MLP (Optuna, madde 10) | 20 | [6,12,12,17,20,21,24,25,33] | test öncesi commit (`mlp-optuna` dalı, 02.12.2026); Optuna `baz` (deneme 0) seçti, hm-v1 `optuna_000` |
 9. **MLP (ek model, danışman isteği):** Bölüm 3'teki 8 modelin dışında, ayrı satırda "ek model" olarak raporlanır;
    kurallar (K20-K36) aynen uygulanır. LightFM hibritle aynı girdi ve eğitim, skor `MLP([müşteri ; ürün])` + ürün
    sapması; cold desteği S1. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2, batch 8192,
