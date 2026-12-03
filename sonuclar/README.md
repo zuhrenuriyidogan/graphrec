@@ -7,4 +7,6 @@ epoch (testten önce commit edilir), test sonuçları ve yorum. Sonuç dosyalar�
 Belgelerde şu not yer alır: Optuna koşuları, eski sabit taramanın (1. bulgu, `eski_dosyalar/`) ALS, LightFM hibrit
 ve MLP testleri görüldükten sonra başladı.
 
-Henüz belge yok: koşular başlamadı.
+| Model | Belge | Seçilen | Test NDCG@10 (`next_distinct`, T1) |
+|:---|:---|:---|---:|
+| ALS | [ALS.md](ALS.md) | deneme 10 (K33 ile doğrulandı); epoch'suz | 0,02129 ± 0,00045 |
