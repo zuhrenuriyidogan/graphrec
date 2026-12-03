@@ -129,8 +129,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   üretildi: Hücre 1 kurulum, Hücre 2 duman testi, Hücre 3 Optuna; ekip Kaggle'da main'den baştan yapıştırır. Yeni
   sonuç belgeleri `sonuclar/` altına yazılır.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- Sırada: ALS, LightFM hibrit, MLP için `optuna_ayar ayar` (20 deneme) -> `dogrula` -> `ana` ->
-  sabit epoch commit -> `test`; LightFM id (hibritin seçimiyle); LightGCN aynı protokolle; sonra bootstrap (K37).
+- **ALS ve MLP Optuna ile bitti (yerelde; `sonuclar/ALS.md`, `sonuclar/MLP.md`).**
+  - **ALS:** Optuna bazdan belirgin şekilde iyi bir ayar buldu: deneme 10 (factors 256, reg 0,87, α 12,5,
+    5 iterasyon, τ 14). Seçim K33'te doğrulandı: 3 seed'de +0,002, eşik 0,001. Test NDCG@10 0,02129; R4 0,01901'i
+    geçiyor. Eski taramada R4 ile başa baştı. Zaman ağırlığı τ en belirleyici ayar.
+  - **MLP:** 20 denemenin hiçbiri bazı eşikten fazla geçmedi, baz seçildi (sabit epoch 20). Test 0,00559, eski
+    taramayla bayt bayt aynı. Ayar MLP'yi sınırlamıyor; darboğaz girdide, yani zaman bilgisinin olmaması.
+- Sırada: LightFM hibrit (+ id) ve LightGCN Optuna ile. Danışmanın isteğiyle LightFM, MLP ve LightGCN'in zaman
+  ağırlıklı sürümleri hazırlanıyor (ALS'deki gibi eski alışverişin ağırlığı azalır); sonra bootstrap (K37).
 
 ## 2. Son kararlar
 

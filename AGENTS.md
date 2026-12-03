@@ -212,6 +212,17 @@ ve puanlayıcı değişmez. Komut: `python -m hm_model.optuna_ayar ayar|dogrula|
 [--kip hibrit|id]` (Kaggle: not defterlerinde Hücre 3). Sonuç klasörü yerelde varsayılan `~/hm_data/results_optuna/`;
 sonuç belgeleri `sonuclar/` altına yazılır.
 
+**Optuna sonuçları (yerelde, Windows; test = `next_distinct` T1 NDCG@10, 3 seed):**
+- **ALS:** `sonuclar/ALS.md`. Deneme 10 seçildi (factors 256, reg 0,874, α 12,48, 5 iterasyon, τ 14). Seçim K33 ile
+  doğrulandı: ort3 farkı +0,00199 > eşik 0,001. **Test 0,02129 ± 0,00045**; R4 0,01901'in üstünde, 12 koşunun
+  12'sinde kendi penceresinin R4'ünü geçiyor. τ kaldırılınca skor %30-40 düşüyor.
+- **MLP:** `sonuclar/MLP.md`. En iyi deneme bazı +0,00078 geçti (eşiğin altında), bu yüzden **baz** seçildi; K33
+  gerekmedi. Sabit epoch 20, testten önce commit edildi (`b731345`). **Test 0,00559 ± 0,0002**; baz ve kod
+  deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
+- Sırada LightFM hibrit (+ id) ve LightGCN var. Danışmanın isteğiyle LightFM, MLP ve LightGCN'in
+  zaman ağırlıklı sürümleri hazırlanıyor.
+- ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
+
 **1. bulgu (eski sabit tarama: K31, baz + 4 varyant) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni
 sonuçlarla aynı tabloya konmaz.** Testi görülmüş üç model: ALS (test NDCG@10 0,01917), LightFM hibrit (0,00596;
 sabit epoch 5), MLP (0,00559; sabit epoch 20); belgeler `eski_dosyalar/sonuclar/`. **Not:** Optuna koşuları bu üç
