@@ -135,8 +135,19 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     geçiyor. Eski taramada R4 ile başa baştı. Zaman ağırlığı τ en belirleyici ayar.
   - **MLP:** 20 denemenin hiçbiri bazı eşikten fazla geçmedi, baz seçildi (sabit epoch 20). Test 0,00559, eski
     taramayla bayt bayt aynı. Ayar MLP'yi sınırlamıyor; darboğaz girdide, yani zaman bilgisinin olmaması.
-- Sırada: LightFM hibrit (+ id) ve LightGCN Optuna ile. Danışmanın isteğiyle LightFM, MLP ve LightGCN'in zaman
-  ağırlıklı sürümleri hazırlanıyor (ALS'deki gibi eski alışverişin ağırlığı azalır); sonra bootstrap (K37).
+- **Zaman ağırlıklı sürümler eklendi (madde 11; danışmanın "zaman noktalarını kullanın" isteği).**
+  - **Neden:** zamanı kullanmayan LightFM ve MLP son 14 günün popülerliğini (R2) bile geçemiyor; zaman ağırlıklı ALS
+    ise R4'ü geçiyor.
+  - **Ne:** `lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py` ana modeli aynen kullanır. Her epoch'ta çiftler
+    `exp(−yaş_gün/τ)` ile orantılı çekilir (ALS'deki yaş tanımı); τ ∈ {7, 14, 28, 56, yok} Optuna'da aranır, baz
+    τ = yok.
+  - **Doğrulama:** τ = yok iken üç sürüm de ana modelle birebir aynı: K25 kaybı, epoch kayıpları ve skorlar (testli).
+    τ = 14 ile eğitimde son 14 günün payı %1,8'den %62'ye çıkıyor. Üç not defteri smoke'ta baştan sona koştu, K26
+    ve K27 geçti.
+  - **Kapsam dışı (şimdilik):** açık mevsim özelliği.
+  - **Raporlama:** ALS ve MLP'nin Optuna testleri görüldükten sonra eklendi; ayrı satırda raporlanır.
+- Sırada: LightFM hibrit (+ id), LightGCN ve üç zaman sürümü için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
+  epoch commit -> `test`); sonra bootstrap (K37).
 
 ## 2. Son kararlar
 

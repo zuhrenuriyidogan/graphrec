@@ -3,7 +3,8 @@
 Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
 Model not defterlerine Hücre 3 (Optuna ile ayar, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
 Eski sabit tarama dosyaları eski_dosyalar/ altındadır; bu üretici onları kullanmaz.
-Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py, HM_MLP_kaggle.py
+Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py, HM_MLP_kaggle.py,
+        HM_LightFM_zaman_kaggle.py, HM_MLP_zaman_kaggle.py, HM_LightGCN_zaman_kaggle.py (madde 11)
 """
 import sys
 R=sys.argv[1]
@@ -235,3 +236,50 @@ Path("/kaggle/working/hm_model/mlp.py").write_text(_MLP)
 '''
 open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\n").write(
     notebook("HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))
+
+# ---------------- Zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
+# Her biri ana model dosyasını ve *_zaman.py'yi gömer; τ = yok iken ana modelle birebir aynıdır.
+ZAMAN_NOTU = ("\n\nZaman ağırlığı (madde 11): her epoch'ta (müşteri, ürün) çiftleri w = exp(-yaş_gün/τ) ile orantılı\n"
+              "olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da\n"
+              "{7, 14, 28, 56, yok} içinden aranır; baz τ = yok (zamansız model, deneme 0-1).")
+
+
+def zaman_defteri(dosya, baslik, ana_mod, zaman_mod, kisa, ayar, model_ek, k27, kip_ifadesi="None"):
+    ana = open(f"{R}/hm_model/{ana_mod}.py", encoding="utf-8").read()
+    zm = open(f"{R}/hm_model/{zaman_mod}.py", encoding="utf-8").read()
+    ekstra = (f'_ANA = {ana!r}\nPath("/kaggle/working/hm_model/{ana_mod}.py").write_text(_ANA)\n'
+              f'_ZAMAN = {zm!r}\nPath("/kaggle/working/hm_model/{zaman_mod}.py").write_text(_ZAMAN)\n')
+    blok = f'''# ---------------- {baslik.split(" not defteri")[0]} (hm_model/{zaman_mod}.py) ----------------
+{model_ek}import hm_model.{ana_mod}  # noqa: E402
+import hm_model.{zaman_mod} as {kisa}  # noqa: E402
+
+importlib.reload({kisa})
+CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU}}   # params.json'a tam yapılandırma
+K27_CONFIG = {k27}
+model_kur = {kisa}.model_kur
+# Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
+    open(f"{R}/kaggle_pasteable/{dosya}", "w", encoding="utf-8", newline="\n").write(
+        notebook(baslik + ZAMAN_NOTU, ayar, blok, ekstra) + optuna_hucre(zaman_mod, kip_ifadesi))
+
+
+_ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
+TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (Optuna τ'yu kendisi arar)
+SEED = 42                    # K23: 42, 43, 44'''
+_UST = '''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
+PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
+'''
+zaman_defteri("HM_LightFM_zaman_kaggle.py", "HM LightFM-zaman not defteri (zaman ağırlıklı LightFM) -- ortak şablon + "
+              "hm_model/lightfm.py + hm_model/lightfm_zaman.py.\n\nKIP ile hibrit / id seçin; ayar hibrit kipte, id "
+              "kipi hibritin seçimini kullanır (madde 6).", "lightfm", "lightfm_zaman", "FZ",
+              _UST + 'KIP = "hibrit"               # "hibrit" | "id"\nMODEL_ADI = f"lightfm_zaman_{KIP}"\n' + _ORTAK +
+              '\nCOLD_SUPPORT = "S1" if KIP == "hibrit" else "none"', "",
+              '{"kip": KIP, "d": 8, "batch": 65536, "device": "cpu", "tau": 14.0}', "KIP")
+zaman_defteri("HM_MLP_zaman_kaggle.py", "HM MLP-zaman not defteri (zaman ağırlıklı MLP) -- ortak şablon + "
+              "hm_model/mlp.py + hm_model/mlp_zaman.py.", "mlp", "mlp_zaman", "PZ",
+              _UST + 'MODEL_ADI = "mlp_zaman"\n' + _ORTAK + '\nCOLD_SUPPORT = "S1"', "",
+              '{"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu", "tau": 14.0}')
+zaman_defteri("HM_LightGCN_zaman_kaggle.py", "HM LightGCN-zaman not defteri (zaman ağırlıklı LightGCN) -- ortak şablon + "
+              "hm_model/lightgcn.py + hm_model/lightgcn_zaman.py.\n\nGraf değişmez; yalnızca BPR'a giren çiftler "
+              "zamanla ağırlıklı çekilir.", "lightgcn", "lightgcn_zaman", "LZ",
+              _UST + 'MODEL_ADI = "lightgcn_zaman"\n' + _ORTAK + '\nCOLD_SUPPORT = "none"', "",
+              '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu", "tau": 14.0}')

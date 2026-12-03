@@ -409,3 +409,47 @@ def test_optuna_als_belirlenimci_ve_devam(tmp_path):
     cfg = __import__("json").loads((tmp_path / "a" / SMOKE.name / "als" / "val" / "optuna_002" /
                                     "params_seed42.json").read_text())["config"]
     assert cfg["ayar_yontemi"] == "optuna-v1" and cfg["optuna_deneme"] == 2
+
+
+# ---------------- zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
+def _smoke_veri():
+    from dataclasses import replace
+    _re, _tk, sp, _ = S.puanlayici_yukle(S.paket_bul(str(SMOKE)))
+    return replace(S.veri_yukle(S.paket_bul(str(SMOKE)), "val", sp), wd=None)
+
+
+_ZAMAN = [("lightfm", "lightfm_zaman", {"kip": "hibrit", "device": "cpu"}),
+          ("mlp", "mlp_zaman", {"device": "cpu"}),
+          ("lightgcn", "lightgcn_zaman", {"device": "cpu"})]
+
+
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+@pytest.mark.parametrize("ana,zaman,cfg", _ZAMAN)
+def test_zaman_tau_yok_ana_modelle_birebir(ana, zaman, cfg):
+    """τ = yok: zaman sürümü ana modelle aynı K25 kaybını, epoch kayıplarını ve skorları verir (baz = zamansız model)."""
+    import importlib
+    A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
+    veri, cs = _smoke_veri(), np.arange(30)
+
+    def kos(K):
+        m = K.model_kur(veri, dict(cfg), 42)
+        return m.initial_loss(), m.fit_epoch(1), m.fit_epoch(2), m.score_batch(cs, np.arange(veri.n_items))
+    a, z = kos(A), kos(Z)
+    assert a[:3] == z[:3] and np.array_equal(a[3], z[3])
+
+
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+@pytest.mark.parametrize("ana,zaman,cfg", _ZAMAN)
+def test_zaman_agirligi_yakin_donemi_one_cikarir(ana, zaman, cfg):
+    import importlib
+    A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
+    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None])}
+    assert Z.BAZ == {**A.BAZ, "tau": None}
+    veri = _smoke_veri()
+    m = Z.model_kur(veri, {**cfg, "tau": 14.0}, 42)
+    yas = (veri.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))
+           .sort("cust_idx", "item_idx"))["y"].to_numpy()
+    assert abs(m.w.sum() - 1) < 1e-9 and np.all(np.diff(m.w[np.argsort(yas)]) <= 1e-18)   # yaş büyüdükçe ağırlık azalır
+    sira = m._sira()
+    assert sira.size == m.u.size and np.mean(yas[sira] <= 14) > 10 * np.mean(yas <= 14)
+    assert abs(m.initial_loss() - np.log(2)) < 0.05                                        # K25 değişmez

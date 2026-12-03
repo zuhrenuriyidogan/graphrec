@@ -43,6 +43,7 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
+hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman ağırlıklı sürümleri (Ekip kararları madde 11)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
@@ -51,7 +52,7 @@ kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not 
 sonuclar/                    Optuna koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
 eski_dosyalar/               1. bulgu (eski sabit tarama) arşivi: sonuç belgeleri, koşu hücreleri, eski not defterleri; kullanılmaz
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
-unit_tests/                  birim testleri (78 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+unit_tests/                  birim testleri (87 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -245,6 +246,14 @@ gömmelere, MLP ağırlıklarını dropout düzenler. Yerelde: `python -m hm_mod
 Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
 tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): test NDCG@10 0,00559
 (`eski_dosyalar/sonuclar/MLP.md`).
+
+**Zaman ağırlıklı sürümler (Ekip kararları madde 11, danışmanın isteği):** `hm_model/lightfm_zaman.py`,
+`mlp_zaman.py`, `lightgcn_zaman.py`; not defterleri `kaggle_pasteable/HM_*_zaman_kaggle.py`. Ana model aynen
+kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` ile orantılı olasılıkla çekilir, böylece yakın
+dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
+{7, 14, 28, 56, yok} içinden aranır; τ = yok iken model ana modelle birebir aynıdır. Smoke'ta τ = 14 ile
+eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
+lightfm_zaman|mlp_zaman|lightgcn_zaman`.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.

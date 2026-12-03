@@ -48,6 +48,7 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
+hm_model/lightfm_zaman.py, mlp_zaman.py, lightgcn_zaman.py  zaman ağırlıklı sürümler (madde 11); ana modeli aynen kullanır.
 hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 3.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
@@ -64,7 +65,9 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
   HM_LightFM_kaggle.py      LightFM not defteri (şablon + lightfm.py gömülü; KIP = hibrit | id).
   HM_MLP_kaggle.py          MLP not defteri (şablon + mlp.py gömülü).
-  uret_model_defterleri.py  yukarıdaki 5 model not defterini hm_model/*.py'den yeniden üretir.
+  HM_LightFM_zaman_kaggle.py, HM_MLP_zaman_kaggle.py, HM_LightGCN_zaman_kaggle.py
+                            zaman ağırlıklı sürümlerin not defterleri (ana model + *_zaman.py gömülü; madde 11).
+  uret_model_defterleri.py  yukarıdaki 8 model not defterini hm_model/*.py'den yeniden üretir.
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
@@ -219,8 +222,8 @@ sonuç belgeleri `sonuclar/` altına yazılır.
 - **MLP:** `sonuclar/MLP.md`. En iyi deneme bazı +0,00078 geçti (eşiğin altında), bu yüzden **baz** seçildi; K33
   gerekmedi. Sabit epoch 20, testten önce commit edildi (`b731345`). **Test 0,00559 ± 0,0002**; baz ve kod
   deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
-- Sırada LightFM hibrit (+ id) ve LightGCN var. Danışmanın isteğiyle LightFM, MLP ve LightGCN'in
-  zaman ağırlıklı sürümleri hazırlanıyor.
+- Sırada LightFM hibrit (+ id) ve LightGCN var. LightFM, MLP ve LightGCN'in zaman ağırlıklı
+  sürümleri hazır (madde 11; `--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`).
 - ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
 
 **1. bulgu (eski sabit tarama: K31, baz + 4 varyant) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni
@@ -256,10 +259,15 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
-| hm_model/optuna_ayar.py | `abe1639d18bad49ce0a066de56d69a3f7723bf6d74b2d6d6cfa610b09d528f71` |
+| hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
+| hm_model/lightfm_zaman.py | `a194b11de0c9dded1168be2da654894838d61c04c73c29bddd7545cbfb40cc31` |
+| hm_model/mlp_zaman.py | `77e6520c82fc8818d6062908dd0d557cd21b9b7328c1f79e18f406842098f323` |
+| hm_model/lightgcn_zaman.py | `ee162fe98d3019862c1b9a6859250fbeac6f8b81ef10918f9ea86a96c11e4ed7` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
-`432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır.
+`432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
+(sonraki sürüm yalnızca zaman modellerinin adlarını tanır; ALS/MLP için davranış aynı). `*_zaman.py` dosyaları
+ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koşu başlamaz.
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
@@ -305,6 +313,21 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
    kullanır (madde 6 sürer). MLP'nin 4 varyantı (madde 9) yerine `ARAMA_ALANI`. Kod: `hm_model/optuna_ayar.py`;
    her koşunun `config`'inde `ayar_yontemi: optuna-v1`, `optuna_deneme`. Puanlayıcı ve paketler değişmez
    (`RULES_VERSION` 1.3 kalır; değişen yalnızca ayar seçme yöntemi).
+11. **Zaman ağırlığı (danışmanın isteği: "zaman noktalarını kullanın"):** LightFM (hibrit + id), MLP ve LightGCN'in
+   zaman ağırlıklı sürümleri ayrı model olarak eklenir: `hm_model/lightfm_zaman.py`, `mlp_zaman.py`,
+   `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez. Tek fark, her epoch'ta eğitime giren
+   (müşteri, ürün) çiftlerinin seçimi: çift sayısı kadar çift, w = exp(−yaş_gün/τ) ile orantılı olasılıkla (iadeli)
+   çekilir. yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün; ALS'deki tanımın aynısı (madde 3). Kayıp, ürün
+   temsili, negatif örnekleme ve LightGCN'in grafı değişmez.
+   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok} olarak eklenir. Baz τ = yok, yani deneme 0-1
+     zamansız modeldir; τ = yok iken sürüm ana modelle birebir aynıdır (testli). Böylece "zaman işe yarıyor mu?"
+     sorusunu aynı 20 denemelik bütçe ve K32/K33 cevaplar.
+   - **Protokol:** madde 10 aynen, ayrıca LightFM'de madde 6 (id kipi hibritin seçimini kullanır).
+   - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"). Zamansız
+     sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin
+     eski tarama testleri görüldükten sonra eklendi; sonuç belgelerinde bu yazılır.
+   - **Kapsam dışı (şimdilik):** açık mevsim özelliği (ör. geçen yılın aynı haftaları) ve `item_dyn` güncellik
+     özellikleri.
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.
 
