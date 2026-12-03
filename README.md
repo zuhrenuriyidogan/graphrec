@@ -253,7 +253,8 @@ kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` 
 dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
 {7, 14, 28, 56, yok} içinden aranır; τ = yok iken model ana modelle birebir aynıdır. Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
-lightfm_zaman|mlp_zaman|lightgcn_zaman`.
+lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman
+sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.

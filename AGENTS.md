@@ -222,7 +222,7 @@ sonuç belgeleri `sonuclar/` altına yazılır.
 - **MLP:** `sonuclar/MLP.md`. En iyi deneme bazı +0,00078 geçti (eşiğin altında), bu yüzden **baz** seçildi; K33
   gerekmedi. Sabit epoch 20, testten önce commit edildi (`b731345`). **Test 0,00559 ± 0,0002**; baz ve kod
   deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
-- Sırada LightFM hibrit (+ id) ve LightGCN var. LightFM, MLP ve LightGCN'in zaman ağırlıklı
+- Sırada, hepsi zaman sürümüyle (madde 11): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
   sürümleri hazır (madde 11; `--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`).
 - ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
 
@@ -326,6 +326,11 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
    - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"). Zamansız
      sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin
      eski tarama testleri görüldükten sonra eklendi; sonuç belgelerinde bu yazılır.
+   - **Bundan sonraki her eğitim zamanlıdır.** LightFM (hibrit + id), MLP ve LightGCN yalnızca zaman sürümüyle
+     koşulur; zamansız model zaten her çalışmanın deneme 0-1'idir (τ = yok), ayrıca koşulmaz. ALS zaten zamanlıdır.
+     Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır: ya bu τ
+     ağırlığı ya da alışveriş sırası. Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
+     `HM_LightGCN_kaggle.py`) yalnızca biten koşuların kaydıdır.
    - **Kapsam dışı (şimdilik):** açık mevsim özelliği (ör. geçen yılın aynı haftaları) ve `item_dyn` güncellik
      özellikleri.
 

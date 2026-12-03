@@ -1,4 +1,7 @@
-"""HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.
+"""DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_MLP_zaman_kaggle.py.
+Bu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.
+
+HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.
 
 Varyantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,
 BPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM

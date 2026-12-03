@@ -1,4 +1,7 @@
-"""HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.
+"""DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_LightFM_zaman_kaggle.py.
+Bu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.
+
+HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.
 
 KIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.
 Hibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca

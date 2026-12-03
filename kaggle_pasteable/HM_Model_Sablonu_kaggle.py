@@ -5,6 +5,8 @@ onu çalıştırıp şablonun uçtan uca çalıştığını görün.
 
 Yeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır
 ve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).
+Yeni modeller zaman bilgisini kullanır (madde 11): ya τ zaman ağırlığı (örnek `hm_model/lightfm_zaman.py`)
+ya da alışveriş sırası (dizi modelleri).
 
 Hücre 1: ayarlar, ortak şablon kodu, veri yükleme + kesim kontrolleri (K26), model.
 Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 0 kontrolü), top-20 tahmin

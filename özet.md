@@ -146,7 +146,10 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     ve K27 geçti.
   - **Kapsam dışı (şimdilik):** açık mevsim özelliği.
   - **Raporlama:** ALS ve MLP'nin Optuna testleri görüldükten sonra eklendi; ayrı satırda raporlanır.
-- Sırada: LightFM hibrit (+ id), LightGCN ve üç zaman sürümü için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
+- **Karar: bundan sonraki her eğitim zamanlı.** LightFM, MLP ve LightGCN yalnızca zaman sürümüyle koşulur; zamansız
+  model her çalışmanın deneme 0-1'i olarak zaten ölçülür. Yeni modeller de zaman bilgisini kullanır. Test kipi de
+  smoke'ta denendi: yaşlar test kesimine göre hesaplanıyor (val haftası testte 1-8 gün yaşında).
+- Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 
 ## 2. Son kararlar

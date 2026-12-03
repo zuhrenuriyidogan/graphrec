@@ -24,7 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Öncelik: ALS (CPU, deneme ~1,5 dk) -> LightFM hibrit (T4, ~3 dk) ve id -> MLP (RTX 4060, 9-24 dk) -> LightGCN.
-**Zaman ağırlıklı sürümler (madde 11):** LightFM, MLP ve LightGCN aynı protokolle `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile de koşulur (τ arama alanında; τ = yok = zamansız model). Sonuçlar zamansız sürümün yanında ayrı satırda raporlanır.
+**Bundan sonraki her eğitim zamanlı (madde 11):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). τ arama alanında; τ = yok (deneme 0-1) zamansız modeldir, ayrıca koşulmaz. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman.
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
@@ -32,12 +32,12 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
-| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | Optuna ile yeniden (1. bulgu: `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md`) |
-| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | smoke geçti; ayar = hibritten `baz`, Aşama 8'den başlar |
+| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | zaman sürümüyle koşulur (2a-z); 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
+| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | zaman sürümüyle koşulur (2a-z, `--kip id`; ayar hibritten) |
 | 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
 | 4 | BERT4Rec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
 | 5 | SR-GNN | Kişi 4 | yazılacak | şablondan | none → S2 | - |
-| 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | smoke geçti |
+| 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | zaman sürümüyle koşulur (6-z) |
 | 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır, smoke geçti (madde 11) |

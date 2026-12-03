@@ -132,7 +132,7 @@ def model_kur(veri, config, seed):
     return Model(veri, config, seed)
 # -------------------------------------------------'''
 open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).", genel_ayar, genel_model))
+    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).\nYeni modeller zaman bilgisini kullanır (madde 11): ya τ zaman ağırlığı (örnek `hm_model/lightfm_zaman.py`)\nya da alışveriş sırası (dizi modelleri).", genel_ayar, genel_model))
 
 lgcn_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
@@ -166,7 +166,7 @@ if SURE_OLCUMU:
         del _m
 '''
 open(f"{R}/kaggle_pasteable/HM_LightGCN_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + optuna_hucre("lightgcn") + LGCN_SURE)
+    notebook("DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_LightGCN_zaman_kaggle.py.\nBu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.\n\nHM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.\nCold ürünler -1e9 skor alır (S2 Aşama 10'da).", lgcn_ayar, lgcn_model, lgcn_dosya) + optuna_hucre("lightgcn") + LGCN_SURE)
 
 als=open(f"{R}/hm_model/als.py", encoding="utf-8").read()
 als_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -214,7 +214,7 @@ lfm_dosya=f'''_LIGHTFM = {lfm!r}
 Path("/kaggle/working/hm_model/lightfm.py").write_text(_LIGHTFM)
 '''
 open(f"{R}/kaggle_pasteable/HM_LightFM_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.\n\nKIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.\nHibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca\nözelliklerle puanlanır (S1). id kipi: cold ürünler -1e9 (S2 Aşama 10'da).", lfm_ayar, lfm_model, lfm_dosya) + optuna_hucre("lightfm", "KIP"))
+    notebook("DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_LightFM_zaman_kaggle.py.\nBu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.\n\nHM LightFM not defteri (Bölüm 3, model 2; Kişi 4) -- ortak şablon + hm_model/lightfm.py.\n\nKIP ile hibrit / id seçin; ikisi de koşulur. Baz: d64, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.\nHibrit: ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri; cold ürün yalnızca\nözelliklerle puanlanır (S1). id kipi: cold ürünler -1e9 (S2 Aşama 10'da).", lfm_ayar, lfm_model, lfm_dosya) + optuna_hucre("lightfm", "KIP"))
 
 mlp=open(f"{R}/hm_model/mlp.py", encoding="utf-8").read()
 mlp_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
@@ -235,7 +235,7 @@ mlp_dosya=f'''_MLP = {mlp!r}
 Path("/kaggle/working/hm_model/mlp.py").write_text(_MLP)
 '''
 open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))
+    notebook("DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_MLP_zaman_kaggle.py.\nBu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.\n\nHM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))
 
 # ---------------- Zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
 # Her biri ana model dosyasını ve *_zaman.py'yi gömer; τ = yok iken ana modelle birebir aynıdır.

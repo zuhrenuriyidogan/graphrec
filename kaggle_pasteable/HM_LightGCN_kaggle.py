@@ -1,4 +1,7 @@
-"""HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.
+"""DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_LightGCN_zaman_kaggle.py.
+Bu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.
+
+HM LightGCN not defteri (Bölüm 3, model 6; Kişi 1) -- ortak şablon + hm_model/lightgcn.py.
 
 Varyantı VARYANT ile seçin. Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.
 Cold ürünler -1e9 skor alır (S2 Aşama 10'da).
