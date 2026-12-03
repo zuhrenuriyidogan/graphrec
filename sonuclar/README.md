@@ -9,4 +9,5 @@ ve MLP testleri görüldükten sonra başladı.
 
 | Model | Belge | Seçilen | Test NDCG@10 (`next_distinct`, T1) |
 |:---|:---|:---|---:|
+| ALS | [ALS.md](ALS.md) | deneme 10 (K33 ile doğrulandı); epoch'suz | 0,02129 ± 0,00045 |
 | MLP (ek model) | [MLP.md](MLP.md) | deneme 0 (baz); sabit epoch 20 | 0,00559 ± 0,0002 |
