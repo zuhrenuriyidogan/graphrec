@@ -1,0 +1,114 @@
+"""Zaman sürümlerinin mevsim terimi (Ekip kararları madde 11, kural belgesi K55-K56) -- sentetik veriyle, paket gerekmez.
+
+LightFM-zaman (hibrit / id) ve MLP-zaman için: zaman kapalıyken ana modelle birebir aynılık, mevsim açıkken K25 ilk
+kayıp, aynı seed determinizmi, cold ürünün kimliksiz puanlanması (S1), tahmin ayının yalnızca kesim tarihinden
+gelmesi ve hedef ayının bütün müşterilere aynı ürün kaymasını vermesi (kişiye özel sızıntı yok), id kipinde mevsimin
+yok sayılması, bazın arama alanında olması. Gerçek paketle K27: `test_model_sablonu.py` (smoke paketi gerekir).
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+import numpy as np
+import polars as pl
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from hm_model import lightfm as L  # noqa: E402
+from hm_model import lightfm_zaman as LZ  # noqa: E402
+from hm_model import mlp as M  # noqa: E402
+from hm_model import mlp_zaman as MZ  # noqa: E402
+
+
+def _veri(cut=date(2020, 9, 9), n_u=600, n_i=500, n_ev=15000, seed=0):
+    r = np.random.default_rng(seed)
+    gun = r.integers(1, 720, n_ev)
+    tr = pl.DataFrame({"cust_idx": r.integers(0, n_u, n_ev).astype(np.int32),
+                       "item_idx": (r.zipf(1.3, n_ev) % (n_i - 20)).astype(np.int32),   # son 20 ürün cold
+                       "date": [cut - timedelta(days=int(g)) for g in gun],
+                       "day_idx": gun.astype(np.int32)})
+    st = pl.DataFrame({"item_idx": np.arange(n_i),
+                       **{f: r.integers(0, 40 if k else 50, n_i) for k, f in enumerate(L.OZELLIKLER)}})
+    return SimpleNamespace(train=tr, item_static=st, cut=cut, n_items=n_i, n_customers=n_u)
+
+
+def _egit(m, n=2):
+    ilk = m.initial_loss()
+    kayip = [m.fit_epoch(e) for e in range(1, n + 1)]
+    return ilk, kayip, m.score_batch(np.arange(30), np.arange(m.n_i))
+
+
+MODELLER = [(L, LZ, {"kip": "hibrit"}), (L, LZ, {"kip": "id"}), (M, MZ, {"katmanlar": [16, 8]})]
+ORTAK = {"device": "cpu", "batch": 2048, "d": 16}
+
+
+@pytest.mark.parametrize("A,Z,cfg", MODELLER)
+def test_zaman_kapali_ana_modelle_birebir(A, Z, cfg):
+    v = _veri()
+    a = _egit(A.model_kur(v, {**cfg, **ORTAK}, 42))
+    b = _egit(Z.model_kur(v, {**cfg, **ORTAK, "tau": None, "mevsim": "yok"}, 42))
+    assert a[0] == b[0] and a[1] == b[1] and np.array_equal(a[2], b[2])
+
+
+@pytest.mark.parametrize("A,Z,cfg", [m for m in MODELLER if m[2].get("kip") != "id"])
+def test_mevsim_k25_belirlenimci_cold_s1(A, Z, cfg):
+    v = _veri()
+    c = {**cfg, **ORTAK, "tau": 14.0, "mevsim": "ay"}
+    m = Z.model_kur(v, c, 42)
+    assert m.mevsim
+    ilk, kayip, s = _egit(m)
+    assert abs(ilk - np.log(2)) <= 0.05                                             # K25
+    assert np.isfinite(s).all() and kayip[1] < ilk
+    assert np.array_equal(s, _egit(Z.model_kur(v, c, 42))[2])                        # aynı seed, aynı sonuç
+    cold = np.flatnonzero(m.is_cold)
+    once = m.score_batch(np.arange(3), cold)
+    m.item_id.weight.data[torch.as_tensor(cold)] += 5.0                              # cold kimliği kullanılmamalı
+    m._item_cache = None
+    assert np.allclose(once, m.score_batch(np.arange(3), cold))
+    n_ana = len(A.model_kur(v, {**cfg, **ORTAK}, 42).get_state())
+    assert len(m.get_state()) == n_ana + 1 + len(m.n_k)                              # A ve B_k en iyi epoch'ta saklanır
+
+
+@pytest.mark.parametrize("A,Z,cfg", [m for m in MODELLER if m[2].get("kip") != "id"])
+def test_hedef_ayi_yalnizca_kesimden_ve_herkese_ayni(A, Z, cfg):
+    """Tahmin ayı cut + 3 günün ayı; ay değişince yalnızca ürün terimi kayar (bütün müşterilerde aynı fark)."""
+    assert Z.hedef_ayi(date(2020, 9, 9)) == 8 and Z.hedef_ayi(date(2020, 9, 28)) == 9   # 28 Eyl + 3 = 1 Eki
+    assert Z.hedef_ayi(date(2019, 12, 4)) == 11
+    v = _veri()
+    m = Z.model_kur(v, {**cfg, **ORTAK, "mevsim": "ay"}, 42)
+    m.fit_epoch(1)
+    s9 = m.score_batch(np.arange(5), np.arange(m.n_i))
+    m.hedef_ay, m._item_cache = 0, None
+    fark = s9 - m.score_batch(np.arange(5), np.arange(m.n_i))
+    assert not np.allclose(fark, 0) and np.allclose(fark, fark[0][None, :], atol=1e-5)
+
+
+def test_cift_aylari_son_alisveris():
+    v = _veri()
+    m = LZ.model_kur(v, {**ORTAK, "mevsim": "ay"}, 42)
+    son = v.train.group_by("cust_idx", "item_idx").agg(pl.col("date").max()).sort("cust_idx", "item_idx")
+    assert np.array_equal(m.ay, son["date"].dt.month().to_numpy() - 1)
+
+
+def test_id_kipinde_mevsim_yok_sayilir():
+    """Madde 6: id kipi hibritin seçimini alır; seçimde mevsim 'ay' olsa da id kipinde terim yoktur."""
+    v = _veri()
+    a = _egit(LZ.model_kur(v, {**ORTAK, "kip": "id", "tau": 14.0, "mevsim": "ay"}, 42))
+    b = _egit(LZ.model_kur(v, {**ORTAK, "kip": "id", "tau": 14.0, "mevsim": "yok"}, 42))
+    assert a[0] == b[0] and a[1] == b[1] and np.array_equal(a[2], b[2])
+
+
+@pytest.mark.parametrize("Z", [LZ, MZ])
+def test_baz_zamansiz_ve_alanda(Z):
+    assert Z.BAZ["tau"] is None and Z.BAZ["mevsim"] == "yok"
+    for k, spec in Z.ARAMA_ALANI.items():
+        b = Z.BAZ[k]
+        if spec[0] == "kat":
+            assert ("-".join(map(str, b)) if isinstance(b, list) else b) in spec[1], k
+        else:
+            assert spec[1] <= b <= spec[2], k
+    with pytest.raises(ValueError):
+        Z.model_kur(_veri(), {**ORTAK, "mevsim": "hafta"}, 42)

@@ -1,6 +1,6 @@
 # Yol haritası: Aşama 6-12 (kalan işler)
 
-Kaynak: donmuş belge v1.3 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+Kaynak: donmuş belge v1.4 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
@@ -24,7 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Öncelik: ALS (CPU, deneme ~1,5 dk) -> LightFM hibrit (T4, ~3 dk) ve id -> MLP (RTX 4060, 9-24 dk) -> LightGCN.
-**Bundan sonraki her eğitim zamanlı (madde 11):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). τ arama alanında; τ = yok (deneme 0-1) zamansız modeldir, ayrıca koşulmaz. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman.
+**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Arama alanında τ {7, 14, 28, 56, yok} (hepsi) ve mevsim {yok, ay} (LightFM hibrit, MLP); baz (deneme 0-1) zamansız modeldir, ayrıca koşulmaz, ablation gerekmez. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman.
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
@@ -40,9 +40,9 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | zaman sürümüyle koşulur (6-z) |
 | 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
-| 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır, smoke geçti (madde 11) |
-| 6-z | LightGCN-zaman | Kişi 1 | `hm_model/lightgcn_zaman.py` | `HM_LightGCN_zaman_kaggle.py` | none → S2 | hazır, smoke geçti (madde 11) |
-| ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır, smoke geçti (madde 11) |
+| 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır (τ + mevsim; madde 11, K56); Optuna sırada |
+| 6-z | LightGCN-zaman | Kişi 1 | `hm_model/lightgcn_zaman.py` | `HM_LightGCN_zaman_kaggle.py` | none → S2 | hazır, smoke geçti (yalnızca τ; madde 11) |
+| ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim; madde 11, K56) |
 | ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
 Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak

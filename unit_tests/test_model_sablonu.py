@@ -443,8 +443,9 @@ def test_zaman_tau_yok_ana_modelle_birebir(ana, zaman, cfg):
 def test_zaman_agirligi_yakin_donemi_one_cikarir(ana, zaman, cfg):
     import importlib
     A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
-    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None])}
-    assert Z.BAZ == {**A.BAZ, "tau": None}
+    mevsim = {"mevsim": ("kat", ["yok", "ay"])} if ana in ("lightfm", "mlp") else {}   # özellikli modellerde (K56)
+    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None]), **mevsim}
+    assert Z.BAZ == {**A.BAZ, "tau": None, **({"mevsim": "yok"} if mevsim else {})}
     veri = _smoke_veri()
     m = Z.model_kur(veri, {**cfg, "tau": 14.0}, 42)
     yas = (veri.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))
@@ -453,3 +454,16 @@ def test_zaman_agirligi_yakin_donemi_one_cikarir(ana, zaman, cfg):
     sira = m._sira()
     assert sira.size == m.u.size and np.mean(yas[sira] <= 14) > 10 * np.mean(yas <= 14)
     assert abs(m.initial_loss() - np.log(2)) < 0.05                                        # K25 değişmez
+
+
+@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
+@pytest.mark.parametrize("zaman,cfg", [("lightfm_zaman", {"kip": "hibrit", "d": 8, "batch": 65536}),
+                                       ("mlp_zaman", {"d": 8, "katmanlar": [16, 8], "batch": 65536})])
+def test_zaman_mevsim_k25_k27(zaman, cfg):
+    """Mevsim açık (K56): K25 ilk kayıp ln 2 ve K27 sorgu anı değişmezliği (tahmin ayı yalnızca kesimden)."""
+    import importlib
+    Z = importlib.import_module(f"hm_model.{zaman}")
+    c = {**cfg, "device": "cpu", "tau": 14.0, "mevsim": "ay"}
+    m = Z.model_kur(_smoke_veri(), c, 42)
+    assert m.mevsim and abs(m.initial_loss() - np.log(2)) < 0.05
+    assert S.sorgu_ani_testi(Z.model_kur, c, str(SMOKE)) is True

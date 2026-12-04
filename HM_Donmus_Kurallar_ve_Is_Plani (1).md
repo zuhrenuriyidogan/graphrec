@@ -1,4 +1,4 @@
-# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.3)
+# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.4)
 
 **Proje:** GraphRec, COMP491 Senior Design Project I
 **Veri seti:** H&M Personalized Fashion Recommendations (Hugging Face kopyası: `einrafh/hnm-fashion-recommendations-data`)
@@ -13,6 +13,15 @@
 | 3 | K13 kapsamı | `item_dyn` ve sıcak havuz paketin kendi örnekleminden hesaplanır. Bölüm 7.2'deki "sıcak havuz ≈ 100 bin" tam veri tahminidir; %20 pakette ≈ 90–93 bin. |
 | 4 | K19 | İçerik hash'i: sabit anahtara göre sıralı, sabit sütun sıralı tablonun `polars.write_csv()` çıktısının sha256'sı; `cust_idx` yerine `customer_id`; float'lar 4 ondalığa yuvarlanır. `protocol_hash` ve `pool_policy_hash` `score_predictions_hm.PROTOCOL` tarifiyle; parmak izi = ilk 12 karakter. |
 | 5 | K38 | R3 ve R4'te müşterinin geçmiş ürünleri R2 popülerliğine göre sıralanır (eşitlikte `tie_key`); maskeden sonra R4 ilk 2 slotu alır. R2'nin W'si `val`'de seçilir (seçilen W = 14). |
+
+**Değişiklik (v1.4, 4 Aralık 2026):** Zaman bilgisi kuralı ve modellerin zaman sürümleri eklendi (yeni kurallar **K55, K56**; ayrıntı ve gerekçe `DEGISIKLIKLER_v1.4.md`). Mevcut kurallar değişmedi. Veri (K1-K14), puanlayıcı ve paketler değişmez; bu yüzden puanlayıcının `RULES_VERSION = "1.3"` değeri ve paketlerdeki puanlayıcı sha256'sı aynen kalır (K18), v1.3 ile alınmış sonuçlar geçerlidir.
+
+| # | Kural / bölüm | v1.4 değişikliği |
+|:---|:---|:---|
+| 1 | **K55** (yeni, 2.12) | Modellerin kullanabileceği zaman bilgisi: yalnızca eğitim döneminin tarihleri (`date < cut`, `day_idx`) ve sorgu anının takvim tarihi (`cut`); hedef haftasının ve sonrasının hiçbir işlemi kullanılmaz. K26 ve K27 zaman bilgili modellerde de aynen uygulanır. |
+| 2 | **K56** (yeni, 2.12) | **Zaman sürümleri** (LightFM-zaman hibrit + id, MLP-zaman, LightGCN-zaman): ana model aynen + yakın dönem ağırlıklı çift örneklemesi (τ, bütün sürümler) + mevsim terimi (ay × ürün özellikleri; yalnızca ürün özelliği kullanan modeller). Baz zamansızdır; zaman parametreleri ayar alanına "yok" seçeneğiyle girer, zamanın katkısını K32/K33 ölçer. |
+| 3 | Bölüm 3 | Model notlarına zaman sürümleri eklendi. |
+| 4 | Bölüm 5, 7.1, 10 | Kişi 4'ün listesine LightFM-zaman; bitiş listesine zaman sürümleri; sık hatalara madde 13 (zaman özelliğini hedef haftasından hesaplamak). |
 
 **Geçerlilik:** Bu belge **dondurulmuş kurallar belgesidir**. Bir kural değişecekse yeni sürüm numarası verilir ve tüm ekibe duyurulur; kimse kendi başına kuraldan sapmaz.
 
@@ -200,6 +209,13 @@ Eğitim verisi, pencerenin **kesiminden önceki** tüm olaylardır (`date < cut`
 | **K53** | **Paket ve denetim:** `hm-full` aynı kodla üretilir (yalnızca K2'deki `bucket` eşiği değişir); Aşama 4'teki hash karşılaştırması, 30 kontrol ve birim testleri **bu paket için de** çalışır. Bellek: polars lazy, parquet; graf modellerinde mini-batch ve parçalı yayılım |
 | **K54** | **"Neden graf?" sorusunun cevabı üç eksende, sonuçlara göre yazılır; sonuç önceden iddia edilmez:** (1) **doğruluk** (Tablo 1, 2: graf modelleri geleneksel ve dizi modellerle aynı protokolde); (2) **cold-start** (Tablo 4: GraphSAGE özellik düğümleri sayesinde yeni ürünü tümevarımlı temsil eder); (3) **açıklanabilirlik** (yol tabanlı açıklama, projenin ana hedefi, graf yapısı olmadan üretilemez). Graf modelleri doğrulukta geleneksel veya dizi modellerin gerisinde kalırsa bu **raporda açıkça yazılır** ve graf seçimi (2) ve (3) ile savunulur. Tam veri sonuçları geleneksel modellerin %20 sonuçlarıyla **doğrudan kıyaslanmaz** (farklı veri); kıyas %20'de yapılır |
 
+### 2.12 Zaman bilgisi (v1.4)
+
+| # | Kural |
+|:---|:---|
+| **K55** | **Modelin kullanabileceği zaman bilgisi:** (1) eğitim döneminin olay tarihleri (`blocks_train.date`, `day_idx = cut − date ≥ 1`) ve bunlardan türeyen her şey (ör. yakın dönem ağırlığı, ay, `item_dyn`'in son N gün sayıları); (2) **sorgu anının takvim tarihi**, yani pencerenin kesimi `cut` ve ondan türeyen hedef haftası tarihi (ör. hedef haftasının ayı). Hedef haftasının ve sonrasının **hiçbir işlemi** (satış, popülerlik, fiyat, hedef) zaman özelliği olarak kullanılmaz. Takvim tarihi her pencerede kendi `cut`'ından alınır; test penceresinde de aynıdır. K14, K26 ve K27 zaman bilgili modellerde aynen uygulanır: K27 testinde hedef haftası bozulunca tahminler değişmemelidir |
+| **K56** | **Zaman sürümleri (LightFM-zaman hibrit + id, MLP-zaman, LightGCN-zaman; ALS zaten zamanlıdır):** ana model dosyası aynen kullanılır, üstüne iki zaman sinyali eklenir. (a) **Yakın dönem ağırlığı (bütün sürümler):** her epoch'ta tekil (müşteri, ürün) çiftleri `w = exp(−yaş_gün / τ)` ile orantılı olasılıkla, yerine koyarak örneklenir (epoch boyu = çift sayısı; K20'nin karıştırmasının ağırlıklı biçimi); `yaş_gün` = çiftin eğitimdeki son alışverişinden kesime gün (ALS ile aynı tanım); `τ = yok` ise düz karıştırma. Kayıp, ürün temsili, negatif örnekleme ve graf değişmez. (b) **Mevsim (yalnızca ürün özelliği kullanan modeller: LightFM hibrit, MLP):** skora `<A[ay], ürünün özellik gömmelerinin toplamı> + Σ_k B_k[ay, özellik_k]` eklenir (12 ay); eğitimde ay = çiftin son alışverişinin ayı, tahminde ay = **hedef haftasının ortası (`cut + 3 gün`)**. Özelliği olmayan modellerde (LightGCN, LightFM id) mevsim tanımsızdır; LightFM id hibritin seçiminden yalnızca τ'yu alır. (c) **Ayar:** τ ∈ {7, 14, 28, 56, yok}, mevsim ∈ {yok, ay} modelin ayar alanına eklenir; **baz zamansızdır** (`τ = yok`, mevsim yok) ve bu ayarda sürüm ana modelle aynı seed'le **birebir aynı** eğitilir (birim testiyle doğrulanır). Böylece zamanın katkısını aynı ayar bütçesi ve K32/K33 ölçer. (d) **Raporlama:** sürümler ayrı satırda raporlanır ("LightFM-zaman" vb.); seçilen τ ve mevsim yazılır. Bölüm 3'teki 8 modelin sayısını değiştirmez. Zaman sürümleri ALS, LightFM ve MLP'nin ilk test sonuçları görüldükten sonra tanımlandı; sonuç belgelerinde açıkça yazılır (K46) |
+
 ---
 
 ## 3. Modeller ve ayar tabloları
@@ -221,6 +237,7 @@ Eğitim verisi, pencerenin **kesiminden önceki** tüm olaylardır (`date < cut`
 
 - **ALS:** güven ağırlığı `1 + α·w`, `w = exp(−yaş_gün/τ)`. CPU'da koşar.
 - **LightFM hibrit:** ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk + desen gömmelerinin toplamı. Cold ürünü doğal olarak özelliklerle temsil eder.
+- **Zaman sürümleri (K56):** LightFM (hibrit + id), MLP ve LightGCN bu tablodaki bazla aynı model + yakın dönem ağırlıklı çift örneklemesi (τ); ürün özelliği kullananlarda (LightFM hibrit, MLP) ay × ürün özellikleri mevsim terimi (ör. kışın örgü kazak). Baz zamansızdır, τ ve mevsim ayarda aranır. Gerekçe: zaman ağırlıklı ALS'nin zamansız modellerden belirgin iyi çıkması (ilk tur).
 - **SASRec:** dizi = gün sepetlerine göre sıralı ürünler (sepet içi sıra `ord_key`), son 50 olay.
 - **BERT4Rec:** her adımda yeni maske; **hedef pozisyon maskelenince girdide aynı ürünün sonraki tüm tekrarları da maskelenir**; dizinin son sepeti `p_last = 0,5` olasılıkla tamamen maskelenir.
 - **SR-GNN:** oturum yoktur; "oturum grafı" = müşterinin son 20 olayından kurulan yönlü graf. Yavaş modeldir: karışık hassasiyet ve süre bütçesi (K24).
@@ -417,7 +434,7 @@ Her aşamanın şu başlıkları vardır: **Sorumlu**, **Ortam**, **Girdi**, **A
 | | **Kişi 1** | **Kişi 2** | **Kişi 3** | **Kişi 4** |
 |:---|:---|:---|:---|:---|
 | **Ana rol** | Veri hattı sahibi ve ekip koordinatörü | Özellikli modeller ve cold S1 | Bağımsız denetim ve dizi modelleri | Klasik modeller ve SR-GNN |
-| **Modeller** | **LightGCN** | **Two-Tower, GraphSAGE** | **SASRec, BERT4Rec** | **ALS, LightFM (id-only + hibrit), SR-GNN** |
+| **Modeller** | **LightGCN** | **Two-Tower, GraphSAGE** | **SASRec, BERT4Rec** | **ALS, LightFM (id-only + hibrit), SR-GNN**; LightFM zaman sürümüyle koşulur (LightFM-zaman, K56) |
 | **Aşama 1-3** | Tüm aşamaları yürütür: ham veri, örneklem, tablolar, pencereler, hedefler, puanlayıcı, referanslar | Aşama 3'te R1-R4 referanslarının bağımsız kontrolü | Aşama 3 çıktılarını bağımsız doğrular | Beklerken kendi modelinin kodunu %1 paketiyle hazırlar |
 | **Aşama 4** | İkinci uygulamanın hash'lerini yanıtlar, düzeltmeleri yapar | - | **Sorumlu:** ikinci bağımsız uygulama, 30 kontrol, enjeksiyon, birim testleri | - |
 | **Aşama 5** | **Yayın** (smoke, tune, hm-v1) | Paketi bağlayıp doğrular | Yayın onayı | Paketi bağlayıp doğrular |
@@ -493,7 +510,7 @@ Bloklu durumda, kim ne bekliyor açıkça yazılır.
 
 - [ ] Üç yayınlanmış veri paketi (`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`), 30 kontrolden ve birim testlerinden geçmiş, iki bağımsız uygulamayla hash'leri eşleşmiş.
 - [ ] Bağımsız puanlayıcı ve top-20 yardımcısı, sha256 kayıtlı; tüm sonuçlar bu puanlayıcıdan geçmiş.
-- [ ] 8 modelin hepsi: ayarlı (5 yapılandırma + eşik + 3 seed doğrulaması), `val` 3 seed, `cv1`/`cv2`, **nihai test 3 seed** sonuçlarıyla.
+- [ ] 8 modelin hepsi: ayarlı (5 yapılandırma + eşik + 3 seed doğrulaması), `val` 3 seed, `cv1`/`cv2`, **nihai test 3 seed** sonuçlarıyla. Zaman sürümleri (K56) aynı protokolle; seçilen τ ve mevsim ile zamansız baza göre fark ayrı satırda.
 - [ ] Referanslar R1-R4, her pencerede.
 - [ ] **Tam veri (%100) graf modelleri:** `hm-full` paketi denetimden geçti; GraphSAGE ve LightGCN tam veride test penceresinde ölçüldü; **Tablo 9** yazıldı; "neden graf?" cevabı üç eksende yazıldı (K54).
 - [ ] Cold sonuçları: T2, T3, modelin cold desteği tablosu, yapay cold deneyi.
@@ -603,6 +620,7 @@ Bu belgenin tamamını asistana ver, sonra aşağıdakilerden birini yapıştır
 10. **Modelin içinde kendi metriğini hesaplayıp raporlamak** (K16, K18).
 11. **Cold ürünler için hedef penceresinde sıcak olmuş ürünleri komşu almak** (K40).
 12. **Tek seed farkını "kanıt" saymak** (K23, K32, K33).
+13. **Zaman özelliğini hedef haftasından ya da kesimden sonrasından hesaplamak** (ör. hedef haftasının popülerliği). Doğrusu: yalnızca `date < cut` olayları ve sorgu anının takvim tarihi (K55).
 
 ---
 

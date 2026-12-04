@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.3; v1.3 açıklamaları belgenin başındaki tabloda). Kurallar K-numaralıdır (K1, K2, ... K54). Hiçbir kod bu
+belgesidir** (v1.4; v1.3 ve v1.4 açıklamaları belgenin başındaki tablolarda). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -48,7 +48,8 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
-hm_model/lightfm_zaman.py, mlp_zaman.py, lightgcn_zaman.py  zaman ağırlıklı sürümler (madde 11); ana modeli aynen kullanır.
+hm_model/lightfm_zaman.py, mlp_zaman.py, lightgcn_zaman.py  zaman sürümleri (madde 11, K56): τ yakın dönem ağırlığı
+                          (hepsi) + mevsim terimi (ürün özelliği olanlar: LightFM hibrit, MLP); ana modeli aynen kullanır.
 hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 3.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
@@ -222,8 +223,11 @@ sonuç belgeleri `sonuclar/` altına yazılır.
 - **MLP:** `sonuclar/MLP.md`. En iyi deneme bazı +0,00078 geçti (eşiğin altında), bu yüzden **baz** seçildi; K33
   gerekmedi. Sabit epoch 20, testten önce commit edildi (`b731345`). **Test 0,00559 ± 0,0002**; baz ve kod
   deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
-- Sırada, hepsi zaman sürümüyle (madde 11): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
-  sürümleri hazır (madde 11; `--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`).
+- Sırada, hepsi zaman sürümüyle (madde 11, K55-K56): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
+  sürümleri hazır (`--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`); hiçbiri
+  henüz koşulmadı. Arama alanı: τ (hepsi) + mevsim {yok, ay} (LightFM hibrit, MLP); baz zamansız.
+  LightFM için bu kuraldan önce başlatılan bir zaman denemesi (baz τ 28 + mevsim açık, yalnızca val) durduruldu;
+  sonuçları kullanılmaz, test görülmedi.
 - ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
 
 **1. bulgu (eski sabit tarama: K31, baz + 4 varyant) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni
@@ -260,8 +264,8 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
-| hm_model/lightfm_zaman.py | `a194b11de0c9dded1168be2da654894838d61c04c73c29bddd7545cbfb40cc31` |
-| hm_model/mlp_zaman.py | `77e6520c82fc8818d6062908dd0d557cd21b9b7328c1f79e18f406842098f323` |
+| hm_model/lightfm_zaman.py | `e9541f698c294b7621955e76ccdcf50cb45f40293451754d0cd70a03cfa6fe00` |
+| hm_model/mlp_zaman.py | `61ef53418f5010bf4664b920eda0b43b966b505e189a543fde6ba3686741c05b` |
 | hm_model/lightgcn_zaman.py | `ee162fe98d3019862c1b9a6859250fbeac6f8b81ef10918f9ea86a96c11e4ed7` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
@@ -313,15 +317,26 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
    kullanır (madde 6 sürer). MLP'nin 4 varyantı (madde 9) yerine `ARAMA_ALANI`. Kod: `hm_model/optuna_ayar.py`;
    her koşunun `config`'inde `ayar_yontemi: optuna-v1`, `optuna_deneme`. Puanlayıcı ve paketler değişmez
    (`RULES_VERSION` 1.3 kalır; değişen yalnızca ayar seçme yöntemi).
-11. **Zaman ağırlığı (danışmanın isteği: "zaman noktalarını kullanın"):** LightFM (hibrit + id), MLP ve LightGCN'in
-   zaman ağırlıklı sürümleri ayrı model olarak eklenir: `hm_model/lightfm_zaman.py`, `mlp_zaman.py`,
-   `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez. Tek fark, her epoch'ta eğitime giren
-   (müşteri, ürün) çiftlerinin seçimi: çift sayısı kadar çift, w = exp(−yaş_gün/τ) ile orantılı olasılıkla (iadeli)
-   çekilir. yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün; ALS'deki tanımın aynısı (madde 3). Kayıp, ürün
-   temsili, negatif örnekleme ve LightGCN'in grafı değişmez.
-   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok} olarak eklenir. Baz τ = yok, yani deneme 0-1
-     zamansız modeldir; τ = yok iken sürüm ana modelle birebir aynıdır (testli). Böylece "zaman işe yarıyor mu?"
-     sorusunu aynı 20 denemelik bütçe ve K32/K33 cevaplar.
+11. **Zaman bilgisi (danışmanın isteği: "zaman noktalarını kullanın"; kural belgesi K55-K56):** LightFM (hibrit + id),
+   MLP ve LightGCN'in zaman sürümleri ayrı model olarak eklenir: `hm_model/lightfm_zaman.py`, `mlp_zaman.py`,
+   `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez (zaman dosyası ana dosyanın sha256'sını
+   kontrol eder). İki zaman sinyali var:
+   - **Yakın dönem ağırlığı (bütün zaman sürümleri):** her epoch'ta eğitime giren (müşteri, ürün) çiftleri seçilir:
+     çift sayısı kadar çift, w = exp(−yaş_gün/τ) ile orantılı olasılıkla (iadeli) çekilir. yaş_gün = çiftin
+     eğitimdeki son alışverişinden kesime gün; ALS'deki tanımın aynısı (madde 3). Kayıp, ürün temsili, negatif
+     örnekleme ve LightGCN'in grafı değişmez.
+   - **Mevsim (ürün özelliği kullanan modellerde: LightFM hibrit, MLP; kural belgesi K56):** `mevsim = "ay"` iken
+     skora s(ürün, ay) = <A[ay], f(ürün)> + Σ_k B_k[ay, özellik_k(ürün)] eklenir; f(ürün) = ürünün özellik
+     gömmelerinin toplamı (kimlik hariç), A[ay] ayın vektörü (L2'ye girer), B_k ay × özellik sapması (ör. Aralık ×
+     örgü kazak). Eğitimde ay = çiftin son alışveriş ayı (pozitif ve negatif aynı ay bağlamında); tahminde ay = hedef
+     haftasının ortasının ayı (cut + 3 gün), yalnızca kesim tarihinden (K27, K55). Mevsim parametreleri ana modelin
+     parametrelerinden sonra kurulur, `mevsim = "yok"` iken model ana modelle birebir aynıdır (testli). Özelliği
+     olmayan modellerde (LightGCN, LightFM id) mevsim terimi tanımsızdır: LightFM id, hibritin seçiminden yalnızca τ'yu
+     ve ortak ayarları alır, mevsim'i yok sayar.
+   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok}, mevsim (LightFM, MLP) {yok, ay} olarak eklenir.
+     Baz τ = yok, mevsim = yok, yani deneme 0-1 zamansız modeldir; bu ayarda sürüm ana modelle birebir aynıdır
+     (testli). Böylece "zaman işe yarıyor mu?" sorusunu aynı 20 denemelik bütçe ve K32/K33 cevaplar; ayrı ablation
+     koşusu gerekmez. Zamanın hangi parçasının işe yaradığı ayar tablosundaki τ ve mevsim sütunlarından okunur.
    - **Protokol:** madde 10 aynen, ayrıca LightFM'de madde 6 (id kipi hibritin seçimini kullanır).
    - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"). Zamansız
      sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin
@@ -331,7 +346,11 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
      Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır: ya bu τ
      ağırlığı ya da alışveriş sırası. Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
      `HM_LightGCN_kaggle.py`) yalnızca biten koşuların kaydıdır.
-   - **Kapsam dışı (şimdilik):** açık mevsim özelliği (ör. geçen yılın aynı haftaları) ve `item_dyn` güncellik
+   - **Yeni modeller için (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower):** zaman bilgisi K55'e uyar (yalnızca
+     `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırasını zaten kullanır; ürün
+     özelliği kullanan bir model mevsim terimini aynı tanımla ekleyebilir. Zaman parametreleri `ARAMA_ALANI`'na
+     "yok" seçeneğiyle girer ve baz zamansızdır.
+   - **Kapsam dışı (şimdilik):** geçen yılın aynı haftalarının popülerliği gibi `item_dyn` tabanlı mevsim ve güncellik
      özellikleri.
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir.

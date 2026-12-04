@@ -1,7 +1,7 @@
 # GraphRec -- H&M veri hattı (Aşama 1-5)
 
 H&M Personalized Fashion Recommendations verisinden, "H&M Projesi: Donmuş Kurallar ve İş Planı"
-belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K54) uygun **veri paketlerini**
+belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **veri paketlerini**
 üreten kod. Modeller (Aşama 6+) bu paketleri kullanır; kimse kendi veri kopyasını üretmez (K48).
 
 | Aşama | Ne üretir | Durum |
@@ -43,7 +43,7 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
-hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman ağırlıklı sürümleri (Ekip kararları madde 11)
+hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim; Ekip kararları madde 11, K56)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
@@ -251,7 +251,10 @@ tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): te
 `mlp_zaman.py`, `lightgcn_zaman.py`; not defterleri `kaggle_pasteable/HM_*_zaman_kaggle.py`. Ana model aynen
 kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` ile orantılı olasılıkla çekilir, böylece yakın
 dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
-{7, 14, 28, 56, yok} içinden aranır; τ = yok iken model ana modelle birebir aynıdır. Smoke'ta τ = 14 ile
+{7, 14, 28, 56, yok} içinden aranır. Ürün özelliği kullanan LightFM hibrit ve MLP'de ayrıca **mevsim** terimi
+var (`mevsim` {yok, ay}): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
+eğitimde çiftin son alışveriş ayı, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Baz τ = yok, mevsim = yok:
+model ana modelle birebir aynıdır, zamanın katkısını K32/K33 ölçer (kural belgesi K55-K56). Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
 lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman
 sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır.
@@ -291,4 +294,5 @@ bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıd
   satılmış ürün sayısı zaten 93.384; tahmin tam veriye göre yazılmış görünüyor.
 
 Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
-[`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`.
+[`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`. v1.4 zaman bilgisi kurallarını
+(K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)).

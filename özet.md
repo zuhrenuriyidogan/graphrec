@@ -144,8 +144,22 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Doğrulama:** τ = yok iken üç sürüm de ana modelle birebir aynı: K25 kaybı, epoch kayıpları ve skorlar (testli).
     τ = 14 ile eğitimde son 14 günün payı %1,8'den %62'ye çıkıyor. Üç not defteri smoke'ta baştan sona koştu, K26
     ve K27 geçti.
-  - **Kapsam dışı (şimdilik):** açık mevsim özelliği.
   - **Raporlama:** ALS ve MLP'nin Optuna testleri görüldükten sonra eklendi; ayrı satırda raporlanır.
+- **Mevsim terimi ve kural belgesi v1.4 (K55-K56).**
+  - **Neden:** yakın dönem ağırlığı "şu sıralar ne satılıyor"u öğretir, geçen yılın aynı mevsimini öğretmez
+    (danışmanın örneği: kışın kazak). Zaman bilgisi en kolay sızıntı yolu olduğu için meşru zaman bilgisi de kurala
+    bağlandı.
+  - **Ne:** K55: model yalnızca `date < cut` geçmişini ve sorgu anının takvim tarihini kullanır. K56: zaman sürümleri
+    = τ (hepsi) + mevsim (ürün özelliği olan LightFM hibrit ve MLP): skora `<A[ay], özellik toplamı> +
+    Σ_k B_k[ay, özellik_k]`; eğitimde çiftin son alışveriş ayı, tahminde cut + 3 günün ayı. Mevsim {yok, ay} Optuna
+    alanında; baz zamansız. LightFM id mevsim'i yok sayar (özelliği yok). Veri, paketler, puanlayıcı ve
+    `RULES_VERSION` 1.3 değişmez.
+  - **Doğrulama:** `unit_tests/test_zaman_mevsim.py` (sentetik): zaman kapalıyken LightFM hibrit, LightFM id ve MLP
+    ana modelle birebir aynı; mevsim açıkken K25 ≈ ln 2, aynı seed aynı sonuç, cold ürün kimliksiz (S1), hedef ayı
+    yalnızca kesimden ve bütün müşterilere aynı ürün kayması. Gerçek pakette K25/K27: `test_model_sablonu.py`
+    (smoke paketi gerekir) ve not defterlerinin Hücre 2'si.
+  - Bu kuraldan önce LightFM için başlatılan bir zaman denemesi (baz τ 28 + mevsim, yalnızca hibrit, yalnızca val)
+    durduruldu; sonuçları kullanılmaz.
 - **Karar: bundan sonraki her eğitim zamanlı.** LightFM, MLP ve LightGCN yalnızca zaman sürümüyle koşulur; zamansız
   model her çalışmanın deneme 0-1'i olarak zaten ölçülür. Yeni modeller de zaman bilgisini kullanır. Test kipi de
   smoke'ta denendi: yaşlar test kesimine göre hesaplanıyor (val haftası testte 1-8 gün yaşında).
