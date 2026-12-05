@@ -209,8 +209,26 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   ayarla (τ 14, readout havuz, varsa mevsim ay) iki kısa koşu (2 epoch) yapılır; MLP-zaman'da kayıp ve skorlar birebir
   aynı değilse DUR verir. LightFM ve LightGCN tabanında deterministik algoritmalar açık değil, farkı yalnızca raporlar
   (bu gürültüyü K32 eşiği ölçer). Yerelde CPU'da üç not defterinde denendi.
+- **Beş yeni model yazıldı (AGENTS madde 12; K56 f-g):** SASRec, BERT4Rec, SR-GNN (ortak dizi kodu
+  `hm_model/dizi.py`), GraphSAGE ve Two-Tower (`zaman.py`'yi kullanır). Dizi modelleri zamanı alışveriş sırasıyla
+  kullanır (gün sepetleri, sepet içinde `ord_key`); gün sonu pozisyonunda hedef = sonraki alışveriş gününün sepetinden
+  rastgele ürün, sampled softmax + logQ (4096 negatif, n_train^0,75), hedef sepetinin öbür ürünleri maskeli (K29, K30).
+  BERT4Rec'te maskeleme sepet düzeyinde: maskelenen sepet tek MASK jetonu, tahminde dizinin sonuna MASK eklenir
+  (ürün düzeyinde maske çift yönlü dikkatte K30'u bozardı). GraphSAGE: müşteri-ürün-özellik grafı, tür başına ortalama
+  toplayıcı, BPR, cold ürün özellik kenarlarıyla (S1); `torch_geometric` gerekmez. Two-Tower: özellik + fiyat bandı
+  (item_dyn price_mean'in 10 eşit dilimi) + log göreli fiyat + kimlik ürün kulesi, son 20 olay γ ağırlıklı kullanıcı
+  kulesi; puanlanan ürün kullanıcı geçmişinden çıkarılır; Bölüm 3'ün "τ 0,1"i sıcaklıktır (`sicaklik`). GraphSAGE ve
+  Two-Tower'da τ, mevsim, readout aranır, baz zamansız.
+  K25 softmax modellerinde: sampled softmax + logQ'nun sıfır skordaki değeri ölçüldü (smoke ≈ 9,0, hm-v1 ≈ 9,4; ne
+  ln(4096 + B) ne ln(havuz) ±%10 içinde); bu yüzden `initial_loss` sıcak havuzun tamamındaki softmax'tır, beklenen
+  ln(sıcak) (K25 metni). Two-Tower'da kulelerin son katmanı küçük başlatıldı (sıcaklık 0,03'te de ilk kayıp ln(sıcak)).
+  Smoke'ta (yalnızca duman testi, K45): K25 her modelde ±%2 içinde, K27 hepsinde geçti, şablonla uçtan uca koşu
+  dosyaları yazdı; dizi modelleri ve Two-Tower'da aynı seed CPU'da birebir aynı. Testler
+  `unit_tests/test_yeni_modeller.py`. `optuna_ayar.py`'de kipli model listesi genelleşti (Two-Tower: ayar `featid`,
+  `feat` onun seçimini kullanır).
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
-  epoch commit -> `test`); sonra bootstrap (K37).
+  epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
+  bootstrap (K37).
 
 ## 2. Son kararlar
 

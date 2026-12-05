@@ -26,6 +26,7 @@ Kullanım (repo kökünden):
   python -m hm_model.optuna_ayar ana     --model als ...
   python -m hm_model.optuna_ayar test    --model lightfm --kip hibrit --test-onay --sabit-epoch 5 ...
 LightFM: ayar hibrit kipte yapılır; id kipi hibritte seçilen ayarı kullanır (madde 6), `ana`/`test` `--kip id` ile.
+Two-Tower aynı düzende: ayar `featid` kipinde; `feat` (kimliksiz, ablation A2) onun seçimini kullanır.
 """
 
 from __future__ import annotations
@@ -45,8 +46,11 @@ YONTEM = "optuna-v1"
 TUNE, ANA = "hm-v1-tune", "hm-v1"
 SEEDLER = (42, 43, 44)
 COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
-        "lightgcn_zaman": "none", "lightfm_zaman_id": "none", "lightfm_zaman_hibrit": "S1", "mlp_zaman": "S1"}
-KIPLI = ("lightfm", "lightfm_zaman")    # ayar hibrit kipte; id kipi hibritin seçimini kullanır (madde 6)
+        "lightgcn_zaman": "none", "lightfm_zaman_id": "none", "lightfm_zaman_hibrit": "S1", "mlp_zaman": "S1",
+        "sasrec": "none", "bert4rec": "none", "srgnn": "none", "graphsage": "S1", "two_tower_featid": "S1",
+        "two_tower_feat": "S1"}
+# Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
+KIPLI = {"lightfm": "hibrit", "lightfm_zaman": "hibrit", "two_tower": "featid"}
 SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "delta_vs_base", "threshold",
             "exceeded", "validated_3seed", "selected"]
 
@@ -247,7 +251,7 @@ def secilen(a, ayar_adi: str, mod) -> tuple[int, dict]:
 
 
 def _ayar_adi(a) -> str:
-    return f"{a.model}_hibrit" if a.model in KIPLI else a.model   # madde 6: id kipi hibritin seçimini kullanır
+    return f"{a.model}_{KIPLI[a.model]}" if a.model in KIPLI else a.model   # madde 6: öbür kip ayar kipinin seçimini kullanır
 
 
 def ana(a) -> None:
@@ -282,8 +286,9 @@ def main(argv=None) -> None:
     ev = Path.home() / "hm_data"
     ap = argparse.ArgumentParser()
     ap.add_argument("adim", choices=["ayar", "dogrula", "ana", "test", "tablo"])
-    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm | mlp | lightgcn | lightfm_zaman | mlp_zaman | lightgcn_zaman")
-    ap.add_argument("--kip", default=None, help="lightfm / lightfm_zaman için: hibrit | id")
+    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm | mlp | lightgcn | lightfm_zaman | mlp_zaman | "
+                    "lightgcn_zaman | sasrec | bert4rec | srgnn | graphsage | two_tower")
+    ap.add_argument("--kip", default=None, help="lightfm / lightfm_zaman: hibrit | id; two_tower: featid | feat")
     ap.add_argument("--paketler", default=str(ev / "packages"),
                     help="paket klasörlerinin üstü; Kaggle'da \"\" (paket /kaggle/input altında adıyla aranır)")
     ap.add_argument("--paket-tune", default="hm-v1-tune")
@@ -297,7 +302,7 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     a.tuning = a.tuning or str(Path(a.sonuclar) / "tuning")
     if a.model in KIPLI and a.kip is None:
-        a.kip = "hibrit"
+        a.kip = KIPLI[a.model]
     if a.adim == "tablo":
         mod, ad, _ = model_yukle(a.model, a.kip)
         tablo_yaz(a, ad, mod)

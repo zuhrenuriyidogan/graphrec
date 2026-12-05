@@ -24,7 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Sıradakiler, hepsi zaman sürümüyle: LightFM-zaman hibrit (T4) -> id -> MLP-zaman (RTX 4060) -> LightGCN-zaman.
-**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Arama alanında τ {7, 14, 28, 56, yok} (hepsi), mevsim {yok, ay} (LightFM hibrit, MLP) ve pooled readout {yok, havuz} (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); baz (deneme 0-1) zamansız modeldir, ayrıca koşulmaz, ablation gerekmez. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman.
+**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Arama alanında τ {7, 14, 28, 56, yok} (hepsi), mevsim {yok, ay} (LightFM hibrit, MLP) ve pooled readout {yok, havuz} (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); baz (deneme 0-1) zamansız modeldir, ayrıca koşulmaz, ablation gerekmez. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman; paralel olarak sahipleri SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower'ın ayarına başlar (kod hazır, madde 12).
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
@@ -34,18 +34,19 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
 | 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | zaman sürümüyle koşulur (2a-z); 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
 | 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | zaman sürümüyle koşulur (2a-z, `--kip id`; ayar hibritten) |
-| 3 | SASRec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
-| 4 | BERT4Rec | Kişi 3 | yazılacak | şablondan | none → S2 | - |
-| 5 | SR-GNN | Kişi 4 | yazılacak | şablondan | none → S2 | - |
+| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` (+ `dizi.py`) | `HM_SASRec_kaggle.py` | none → S2 | yazıldı, smoke geçti (K25, K27); ayar sırada (madde 12) |
+| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` (+ `dizi.py`) | `HM_BERT4Rec_kaggle.py` | none → S2 | yazıldı (sepet maskesi), smoke geçti; ayar sırada (madde 12) |
+| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` (+ `dizi.py`) | `HM_SRGNN_kaggle.py` | none → S2 | yazıldı, smoke geçti; ayar sırada (madde 12) |
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | zaman sürümüyle koşulur (6-z) |
-| 7 | GraphSAGE | Kişi 2 | yazılacak | şablondan | S1 | - |
-| 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
+| 7 | GraphSAGE | Kişi 2 | `hm_model/graphsage.py` (+ `zaman.py`) | `HM_GraphSAGE_kaggle.py` | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |
+| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (+ `dizi.py`, `zaman.py`) | `HM_TwoTower_kaggle.py` (`KIP` featid / feat) | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |
 | 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır (τ + mevsim + readout; madde 11, K56); Optuna sırada |
 | 6-z | LightGCN-zaman | Kişi 1 | `hm_model/lightgcn_zaman.py` | `HM_LightGCN_zaman_kaggle.py` | none → S2 | hazır, smoke geçti (τ + readout; madde 11, K56) |
 | ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim + readout; madde 11, K56); ilk denemeden önce GPU'da aynı seed kontrolü (Hücre 2b, `GPU_AYNI_SEED_KONTROLU = True`) |
 | ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
-Yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
+Beş yeni model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) yazıldı (madde 12); sahipleri kodu ortak başlangıç
+olarak alır, ilk Optuna denemesinden önce GPU'da Hücre 2b'yi çalıştırır. Bundan sonra yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
 `AgirlikliSira`, mevsim `ay_birimleri` + `hedef_ayi`, pooled readout `gecmis_havuzu` + `havuz_agirligi`; BPR'lı ve ürün
 özellikli modeller için hazır `ZamanKarisimi`), ayrı `*_zaman.py` dosyası gerekmez. Herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi

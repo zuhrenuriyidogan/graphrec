@@ -4,7 +4,9 @@ Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
 Model not defterlerine Hücre 3 (Optuna ile ayar, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
 Eski sabit tarama dosyaları eski_dosyalar/ altındadır; bu üretici onları kullanmaz.
 Üretir: HM_Model_Sablonu_kaggle.py, HM_LightGCN_kaggle.py, HM_ALS_kaggle.py, HM_LightFM_kaggle.py, HM_MLP_kaggle.py,
-        HM_LightFM_zaman_kaggle.py, HM_MLP_zaman_kaggle.py, HM_LightGCN_zaman_kaggle.py (madde 11; τ + mevsim)
+        HM_LightFM_zaman_kaggle.py, HM_MLP_zaman_kaggle.py, HM_LightGCN_zaman_kaggle.py (madde 11; τ + mevsim),
+        HM_SASRec_kaggle.py, HM_BERT4Rec_kaggle.py, HM_SRGNN_kaggle.py, HM_GraphSAGE_kaggle.py, HM_TwoTower_kaggle.py
+        (yeni modeller; K56 f-g)
 """
 import sys
 R=sys.argv[1]
@@ -132,7 +134,7 @@ def model_kur(veri, config, seed):
     return Model(veri, config, seed)
 # -------------------------------------------------'''
 open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).\nYeni modeller zaman bilgisini kullanır (madde 11): ya τ zaman ağırlığı (örnek `hm_model/lightfm_zaman.py`)\nya da alışveriş sırası (dizi modelleri).", genel_ayar, genel_model))
+    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).\nYeni modeller zaman bilgisini kullanır (madde 11, K56 f-g): çift tabanlılar `hm_model/zaman.py` (örnek\n`hm_model/graphsage.py`), dizi modelleri alışveriş sırası (`hm_model/dizi.py`).", genel_ayar, genel_model))
 
 lgcn_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
@@ -331,3 +333,108 @@ zaman_defteri("HM_LightGCN_zaman_kaggle.py", "HM LightGCN-zaman not defteri (zam
               "zamanla ağırlıklı çekilir.", "lightgcn", "lightgcn_zaman", "LZ",
               _UST + 'MODEL_ADI = "lightgcn_zaman"\n' + _ORTAK + '\nCOLD_SUPPORT = "none"', "",
               '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu", "tau": 14.0, "readout": "havuz"}')
+
+# ---------------- Yeni modeller (K56 f-g: zaman baştan; dizi modelleri alışveriş sırasıyla) ----------------
+def yeni_ayni_seed_hucre(sart, zaman):
+    """Hücre 2b (yeni modeller): GPU'da aynı seed iki kısa koşu; sart=True ise birebir aynı olmalı."""
+    ek = (', "tau": 14.0, "mevsim": "ay", "readout": "havuz"' if zaman else "")
+    return f'''
+
+# %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
+# Aynı seed ve ayarla iki kısa eğitim (2 epoch){"; zaman bileşenleri açık (tau 14, mevsim ay, readout havuz)" if zaman else ""}.
+# {"Model deterministik algoritmalarla çalışır: kayıp ve skorlar BİREBİR aynı olmalı, değilse DUR." if sart else
+"CPU'da birebir aynıdır; GPU'da seyrek çarpım yüzünden küçük farklar olabilir; fark raporlanır, K32 eşiği bu gürültüyü ölçer."}
+GPU_AYNI_SEED_KONTROLU = False
+if GPU_AYNI_SEED_KONTROLU:
+    import torch
+    _c = {{**CONFIG{ek}, "device": "cuda" if torch.cuda.is_available() else "cpu"}}
+    _cu = np.arange(min(500, _veri.n_customers))
+    _it = _veri.wd.pools["warm"].to_numpy()
+
+    def _iki_epoch():
+        m = model_kur(_veri, _c, SEED)
+        k = [m.initial_loss()] + [m.fit_epoch(e) for e in (1, 2)]
+        return np.array(k), np.asarray(m.score_batch(_cu, _it))
+
+    (_k1, _s1), (_k2, _s2) = _iki_epoch(), _iki_epoch()
+    _fark = float(np.abs(_s1 - _s2).max())
+    print(f"cihaz={{_c['device']}}  kayıplar aynı={{np.array_equal(_k1, _k2)}}  skor en büyük fark={{_fark:.3g}}")
+    {"assert np.array_equal(_k1, _k2) and np.array_equal(_s1, _s2), 'DUR: aynı seed GPU koşuları farklı'" if sart else "pass"}
+'''
+
+
+def yeni_defter(dosya, baslik, mod, kisa, ortak_dosyalar, ayar, k27, sart, zaman=False, kip_ifadesi="None", hiz=""):
+    ekstra = ""
+    for f in ortak_dosyalar + [mod]:
+        txt = open(f"{R}/hm_model/{f}.py", encoding="utf-8").read()
+        ekstra += f'_DOSYA_{f.upper()} = {txt!r}\nPath("/kaggle/working/hm_model/{f}.py").write_text(_DOSYA_{f.upper()})\n'
+    ice = "".join(f"import hm_model.{f}  # noqa: E402\n" for f in ortak_dosyalar)
+    yen = "".join(f"importlib.reload(hm_model.{f})\n" for f in ortak_dosyalar)
+    cfg = (f"{{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]" + (", 'kip': KIP" if kip_ifadesi != "None" else "")
+           + (', "tau": TAU, "mevsim": MEVSIM, "readout": READOUT' if zaman else "") + "}")
+    blok = f'''# ---------------- {baslik.split(" not defteri")[0].replace("HM ", "")} (hm_model/{mod}.py) ----------------
+{ice}import hm_model.{mod} as {kisa}  # noqa: E402
+
+{yen}importlib.reload({kisa})
+CONFIG = {cfg}   # params.json'a tam yapılandırma
+K27_CONFIG = {k27}
+model_kur = {kisa}.model_kur
+# Hızlandırıcı: {hiz or "GPU (T4) önerilir; smoke'ta CPU da yeterli."}'''
+    open(f"{R}/kaggle_pasteable/{dosya}", "w", encoding="utf-8", newline="\n").write(
+        notebook(baslik, ayar, blok, ekstra) + yeni_ayni_seed_hucre(sart, zaman) + optuna_hucre(mod, kip_ifadesi))
+
+
+_DIZI_NOTU = ("\n\nZaman (K56 f): dizi modelleri zamanı alışveriş sırasıyla kullanır (gün sepetleri, sepet içinde ord_key);\n"
+              "ayrı τ / mevsim / readout yoktur. Ortak dizi kodu hm_model/dizi.py: hedef = sonraki alışveriş gününün\n"
+              "sepetinden rastgele ürün, kayıp yalnızca gün sonu pozisyonlarında, sampled softmax + logQ, 4096 negatif\n"
+              "(K29); sepet içi ürünler birbirini hedef olarak görmez (K30). K25 (madde 12): ilk kayıp sıcak havuzun\n"
+              "tamamındaki softmax, beklenen ln(sıcak ürün sayısı). Cold ürünler -1e9 (S2 Aşama 10'da).\n"
+              "Hücre 2b: GPU aynı seed kontrolü (deterministik algoritmalar açık; birebir aynı olmalı).")
+_ZAMANLI_NOTU = ("\n\nZaman (K56 f-g, hm_model/zaman.py'deki ortak tanımlar): tau (çiftler exp(-yaş_gün/τ) ile çekilir), mevsim\n"
+                 "(ay × ürün özelliği terimi, tahminde ay = cut + 3 gün) ve readout {yok, havuz} Optuna'da aranır; baz\n"
+                 "zamansızdır (tau None, mevsim yok, readout yok) ve Bölüm 3'ün bazıdır.")
+_YENI_ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
+SEED = 42                    # K23: 42, 43, 44'''
+_YENI_ZAMAN = '''
+TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (Optuna τ'yu kendisi arar)
+MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay"
+READOUT = "yok"              # Hücre 2 için: "yok" | "havuz"'''
+
+yeni_defter("HM_SASRec_kaggle.py", "HM SASRec not defteri (Bölüm 3, model 3) -- ortak şablon + hm_model/dizi.py + "
+            "hm_model/sasrec.py.\n\nBaz: d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW lr 1e-3, wd 0,01, "
+            "batch 128, kırpma 5; son 50 olay." + _DIZI_NOTU, "sasrec", "SR", ["dizi"],
+            _UST + 'MODEL_ADI = "sasrec"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
+yeni_defter("HM_BERT4Rec_kaggle.py", "HM BERT4Rec not defteri (Bölüm 3, model 4) -- ortak şablon + hm_model/dizi.py + "
+            "hm_model/bert4rec.py.\n\nBaz: d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout 0,2, sampled softmax, "
+            "AdamW lr 1e-3, wd 0,01, batch 128, kırpma 5; son 50 olay.\nSepet maskesi (madde 12): maskelenen gün "
+            "sepeti tek MASK jetonu olur, hedef o sepetten rastgele ürün; tahminde dizinin sonuna MASK eklenir." + _DIZI_NOTU,
+            "bert4rec", "BR", ["dizi"],
+            _UST + 'MODEL_ADI = "bert4rec"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
+yeni_defter("HM_SRGNN_kaggle.py", "HM SR-GNN not defteri (Bölüm 3, model 5) -- ortak şablon + hm_model/dizi.py + "
+            "hm_model/srgnn.py.\n\nBaz: d128, 1 GGNN adımı, son 20 olayın grafı, sampled softmax, Adam lr 1e-3, wd 1e-5, "
+            "batch 256, kırpma 5. Yavaş modeldir (K24 süre bütçesi)." + _DIZI_NOTU, "srgnn", "SG", ["dizi"],
+            _UST + 'MODEL_ADI = "srgnn"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "batch": 1024, "device": "cpu"}', True, hiz="GPU (T4) gerekli; yavaş model.")
+yeni_defter("HM_GraphSAGE_kaggle.py", "HM GraphSAGE not defteri (Bölüm 3, model 7) -- ortak şablon + hm_model/zaman.py + "
+            "hm_model/graphsage.py.\n\nHeterojen graf: müşteri-ürün (yalnızca eğitim dönemi) + ürün-özellik kenarları; "
+            "ortalama toplayıcı, BPR.\nBaz: d64, 2 katman, id_drop 0,2, L2 1e-4, Adam lr 1e-3, batch 8192. Cold ürün "
+            "özellik kenarlarıyla puanlanır (S1).\nHücre 2b: GPU aynı seed kontrolü (seyrek yayılım; fark raporlanır)."
+            + _ZAMANLI_NOTU + " readout = havuz: müşteri-ürün\nkenar ortalaması exp(-yaş/τ) ağırlıklı (τ yoksa etkisiz).",
+            "graphsage", "GS", ["zaman"],
+            _UST + 'MODEL_ADI = "graphsage"\n' + _YENI_ORTAK + _YENI_ZAMAN + '\nCOLD_SUPPORT = "S1"',
+            '{"d": 16, "katman": 1, "batch": 65536, "device": "cpu", "tau": 14.0, "mevsim": "ay", "readout": "havuz"}',
+            False, zaman=True)
+yeni_defter("HM_TwoTower_kaggle.py", "HM Two-Tower not defteri (Bölüm 3, model 8) -- ortak şablon + hm_model/dizi.py + "
+            "hm_model/zaman.py + hm_model/two_tower.py.\n\nKIP: \"featid\" (ayar bütçesi) | \"feat\" (kimliksiz, ablation "
+            "A2; featid'in seçtiği ayarla).\nBaz: d64, sıcaklık 0,1, γ 0,85, id_drop 0,2, sampled softmax + logQ, AdamW "
+            "lr 1e-3, wd 0,01, batch 2048.\nÜrün kulesi: özellikler + fiyat bandı (item_dyn price_mean ondalıkları) + "
+            "log göreli fiyat (+ kimlik); kullanıcı kulesi:\nson 20 olay γ ağırlıklı + geçmiş uzunluğu; puanlanan ürün "
+            "geçmişten çıkarılır. Cold ürün özelliklerle (S1).\nHücre 2b: GPU aynı seed kontrolü (birebir aynı olmalı)."
+            + _ZAMANLI_NOTU + " readout = havuz: kullanıcı\nkulesinin geçmişi son 50 tekil ürün, exp(-yaş/τ) ağırlıklı.",
+            "two_tower", "TT", ["dizi", "zaman"],
+            _UST + 'KIP = "featid"               # "featid" | "feat"\nMODEL_ADI = f"two_tower_{KIP}"\n' + _YENI_ORTAK
+            + _YENI_ZAMAN + '\nCOLD_SUPPORT = "S1"',
+            '{"kip": KIP, "d": 16, "batch": 8192, "device": "cpu", "tau": 14.0, "mevsim": "ay", "readout": "havuz"}',
+            True, zaman=True, kip_ifadesi="KIP")

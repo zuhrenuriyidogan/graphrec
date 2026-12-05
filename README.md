@@ -45,6 +45,9 @@ hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id k
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
 hm_model/zaman.py            zaman bileşenlerinin ortak kodu (τ, mevsim, pooled readout); yeni modeller de bunu kullanır
 hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim + readout; madde 11, K56)
+hm_model/dizi.py             dizi modellerinin ortak kodu (gün sepetleri, K29 hedef + sampled softmax + logQ, K30)
+hm_model/sasrec.py, bert4rec.py, srgnn.py   dizi modelleri (zaman = alışveriş sırası; madde 12)
+hm_model/graphsage.py, two_tower.py         çift tabanlı yeni modeller (τ + mevsim + readout zaman.py'den; madde 12)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
@@ -264,7 +267,18 @@ lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıd�
 sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm_model/zaman.py`: BPR'lı ve ürün
 özellikli modeller `ZamanKarisimi`'ni, diğerleri `zaman_agirligi` / `AgirlikliSira` / `gecmis_havuzu`'nu kullanır).
 
-**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
+**Yeni modeller (Ekip kararları madde 12; K56 f-g):** SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; not defterleri
+`kaggle_pasteable/HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`, `HM_GraphSAGE_kaggle.py`,
+`HM_TwoTower_kaggle.py`; koşu `python -m hm_model.optuna_ayar <adım> --model sasrec|bert4rec|srgnn|graphsage|two_tower`.
+Dizi modelleri (`hm_model/dizi.py`) zamanı alışveriş sırasıyla kullanır: gün sepetleri (`date`, `ord_key`), gün sonu
+pozisyonunda hedef = sonraki alışveriş gününün sepetinden rastgele ürün, sampled softmax + logQ ile 4096 negatif (K29),
+hedef sepetinin öbür ürünleri maskeli (K30). BERT4Rec sepet düzeyinde maskeler (maskelenen sepet tek MASK jetonu).
+GraphSAGE (müşteri-ürün-özellik grafı, BPR) ve Two-Tower (özellikli ürün kulesi, son 20 olay γ ağırlıklı kullanıcı
+kulesi, sampled softmax + logQ) τ, mevsim ve readout'u `zaman.py`'den alır; baz zamansızdır. Softmax modellerinde
+K25 referansı sıcak havuzun tamamındaki softmax'tır (ln(sıcak ürün sayısı)). Smoke'ta K25, K27 ve uçtan uca koşu geçti;
+ayar henüz koşulmadı.
+
+**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id, SASRec, BERT4Rec, SR-GNN) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
 
 **LightGCN batch:** belge tanımlamıyor; varsayılan 8192. Smoke/CPU'da 1 epoch: 2048 ≈ 18 sn, 8192 ≈ 4,7 sn,

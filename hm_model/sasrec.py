@@ -1,0 +1,132 @@
+"""SASRec (Bölüm 3, model 3) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
+
+Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı (sepet içinde `ord_key`); ortak dizi kodu
+`hm_model/dizi.py` (K29, K30). Zaman bilgisi alışveriş sırasıdır (K56 f); ayrı τ / mevsim / readout yoktur.
+- Model: ürün gömmesi + öğrenilen pozisyon gömmesi -> nedensel Transformer kodlayıcı (ön-normalizasyon) -> son
+  LayerNorm. Pozisyon t'nin temsili yalnızca t ve öncesini görür. Skor = <h, ürün gömmesi> (giriş ve çıkış aynı tablo).
+- Eğitim: her müşterinin olayları sondan 50'lik parçalara bölünür (en yeni parça tahmin girdisiyle aynı biçim); her
+  epoch parçalar karıştırılır (K20). Kayıp yalnızca gün sonu pozisyonlarında, hedef sonraki alışveriş gününün
+  sepetinden rastgele ürün (her adımda yeniden), sampled softmax + logQ, 4096 negatif (K29); hedef sepetinin öbür
+  ürünleri maskeli (K30). Varyant `kayip = "tam"`: sıcak ürünlerin tamamında softmax.
+- Tahmin: son 50 olayın son pozisyonundaki temsil; cold ürün COLD_SKOR (S2 Aşama 10'da; cold_support = "none").
+- K25 (Ekip kararları madde 12): ilk kayıp sıcak havuzun tamamındaki softmax, beklenen ln(sıcak ürün sayısı).
+- Belirlenimcilik: `torch.use_deterministic_algorithms(True)`; dropout yalnızca fit_epoch'ta.
+
+Baz (Bölüm 3 + dizi modelleri taban yapılandırması): d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW
+lr 1e-3, wd 0,01, batch 128, gradyan kırpma 5. Varyantlar: d64; 3 katman; dropout 0,1; tam softmax.
+"""
+
+from __future__ import annotations
+
+import copy
+
+import numpy as np
+import torch
+
+from hm_model import dizi as D
+
+BAZ = {"d": 128, "katman": 2, "kafa": 2, "dropout": 0.2, "kayip": "sampled", "lr": 1e-3, "wd": 0.01, "batch": 128,
+       "kirpma": 5.0, "L": 50, "init_std": 0.02}
+VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d64": {"d": 64}, "katman3": {"katman": 3}, "dropout0.1": {"dropout": 0.1},
+              "tam_softmax": {"kayip": "tam"}}
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
+ARAMA_ALANI = {"d": ("kat", [64, 128]), "katman": ("kat", [1, 2, 3]), "dropout": ("float", 0.0, 0.5),
+               "kayip": ("kat", ["sampled", "tam"]), "lr": ("log", 3e-4, 3e-3)}
+
+
+class SASRec:
+    epoch_based = True
+    loss_type = "softmax"
+
+    def __init__(self, veri, config: dict, seed: int):
+        c = {**BAZ, **config}
+        if c["kayip"] not in ("sampled", "tam"):
+            raise ValueError("kayip 'sampled' ya da 'tam' olmalı")
+        self.c = c
+        self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
+        torch.use_deterministic_algorithms(True)
+        torch.manual_seed(seed)
+        self.rng = np.random.default_rng(seed)
+        self.D = D.Diziler(veri)
+        self.n_i, self.L, d = veri.n_items, c["L"], c["d"]
+        self.PAD = self.n_i
+        self.emb = torch.nn.Embedding(self.n_i + 1, d, padding_idx=self.PAD)
+        self.pos = torch.nn.Embedding(self.L, d)
+        for e in (self.emb, self.pos):
+            torch.nn.init.normal_(e.weight, std=c["init_std"])
+        with torch.no_grad():
+            self.emb.weight[self.PAD].zero_()
+        self.enc = D.kodlayici(d, c["kafa"], c["katman"], c["dropout"])
+        self.norm = torch.nn.LayerNorm(d)
+        self.drop = torch.nn.Dropout(c["dropout"])
+        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop]).to(self.device)
+        self.opt = torch.optim.AdamW(self.modules.parameters(), lr=c["lr"], weight_decay=c["wd"])
+        self.pb, self.pe = self.D.parcalar(self.L)
+        self.causal = D.nedensel_maske(self.L, self.device)
+
+    def _kodla(self, idx: np.ndarray, ok: np.ndarray) -> torch.Tensor:
+        x = np.where(ok, self.D.item[idx], self.PAD)
+        t = torch.as_tensor(x, device=self.device)
+        h = self.emb(t) + self.pos.weight[None, :, :]
+        h = self.enc(self.drop(h), mask=self.causal, is_causal=True)   # sağ dolgu: gerçek pozisyon dolguyu görmez
+        return self.norm(h)
+
+    def _batch(self, k: np.ndarray):
+        idx, ok = self.D.pencere(self.pb[k], self.pe[k], self.L)
+        kp = ok & self.D.hedefli[idx]
+        sepet = self.D.sonraki[self.D.bas[idx[kp]]]
+        return idx, ok, kp, sepet
+
+    # ---- ModelArayuzu ----
+    def initial_loss(self) -> float:
+        """K25 (madde 12): eğitimsiz model, sıcak havuzun tamamında softmax (≈ ln(sıcak ürün sayısı))."""
+        self.modules.eval()
+        with torch.no_grad():
+            k = self.rng.choice(self.pb.size, min(self.c["batch"], self.pb.size), replace=False)
+            idx, ok, kp, sepet = self._batch(k)
+            h = self._kodla(idx, ok)[torch.as_tensor(kp, device=self.device)]
+            loss = self.D.tam_kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight)
+        return float(loss)
+
+    def n_softmax_classes(self) -> int:
+        return int(self.D.warm.size)
+
+    def fit_epoch(self, epoch: int) -> float:
+        self.modules.train()
+        order = self.rng.permutation(self.pb.size)
+        tot, nb = 0.0, 0
+        for s in range(0, order.size, self.c["batch"]):
+            idx, ok, kp, sepet = self._batch(order[s:s + self.c["batch"]])
+            h = self._kodla(idx, ok)[torch.as_tensor(kp, device=self.device)]
+            loss = self.D.kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight, self.rng,
+                                tam=self.c["kayip"] == "tam")
+            self.opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.modules.parameters(), self.c["kirpma"])
+            self.opt.step()
+            tot += float(loss.detach())
+            nb += 1
+        self.modules.eval()
+        return tot / max(nb, 1)
+
+    def score_batch(self, cust_idx, item_idx):
+        cu = np.asarray(cust_idx, dtype=np.int64)
+        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
+        self.modules.eval()
+        with torch.no_grad():
+            idx, ok, n = self.D.son_olaylar(cu, self.L)
+            H = self._kodla(idx, ok)
+            h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(np.maximum(n - 1, 0), device=self.device)]
+            h = h * torch.as_tensor(n > 0, dtype=h.dtype, device=self.device)[:, None]   # geçmişsiz müşteri: 0
+            s = (h @ self.emb.weight[it].T).float().cpu().numpy()
+        return self.D.cold_maskele(s, item_idx)
+
+    def get_state(self):
+        return copy.deepcopy(self.modules.state_dict())   # gerçek kopya (K28)
+
+    def set_state(self, state) -> None:
+        self.modules.load_state_dict(state)
+
+
+def model_kur(veri, config, seed):
+    return SASRec(veri, config, seed)
