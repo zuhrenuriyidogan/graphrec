@@ -45,7 +45,9 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim + readout; madde 11, K56); ilk denemeden önce GPU'da aynı seed kontrolü |
 | ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
-Yeni model yazan herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
+Yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
+`AgirlikliSira`, mevsim `ay_birimleri` + `hedef_ayi`, pooled readout `gecmis_havuzu` + `havuz_agirligi`; BPR'lı ve ürün
+özellikli modeller için hazır `ZamanKarisimi`), ayrı `*_zaman.py` dosyası gerekmez. Herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
 modelleri kaybı K29'a göre kurar (4096 negatif, popülerlik^0,75, logQ, yalnızca gün sonu pozisyonları; K30).
 

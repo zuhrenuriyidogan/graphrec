@@ -194,6 +194,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Belgeler son hâle getirildi:** README, AGENTS, YOL_HARITASI ve kural belgesinde zaman sürümleri üç
   bileşenle (τ, mevsim, pooled readout) tutarlı yazıldı; zamansız LightFM/LightGCN/MLP bölümleri "kayıt" olarak
   işaretlendi; YOL_HARITASI'ndaki danışman tablosu güncel durumla yenilendi (veri artırma ertelendi). 119 test geçti.
+- **Zaman kodu tek yerde: `hm_model/zaman.py`.** LightFM-zaman ve MLP-zaman'daki ~%90 aynı kod (yaş, τ ağırlığı,
+  mevsim, readout havuzu, tahminde havuzdan çıkarma, BPR döngüsü) ortak modüle taşındı; modele özgü kısım yalnızca çift
+  skoru ve tahmin. LightGCN-zaman da yaş, ağırlık ve ağırlıklı sırayı buradan alıyor. Zaman dosyaları `zaman.py`'nin
+  sha256'sını da kontrol ediyor (değişirse koşu kaydındaki model sha256'sı değişir). Not defterleri `zaman.py`'yi de
+  gömüyor. **Doğrulama:** taşımadan önce ve sonra 66 çıktı (4 model × 6 zaman ayarı; ilk kayıp, epoch kayıpları,
+  skor matrisi) bit bit aynı. Yeni modeller zamanı doğrudan `zaman.py` ile kullanır.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

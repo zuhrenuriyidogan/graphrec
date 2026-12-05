@@ -253,12 +253,16 @@ MEVSIM_NOTU = ("\nMevsim (madde 11, K56; ürün özelliği kullanan modellerde):
 def zaman_defteri(dosya, baslik, ana_mod, zaman_mod, kisa, ayar, model_ek, k27, kip_ifadesi="None", mevsim=False):
     ana = open(f"{R}/hm_model/{ana_mod}.py", encoding="utf-8").read()
     zm = open(f"{R}/hm_model/{zaman_mod}.py", encoding="utf-8").read()
+    ortak = open(f"{R}/hm_model/zaman.py", encoding="utf-8").read()
     ekstra = (f'_ANA = {ana!r}\nPath("/kaggle/working/hm_model/{ana_mod}.py").write_text(_ANA)\n'
+              f'_ORTAK_ZAMAN = {ortak!r}\nPath("/kaggle/working/hm_model/zaman.py").write_text(_ORTAK_ZAMAN)\n'
               f'_ZAMAN = {zm!r}\nPath("/kaggle/working/hm_model/{zaman_mod}.py").write_text(_ZAMAN)\n')
     blok = f'''# ---------------- {baslik.split(" not defteri")[0]} (hm_model/{zaman_mod}.py) ----------------
 {model_ek}import hm_model.{ana_mod}  # noqa: E402
+import hm_model.zaman  # noqa: E402
 import hm_model.{zaman_mod} as {kisa}  # noqa: E402
 
+importlib.reload(hm_model.zaman)
 importlib.reload({kisa})
 CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU{', "mevsim": MEVSIM' if mevsim else ""}, "readout": READOUT}}   # params.json'a tam yapılandırma
 K27_CONFIG = {k27}

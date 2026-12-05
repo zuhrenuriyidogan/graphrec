@@ -14,9 +14,9 @@ DEFTERLER = {
     "HM_ALS_kaggle.py": ["sablon.py", "optuna_ayar.py", "als.py"],
     "HM_LightFM_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightfm.py"],
     "HM_MLP_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py"],
-    "HM_LightFM_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightfm.py", "lightfm_zaman.py"],
-    "HM_MLP_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py", "mlp_zaman.py"],
-    "HM_LightGCN_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightgcn.py", "lightgcn_zaman.py"],
+    "HM_LightFM_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightfm.py", "zaman.py", "lightfm_zaman.py"],
+    "HM_MLP_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py", "zaman.py", "mlp_zaman.py"],
+    "HM_LightGCN_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightgcn.py", "zaman.py", "lightgcn_zaman.py"],
 }
 
 
@@ -31,7 +31,7 @@ def test_defterler_guncel_kodu_gomer(defter, dosyalar):
 def test_agents_sha_tablosu_guncel():
     metin = (KOK / "AGENTS.md").read_text(encoding="utf-8")
     for f in ("sablon.py", "lightgcn.py", "als.py", "lightfm.py", "mlp.py", "optuna_ayar.py",
-              "lightfm_zaman.py", "mlp_zaman.py", "lightgcn_zaman.py"):
+              "zaman.py", "lightfm_zaman.py", "mlp_zaman.py", "lightgcn_zaman.py"):
         m = re.search(rf"\| hm_model/{re.escape(f)} \| `([0-9a-f]{{64}})` \|", metin)
         assert m, f"AGENTS.md sha256 tablosunda {f} yok"
         assert m.group(1) == hashlib.sha256((KOK / "hm_model" / f).read_bytes()).hexdigest(), \

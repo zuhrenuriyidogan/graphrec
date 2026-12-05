@@ -48,8 +48,12 @@ hm_model/lightgcn.py      LightGCN (PyTorch), şablon arayüzüne uyar.
 hm_model/als.py           ALS (implicit, CPU), şablon arayüzüne uyar.
 hm_model/lightfm.py       LightFM-tarzı (hibrit S1 / id), PyTorch, şablon arayüzüne uyar.
 hm_model/mlp.py           MLP (NCF-tarzı, danışmanın istediği ek model; S1), PyTorch, şablon arayüzüne uyar.
+hm_model/zaman.py         zaman bileşenlerinin ortak kodu (madde 11, K56): yaş, τ ağırlığı, ağırlıklı sıra, mevsim
+                          birimleri ve hedef ayı, pooled readout havuzu ve tahminde havuzdan çıkarma (`ZamanKarisimi`).
+                          Zamanı kullanan her model (yeni modeller dahil) bunu kullanır; tanımlar tek yerde.
 hm_model/lightfm_zaman.py, mlp_zaman.py, lightgcn_zaman.py  zaman sürümleri (madde 11, K56): τ yakın dönem ağırlığı
-                          (hepsi) + mevsim terimi (ürün özelliği olanlar: LightFM hibrit, MLP); ana modeli aynen kullanır.
+                          (hepsi) + mevsim terimi (LightFM hibrit, MLP) + pooled readout (hepsi); ana modeli aynen
+                          kullanır, zaman kodu `zaman.py`'den gelir; modele özgü kısım yalnızca çift skoru ve tahmin.
 hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 3.
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
@@ -265,14 +269,15 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
-| hm_model/lightfm_zaman.py | `2c608994b1ae80801d357f193f151c37abf05e5da29aaf0906c1619dc6720c46` |
-| hm_model/mlp_zaman.py | `c2904c5a187a28d0622d9d59d6bd2dd0476a79ede16be21bafa10fcffd85eeb0` |
-| hm_model/lightgcn_zaman.py | `f1412b04d4ef7071a0f481ddd6ae931de9e83d57001eceaf656ee2c47295abb9` |
+| hm_model/zaman.py | `69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f` |
+| hm_model/lightfm_zaman.py | `e206c20f12b1d6891988e229e038cdd9d4d5c2fb7b2e79c08bed8832461b391d` |
+| hm_model/mlp_zaman.py | `8f1d95d075ad2c860d29b06377e1f69d6845d57920061a67784c23b0c3e0ea08` |
+| hm_model/lightgcn_zaman.py | `a56a162c8efcc1ca7e3f1ffa42660a31f6e6e1a03cc67a55b9c70682fa94b004` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
 (sonraki sürüm yalnızca zaman modellerinin adlarını tanır; ALS/MLP için davranış aynı). `*_zaman.py` dosyaları
-ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koşu başlamaz.
+ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri değişirse koşu başlamaz.
 
 **Çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`, dosyalar `_seed{s}` ekli.
 `params.device` modelin gerçek cihazıdır (`model.device`, yoksa cpu).
@@ -320,8 +325,10 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
    (`RULES_VERSION` 1.3 kalır; değişen yalnızca ayar seçme yöntemi).
 11. **Zaman bilgisi (danışmanın isteği: "zaman noktalarını kullanın"; kural belgesi K55-K56):** LightFM (hibrit + id),
    MLP ve LightGCN'in zaman sürümleri ayrı model olarak eklenir: `hm_model/lightfm_zaman.py`, `mlp_zaman.py`,
-   `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez (zaman dosyası ana dosyanın sha256'sını
-   kontrol eder). Üç zaman bileşeni var:
+   `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez. Zaman bileşenlerinin kodu ortak
+   `hm_model/zaman.py`'dedir (tanımlar tek yerde; yeni modeller de bunu kullanır). Zaman dosyası hem ana dosyanın hem
+   `zaman.py`'nin sha256'sını kontrol eder: ikisinden biri değişirse koşu başlamaz ve şablonun koşu kaydına yazdığı
+   model sha256'sı da değişir. Üç zaman bileşeni var:
    - **Yakın dönem ağırlığı (bütün zaman sürümleri):** her epoch'ta eğitime giren (müşteri, ürün) çiftleri seçilir:
      çift sayısı kadar çift, w = exp(−yaş_gün/τ) ile orantılı olasılıkla (iadeli) çekilir. yaş_gün = çiftin
      eğitimdeki son alışverişinden kesime gün; ALS'deki tanımın aynısı (madde 3). Kayıp, ürün temsili, negatif

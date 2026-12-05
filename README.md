@@ -43,6 +43,7 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
+hm_model/zaman.py            zaman bileşenlerinin ortak kodu (τ, mevsim, pooled readout); yeni modeller de bunu kullanır
 hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim + readout; madde 11, K56)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
@@ -259,7 +260,8 @@ ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve
 model ana modelle birebir aynıdır, zamanın katkısını K32/K33 ölçer (kural belgesi K55-K56). Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
 lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman
-sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır.
+sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm_model/zaman.py`: BPR'lı ve ürün
+özellikli modeller `ZamanKarisimi`'ni, diğerleri `zaman_agirligi` / `AgirlikliSira` / `gecmis_havuzu`'nu kullanır).
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.

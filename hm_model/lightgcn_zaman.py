@@ -9,6 +9,7 @@
    Â = D^-1/2 W D^-1/2 (D = ağırlıklı derece). τ = yok iken kenarlar eşit (ana modelin grafı).
 Mevsim terimi yok (ürün özelliği yok). Baz: tau = None, readout = "yok" (deneme 0-1 = zamansız model); bu ayarda
 model `lightgcn.py` ile birebir aynıdır (testli). Optuna tau {7, 14, 28, 56, yok} ve readout {yok, havuz} arar.
+Yaş, ağırlık ve ağırlıklı sıra ortak `hm_model/zaman.py`'den gelir (LightFM-zaman, MLP-zaman ile aynı tanım).
 """
 
 from __future__ import annotations
@@ -17,39 +18,29 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
-import polars as pl
 import torch
 
 from hm_model import lightgcn as _A
+from hm_model import zaman as Z
 
 ANA_DOSYA_SHA256 = "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"
+ZAMAN_DOSYA_SHA256 = "69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f"
 if hashlib.sha256(Path(_A.__file__).read_bytes()).hexdigest() != ANA_DOSYA_SHA256:
     raise SystemExit("DUR: hm_model/lightgcn.py değişmiş; lightgcn_zaman bu sürüme göre yazıldı (madde 11)")
+if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
+    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (madde 11)")
 
-TAU_ALANI = [7.0, 14.0, 28.0, 56.0, None]
-READOUT_ALANI = ["yok", "havuz"]
+TAU_ALANI, READOUT_ALANI = Z.TAU_ALANI, Z.READOUT_ALANI
+zaman_agirligi = Z.zaman_agirligi
 BAZ = {**_A.BAZ, "tau": None, "readout": "yok"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
 ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI), "readout": ("kat", READOUT_ALANI)}
 
 
-def zaman_agirligi(veri, u: np.ndarray, i: np.ndarray, tau) -> np.ndarray | None:
-    """(u, i) sırasındaki çiftler için exp(-yaş/τ); τ yoksa None."""
-    if tau is None:
-        return None
-    yas = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-           .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "item_idx"))
-    if not (np.array_equal(yas["cust_idx"].to_numpy(), u) and np.array_equal(yas["item_idx"].to_numpy(), i)):
-        raise AssertionError("DUR: yaş tablosu çift sırasıyla eşleşmiyor")
-    w = np.exp(-yas["yas"].to_numpy().astype(np.float64) / float(tau))
-    return w / w.sum()
-
-
-class LightGCNZaman(_A.LightGCN):
+class LightGCNZaman(Z.AgirlikliSira, _A.LightGCN):
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
-        if c["readout"] not in READOUT_ALANI:
-            raise ValueError(f"readout {READOUT_ALANI} içinden olmalı")
+        Z.secenek_kontrolu(c, mevsim=False)
         self._veri = veri                                   # _norm_adj ana modelin __init__'inde çağrılır
         super().__init__(veri, c, seed)
         del self._veri
@@ -71,10 +62,6 @@ class LightGCNZaman(_A.LightGCN):
         val = wv * dinv[r] * dinv[col]
         idx = torch.from_numpy(np.vstack([r, col]))
         return torch.sparse_coo_tensor(idx, torch.from_numpy(val).float(), (n, n)).coalesce().to_sparse_csr()
-
-    def _sira(self) -> np.ndarray:
-        n = self.u.size
-        return self.rng.permutation(n) if self.w is None else self.rng.choice(n, size=n, replace=True, p=self.w)
 
     def fit_epoch(self, epoch: int) -> float:
         self._final = None
