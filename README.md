@@ -255,7 +255,7 @@ dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağı
 var (`mevsim` {yok, ay}): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
 eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Üç sürümde de
 **pooled readout** var (`readout` {yok, havuz}): müşteri vektörü = kimlik + son 50 tekil ürününün `exp(−yaş/τ)`
-ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır); LightGCN'de komşuluk kenarları aynı ağırlıkla. Baz τ = yok, mevsim = yok, readout = yok:
+ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk kenarları aynı ağırlıkla. Baz τ = yok, mevsim = yok, readout = yok:
 model ana modelle birebir aynıdır, zamanın katkısını K32/K33 ölçer (kural belgesi K55-K56). Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
 lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman

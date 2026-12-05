@@ -6,7 +6,7 @@ Zaman ağırlığı (madde 11): her epoch'ta (müşteri, ürün) çiftleri w = e
 olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da
 {7, 14, 28, 56, yok} içinden aranır; baz τ = yok (zamansız model, deneme 0-1).
 Pooled readout (K56): readout = 'havuz' iken müşteri vektörü = kimlik + son 50 tekil ürününün
-exp(-yaş/τ) ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır); LightGCN'de komşuluk
+exp(-yaş/τ) ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk
 kenarları exp(-yaş/τ) ağırlıklı. Optuna readout'u {yok, havuz} içinden arar; baz readout = yok.
 
 Hücre 1: ayarlar, ortak şablon kodu, veri yükleme + kesim kontrolleri (K26), model.

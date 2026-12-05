@@ -240,7 +240,7 @@ open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\
 # ---------------- Zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
 # Her biri ana model dosyasını ve *_zaman.py'yi gömer; τ = yok iken ana modelle birebir aynıdır.
 READOUT_NOTU = ("\nPooled readout (K56): readout = 'havuz' iken müşteri vektörü = kimlik + son 50 tekil ürününün\n"
-                "exp(-yaş/τ) ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır); LightGCN'de komşuluk\n"
+                "exp(-yaş/τ) ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk\n"
                 "kenarları exp(-yaş/τ) ağırlıklı. Optuna readout'u {yok, havuz} içinden arar; baz readout = yok.")
 ZAMAN_NOTU = ("\n\nZaman ağırlığı (madde 11): her epoch'ta (müşteri, ürün) çiftleri w = exp(-yaş_gün/τ) ile orantılı\n"
               "olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da\n"

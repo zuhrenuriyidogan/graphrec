@@ -13,7 +13,9 @@ LightFM-zaman'la aynı iki zaman sinyali eklenir (tanımlar `hm_model/lightfm_za
 3. Pooled readout (`readout` = "havuz"): müşteri vektörü = kimlik gömmesi + müşterinin eğitimdeki son HAVUZ_L (50)
    tekil ürününün temsillerinin ağırlıklı ortalaması, ağırlık a_j ∝ exp(-yaş_j/τ) (aynı τ; τ yoksa eşit). Eğitimde
    (müşteri, pozitif ürün) için pozitif ürün havuzdan çıkarılır (yoksa model "geçmişimdeki ürün" ezberler);
-   puanlamada tam geçmiş. Yeni parametre yoktur, ana modelin gömmeleri havuzlanır. Geçmiş yalnızca `veri.train`
+   tahminde de aynı tanım: (müşteri, aday) skorunda aday havuzda yer almaz (geçmişteki adaylar ayrıca yeniden
+   puanlanır; ürün kendi vektörüyle bonus almaz). Ağırlıklar log ölçeğinde tutulur (eski müşteride float32'de
+   sıfıra inmez). Yeni parametre yoktur, ana modelin gömmeleri havuzlanır. Geçmiş yalnızca `veri.train`
    (K55). id kipinde de tanımlıdır (kimlik gömmeleri havuzlanır).
 Baz: tau = None, mevsim = "yok", readout = "yok" (deneme 0-1 = zamansız model); bu ayarda model `mlp.py` ile birebir aynıdır (testli).
 Optuna tau {7, 14, 28, 56, yok}, mevsim {yok, ay} ve readout {yok, havuz} içinden arar.
@@ -41,6 +43,7 @@ HEDEF_ORTA_GUN = 3          # hedef haftası [cut, cut+6]; tahmin ayı = cut + 3
 BAZ = {**_A.BAZ, "tau": None, "mevsim": "yok", "readout": "yok"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
 READOUT_ALANI = ["yok", "havuz"]
+LOO_PARCA = 4096           # tahminde havuzdan çıkarmalı yeniden puanlanan çift sayısı (parça)
 HAVUZ_L = 50                # pooled readout: müşterinin eğitimdeki son 50 tekil ürünü (SASRec'in dizi boyu)
 ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI), "mevsim": ("kat", MEVSIM_ALANI),
                "readout": ("kat", READOUT_ALANI)}
@@ -75,8 +78,9 @@ def ay_birimleri(veri):
 
 def gecmis_havuzu(veri, n_u: int, L: int, tau):
     """Pooled readout geçmişi: her müşterinin eğitimdeki son L tekil ürünü (en yeni önce; eşitlikte item_idx) ve
-    ağırlıkları exp(-yaş_gün/τ) (τ yoksa 1). Yalnızca `veri.train` (date < cut; K55). Dönüş: H (n_u, L) ürün,
-    W (n_u, L) ağırlık (dolgu 0)."""
+    log-ağırlıkları -yaş_gün/τ (τ yoksa 0). Yalnızca `veri.train` (date < cut; K55). Dönüş: H (n_u, L) ürün,
+    LW (n_u, L) float64 log-ağırlık (dolgu -inf). Ağırlık log ölçeğinde tutulur: exp(-yaş/τ) float32'de eski
+    müşterilerde sıfıra iner (τ=7, yaş > ~600 gün); normalize ederken satır maksimumu çıkarılır (_havuz)."""
     t = veri.train
     if (t["date"] >= veri.cut).any():
         raise AssertionError("DUR (K26): kesimden sonra tarihli eğitim olayı")
@@ -85,11 +89,23 @@ def gecmis_havuzu(veri, n_u: int, L: int, tau):
          .with_columns(pl.int_range(pl.len()).over("cust_idx").alias("r")).filter(pl.col("r") < L))
     u, r = g["cust_idx"].to_numpy(), g["r"].to_numpy()
     H = np.zeros((n_u, L), dtype=np.int64)
-    W = np.zeros((n_u, L), dtype=np.float32)
+    LW = np.full((n_u, L), -np.inf, dtype=np.float64)
     H[u, r] = g["item_idx"].to_numpy()
     yas = g["yas"].to_numpy().astype(np.float64)
-    W[u, r] = 1.0 if tau is None else np.exp(-yas / float(tau))
-    return H, W
+    LW[u, r] = 0.0 if tau is None else -yas / float(tau)
+    return H, LW
+
+
+def havuz_agirligi(LW: np.ndarray, H: np.ndarray, cikar: np.ndarray | None) -> np.ndarray:
+    """Normalize havuz ağırlıkları a_j ∝ exp(LW_j) (satır toplamı 1; geçmişi boş satır 0). cikar: o satırda bu ürün
+    havuzdan çıkarılır (puanlanan ürün; eğitimde ve tahminde aynı tanım)."""
+    L = LW.copy()
+    if cikar is not None:
+        L[H == cikar[:, None]] = -np.inf
+    m = L.max(1, keepdims=True)
+    W = np.exp(L - np.where(np.isfinite(m), m, 0.0))
+    s = W.sum(1, keepdims=True)
+    return np.divide(W, s, out=np.zeros_like(W), where=s > 0).astype(np.float32)
 
 
 def hedef_ayi(cut) -> int:
@@ -128,7 +144,7 @@ class MLPZaman(_A.MLP):
             self.opt = torch.optim.Adam(self.modules.parameters(), lr=self.c["lr"])
         self.readout = self.c["readout"] == "havuz"        # yeni parametre yok: ana modelin gömmeleri havuzlanır
         if self.readout:
-            self.H, self.W = gecmis_havuzu(veri, self.n_u, HAVUZ_L, self.c["tau"])
+            self.H, self.LW = gecmis_havuzu(veri, self.n_u, HAVUZ_L, self.c["tau"])
 
     def _sira(self) -> np.ndarray:
         n = self.u.size
@@ -151,16 +167,24 @@ class MLPZaman(_A.MLP):
 
     def _havuz(self, users: np.ndarray, cikar: np.ndarray | None = None) -> torch.Tensor:
         """Pooled readout: müşterinin son ürünlerinin ağırlıklı ortalaması Σ a_j·v_j, a_j ∝ exp(-yaş_j/τ).
-        cikar: eğitimde pozitif ürün havuzdan çıkarılır (yoksa model "geçmişimdeki ürün" ezberler); puanlamada None."""
-        H, W = self.H[users], self.W[users].copy()
-        if cikar is not None:
-            W[H == cikar[:, None]] = 0.0
-        s = W.sum(1, keepdims=True)
-        W = np.divide(W, s, out=np.zeros_like(W), where=s > 0)
+        cikar: puanlanan ürün havuzdan çıkarılır. Eğitimde pozitif ürün (yoksa model "geçmişimdeki ürün" ezberler);
+        tahminde de geçmişteki aday kendi havuzunda yer almaz (score_batch, _gecmis_adaylari): tanım eğitimle aynı."""
+        H = self.H[users]
+        W = havuz_agirligi(self.LW[users], H, cikar)
         th = torch.as_tensor(H.reshape(-1), device=self.device)
         v, _ = self._item(th, torch.ones(th.numel(), device=self.device))
         v = v.view(H.shape[0], H.shape[1], -1)
         return (v * torch.as_tensor(W, device=self.device)[..., None]).sum(1)
+
+    def _gecmis_adaylari(self, cu: np.ndarray, it: np.ndarray):
+        """Tahminde müşterinin havuzunda olan adaylar: (satır, aday sütunu, ürün). Bu çiftlerde skor, ürün havuzdan
+        çıkarılarak yeniden hesaplanır (eğitimdeki tanımla aynı; ürün kendi vektörüyle bonus almaz)."""
+        pos = np.full(self.n_i, -1, dtype=np.int64)
+        pos[it] = np.arange(it.size)
+        H = self.H[cu]
+        ok = np.isfinite(self.LW[cu]) & (pos[H] >= 0)
+        r, j = np.nonzero(ok)
+        return r, pos[H[r, j]], H[r, j]
 
     def _bpr_k(self, k: np.ndarray, train: bool):
         """k: birim indisleri. Mevsim ve readout kapalıyken ana modelin _bpr'ı (birebir aynı)."""
@@ -226,10 +250,19 @@ class MLPZaman(_A.MLP):
         cu = np.asarray(cust_idx, dtype=np.int64)
         self.modules.eval()
         with torch.no_grad():
-            au = self.ag.wu(self.user(torch.as_tensor(cu, device=self.device)) + self._havuz(cu))
+            e_id = self.user(torch.as_tensor(cu, device=self.device))
+            au = self.ag.wu(e_id + self._havuz(cu))
             parca = max(1, _A.PARCA // (au.shape[0] * au.shape[1]))
             s = torch.cat([self.ag.matris(au, av[j:j + parca]) for j in range(0, av.shape[0], parca)], dim=1)
-            s = (s + b[None, :]).float().cpu().numpy()
+            s = s + b[None, :]
+            r, c, h = self._gecmis_adaylari(cu, np.asarray(item_idx, dtype=np.int64))
+            for a in range(0, r.size, LOO_PARCA):
+                rr, cc, hh = r[a:a + LOO_PARCA], c[a:a + LOO_PARCA], h[a:a + LOO_PARCA]
+                th = torch.as_tensor(hh, device=self.device)
+                e = e_id[torch.as_tensor(rr, device=self.device)] + self._havuz(cu[rr], cikar=hh)
+                x = self.ag.cikis(self.ag.gizli(self.ag.wu(e) + av_all[th])).squeeze(-1)
+                s[torch.as_tensor(rr, device=self.device), torch.as_tensor(cc, device=self.device)] = x + b_all[th]
+            s = s.float().cpu().numpy()
         return s
 
 

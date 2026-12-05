@@ -139,7 +139,7 @@ def test_baz_zamansiz_ve_alanda(Z):
 # ---------------- pooled readout (K56 e) ----------------
 @pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
 def test_readout_gecmis_ve_agirliklar(Z, cfg):
-    """Geçmiş: müşterinin son HAVUZ_L tekil ürünü, en yeni önce; ağırlık exp(-yaş/τ); yalnızca eğitim dönemi."""
+    """Geçmiş: müşterinin son HAVUZ_L tekil ürünü, en yeni önce; log-ağırlık -yaş/τ; yalnızca eğitim dönemi."""
     v = _veri()
     m = Z.model_kur(v, {**cfg, **ORTAK, "tau": 14.0, "readout": "havuz"}, 42)
     g = (v.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))
@@ -148,16 +148,16 @@ def test_readout_gecmis_ve_agirliklar(Z, cfg):
         gu = g.filter(pl.col("cust_idx") == u).head(Z.HAVUZ_L)
         n = gu.height
         assert np.array_equal(m.H[u, :n], gu["item_idx"].to_numpy())
-        assert np.allclose(m.W[u, :n], np.exp(-gu["y"].to_numpy() / 14.0)) and not m.W[u, n:].any()
-    assert (m.W > 0).sum(1).max() <= Z.HAVUZ_L
+        assert np.allclose(m.LW[u, :n], -gu["y"].to_numpy() / 14.0) and np.isneginf(m.LW[u, n:]).all()
+    assert np.isfinite(m.LW).sum(1).max() <= Z.HAVUZ_L
 
 
 @pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
 def test_readout_egitimde_pozitif_havuzdan_cikar(Z, cfg):
-    """Eğitimde (u, p) için havuz v_p'ye bağlı değildir (ezber yok); puanlamada tam geçmiş kullanılır."""
+    """_havuz(cikar=p): havuz v_p'ye bağlı değildir (ezber yok); cikar yoksa tam geçmiş."""
     v = _veri()
     m = Z.model_kur(v, {**cfg, **ORTAK, "readout": "havuz"}, 42)
-    u = int(np.flatnonzero((m.W > 0).sum(1) >= 3)[0])
+    u = int(np.flatnonzero(np.isfinite(m.LW).sum(1) >= 3)[0])
     p = int(m.H[u, 0])
     us, ps = np.array([u]), np.array([p])
     with torch.no_grad():
@@ -179,6 +179,50 @@ def test_readout_k25_belirlenimci_ve_etkili(Z, cfg):
     assert len(m.get_state()) == n_ana                                               # yeni parametre yok
     yok = _egit(Z.model_kur(v, {**c, "readout": "yok"}, 42))[2]
     assert not np.allclose(s, yok)                                                    # readout skoru değiştirir
+
+
+@pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
+def test_readout_tahminde_aday_kendi_havuzunda_yok(Z, cfg):
+    """Tahmin de eğitimle aynı tanımı kullanır: (u, i) skorunda havuz i'yi içermez. score_batch her çift için
+    _havuz(cikar=i) ile ayrı ayrı hesaplanan skora eşittir; geçmişteki ürünün vektörü değişse de kendi skoru,
+    havuz yoluyla değişmez (yalnızca kendi ürün terimi üzerinden)."""
+    v = _veri()
+    m = Z.model_kur(v, {**cfg, **ORTAK, "tau": 14.0, "readout": "havuz", **({"mevsim": "ay"} if cfg.get("kip") != "id" else {})}, 42)
+    m.fit_epoch(1)
+    cu = np.arange(12)
+    it = np.unique(np.concatenate([m.H[cu, :5].ravel(), np.arange(60)]))
+    s = m.score_batch(cu, it)
+    gecmis = 0
+    with torch.no_grad():
+        e_id = m.user(torch.as_tensor(cu))
+        if hasattr(m, "ag"):
+            av, b = m._all_items()
+        else:
+            vv, b = m._all_items()
+        for j, i in enumerate(it):
+            e = e_id + m._havuz(cu, cikar=np.full(cu.size, i))
+            if hasattr(m, "ag"):
+                x = m.ag.cikis(m.ag.gizli(m.ag.wu(e) + av[i][None, :])).squeeze(-1) + b[i]
+            else:
+                x = (e * vv[i][None, :]).sum(1) + b[i]
+            if cfg.get("kip") == "id" and m.is_cold[i]:
+                continue
+            assert np.allclose(s[:, j], x.numpy(), atol=1e-5), int(i)
+            gecmis += int((m.H[cu] == i).any())
+    assert gecmis > 0                                                               # geçmişteki adaylar sınandı
+
+
+def test_havuz_agirligi_eski_musteride_sifira_inmez():
+    """Log-ağırlık: τ=7 ve yaş 700 gün de olsa (exp float32'de 0) havuz boşalmaz; çıkarılan ürün sonrası da."""
+    H = np.array([[5, 9, 0]])
+    LW = np.array([[-1.0, -700 / 7.0, -np.inf]])
+    a = LZ.havuz_agirligi(LW, H, None)
+    assert np.isclose(a.sum(), 1.0) and a[0, 2] == 0
+    b = LZ.havuz_agirligi(LW, H, np.array([5]))
+    assert np.allclose(b, [[0.0, 1.0, 0.0]])
+    c = LZ.havuz_agirligi(LW - 1000.0, H, None)                                      # ölçekten bağımsız
+    assert np.allclose(a, c)
+    assert np.array_equal(MZ.havuz_agirligi(LW, H, np.array([5])), b)
 
 
 def test_lightgcn_readout_kenar_agirligi():

@@ -181,6 +181,16 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     sonucu alıyordu.
   - **Doğrulama:** readout kapalıyken baz birebir aynı. Readout açıkken K25 ≈ ln 2, aynı seed aynı sonuç, K27 geçti
     ve havuzun pozitif ürüne bağlı olmadığı test edildi.
+- **Pooled readout'ta iki düzeltme (ilk denemeden önce, açık arama sonrası).**
+  - **Tahminde de aday havuzdan çıkarılıyor:** `next_distinct` yalnızca son sepeti maskelediği için eski alınan
+    ürünler aday kalıyordu; tam geçmişle puanlanınca kendi vektörlerinden eğitimde görülmemiş bir bonus alıyorlardı
+    (sentetik testte geçmişteki adayın skoru 0,2523 yerine 0,2615). Artık (müşteri, ürün) skorunda o ürün
+    havuzda yok, eğitimle aynı tanım. Test: score_batch her çift için ayrı hesaplanan skora eşit; düzeltme
+    kapatılınca test düşüyor.
+  - **Log-ağırlık:** `exp(−yaş/τ)` float32'de τ = 7 ve yaş > ~600 günde sıfıra iniyordu (eski müşterinin havuzu
+    boşalıyordu). Ağırlık log ölçeğinde, normalize ederken satır maksimumu çıkarılıyor.
+  - **Kontrol edilip sorun bulunmayanlar:** eğitimde 12 ayın hepsi var (2018-09-20 → kesim), tahmin ayı Eylül iki
+    yılda da eğitimde; LightGCN'de readout eğitimde ve tahminde aynı komşulukla (uyumsuzluk yok).
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

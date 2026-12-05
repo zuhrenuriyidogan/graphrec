@@ -44,6 +44,13 @@ hiçbiri değişmez. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`)
   biçimi), yeni parametre eklenmez; aynı τ kullanılır, arama alanı büyümez.
 - **Neden pozitif ürün havuzdan çıkarılır?** Eğitimdeki her pozitif ürün tanım gereği müşterinin geçmişindedir;
   çıkarılmazsa model "havuzumdaki ürün = yüksek skor" ezberler. Test hedeflerinin ~%95'i yeni üründür.
+- **Neden tahminde de aday havuzdan çıkarılır?** `next_distinct` yalnızca son sepeti maskeler; müşterinin daha eski
+  aldığı ürünler aday kalır. Tahminde tam geçmiş kullanılsaydı geçmişteki aday kendi vektörünü havuzda görür ve
+  eğitimde hiç görülmemiş bir öz-benzerlik bonusu alırdı (eğitim ile tahmin farklı tanımlanmış olurdu). Skor
+  tanımı her yerde aynıdır: (müşteri, ürün) skorunda o ürün havuzda yer almaz.
+- **Neden log-ağırlık?** `exp(−yaş/τ)` float32'de τ = 7 iken yaş > ~600 günde sıfıra iner; son alışverişi eski
+  müşterinin havuzu sessizce boşalırdı. Ağırlık log ölçeğinde tutulur, normalize ederken satır maksimumu çıkarılır
+  (ortalama ölçekten bağımsızdır; sonuç matematiksel olarak aynıdır).
 - **Neden hedef haftasının ortası?** Hedef haftası `[cut, cut+6]`; ay sınırına denk gelen haftalarda haftanın
   çoğunluğunun ayı alınır. Bu bilgi sorgu anında bilinir, hedef haftasının işlemlerinden gelmez (K27 bozulmaz).
 
