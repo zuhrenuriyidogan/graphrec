@@ -151,7 +151,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     bağlandı.
   - **Ne:** K55: model yalnızca `date < cut` geçmişini ve sorgu anının takvim tarihini kullanır. K56: zaman sürümleri
     = τ (hepsi) + mevsim (ürün özelliği olan LightFM hibrit ve MLP): skora `<A[ay], özellik toplamı> +
-    Σ_k B_k[ay, özellik_k]`; eğitimde çiftin son alışveriş ayı, tahminde cut + 3 günün ayı. Mevsim {yok, ay} Optuna
+    Σ_k B_k[ay, özellik_k]`; eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde cut + 3 günün ayı; A ve B_k L2'de. Mevsim {yok, ay} Optuna
     alanında; baz zamansız. LightFM id mevsim'i yok sayar (özelliği yok). Veri, paketler, puanlayıcı ve
     `RULES_VERSION` 1.3 değişmez.
   - **Doğrulama:** `unit_tests/test_zaman_mevsim.py` (sentetik): zaman kapalıyken LightFM hibrit, LightFM id ve MLP
@@ -163,6 +163,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Karar: bundan sonraki her eğitim zamanlı.** LightFM, MLP ve LightGCN yalnızca zaman sürümüyle koşulur; zamansız
   model her çalışmanın deneme 0-1'i olarak zaten ölçülür. Yeni modeller de zaman bilgisini kullanır. Test kipi de
   smoke'ta denendi: yaşlar test kesimine göre hesaplanıyor (val haftası testte 1-8 gün yaşında).
+- **Mevsim teriminde iki iyileştirme (K56 metni de güncellendi):**
+  - **Eğitim birimi:** mevsim açıkken eğitim birimi (müşteri, ürün, ay) üçlüsü. Aynı ürün farklı aylarda alındıysa
+    her ay ayrı birim; τ ağırlığı o aydaki son alışverişe göre. Önceki tanımda yalnızca son alışverişin ayı sayılıyor,
+    örneğin Aralık bilgisi kayboluyordu.
+  - **Düzenlileştirme:** ay × özellik sapmaları (B_k) da L2'ye giriyor (12 kat parametre, seyrek).
+  - **Değişmeyen:** mevsim kapalıyken hiçbir şey değişmez; baz eski modelle birebir aynı.
+  - **Doğrulama:** 101 test geçti. Üç zaman not defteri smoke'ta τ 14 ve mevsim açıkken koştu, K26 ve K27 geçti; test
+    kipi de denendi.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

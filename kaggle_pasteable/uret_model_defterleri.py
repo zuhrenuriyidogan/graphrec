@@ -243,7 +243,7 @@ ZAMAN_NOTU = ("\n\nZaman ağırlığı (madde 11): her epoch'ta (müşteri, ür�
               "olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da\n"
               "{7, 14, 28, 56, yok} içinden aranır; baz τ = yok (zamansız model, deneme 0-1).")
 MEVSIM_NOTU = ("\nMevsim (madde 11, K56; ürün özelliği kullanan modellerde): mevsim = 'ay' iken skora ay × ürün özelliği\n"
-               "terimi eklenir (eğitimde çiftin son alışveriş ayı, tahminde hedef haftasının ortasının ayı = cut + 3 gün).\n"
+               "terimi eklenir (eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün).\n"
                "Optuna mevsim'i {yok, ay} içinden arar; baz mevsim = yok.")
 
 

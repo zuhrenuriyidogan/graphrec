@@ -86,11 +86,33 @@ def test_hedef_ayi_yalnizca_kesimden_ve_herkese_ayni(A, Z, cfg):
     assert not np.allclose(fark, 0) and np.allclose(fark, fark[0][None, :], atol=1e-5)
 
 
-def test_cift_aylari_son_alisveris():
+def test_mevsim_birimleri_musteri_urun_ay():
+    """Mevsim açık: eğitim birimi tekil (müşteri, ürün, ay); farklı aylarda alınan ürün her ayıyla ayrı birimdir,
+    τ ağırlığı o aydaki son alışverişe göre; negatif örnekleme için pozitif çiftler değişmez."""
+    v = _veri()
+    m = LZ.model_kur(v, {**ORTAK, "tau": 14.0, "mevsim": "ay"}, 42)
+    b = (v.train.with_columns((pl.col("date").dt.month() - 1).alias("ay"))
+         .group_by("cust_idx", "item_idx", "ay").agg(pl.col("day_idx").min().alias("y"))
+         .sort("cust_idx", "item_idx", "ay"))
+    assert np.array_equal(m.u, b["cust_idx"].to_numpy()) and np.array_equal(m.ay, b["ay"].to_numpy())
+    cift = v.train.select("cust_idx", "item_idx").unique()
+    assert m.u.size == b.height > cift.height                          # birden çok ayda alınan çiftler var
+    w = np.exp(-b["y"].to_numpy() / 14.0)
+    assert np.allclose(m.w, w / w.sum())
+    z = LZ.model_kur(v, {**ORTAK, "tau": 14.0, "mevsim": "yok"}, 42)
+    assert np.array_equal(m.pos_keys, z.pos_keys) and z.u.size == cift.height
+
+
+def test_mevsim_l2_ay_ozellik_sapmalarini_icerir():
     v = _veri()
     m = LZ.model_kur(v, {**ORTAK, "mevsim": "ay"}, 42)
-    son = v.train.group_by("cust_idx", "item_idx").agg(pl.col("date").max()).sort("cust_idx", "item_idx")
-    assert np.array_equal(m.ay, son["date"].dt.month().to_numpy() - 1)
+    k = np.arange(64)
+    _, r0 = m._bpr_k(k, train=False)
+    for e in m.ay_b:
+        e.weight.data += 1.0
+    m.rng = np.random.default_rng(0)
+    _, r1 = m._bpr_k(k, train=False)
+    assert float(r1) > float(r0)
 
 
 def test_id_kipinde_mevsim_yok_sayilir():

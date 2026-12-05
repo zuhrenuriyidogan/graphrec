@@ -253,7 +253,7 @@ kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` 
 dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
 {7, 14, 28, 56, yok} içinden aranır. Ürün özelliği kullanan LightFM hibrit ve MLP'de ayrıca **mevsim** terimi
 var (`mevsim` {yok, ay}): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
-eğitimde çiftin son alışveriş ayı, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Baz τ = yok, mevsim = yok:
+eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Baz τ = yok, mevsim = yok:
 model ana modelle birebir aynıdır, zamanın katkısını K32/K33 ölçer (kural belgesi K55-K56). Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
 lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman

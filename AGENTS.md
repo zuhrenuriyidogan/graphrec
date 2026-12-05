@@ -264,8 +264,8 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
-| hm_model/lightfm_zaman.py | `e9541f698c294b7621955e76ccdcf50cb45f40293451754d0cd70a03cfa6fe00` |
-| hm_model/mlp_zaman.py | `61ef53418f5010bf4664b920eda0b43b966b505e189a543fde6ba3686741c05b` |
+| hm_model/lightfm_zaman.py | `ccbcc92d2e7ffb26976f5cb92c7bbf7e674d37732b45ce981a260a7edc8fda5d` |
+| hm_model/mlp_zaman.py | `0b5eaf4bd4561a6cec178323943fb6cebeaef91729025a40ef414e869afd09ff` |
 | hm_model/lightgcn_zaman.py | `ee162fe98d3019862c1b9a6859250fbeac6f8b81ef10918f9ea86a96c11e4ed7` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
@@ -327,8 +327,10 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
      örnekleme ve LightGCN'in grafı değişmez.
    - **Mevsim (ürün özelliği kullanan modellerde: LightFM hibrit, MLP; kural belgesi K56):** `mevsim = "ay"` iken
      skora s(ürün, ay) = <A[ay], f(ürün)> + Σ_k B_k[ay, özellik_k(ürün)] eklenir; f(ürün) = ürünün özellik
-     gömmelerinin toplamı (kimlik hariç), A[ay] ayın vektörü (L2'ye girer), B_k ay × özellik sapması (ör. Aralık ×
-     örgü kazak). Eğitimde ay = çiftin son alışveriş ayı (pozitif ve negatif aynı ay bağlamında); tahminde ay = hedef
+     gömmelerinin toplamı (kimlik hariç), A[ay] ayın vektörü, B_k ay × özellik sapması (ör. Aralık × örgü kazak);
+     ikisi de L2'ye girer. Eğitim birimi tekil (müşteri, ürün, ay) üçlüsüdür: aynı ürün farklı aylarda alındıysa her ay
+     ayrı birimdir, τ ağırlığı o aydaki son alışverişe göre; pozitif ve negatif aynı ay bağlamında karşılaştırılır.
+     Negatif örneklemedeki pozitif çiftler değişmez. Tahminde ay = hedef
      haftasının ortasının ayı (cut + 3 gün), yalnızca kesim tarihinden (K27, K55). Mevsim parametreleri ana modelin
      parametrelerinden sonra kurulur, `mevsim = "yok"` iken model ana modelle birebir aynıdır (testli). Özelliği
      olmayan modellerde (LightGCN, LightFM id) mevsim terimi tanımsızdır: LightFM id, hibritin seçiminden yalnızca τ'yu

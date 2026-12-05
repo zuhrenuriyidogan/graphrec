@@ -11,8 +11,10 @@ tarihinden gelir (K14, K26, K27, K55):
      orantılı olasılıkla (iadeli) çekilir: yakın dönem alışverişleri eğitimde daha sık görülür.
 2. Mevsim (`mevsim`, yalnızca ürün özelliği kullanan modellerde: LightFM hibrit, MLP): mevsim = "ay" iken skora
    s(ürün, ay) = <A[ay], f(ürün)> + Σ_k B_k[ay, özellik_k(ürün)] eklenir. f(ürün) = ürünün özellik gömmelerinin
-   toplamı (kimlik hariç), A[ay] ayın vektörü, B_k ay × özellik sapması (ör. Aralık × örgü kazak). Eğitimde ay =
-   çiftin son alışveriş tarihinin ayı (pozitif ve negatif aynı ay bağlamıyla karşılaştırılır); tahminde ay = hedef
+   toplamı (kimlik hariç), A[ay] ayın vektörü, B_k ay × özellik sapması (ör. Aralık × örgü kazak); A ve B_k
+   L2'ye girer. Eğitim birimi
+   (müşteri, ürün, ay) üçlüsüdür: farklı aylarda alınan ürün her ayıyla ayrı görülür; τ ağırlığı o aydaki son
+   alışverişe göre (pozitif ve negatif aynı ay bağlamıyla karşılaştırılır); tahminde ay = hedef
    haftasının ortası (cut + 3 gün). Takvim tarihi sorgu anında bilinir, hedef haftasının işlemlerinden gelmez.
    id kipinde ürün özelliği olmadığı için mevsim terimi tanımsızdır: id kipi (madde 6, hibritin seçimini kullanır)
    mevsim'i yok sayar, yalnızca tau'yu alır.
@@ -57,15 +59,18 @@ def zaman_agirligi(veri, u: np.ndarray, i: np.ndarray, tau) -> np.ndarray | None
     return w / w.sum()
 
 
-def cift_aylari(veri, u: np.ndarray, i: np.ndarray) -> np.ndarray:
-    """(u, i) sırasındaki çiftlerin eğitimdeki son alışveriş ayı (0..11)."""
-    son = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-           .agg(pl.col("date").max().alias("son")).sort("cust_idx", "item_idx"))
-    if not (np.array_equal(son["cust_idx"].to_numpy(), u) and np.array_equal(son["item_idx"].to_numpy(), i)):
-        raise AssertionError("DUR: ay tablosu çift sırasıyla eşleşmiyor")
-    if (son["son"] >= veri.cut).any():
-        raise AssertionError("DUR (K26): kesimden sonra tarihli eğitim çifti")
-    return son["son"].dt.month().to_numpy().astype(np.int64) - 1
+def ay_birimleri(veri):
+    """Mevsim açıkken eğitim birimleri: tekil (müşteri, ürün, ay) üçlüleri, (cust_idx, item_idx, ay) sırasıyla.
+    Aynı ürün aynı müşteriye farklı aylarda alındıysa her ay ayrı birimdir (ör. Aralık ve Ağustos); yaş_gün =
+    o aydaki son alışverişten kesime gün. Dönüş: u, i, ay (0..11), yaş_gün."""
+    t = veri.train
+    if (t["date"] >= veri.cut).any():
+        raise AssertionError("DUR (K26): kesimden sonra tarihli eğitim olayı")
+    b = (t.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64),
+                    (pl.col("date").dt.month().cast(pl.Int64) - 1).alias("ay"))
+         .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "item_idx", "ay"))
+    return (b["cust_idx"].to_numpy(), b["item_idx"].to_numpy(), b["ay"].to_numpy(),
+            b["yas"].to_numpy().astype(np.float64))
 
 
 def hedef_ayi(cut) -> int:
@@ -79,10 +84,14 @@ class LightFMZaman(_A.LightFM):
         if c["mevsim"] not in MEVSIM_ALANI:
             raise ValueError(f"mevsim {MEVSIM_ALANI} içinden olmalı")
         super().__init__(veri, c, seed)
-        self.w = zaman_agirligi(veri, self.u, self.i, self.c["tau"])
         self.mevsim = self.c["mevsim"] == "ay" and self.hibrit      # id kipinde özellik yok: mevsim yok sayılır
+        if self.mevsim:      # eğitim birimleri (müşteri, ürün, ay) üçlüleri; negatifler için pozitif çiftler aynı
+            self.u, self.i, self.ay, yas = ay_birimleri(veri)
+            w = None if self.c["tau"] is None else np.exp(-yas / float(self.c["tau"]))
+            self.w = None if w is None else w / w.sum()
+        else:
+            self.w = zaman_agirligi(veri, self.u, self.i, self.c["tau"])
         if self.mevsim:                                               # ana modelin parametrelerinden SONRA kurulur
-            self.ay = cift_aylari(veri, self.u, self.i)
             self.hedef_ay = hedef_ayi(veri.cut)
             self.n_k = [int(self.feats[:, k].max()) + 1 for k in range(len(_A.OZELLIKLER))]
             d, std = self.c["d"], self.c["init_std"]
@@ -111,6 +120,11 @@ class LightFMZaman(_A.LightFM):
             s = s + self.ay_b[k](ay * n + f[:, k]).squeeze(-1)
         return s
 
+    def _mevsim_l2(self, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
+        """B_k[ay, özellik] sapmalarının kare toplamı (12 kat parametre, seyrek: L2'ye girer)."""
+        f = self.feats[items]
+        return sum(self.ay_b[k](ay * n + f[:, k]).pow(2).sum() for k, n in enumerate(self.n_k))
+
     def _bpr_k(self, k: np.ndarray, train: bool):
         """k: çift indisleri. Mevsim kapalıyken ana modelin _bpr'ı (birebir aynı)."""
         u, p, n = self.u[k], self.i[k], self._negatives(self.u[k])
@@ -125,7 +139,8 @@ class LightFMZaman(_A.LightFM):
         ay = torch.as_tensor(self.ay[k], device=self.device)
         x = (eu * vp).sum(1) + bp - (eu * vn).sum(1) - bn + self._mevsim(tp, ay) - self._mevsim(tn, ay)
         loss = torch.nn.functional.softplus(-x).mean()
-        reg = (eu.pow(2).sum() + vp.pow(2).sum() + vn.pow(2).sum() + self.ay_vec(ay).pow(2).sum()) / (2 * len(u))
+        reg = (eu.pow(2).sum() + vp.pow(2).sum() + vn.pow(2).sum() + self.ay_vec(ay).pow(2).sum()
+               + self._mevsim_l2(tp, ay) + self._mevsim_l2(tn, ay)) / (2 * len(u))
         return loss, reg
 
     def initial_loss(self) -> float:
