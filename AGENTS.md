@@ -389,7 +389,9 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      özellikleri.
 
 12. **Yeni modeller (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; belgenin açık bıraktığı noktalar, K25,
-   K29-K30, K56 f-g):** kod `hm_model/dizi.py` (dizi modellerinin ortak kodu), `sasrec.py`, `bert4rec.py`, `srgnn.py`,
+   K29-K30, K56 f-g) -- ONAY BEKLİYOR:** BERT4Rec sepet maskesi ve Two-Tower fiyat bandı kararlaştırıldı; öbür
+   seçimler (K25 softmax referansı, belgede olmayan lr/batch/L2/wd, `ARAMA_ALANI` aralıkları) ilk Optuna denemesinden
+   önce model sahiplerince onaylanır (madde 10: alan ilk denemeden sonra değişmez). kod `hm_model/dizi.py` (dizi modellerinin ortak kodu), `sasrec.py`, `bert4rec.py`, `srgnn.py`,
    `graphsage.py`, `two_tower.py`; GraphSAGE ve Two-Tower zaman kodunu `zaman.py`'den alır ve onun sha256'sını kontrol
    eder (K56 g). Not defterleri `HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`,
    `HM_GraphSAGE_kaggle.py`, `HM_TwoTower_kaggle.py` (Hücre 1, 2, 2b, 3; Optuna `--model sasrec|bert4rec|srgnn|graphsage|two_tower`).
@@ -437,6 +439,10 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      Karışık hassasiyet kullanılmaz (SR-GNN dahil).
    - **Durum:** yazıldı; smoke'ta K25, K27 ve şablonla uçtan uca koşu geçti (`unit_tests/test_yeni_modeller.py`). Hiçbiri
      `hm-v1-tune`/`hm-v1`'de koşulmadı (K46).
+   - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower deterministik algoritmaları
+     katı açar; CUDA'da bu kipte hiç koşulmadı: birebir aynı çıkmalı, deterministik sürümü olmayan bir işlem varsa koşu
+     hata verir (o zaman `warn_only=True` ve Hücre 2b'nin eşitlik kontrolü korunur). Bellek: SASRec tam softmax
+     varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir. Aynısı yeni modeller
 için de geçerlidir (SASRec, BERT4Rec: Kişi 3; SR-GNN: Kişi 4; GraphSAGE, Two-Tower: Kişi 2).
