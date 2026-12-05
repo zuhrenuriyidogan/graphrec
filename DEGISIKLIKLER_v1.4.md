@@ -8,7 +8,7 @@ hiçbiri değişmez. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`)
 | # | Kural / bölüm | Değişiklik | Kodda |
 |---|---|---|---|
 | 1 | **K55** (yeni, Bölüm 2.12) | Modellerin kullanabileceği zaman bilgisi tanımlandı: eğitim döneminin olay tarihleri (`date < cut`, `day_idx`) ve bunlardan türeyenler; sorgu anının takvim tarihi (`cut`, hedef haftasının tarihi). Hedef haftasının ve sonrasının hiçbir işlemi kullanılmaz. K14, K26, K27 aynen geçerli. | şablonun K26/K27 kontrolleri (`hm_model/sablon.py`, değişmedi) |
-| 2 | **K56** (yeni, Bölüm 2.12) | **Zaman sürümleri:** LightFM-zaman (hibrit + id), MLP-zaman, LightGCN-zaman. Ana model aynen + (a) yakın dönem ağırlıklı çift örneklemesi `w = exp(−yaş_gün/τ)` (bütün sürümler) + (b) mevsim terimi `<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]` (yalnızca ürün özelliği kullanan LightFM hibrit ve MLP; eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde ay = `cut + 3 gün`; A ve B_k L2'de). + (c) pooled readout: müşteri temsili = kimlik + son 50 tekil ürünün `exp(−yaş/τ)` ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır; LightGCN'de komşuluk kenarları aynı ağırlıkla). Ayar alanına τ {7, 14, 28, 56, yok}, mevsim {yok, ay} ve readout {yok, havuz}; **baz zamansız**, bu ayarda sürüm ana modelle birebir aynı. | `hm_model/lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `kaggle_pasteable/HM_*_zaman_kaggle.py`, `unit_tests/test_zaman_mevsim.py`, `unit_tests/test_model_sablonu.py` |
+| 2 | **K56** (yeni, Bölüm 2.12) | **Zaman sürümleri:** LightFM-zaman (hibrit + id), MLP-zaman, LightGCN-zaman. Ana model aynen + (a) yakın dönem ağırlıklı çift örneklemesi `w = exp(−yaş_gün/τ)` (bütün sürümler) + (b) mevsim terimi `<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]` (yalnızca ürün özelliği kullanan LightFM hibrit ve MLP; eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde ay = `cut + 3 gün`; A ve B_k L2'de). + (c) pooled readout: müşteri temsili = kimlik + son 50 tekil ürünün `exp(−yaş/τ)` ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır; LightGCN'de komşuluk kenarları aynı ağırlıkla). Ayar alanına τ {7, 14, 28, 56, yok}, mevsim {yok, ay} ve readout {yok, havuz}; **baz zamansız**, bu ayarda sürüm ana modelle birebir aynı. Kalan modeller zamanı baştan kullanır (f: dizi modelleri sırayla, GraphSAGE/Two-Tower en az τ ile); bütün modellerde aynı tanım (g). | `hm_model/lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `kaggle_pasteable/HM_*_zaman_kaggle.py`, `unit_tests/test_zaman_mevsim.py`, `unit_tests/test_model_sablonu.py` |
 | 3 | Bölüm 3 | Model notlarına zaman sürümleri. | `*_zaman.BAZ`, `ARAMA_ALANI` |
 | 4 | Bölüm 5, 7.1, 10 | Kişi 4'ün LightFM'i zaman sürümüyle koşması; bitiş listesine zaman sürümleri; sık hatalar madde 13. | – |
 
@@ -51,6 +51,12 @@ hiçbiri değişmez. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`)
 - **Neden log-ağırlık?** `exp(−yaş/τ)` float32'de τ = 7 iken yaş > ~600 günde sıfıra iner; son alışverişi eski
   müşterinin havuzu sessizce boşalırdı. Ağırlık log ölçeğinde tutulur, normalize ederken satır maksimumu çıkarılır
   (ortalama ölçekten bağımsızdır; sonuç matematiksel olarak aynıdır).
+- **Neden kalan modeller de (K56 f)?** Zamanı kullanan model (ALS) zamansızlardan belirgin iyi çıktı; kalan modeller
+  zamansız yazılırsa aynı karşılaştırma sorunu tekrarlanır ve sonradan zaman sürümü eklemek ayar turunu ikiler.
+  Dizi modelleri alışveriş sırasını zaten kullanır; çift tabanlı modeller en az τ ağırlığını kullanır.
+- **Neden tek tanım (K56 g)?** Her model yaşı, τ kümesini ya da havuz boyunu farklı tanımlarsa modeller arasındaki
+  fark modelden mi zaman tanımından mı geliyor ayırt edilemez. Tanım bir kez yapılır, modele özgü olan yalnızca
+  bileşenin skora giriş biçimidir.
 - **Neden hedef haftasının ortası?** Hedef haftası `[cut, cut+6]`; ay sınırına denk gelen haftalarda haftanın
   çoğunluğunun ayı alınır. Bu bilgi sorgu anında bilinir, hedef haftasının işlemlerinden gelmez (K27 bozulmaz).
 

@@ -200,6 +200,11 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   sha256'sını da kontrol ediyor (değişirse koşu kaydındaki model sha256'sı değişir). Not defterleri `zaman.py`'yi de
   gömüyor. **Doğrulama:** taşımadan önce ve sonra 66 çıktı (4 model × 6 zaman ayarı; ilk kayıp, epoch kayıpları,
   skor matrisi) bit bit aynı. Yeni modeller zamanı doğrudan `zaman.py` ile kullanır.
+- **K56'ya (f) ve (g) eklendi.** (f) kalan modeller (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zamanı baştan
+  kullanır: dizi modelleri alışveriş sırasıyla, GraphSAGE ve Two-Tower en az τ ile (mevsim ve readout eklenebilir);
+  baz zamansız, katkıyı K32/K33 ölçer. (g) zaman bileşenleri bütün modellerde aynı tanımla (aynı yaş, τ kümesi, tahmin
+  ayı, havuz boyu, havuzdan çıkarma). (d)'ye LightGCN'de τ = yok iken readout'un etkisiz olduğu eklendi. AGENTS
+  madde 11'deki karar artık kural belgesinde.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

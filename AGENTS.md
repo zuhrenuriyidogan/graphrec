@@ -364,9 +364,10 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır: ya bu τ
      ağırlığı ya da alışveriş sırası. Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
      `HM_LightGCN_kaggle.py`) yalnızca biten koşuların kaydıdır.
-   - **Yeni modeller için (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower):** zaman bilgisi K55'e uyar (yalnızca
-     `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırasını zaten kullanır; ürün
-     özelliği kullanan bir model mevsim terimini aynı tanımla ekleyebilir. Zaman parametreleri `ARAMA_ALANI`'na
+   - **Yeni modeller için (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; K56 f-g):** zaman bilgisi K55'e uyar
+     (yalnızca `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırasını zaten kullanır;
+     GraphSAGE ve Two-Tower en az τ ağırlığını kullanır, mevsim ve readout'u ekleyebilir. Bileşenler aynı tanımla
+     uygulanır: kod `hm_model/zaman.py`'den alınır, yeniden yazılmaz (K56 g). Zaman parametreleri `ARAMA_ALANI`'na
      "yok" seçeneğiyle girer ve baz zamansızdır.
    - **Kapsam dışı (şimdilik):** geçen yılın aynı haftalarının popülerliği gibi `item_dyn` tabanlı mevsim ve güncellik
      özellikleri.
