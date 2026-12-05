@@ -223,7 +223,8 @@ cihazı (`device`) bulunur.
 
 **Ayar (Aşama 7):** `hm_model/optuna_ayar.py` her modele 20 Optuna denemesi (deneme 0-1 baz, eşik =
 max(|baz − baz tekrarı|, 0,001)), K33 doğrulaması, Aşama 8 ve test; `tuning/{model}_optuna.csv`. Not defterinde
-Hücre 3 (`OPTUNA_ADIM`). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
+Hücre 3 (`OPTUNA_ADIM`). Zaman not defterlerinde Hücre 2b: ilk denemeden önce GPU'da aynı seed kontrolü
+(`GPU_AYNI_SEED_KONTROLU = True`; MLP-zaman'da iki koşu birebir aynı olmalı). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
 
 **LightGCN** (zamansız sürüm, kayıt; yeni koşular LightGCN-zaman ile): `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,

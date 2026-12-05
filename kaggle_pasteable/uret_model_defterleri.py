@@ -250,6 +250,39 @@ MEVSIM_NOTU = ("\nMevsim (madde 11, K56; ürün özelliği kullanan modellerde):
                "Optuna mevsim'i {yok, ay} içinden arar; baz mevsim = yok.")
 
 
+AYNI_SEED_NOTU = ("\nHücre 2b: GPU aynı seed kontrolü (GPU_AYNI_SEED_KONTROLU = True); ilk Optuna denemesinden önce GPU açıkken\n"
+                  "bir kez: aynı seed iki kısa koşu. MLP-zaman'da birebir aynı olmalı.")
+
+
+def ayni_seed_hucre(zaman_mod):
+    """Zaman not defterlerinde Hücre 2b: GPU'da aynı seed iki kısa koşu (ilk Optuna denemesinden önce bir kez)."""
+    sart = zaman_mod == "mlp_zaman"      # MLP deterministik algoritmalarla birebir aynı olmalı (ekip kararı madde 9)
+    return f'''
+
+# %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
+# Aynı seed ve ayarla iki kısa eğitim (2 epoch); en çok kod yolunu sınamak için tau 14, readout havuz (ve varsa
+# mevsim ay). {"MLP deterministik algoritmalarla çalışır: kayıp ve skorlar BİREBİR aynı olmalı, değilse DUR." if sart else
+"Bu modelde GPU'da küçük farklar olabilir (deterministik algoritmalar açık değil); fark raporlanır, K32 eşiği bu gürültüyü ölçer."}
+GPU_AYNI_SEED_KONTROLU = False
+if GPU_AYNI_SEED_KONTROLU:
+    import torch
+    _c = {{**CONFIG, "tau": 14.0, "readout": "havuz", "device": "cuda" if torch.cuda.is_available() else "cpu",
+          **({{"mevsim": "ay"}} if "mevsim" in CONFIG else {{}})}}
+    _cu = np.arange(min(500, _veri.n_customers))
+    _it = _veri.wd.pools["warm"].to_numpy()
+
+    def _iki_epoch():
+        m = model_kur(_veri, _c, SEED)
+        k = [m.initial_loss()] + [m.fit_epoch(e) for e in (1, 2)]
+        return np.array(k), np.asarray(m.score_batch(_cu, _it))
+
+    (_k1, _s1), (_k2, _s2) = _iki_epoch(), _iki_epoch()
+    _fark = float(np.abs(_s1 - _s2).max())
+    print(f"cihaz={{_c['device']}}  kayıplar aynı={{np.array_equal(_k1, _k2)}}  skor en büyük fark={{_fark:.3g}}")
+    {"assert np.array_equal(_k1, _k2) and np.array_equal(_s1, _s2), 'DUR: aynı seed GPU koşuları farklı'" if sart else "pass"}
+'''
+
+
 def zaman_defteri(dosya, baslik, ana_mod, zaman_mod, kisa, ayar, model_ek, k27, kip_ifadesi="None", mevsim=False):
     ana = open(f"{R}/hm_model/{ana_mod}.py", encoding="utf-8").read()
     zm = open(f"{R}/hm_model/{zaman_mod}.py", encoding="utf-8").read()
@@ -269,7 +302,8 @@ K27_CONFIG = {k27}
 model_kur = {kisa}.model_kur
 # Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
     open(f"{R}/kaggle_pasteable/{dosya}", "w", encoding="utf-8", newline="\n").write(
-        notebook(baslik + ZAMAN_NOTU + (MEVSIM_NOTU if mevsim else "") + READOUT_NOTU, ayar, blok, ekstra) + optuna_hucre(zaman_mod, kip_ifadesi))
+        notebook(baslik + ZAMAN_NOTU + (MEVSIM_NOTU if mevsim else "") + READOUT_NOTU + AYNI_SEED_NOTU, ayar, blok, ekstra)
+        + ayni_seed_hucre(zaman_mod) + optuna_hucre(zaman_mod, kip_ifadesi))
 
 
 _ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır

@@ -42,7 +42,7 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | 8 | Two-Tower | Kişi 2 | yazılacak | şablondan | S1 | - |
 | 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır (τ + mevsim + readout; madde 11, K56); Optuna sırada |
 | 6-z | LightGCN-zaman | Kişi 1 | `hm_model/lightgcn_zaman.py` | `HM_LightGCN_zaman_kaggle.py` | none → S2 | hazır, smoke geçti (τ + readout; madde 11, K56) |
-| ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim + readout; madde 11, K56); ilk denemeden önce GPU'da aynı seed kontrolü |
+| ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim + readout; madde 11, K56); ilk denemeden önce GPU'da aynı seed kontrolü (Hücre 2b, `GPU_AYNI_SEED_KONTROLU = True`) |
 | ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
 Yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +

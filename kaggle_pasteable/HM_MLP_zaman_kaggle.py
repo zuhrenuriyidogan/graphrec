@@ -9,6 +9,8 @@ Optuna mevsim'i {yok, ay} içinden arar; baz mevsim = yok.
 Pooled readout (K56): readout = 'havuz' iken müşteri vektörü = kimlik + son 50 tekil ürününün
 exp(-yaş/τ) ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk
 kenarları exp(-yaş/τ) ağırlıklı. Optuna readout'u {yok, havuz} içinden arar; baz readout = yok.
+Hücre 2b: GPU aynı seed kontrolü (GPU_AYNI_SEED_KONTROLU = True); ilk Optuna denemesinden önce GPU açıkken
+bir kez: aynı seed iki kısa koşu. MLP-zaman'da birebir aynı olmalı.
 
 Hücre 1: ayarlar, ortak şablon kodu, veri yükleme + kesim kontrolleri (K26), model.
 Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 0 kontrolü), top-20 tahmin
@@ -95,6 +97,28 @@ print(pl.read_csv(sonuc["out"] / f"summary_seed{SEED}.csv"))
 SORGU_ANI_TESTI = False
 if SORGU_ANI_TESTI:
     assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
+
+
+# %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
+# Aynı seed ve ayarla iki kısa eğitim (2 epoch); en çok kod yolunu sınamak için tau 14, readout havuz (ve varsa
+# mevsim ay). MLP deterministik algoritmalarla çalışır: kayıp ve skorlar BİREBİR aynı olmalı, değilse DUR.
+GPU_AYNI_SEED_KONTROLU = False
+if GPU_AYNI_SEED_KONTROLU:
+    import torch
+    _c = {**CONFIG, "tau": 14.0, "readout": "havuz", "device": "cuda" if torch.cuda.is_available() else "cpu",
+          **({"mevsim": "ay"} if "mevsim" in CONFIG else {})}
+    _cu = np.arange(min(500, _veri.n_customers))
+    _it = _veri.wd.pools["warm"].to_numpy()
+
+    def _iki_epoch():
+        m = model_kur(_veri, _c, SEED)
+        k = [m.initial_loss()] + [m.fit_epoch(e) for e in (1, 2)]
+        return np.array(k), np.asarray(m.score_batch(_cu, _it))
+
+    (_k1, _s1), (_k2, _s2) = _iki_epoch(), _iki_epoch()
+    _fark = float(np.abs(_s1 - _s2).max())
+    print(f"cihaz={_c['device']}  kayıplar aynı={np.array_equal(_k1, _k2)}  skor en büyük fark={_fark:.3g}")
+    assert np.array_equal(_k1, _k2) and np.array_equal(_s1, _s2), 'DUR: aynı seed GPU koşuları farklı'
 
 
 # %% [Hücre 3 (Ekip kararları madde 10): Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test]

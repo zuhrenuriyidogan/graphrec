@@ -205,6 +205,10 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   baz zamansız, katkıyı K32/K33 ölçer. (g) zaman bileşenleri bütün modellerde aynı tanımla (aynı yaş, τ kümesi, tahmin
   ayı, havuz boyu, havuzdan çıkarma). (d)'ye LightGCN'de τ = yok iken readout'un etkisiz olduğu eklendi. AGENTS
   madde 11'deki karar artık kural belgesinde.
+- **Zaman not defterlerine Hücre 2b (GPU aynı seed kontrolü).** `GPU_AYNI_SEED_KONTROLU = True` iken aynı seed ve
+  ayarla (τ 14, readout havuz, varsa mevsim ay) iki kısa koşu (2 epoch) yapılır; MLP-zaman'da kayıp ve skorlar birebir
+  aynı değilse DUR verir. LightFM ve LightGCN tabanında deterministik algoritmalar açık değil, farkı yalnızca raporlar
+  (bu gürültüyü K32 eşiği ölçer). Yerelde CPU'da üç not defterinde denendi.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

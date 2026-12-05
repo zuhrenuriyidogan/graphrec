@@ -230,7 +230,9 @@ sonuç belgeleri `sonuclar/` altına yazılır.
 - Sırada, hepsi zaman sürümüyle (madde 11, K55-K56): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
   sürümleri hazır (`--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`); hiçbiri
   henüz koşulmadı. Arama alanı: τ (hepsi) + mevsim {yok, ay} (LightFM hibrit, MLP) + readout {yok, havuz} (hepsi);
-  baz zamansız. MLP-zaman'ın ilk denemesinden önce GPU'da aynı seed iki kısa koşuda birebir aynı çıkmalı.
+  baz zamansız. MLP-zaman'ın ilk denemesinden önce GPU'da aynı seed iki kısa koşuda birebir aynı çıkmalı: not
+  defterinde Hücre 2b, `GPU_AYNI_SEED_KONTROLU = True` (farklıysa DUR verir). LightFM-zaman ve LightGCN-zaman'da
+  aynı hücre farkı yalnızca raporlar (deterministik algoritmalar açık değil, gürültüyü K32 eşiği ölçer).
   LightFM için bu kuraldan önce başlatılan bir zaman denemesi (baz τ 28 + mevsim açık, yalnızca val) durduruldu;
   sonuçları kullanılmaz, test görülmedi.
 - ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
