@@ -264,9 +264,9 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
-| hm_model/lightfm_zaman.py | `ccbcc92d2e7ffb26976f5cb92c7bbf7e674d37732b45ce981a260a7edc8fda5d` |
-| hm_model/mlp_zaman.py | `0b5eaf4bd4561a6cec178323943fb6cebeaef91729025a40ef414e869afd09ff` |
-| hm_model/lightgcn_zaman.py | `ee162fe98d3019862c1b9a6859250fbeac6f8b81ef10918f9ea86a96c11e4ed7` |
+| hm_model/lightfm_zaman.py | `25991e95d9cc131bbabd72e1227e48a693e459bfe5dd1fbea1997ed03c610a86` |
+| hm_model/mlp_zaman.py | `f5e4bb4b4c0d7666474fa461ca1aad20ab18e419a643999e3a45fe1136f67521` |
+| hm_model/lightgcn_zaman.py | `2b9f5723d069d96c89f049b4247ff3e2fd87ea27c81f8caabd41bde033541b7d` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -335,10 +335,17 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
      parametrelerinden sonra kurulur, `mevsim = "yok"` iken model ana modelle birebir aynıdır (testli). Özelliği
      olmayan modellerde (LightGCN, LightFM id) mevsim terimi tanımsızdır: LightFM id, hibritin seçiminden yalnızca τ'yu
      ve ortak ayarları alır, mevsim'i yok sayar.
-   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok}, mevsim (LightFM, MLP) {yok, ay} olarak eklenir.
-     Baz τ = yok, mevsim = yok, yani deneme 0-1 zamansız modeldir; bu ayarda sürüm ana modelle birebir aynıdır
+   - **Pooled readout (bütün zaman sürümleri; danışmanın isteği "son satın alımları ağırlıklandırma"; K56 c):**
+     `readout = "havuz"` iken LightFM ve MLP'de müşteri vektörü = kimlik gömmesi + müşterinin eğitimdeki son 50
+     tekil ürününün temsillerinin ağırlıklı ortalaması, ağırlık ∝ exp(−yaş_gün/τ) (aynı τ; τ yoksa eşit). Eğitimde
+     pozitif ürün havuzdan çıkarılır (ezberi önler), puanlamada tam geçmiş; yeni parametre yok. LightFM id'de de
+     tanımlıdır, id kipi hibritin readout seçimini alır. LightGCN'de komşuluk kenarları exp(−yaş_gün/τ) ağırlıklı
+     normalize edilir (τ yoksa ana modelin grafı).
+   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok}, mevsim (LightFM, MLP) {yok, ay}, readout (hepsi)
+     {yok, havuz} olarak eklenir.
+     Baz τ = yok, mevsim = yok, readout = yok, yani deneme 0-1 zamansız modeldir; bu ayarda sürüm ana modelle birebir aynıdır
      (testli). Böylece "zaman işe yarıyor mu?" sorusunu aynı 20 denemelik bütçe ve K32/K33 cevaplar; ayrı ablation
-     koşusu gerekmez. Zamanın hangi parçasının işe yaradığı ayar tablosundaki τ ve mevsim sütunlarından okunur.
+     koşusu gerekmez. Zamanın hangi parçasının işe yaradığı ayar tablosundaki τ, mevsim ve readout sütunlarından okunur.
    - **Protokol:** madde 10 aynen, ayrıca LightFM'de madde 6 (id kipi hibritin seçimini kullanır).
    - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"). Zamansız
      sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin

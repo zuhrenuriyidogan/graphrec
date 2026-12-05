@@ -1,12 +1,14 @@
-"""LightGCN-zaman: zaman ağırlıklı LightGCN (Ekip kararları madde 11; danışmanın "zamanı kullanın" isteği).
+"""LightGCN-zaman: zaman bilgili LightGCN (Ekip kararları madde 11, kural belgesi K55-K56; danışmanın isteği).
 
-`hm_model/lightgcn.py` aynen kullanılır (aynı graf ve normalize komşuluk, aynı yayılım, BPR, aynı negatif
-örnekleme). Tek fark, her epoch'ta BPR'a giren (müşteri, ürün) çiftlerinin seçimi:
-- tau = None: çiftler eskisi gibi karıştırılır (`rng.permutation`); model `lightgcn.py` ile birebir aynıdır.
-- tau = τ gün: her çiftin ağırlığı w = exp(-yaş_gün / τ), yaş_gün = çiftin eğitimdeki EN SON alışverişinden kesime
-  gün (ALS ile aynı tanım, madde 3). Epoch başına çift sayısı kadar çift, ağırlıkla orantılı olasılıkla (iadeli)
-  çekilir. Graf (komşuluk) değişmez: bütün eğitim çiftleri yayılımda kalır.
-τ Optuna'da {7, 14, 28, 56, yok} içinden aranır; baz τ = yok (deneme 0-1 = zamansız model).
+`hm_model/lightgcn.py` aynen kullanılır (aynı graf, yayılım, BPR, negatif örnekleme). Üstüne iki zaman sinyali:
+1. Yakın dönem ağırlığı (`tau`): her epoch'ta BPR'a giren (müşteri, ürün) çiftleri w = exp(-yaş_gün / τ) ile
+   orantılı olasılıkla (iadeli) çekilir; yaş_gün = çiftin eğitimdeki EN SON alışverişinden kesime gün (ALS ile aynı,
+   madde 3). tau = None: çiftler eskisi gibi karıştırılır.
+2. Pooled readout (`readout` = "havuz"): LightGCN'de müşteri vektörü zaten komşu ürünlerin (normalize) ortalamasıdır;
+   readout açıkken bu ortalama son alışverişlere ağırlık verir: komşuluk kenarı w = exp(-yaş_gün/τ),
+   Â = D^-1/2 W D^-1/2 (D = ağırlıklı derece). τ = yok iken kenarlar eşit (ana modelin grafı).
+Mevsim terimi yok (ürün özelliği yok). Baz: tau = None, readout = "yok" (deneme 0-1 = zamansız model); bu ayarda
+model `lightgcn.py` ile birebir aynıdır (testli). Optuna tau {7, 14, 28, 56, yok} ve readout {yok, havuz} arar.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+import torch
 
 from hm_model import lightgcn as _A
 
@@ -24,9 +27,10 @@ if hashlib.sha256(Path(_A.__file__).read_bytes()).hexdigest() != ANA_DOSYA_SHA25
     raise SystemExit("DUR: hm_model/lightgcn.py değişmiş; lightgcn_zaman bu sürüme göre yazıldı (madde 11)")
 
 TAU_ALANI = [7.0, 14.0, 28.0, 56.0, None]
-BAZ = {**_A.BAZ, "tau": None}
+READOUT_ALANI = ["yok", "havuz"]
+BAZ = {**_A.BAZ, "tau": None, "readout": "yok"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
-ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI)}
+ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI), "readout": ("kat", READOUT_ALANI)}
 
 
 def zaman_agirligi(veri, u: np.ndarray, i: np.ndarray, tau) -> np.ndarray | None:
@@ -43,8 +47,30 @@ def zaman_agirligi(veri, u: np.ndarray, i: np.ndarray, tau) -> np.ndarray | None
 
 class LightGCNZaman(_A.LightGCN):
     def __init__(self, veri, config: dict, seed: int):
-        super().__init__(veri, {**BAZ, **config}, seed)
+        c = {**BAZ, **config}
+        if c["readout"] not in READOUT_ALANI:
+            raise ValueError(f"readout {READOUT_ALANI} içinden olmalı")
+        self._veri = veri                                   # _norm_adj ana modelin __init__'inde çağrılır
+        super().__init__(veri, c, seed)
+        del self._veri
         self.w = zaman_agirligi(veri, self.u, self.i, self.c["tau"])
+
+    def _norm_adj(self) -> torch.Tensor:
+        """readout = havuz ve τ varken pooled readout: yayılımdaki komşu ortalaması son alışverişlere ağırlık verir.
+        Kenar ağırlığı w = exp(-yaş_gün/τ), Â = D^-1/2 W D^-1/2 (D = ağırlıklı derece). Aksi hâlde ana modelinki."""
+        if self.c["readout"] != "havuz" or self.c["tau"] is None:
+            return super()._norm_adj()
+        w = zaman_agirligi(self._veri, self.u, self.i, self.c["tau"]) * self.u.size   # ölçek önemsiz (normalize)
+        n = self.n_u + self.n_i
+        r = np.concatenate([self.u, self.n_u + self.i])
+        col = np.concatenate([self.n_u + self.i, self.u])
+        wv = np.concatenate([w, w])
+        deg = np.bincount(r, weights=wv, minlength=n)
+        dinv = np.zeros(n)
+        dinv[deg > 0] = deg[deg > 0] ** -0.5
+        val = wv * dinv[r] * dinv[col]
+        idx = torch.from_numpy(np.vstack([r, col]))
+        return torch.sparse_coo_tensor(idx, torch.from_numpy(val).float(), (n, n)).coalesce().to_sparse_csr()
 
     def _sira(self) -> np.ndarray:
         n = self.u.size

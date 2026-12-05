@@ -171,6 +171,16 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Değişmeyen:** mevsim kapalıyken hiçbir şey değişmez; baz eski modelle birebir aynı.
   - **Doğrulama:** 101 test geçti. Üç zaman not defteri smoke'ta τ 14 ve mevsim açıkken koştu, K26 ve K27 geçti; test
     kipi de denendi.
+- **Pooled readout eklendi (danışmanın isteği: "son satın alımları ağırlıklandırma"; K56 c).**
+  - **Ne:** LightFM ve MLP'de müşteri vektörü = kimlik + son 50 tekil ürününün `exp(−yaş/τ)` ağırlıklı ortalaması.
+    Kimlik terimi korunur (SVD++ biçimi), yeni parametre yok, aynı τ. LightGCN'de komşuluk kenarları aynı ağırlıkla
+    normalize edilir.
+  - **Ezber önlemi:** eğitimde pozitif ürün havuzdan çıkarılıyor; çıkarılmasa model "havuzumdaki ürün" ezberlerdi
+    (test hedeflerinin ~%95'i yeni ürün).
+  - **Neden:** zamansız kimlik vektörü uzun geçmişi ortalıyordu; 20+ alışveriş günü olan müşteriler en kötü
+    sonucu alıyordu.
+  - **Doğrulama:** readout kapalıyken baz birebir aynı. Readout açıkken K25 ≈ ln 2, aynı seed aynı sonuç, K27 geçti
+    ve havuzun pozitif ürüne bağlı olmadığı test edildi.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

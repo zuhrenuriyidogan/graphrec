@@ -239,6 +239,9 @@ open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\
 
 # ---------------- Zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
 # Her biri ana model dosyasını ve *_zaman.py'yi gömer; τ = yok iken ana modelle birebir aynıdır.
+READOUT_NOTU = ("\nPooled readout (K56): readout = 'havuz' iken müşteri vektörü = kimlik + son 50 tekil ürününün\n"
+                "exp(-yaş/τ) ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır); LightGCN'de komşuluk\n"
+                "kenarları exp(-yaş/τ) ağırlıklı. Optuna readout'u {yok, havuz} içinden arar; baz readout = yok.")
 ZAMAN_NOTU = ("\n\nZaman ağırlığı (madde 11): her epoch'ta (müşteri, ürün) çiftleri w = exp(-yaş_gün/τ) ile orantılı\n"
               "olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da\n"
               "{7, 14, 28, 56, yok} içinden aranır; baz τ = yok (zamansız model, deneme 0-1).")
@@ -257,16 +260,17 @@ def zaman_defteri(dosya, baslik, ana_mod, zaman_mod, kisa, ayar, model_ek, k27, 
 import hm_model.{zaman_mod} as {kisa}  # noqa: E402
 
 importlib.reload({kisa})
-CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU{', "mevsim": MEVSIM' if mevsim else ""}}}   # params.json'a tam yapılandırma
+CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU{', "mevsim": MEVSIM' if mevsim else ""}, "readout": READOUT}}   # params.json'a tam yapılandırma
 K27_CONFIG = {k27}
 model_kur = {kisa}.model_kur
 # Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
     open(f"{R}/kaggle_pasteable/{dosya}", "w", encoding="utf-8", newline="\n").write(
-        notebook(baslik + ZAMAN_NOTU + (MEVSIM_NOTU if mevsim else ""), ayar, blok, ekstra) + optuna_hucre(zaman_mod, kip_ifadesi))
+        notebook(baslik + ZAMAN_NOTU + (MEVSIM_NOTU if mevsim else "") + READOUT_NOTU, ayar, blok, ekstra) + optuna_hucre(zaman_mod, kip_ifadesi))
 
 
 _ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (Optuna τ'yu kendisi arar)
+READOUT = "yok"              # Hücre 2 için: "yok" | "havuz" (pooled readout: son alışverişlerin τ ağırlıklı havuzu)
 SEED = 42                    # K23: 42, 43, 44'''
 _MEVSIM = '''
 MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay" (Optuna mevsim'i kendisi arar; LightFM id kipinde yok sayılır)'''
@@ -278,14 +282,14 @@ zaman_defteri("HM_LightFM_zaman_kaggle.py", "HM LightFM-zaman not defteri (zaman
               "kipi hibritin seçimini kullanır (madde 6).", "lightfm", "lightfm_zaman", "FZ",
               _UST + 'KIP = "hibrit"               # "hibrit" | "id"\nMODEL_ADI = f"lightfm_zaman_{KIP}"\n' + _ORTAK +
               _MEVSIM + '\nCOLD_SUPPORT = "S1" if KIP == "hibrit" else "none"', "",
-              '{"kip": KIP, "d": 8, "batch": 65536, "device": "cpu", "tau": 14.0, "mevsim": "ay"}', "KIP", mevsim=True)
+              '{"kip": KIP, "d": 8, "batch": 65536, "device": "cpu", "tau": 14.0, "mevsim": "ay", "readout": "havuz"}', "KIP", mevsim=True)
 zaman_defteri("HM_MLP_zaman_kaggle.py", "HM MLP-zaman not defteri (zaman ağırlıklı MLP) -- ortak şablon + "
               "hm_model/mlp.py + hm_model/mlp_zaman.py.", "mlp", "mlp_zaman", "PZ",
               _UST + 'MODEL_ADI = "mlp_zaman"\n' + _ORTAK + _MEVSIM + '\nCOLD_SUPPORT = "S1"', "",
-              '{"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu", "tau": 14.0, "mevsim": "ay"}',
+              '{"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu", "tau": 14.0, "mevsim": "ay", "readout": "havuz"}',
               mevsim=True)
 zaman_defteri("HM_LightGCN_zaman_kaggle.py", "HM LightGCN-zaman not defteri (zaman ağırlıklı LightGCN) -- ortak şablon + "
               "hm_model/lightgcn.py + hm_model/lightgcn_zaman.py.\n\nGraf değişmez; yalnızca BPR'a giren çiftler "
               "zamanla ağırlıklı çekilir.", "lightgcn", "lightgcn_zaman", "LZ",
               _UST + 'MODEL_ADI = "lightgcn_zaman"\n' + _ORTAK + '\nCOLD_SUPPORT = "none"', "",
-              '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu", "tau": 14.0}')
+              '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu", "tau": 14.0, "readout": "havuz"}')

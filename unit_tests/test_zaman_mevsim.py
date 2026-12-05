@@ -125,7 +125,7 @@ def test_id_kipinde_mevsim_yok_sayilir():
 
 @pytest.mark.parametrize("Z", [LZ, MZ])
 def test_baz_zamansiz_ve_alanda(Z):
-    assert Z.BAZ["tau"] is None and Z.BAZ["mevsim"] == "yok"
+    assert Z.BAZ["tau"] is None and Z.BAZ["mevsim"] == "yok" and Z.BAZ["readout"] == "yok"
     for k, spec in Z.ARAMA_ALANI.items():
         b = Z.BAZ[k]
         if spec[0] == "kat":
@@ -134,3 +134,62 @@ def test_baz_zamansiz_ve_alanda(Z):
             assert spec[1] <= b <= spec[2], k
     with pytest.raises(ValueError):
         Z.model_kur(_veri(), {**ORTAK, "mevsim": "hafta"}, 42)
+
+
+# ---------------- pooled readout (K56 e) ----------------
+@pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
+def test_readout_gecmis_ve_agirliklar(Z, cfg):
+    """Geçmiş: müşterinin son HAVUZ_L tekil ürünü, en yeni önce; ağırlık exp(-yaş/τ); yalnızca eğitim dönemi."""
+    v = _veri()
+    m = Z.model_kur(v, {**cfg, **ORTAK, "tau": 14.0, "readout": "havuz"}, 42)
+    g = (v.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))
+         .sort("cust_idx", "y", "item_idx"))
+    for u in (0, 7, 123):
+        gu = g.filter(pl.col("cust_idx") == u).head(Z.HAVUZ_L)
+        n = gu.height
+        assert np.array_equal(m.H[u, :n], gu["item_idx"].to_numpy())
+        assert np.allclose(m.W[u, :n], np.exp(-gu["y"].to_numpy() / 14.0)) and not m.W[u, n:].any()
+    assert (m.W > 0).sum(1).max() <= Z.HAVUZ_L
+
+
+@pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
+def test_readout_egitimde_pozitif_havuzdan_cikar(Z, cfg):
+    """Eğitimde (u, p) için havuz v_p'ye bağlı değildir (ezber yok); puanlamada tam geçmiş kullanılır."""
+    v = _veri()
+    m = Z.model_kur(v, {**cfg, **ORTAK, "readout": "havuz"}, 42)
+    u = int(np.flatnonzero((m.W > 0).sum(1) >= 3)[0])
+    p = int(m.H[u, 0])
+    us, ps = np.array([u]), np.array([p])
+    with torch.no_grad():
+        once_c, once_t = m._havuz(us, cikar=ps).clone(), m._havuz(us).clone()
+        m.item_id.weight.data[p] += 3.0
+        sonra_c, sonra_t = m._havuz(us, cikar=ps), m._havuz(us)
+    assert torch.allclose(once_c, sonra_c) and not torch.allclose(once_t, sonra_t)
+
+
+@pytest.mark.parametrize("Z,cfg", [(LZ, {"kip": "hibrit"}), (LZ, {"kip": "id"}), (MZ, {"katmanlar": [16, 8]})])
+def test_readout_k25_belirlenimci_ve_etkili(Z, cfg):
+    v = _veri()
+    c = {**cfg, **ORTAK, "tau": 14.0, "readout": "havuz"}
+    m = Z.model_kur(v, c, 42)
+    ilk, kayip, s = _egit(m)
+    assert abs(ilk - np.log(2)) <= 0.05 and np.isfinite(s).all() and kayip[1] < ilk
+    assert np.array_equal(s, _egit(Z.model_kur(v, c, 42))[2])                        # aynı seed, aynı sonuç
+    n_ana = len(Z.model_kur(v, {**cfg, **ORTAK}, 42).get_state())
+    assert len(m.get_state()) == n_ana                                               # yeni parametre yok
+    yok = _egit(Z.model_kur(v, {**c, "readout": "yok"}, 42))[2]
+    assert not np.allclose(s, yok)                                                    # readout skoru değiştirir
+
+
+def test_lightgcn_readout_kenar_agirligi():
+    """LightGCN: readout = havuz ve τ varken komşuluk exp(-yaş/τ) ağırlıklı; τ yoksa ana modelle aynı."""
+    from hm_model import lightgcn as G
+    from hm_model import lightgcn_zaman as GZ
+    v = _veri()
+    c = {"device": "cpu", "batch": 2048, "d": 16}
+    a = G.model_kur(v, c, 42)
+    b = GZ.model_kur(v, {**c, "readout": "havuz", "tau": None}, 42)
+    assert torch.equal(a.adj.to_dense(), b.adj.to_dense())
+    z = GZ.model_kur(v, {**c, "readout": "havuz", "tau": 14.0}, 42)
+    assert not torch.allclose(a.adj.to_dense(), z.adj.to_dense())
+    assert abs(z.initial_loss() - np.log(2)) <= 0.05

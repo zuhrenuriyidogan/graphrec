@@ -8,7 +8,7 @@ hiçbiri değişmez. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`)
 | # | Kural / bölüm | Değişiklik | Kodda |
 |---|---|---|---|
 | 1 | **K55** (yeni, Bölüm 2.12) | Modellerin kullanabileceği zaman bilgisi tanımlandı: eğitim döneminin olay tarihleri (`date < cut`, `day_idx`) ve bunlardan türeyenler; sorgu anının takvim tarihi (`cut`, hedef haftasının tarihi). Hedef haftasının ve sonrasının hiçbir işlemi kullanılmaz. K14, K26, K27 aynen geçerli. | şablonun K26/K27 kontrolleri (`hm_model/sablon.py`, değişmedi) |
-| 2 | **K56** (yeni, Bölüm 2.12) | **Zaman sürümleri:** LightFM-zaman (hibrit + id), MLP-zaman, LightGCN-zaman. Ana model aynen + (a) yakın dönem ağırlıklı çift örneklemesi `w = exp(−yaş_gün/τ)` (bütün sürümler) + (b) mevsim terimi `<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]` (yalnızca ürün özelliği kullanan LightFM hibrit ve MLP; eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde ay = `cut + 3 gün`; A ve B_k L2'de). Ayar alanına τ {7, 14, 28, 56, yok} ve mevsim {yok, ay}; **baz zamansız**, bu ayarda sürüm ana modelle birebir aynı. | `hm_model/lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `kaggle_pasteable/HM_*_zaman_kaggle.py`, `unit_tests/test_zaman_mevsim.py`, `unit_tests/test_model_sablonu.py` |
+| 2 | **K56** (yeni, Bölüm 2.12) | **Zaman sürümleri:** LightFM-zaman (hibrit + id), MLP-zaman, LightGCN-zaman. Ana model aynen + (a) yakın dönem ağırlıklı çift örneklemesi `w = exp(−yaş_gün/τ)` (bütün sürümler) + (b) mevsim terimi `<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]` (yalnızca ürün özelliği kullanan LightFM hibrit ve MLP; eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde ay = `cut + 3 gün`; A ve B_k L2'de). + (c) pooled readout: müşteri temsili = kimlik + son 50 tekil ürünün `exp(−yaş/τ)` ağırlıklı ortalaması (eğitimde pozitif ürün havuzdan çıkarılır; LightGCN'de komşuluk kenarları aynı ağırlıkla). Ayar alanına τ {7, 14, 28, 56, yok}, mevsim {yok, ay} ve readout {yok, havuz}; **baz zamansız**, bu ayarda sürüm ana modelle birebir aynı. | `hm_model/lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `kaggle_pasteable/HM_*_zaman_kaggle.py`, `unit_tests/test_zaman_mevsim.py`, `unit_tests/test_model_sablonu.py` |
 | 3 | Bölüm 3 | Model notlarına zaman sürümleri. | `*_zaman.BAZ`, `ARAMA_ALANI` |
 | 4 | Bölüm 5, 7.1, 10 | Kişi 4'ün LightFM'i zaman sürümüyle koşması; bitiş listesine zaman sürümleri; sık hatalar madde 13. | – |
 
@@ -38,6 +38,12 @@ hiçbiri değişmez. Bu tablo belgenin (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`)
   çiftidir, baz değişmez.
 - **Neden B_k de L2'de?** Ay × özellik sapmaları özellik sapmalarının 12 katı parametredir ve seyrek veriden
   öğrenilir; düzenlileştirilmezse az satılan ay × özellik hücreleri aşırı öğrenilir.
+- **Neden pooled readout (danışmanın isteği)?** Kimlik gömmesi müşterinin iki yıllık geçmişini tek, zamansız bir
+  vektörde ortalar; en çok alışveriş yapan müşterilerde (20+ gün) LightFM ve MLP en kötü sonucu veriyordu. Son
+  satın alımların zaman ağırlıklı havuzu müşterinin şu anki ilgisini temsil eder. Kimlik terimi korunur (SVD++
+  biçimi), yeni parametre eklenmez; aynı τ kullanılır, arama alanı büyümez.
+- **Neden pozitif ürün havuzdan çıkarılır?** Eğitimdeki her pozitif ürün tanım gereği müşterinin geçmişindedir;
+  çıkarılmazsa model "havuzumdaki ürün = yüksek skor" ezberler. Test hedeflerinin ~%95'i yeni üründür.
 - **Neden hedef haftasının ortası?** Hedef haftası `[cut, cut+6]`; ay sınırına denk gelen haftalarda haftanın
   çoğunluğunun ayı alınır. Bu bilgi sorgu anında bilinir, hedef haftasının işlemlerinden gelmez (K27 bozulmaz).
 
