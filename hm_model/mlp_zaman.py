@@ -1,7 +1,7 @@
 """MLP-zaman: zaman bilgili MLP (Ekip kararları madde 11, kural belgesi K55-K56; danışmanın "zamanı kullanın" isteği).
 
 `hm_model/mlp.py` aynen kullanılır (aynı ürün temsili, MLP skoru, BPR, dropout, deterministik algoritmalar). Üstüne
-LightFM-zaman'la aynı iki zaman sinyali eklenir (tanımlar `hm_model/lightfm_zaman.py` ile aynı):
+LightFM-zaman'la aynı üç zaman bileşeni eklenir (tanımlar `hm_model/lightfm_zaman.py` ile aynı):
 1. Yakın dönem ağırlığı (`tau`): her epoch'ta (müşteri, ürün) çiftleri w = exp(-yaş_gün / τ) ile orantılı olasılıkla
    (iadeli) çekilir; yaş_gün = çiftin eğitimdeki EN SON alışverişinden kesime gün (ALS ile aynı, madde 3).
    tau = None: çiftler eskisi gibi karıştırılır.

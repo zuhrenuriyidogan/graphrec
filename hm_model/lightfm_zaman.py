@@ -1,8 +1,8 @@
 """LightFM-zaman: zaman bilgili LightFM (Ekip kararları madde 11, kural belgesi K55-K56; danışmanın "zamanı
 kullanın" isteği).
 
-`hm_model/lightfm.py` aynen kullanılır (kip hibrit / id, aynı ürün temsili, BPR, aynı negatif örnekleme). Üstüne iki
-zaman sinyali eklenir; ikisi de yalnızca eğitim döneminden (`veri.train`, date < cut) ve sorgu anında bilinen takvim
+`hm_model/lightfm.py` aynen kullanılır (kip hibrit / id, aynı ürün temsili, BPR, aynı negatif örnekleme). Üstüne üç
+zaman bileşeni eklenir; hepsi yalnızca eğitim döneminden (`veri.train`, date < cut) ve sorgu anında bilinen takvim
 tarihinden gelir (K14, K26, K27, K55):
 1. Yakın dönem ağırlığı (`tau`, bütün zaman modellerinde): her epoch'ta eğitime giren (müşteri, ürün) çiftleri.
    - tau = None: çiftler eskisi gibi karıştırılır (`rng.permutation`).

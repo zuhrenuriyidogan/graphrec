@@ -191,6 +191,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     boşalıyordu). Ağırlık log ölçeğinde, normalize ederken satır maksimumu çıkarılıyor.
   - **Kontrol edilip sorun bulunmayanlar:** eğitimde 12 ayın hepsi var (2018-09-20 → kesim), tahmin ayı Eylül iki
     yılda da eğitimde; LightGCN'de readout eğitimde ve tahminde aynı komşulukla (uyumsuzluk yok).
+- **Belgeler son hâle getirildi:** README, AGENTS, YOL_HARITASI ve kural belgesinde zaman sürümleri üç
+  bileşenle (τ, mevsim, pooled readout) tutarlı yazıldı; zamansız LightFM/LightGCN/MLP bölümleri "kayıt" olarak
+  işaretlendi; YOL_HARITASI'ndaki danışman tablosu güncel durumla yenilendi (veri artırma ertelendi). 119 test geçti.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); sonra bootstrap (K37).
 

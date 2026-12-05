@@ -11,7 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Zaman sürümleri (τ + mevsim + pooled readout; K55-K56) hazır, Optuna koşuları sırada: LightFM-zaman hibrit → id → MLP-zaman → LightGCN-zaman. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -43,7 +43,7 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
-hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim; Ekip kararları madde 11, K56)
+hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim + readout; madde 11, K56)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
@@ -52,7 +52,7 @@ kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not 
 sonuclar/                    Optuna koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
 eski_dosyalar/               1. bulgu (eski sabit tarama) arşivi: sonuç belgeleri, koşu hücreleri, eski not defterleri; kullanılmaz
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
-unit_tests/                  birim testleri (87 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+unit_tests/                  birim testleri (119 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -224,7 +224,7 @@ cihazı (`device`) bulunur.
 max(|baz − baz tekrarı|, 0,001)), K33 doğrulaması, Aşama 8 ve test; `tuning/{model}_optuna.csv`. Not defterinde
 Hücre 3 (`OPTUNA_ADIM`). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
 
-**LightGCN:** `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
+**LightGCN** (zamansız sürüm, kayıt; yeni koşular LightGCN-zaman ile): `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
 ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
 
@@ -232,7 +232,7 @@ ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18
 Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
 tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K21).
 
-**LightFM:** `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
+**LightFM** (zamansız sürüm, kayıt; yeni koşular LightFM-zaman ile): `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
 `"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
 gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
 özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
@@ -242,7 +242,7 @@ batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (
 hibritle aynı girdi ve eğitim (kimlik + 5 özellik gömmesi, id_drop, BPR, batch 8192, Adam, cold S1); tek fark skor:
 `MLP([müşteri ; ürün])` + ürün sapması. Puanlama parça parça (ilk katman ayrık; GPU belleği < 1 GB), dropout
 yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki koşuda birebir aynı). L2 yalnızca
-gömmelere, MLP ağırlıklarını dropout düzenler. Yerelde: `python -m hm_model.optuna_ayar <adım> --model mlp`.
+gömmelere, MLP ağırlıklarını dropout düzenler. Zamansız MLP'nin Optuna koşusu bitti (`sonuclar/MLP.md`); yeni koşular `--model mlp_zaman` ile.
 Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
 tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): test NDCG@10 0,00559
 (`eski_dosyalar/sonuclar/MLP.md`).

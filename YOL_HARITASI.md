@@ -23,7 +23,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 4. Kayıt | sabit epoch ve 9 değer test öncesi commit edilir (madde 8) | commit |
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
-Öncelik: ALS (CPU, deneme ~1,5 dk) -> LightFM hibrit (T4, ~3 dk) ve id -> MLP (RTX 4060, 9-24 dk) -> LightGCN.
+Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Sıradakiler, hepsi zaman sürümüyle: LightFM-zaman hibrit (T4) -> id -> MLP-zaman (RTX 4060) -> LightGCN-zaman.
 **Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Arama alanında τ {7, 14, 28, 56, yok} (hepsi), mevsim {yok, ay} (LightFM hibrit, MLP) ve pooled readout {yok, havuz} (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); baz (deneme 0-1) zamansız modeldir, ayrıca koşulmaz, ablation gerekmez. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman.
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
@@ -55,17 +55,18 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 
 ---
 
-## Danışman toplantısı (Cumartesi 28 Kasım) için
-
-Danışmanın istedikleri ve durumu:
+## Danışmanın istekleri ve durumu
 
 | İstek | Karşılığı | Durum |
 |:---|:---|:---|
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| En az iki basit model (ALS, LightFM) | ayar (`hm-v1-tune`) + seçilen ayarla `hm-v1` sonuçları, referanslarla yan yana (`özet.md` §1) | Optuna ile yeniden koşulacak (1. bulgu `eski_dosyalar/sonuclar/`) |
-| İsteğe bağlı MLP | Bölüm 3'teki 8 modelde yok; ek model olarak raporlanır (kurallar değişmez). LightFM hibritle aynı girdi ve eğitim, skor MLP'den; baz d64, [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2; varyantlar d128, lr5e-3, katman3, dropout0.5 | Optuna ile yeniden koşulacak (1. bulgu `eski_dosyalar/sonuclar/MLP.md`) |
+| Optuna ile ayar | madde 10, `hm_model/optuna_ayar.py` | ALS ve MLP bitti (`sonuclar/`); diğerleri zaman sürümüyle sırada |
+| En az iki basit model (ALS, LightFM) | ALS Optuna: test 0,02129 (> R4); LightFM, LightFM-zaman olarak koşulacak | ALS bitti, LightFM sırada |
+| İsteğe bağlı MLP | Bölüm 3 dışı ek model; LightFM hibritle aynı girdi, skor MLP'den | zamansız Optuna bitti (test 0,00559); MLP-zaman sırada |
+| Zaman bilgisi, mevsim, pooled readout | K55-K56: τ yakın dönem ağırlığı, ay × ürün özelliği mevsim terimi, son satın alımların τ ağırlıklı havuzu | kod hazır, testli; Optuna koşuları sırada |
+| Veri artırma | - | ertelendi |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
 

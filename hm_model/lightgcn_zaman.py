@@ -1,6 +1,6 @@
 """LightGCN-zaman: zaman bilgili LightGCN (Ekip kararları madde 11, kural belgesi K55-K56; danışmanın isteği).
 
-`hm_model/lightgcn.py` aynen kullanılır (aynı graf, yayılım, BPR, negatif örnekleme). Üstüne iki zaman sinyali:
+`hm_model/lightgcn.py` aynen kullanılır (aynı graf, yayılım, BPR, negatif örnekleme). Üstüne iki zaman bileşeni (mevsim yok, aşağıda):
 1. Yakın dönem ağırlığı (`tau`): her epoch'ta BPR'a giren (müşteri, ürün) çiftleri w = exp(-yaş_gün / τ) ile
    orantılı olasılıkla (iadeli) çekilir; yaş_gün = çiftin eğitimdeki EN SON alışverişinden kesime gün (ALS ile aynı,
    madde 3). tau = None: çiftler eskisi gibi karıştırılır.

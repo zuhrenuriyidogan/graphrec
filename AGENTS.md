@@ -225,7 +225,8 @@ sonuç belgeleri `sonuclar/` altına yazılır.
   deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
 - Sırada, hepsi zaman sürümüyle (madde 11, K55-K56): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
   sürümleri hazır (`--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`); hiçbiri
-  henüz koşulmadı. Arama alanı: τ (hepsi) + mevsim {yok, ay} (LightFM hibrit, MLP); baz zamansız.
+  henüz koşulmadı. Arama alanı: τ (hepsi) + mevsim {yok, ay} (LightFM hibrit, MLP) + readout {yok, havuz} (hepsi);
+  baz zamansız. MLP-zaman'ın ilk denemesinden önce GPU'da aynı seed iki kısa koşuda birebir aynı çıkmalı.
   LightFM için bu kuraldan önce başlatılan bir zaman denemesi (baz τ 28 + mevsim açık, yalnızca val) durduruldu;
   sonuçları kullanılmaz, test görülmedi.
 - ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
@@ -264,9 +265,9 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `c1c3f08aa2364e1dbbc0eaedd6d92b311c0b594c0917882a08ec6a5ac10eff33` |
-| hm_model/lightfm_zaman.py | `b8ac28346d32b340e790bae85bb9768cc7cc4e4906efe523185ae3ed0f83cb52` |
-| hm_model/mlp_zaman.py | `be8b43adb678ba78cc17731f70c5bb38b7d3441066ecf131c62da40bc8fb00cd` |
-| hm_model/lightgcn_zaman.py | `2b9f5723d069d96c89f049b4247ff3e2fd87ea27c81f8caabd41bde033541b7d` |
+| hm_model/lightfm_zaman.py | `2c608994b1ae80801d357f193f151c37abf05e5da29aaf0906c1619dc6720c46` |
+| hm_model/mlp_zaman.py | `c2904c5a187a28d0622d9d59d6bd2dd0476a79ede16be21bafa10fcffd85eeb0` |
+| hm_model/lightgcn_zaman.py | `f1412b04d4ef7071a0f481ddd6ae931de9e83d57001eceaf656ee2c47295abb9` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -320,7 +321,7 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
 11. **Zaman bilgisi (danışmanın isteği: "zaman noktalarını kullanın"; kural belgesi K55-K56):** LightFM (hibrit + id),
    MLP ve LightGCN'in zaman sürümleri ayrı model olarak eklenir: `hm_model/lightfm_zaman.py`, `mlp_zaman.py`,
    `lightgcn_zaman.py`. Ana model dosyası aynen kullanılır ve değiştirilmez (zaman dosyası ana dosyanın sha256'sını
-   kontrol eder). İki zaman sinyali var:
+   kontrol eder). Üç zaman bileşeni var:
    - **Yakın dönem ağırlığı (bütün zaman sürümleri):** her epoch'ta eğitime giren (müşteri, ürün) çiftleri seçilir:
      çift sayısı kadar çift, w = exp(−yaş_gün/τ) ile orantılı olasılıkla (iadeli) çekilir. yaş_gün = çiftin
      eğitimdeki son alışverişinden kesime gün; ALS'deki tanımın aynısı (madde 3). Kayıp, ürün temsili, negatif
@@ -333,7 +334,7 @@ ana model dosyasının sha256'sını içinde taşır; ana dosya değişirse koş
      Negatif örneklemedeki pozitif çiftler değişmez. Tahminde ay = hedef
      haftasının ortasının ayı (cut + 3 gün), yalnızca kesim tarihinden (K27, K55). Mevsim parametreleri ana modelin
      parametrelerinden sonra kurulur, `mevsim = "yok"` iken model ana modelle birebir aynıdır (testli). Özelliği
-     olmayan modellerde (LightGCN, LightFM id) mevsim terimi tanımsızdır: LightFM id, hibritin seçiminden yalnızca τ'yu
+     olmayan modellerde (LightGCN, LightFM id) mevsim terimi tanımsızdır: LightFM id, hibritin seçiminden τ'yu, readout'u
      ve ortak ayarları alır, mevsim'i yok sayar.
    - **Pooled readout (bütün zaman sürümleri; danışmanın isteği "son satın alımları ağırlıklandırma"; K56 c):**
      `readout = "havuz"` iken LightFM ve MLP'de müşteri vektörü = kimlik gömmesi + müşterinin eğitimdeki son 50

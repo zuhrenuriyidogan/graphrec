@@ -273,7 +273,7 @@ TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (
 READOUT = "yok"              # Hücre 2 için: "yok" | "havuz" (pooled readout: son alışverişlerin τ ağırlıklı havuzu)
 SEED = 42                    # K23: 42, 43, 44'''
 _MEVSIM = '''
-MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay" (Optuna mevsim'i kendisi arar; LightFM id kipinde yok sayılır)'''
+MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay" (Optuna mevsim'i kendisi arar; ürün özelliği olmayan kipte, LightFM id'de, yok sayılır)'''
 _UST = '''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 '''
