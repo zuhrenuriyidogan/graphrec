@@ -389,9 +389,9 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      özellikleri.
 
 12. **Yeni modeller (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; belgenin açık bıraktığı noktalar, K25,
-   K29-K30, K56 f-g) -- ONAY BEKLİYOR:** BERT4Rec sepet maskesi ve Two-Tower fiyat bandı kararlaştırıldı; öbür
-   seçimler (K25 softmax referansı, belgede olmayan lr/batch/L2/wd, `ARAMA_ALANI` aralıkları) ilk Optuna denemesinden
-   önce model sahiplerince onaylanır (madde 10: alan ilk denemeden sonra değişmez). kod `hm_model/dizi.py` (dizi modellerinin ortak kodu), `sasrec.py`, `bert4rec.py`, `srgnn.py`,
+   K29-K30, K56 f-g) -- ONAYLANDI (6 Aralık 2026):** BERT4Rec sepet maskesi, Two-Tower fiyat bandı, K25 softmax
+   referansı, belgede olmayan lr/batch/L2/wd ve `ARAMA_ALANI` aralıkları (v1.5 zaman alanıyla) kesindir; alan ilk
+   denemeden sonra değişmez (madde 10). kod `hm_model/dizi.py` (dizi modellerinin ortak kodu), `sasrec.py`, `bert4rec.py`, `srgnn.py`,
    `graphsage.py`, `two_tower.py`; GraphSAGE ve Two-Tower zaman kodunu `zaman.py`'den alır ve onun sha256'sını kontrol
    eder (K56 g). Not defterleri `HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`,
    `HM_GraphSAGE_kaggle.py`, `HM_TwoTower_kaggle.py` (Hücre 1, 2, 2b, 3; Optuna `--model sasrec|bert4rec|srgnn|graphsage|two_tower`).

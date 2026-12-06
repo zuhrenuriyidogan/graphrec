@@ -234,6 +234,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   katkısı raporlanmaz. Two-Tower'da readout hep açık olduğu için γ kullanılmıyor: γ ve iki γ varyantı alandan çıktı.
   Kapalı seçenekler yalnızca birim testinde (kapalıyken ana modelle birebir aynılık). Dizi modelleri ve ALS değişmedi.
   Hiçbir zaman sürümü ya da yeni model daha önce ayar koşmadığı için madde 10 açısından sorun yok.
+- **Madde 12 onaylandı:** yeni modellerin K25 softmax referansı, belgede olmayan lr/batch/L2/wd ve arama aralıkları
+  kesin; alan ilk denemeden sonra değişmez.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
   bootstrap (K37).

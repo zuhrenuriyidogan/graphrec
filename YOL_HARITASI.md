@@ -46,8 +46,8 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
 
 Beş yeni model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) yazıldı (madde 12); sahipleri kodu ortak başlangıç
-olarak alır; ilk Optuna denemesinden önce madde 12'deki onay bekleyen seçimleri (K25 softmax referansı, lr/batch/L2, arama
-aralıkları) onaylar ve GPU'da Hücre 2b'yi çalıştırır. Bundan sonra yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
+olarak alır; madde 12'deki seçimler (K25 softmax referansı, lr/batch/L2, arama aralıkları) onaylandı, ilk Optuna
+denemesinden önce GPU'da Hücre 2b çalıştırılır. Bundan sonra yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
 `AgirlikliSira`, mevsim `ay_birimleri` + `hedef_ayi`, pooled readout `gecmis_havuzu` + `havuz_agirligi`; BPR'lı ve ürün
 özellikli modeller için hazır `ZamanKarisimi`), ayrı `*_zaman.py` dosyası gerekmez. Herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
 `lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
