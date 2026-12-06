@@ -1,6 +1,6 @@
 # Yol haritası: Aşama 6-12 (kalan işler)
 
-Kaynak: donmuş belge v1.4 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+Kaynak: donmuş belge v1.5 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
@@ -24,7 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Sıradakiler, hepsi zaman sürümüyle: LightFM-zaman hibrit (T4) -> id -> MLP-zaman (RTX 4060) -> LightGCN-zaman.
-**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Arama alanında τ {7, 14, 28, 56, yok} (hepsi), mevsim {yok, ay} (LightFM hibrit, MLP) ve pooled readout {yok, havuz} (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); baz (deneme 0-1) zamansız modeldir, ayrıca koşulmaz, ablation gerekmez. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman; paralel olarak sahipleri SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower'ın ayarına başlar (kod hazır, madde 12).
+**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Baz zamanlıdır ve sonuç her zaman zamanlıdır (K56 d, v1.5): baz τ 14 + mevsim ay (LightFM hibrit, MLP) + pooled readout havuz (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); ayarda yalnızca τ {7, 14, 28, 56} aranır, mevsim ve readout hep açık. Zamansız koşu yapılmaz; zamansız ana modellerin mevcut sonuçları karşılaştırma tabanıdır. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman; paralel olarak sahipleri SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower'ın ayarına başlar (kod hazır, madde 12).
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu

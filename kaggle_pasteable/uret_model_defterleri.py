@@ -240,16 +240,17 @@ open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\
     notebook("DİKKAT (Ekip kararları madde 11): yeni eğitimler zaman sürümüyle yapılır -> HM_MLP_zaman_kaggle.py.\nBu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.\n\nHM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))
 
 # ---------------- Zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
-# Her biri ana model dosyasını ve *_zaman.py'yi gömer; τ = yok iken ana modelle birebir aynıdır.
+# Her biri ana model dosyasını ve *_zaman.py'yi gömer; baz zamanlı (K56 d, v1.5), bileşenler kapalıyken (yalnızca birim
+# testinde) ana modelle birebir aynıdır.
 READOUT_NOTU = ("\nPooled readout (K56): readout = 'havuz' iken müşteri vektörü = kimlik + son 50 tekil ürününün\n"
                 "exp(-yaş/τ) ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk\n"
-                "kenarları exp(-yaş/τ) ağırlıklı. Optuna readout'u {yok, havuz} içinden arar; baz readout = yok.")
+                "kenarları exp(-yaş/τ) ağırlıklı. Readout her zaman açıktır (K56 d, v1.5).")
 ZAMAN_NOTU = ("\n\nZaman ağırlığı (madde 11): her epoch'ta (müşteri, ürün) çiftleri w = exp(-yaş_gün/τ) ile orantılı\n"
               "olasılıkla çekilir (yaş_gün = çiftin son alışverişinden kesime gün, ALS ile aynı). τ Optuna'da\n"
-              "{7, 14, 28, 56, yok} içinden aranır; baz τ = yok (zamansız model, deneme 0-1).")
+              "{7, 14, 28, 56} içinden aranır; baz τ 14. Baz zamanlıdır, sonuç her zaman zamanlıdır (K56 d, v1.5).")
 MEVSIM_NOTU = ("\nMevsim (madde 11, K56; ürün özelliği kullanan modellerde): mevsim = 'ay' iken skora ay × ürün özelliği\n"
                "terimi eklenir (eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün).\n"
-               "Optuna mevsim'i {yok, ay} içinden arar; baz mevsim = yok.")
+               "Mevsim her zaman açıktır (K56 d, v1.5).")
 
 
 AYNI_SEED_NOTU = ("\nHücre 2b: GPU aynı seed kontrolü (GPU_AYNI_SEED_KONTROLU = True); ilk Optuna denemesinden önce GPU açıkken\n"
@@ -299,7 +300,7 @@ import hm_model.{zaman_mod} as {kisa}  # noqa: E402
 
 importlib.reload(hm_model.zaman)
 importlib.reload({kisa})
-CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU{', "mevsim": MEVSIM' if mevsim else ""}, "readout": READOUT}}   # params.json'a tam yapılandırma
+CONFIG = {{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]{", 'kip': KIP" if kip_ifadesi != "None" else ""}, "tau": TAU}}   # params.json'a tam yapılandırma; mevsim ve readout BAZ'dan (hep açık)
 K27_CONFIG = {k27}
 model_kur = {kisa}.model_kur
 # Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
@@ -309,11 +310,9 @@ model_kur = {kisa}.model_kur
 
 
 _ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
-TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (Optuna τ'yu kendisi arar)
-READOUT = "yok"              # Hücre 2 için: "yok" | "havuz" (pooled readout: son alışverişlerin τ ağırlıklı havuzu)
+TAU = 14.0                   # Hücre 2 için: 7.0 | 14.0 | 28.0 | 56.0 (baz 14; Optuna τ'yu kendisi arar; mevsim ve readout hep açık)
 SEED = 42                    # K23: 42, 43, 44'''
-_MEVSIM = '''
-MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay" (Optuna mevsim'i kendisi arar; ürün özelliği olmayan kipte, LightFM id'de, yok sayılır)'''
+_MEVSIM = ""                 # K56 d (v1.5): mevsim her zaman açık (BAZ); LightFM id kipinde yok sayılır
 _UST = '''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
 '''
@@ -371,7 +370,7 @@ def yeni_defter(dosya, baslik, mod, kisa, ortak_dosyalar, ayar, k27, sart, zaman
     ice = "".join(f"import hm_model.{f}  # noqa: E402\n" for f in ortak_dosyalar)
     yen = "".join(f"importlib.reload(hm_model.{f})\n" for f in ortak_dosyalar)
     cfg = (f"{{**{kisa}.BAZ, **{kisa}.VARYANTLAR[VARYANT]" + (", 'kip': KIP" if kip_ifadesi != "None" else "")
-           + (', "tau": TAU, "mevsim": MEVSIM, "readout": READOUT' if zaman else "") + "}")
+           + (', "tau": TAU' if zaman else "") + "}")
     blok = f'''# ---------------- {baslik.split(" not defteri")[0].replace("HM ", "")} (hm_model/{mod}.py) ----------------
 {ice}import hm_model.{mod} as {kisa}  # noqa: E402
 
@@ -391,14 +390,12 @@ _DIZI_NOTU = ("\n\nZaman (K56 f): dizi modelleri zamanı alışveriş sırasıyl
               "tamamındaki softmax, beklenen ln(sıcak ürün sayısı). Cold ürünler -1e9 (S2 Aşama 10'da).\n"
               "Hücre 2b: GPU aynı seed kontrolü (deterministik algoritmalar açık; birebir aynı olmalı).")
 _ZAMANLI_NOTU = ("\n\nZaman (K56 f-g, hm_model/zaman.py'deki ortak tanımlar): tau (çiftler exp(-yaş_gün/τ) ile çekilir), mevsim\n"
-                 "(ay × ürün özelliği terimi, tahminde ay = cut + 3 gün) ve readout {yok, havuz} Optuna'da aranır; baz\n"
-                 "zamansızdır (tau None, mevsim yok, readout yok) ve Bölüm 3'ün bazıdır.")
+                 "(ay × ürün özelliği terimi, tahminde ay = cut + 3 gün) ve readout. Baz zamanlıdır (K56 d, v1.5): Bölüm 3'ün\n"
+                 "bazı + τ 14, mevsim ay, readout havuz; Optuna yalnızca τ {7, 14, 28, 56} arar, mevsim ve readout hep açık.")
 _YENI_ORTAK = '''VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
 SEED = 42                    # K23: 42, 43, 44'''
 _YENI_ZAMAN = '''
-TAU = None                   # Hücre 2 için: None | 7.0 | 14.0 | 28.0 | 56.0 (Optuna τ'yu kendisi arar)
-MEVSIM = "yok"               # Hücre 2 için: "yok" | "ay"
-READOUT = "yok"              # Hücre 2 için: "yok" | "havuz"'''
+TAU = 14.0                   # Hücre 2 için: 7.0 | 14.0 | 28.0 | 56.0 (baz 14; Optuna τ'yu kendisi arar; mevsim ve readout hep açık)'''
 
 yeni_defter("HM_SASRec_kaggle.py", "HM SASRec not defteri (Bölüm 3, model 3) -- ortak şablon + hm_model/dizi.py + "
             "hm_model/sasrec.py.\n\nBaz: d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW lr 1e-3, wd 0,01, "
@@ -428,9 +425,9 @@ yeni_defter("HM_GraphSAGE_kaggle.py", "HM GraphSAGE not defteri (Bölüm 3, mode
             False, zaman=True)
 yeni_defter("HM_TwoTower_kaggle.py", "HM Two-Tower not defteri (Bölüm 3, model 8) -- ortak şablon + hm_model/dizi.py + "
             "hm_model/zaman.py + hm_model/two_tower.py.\n\nKIP: \"featid\" (ayar bütçesi) | \"feat\" (kimliksiz, ablation "
-            "A2; featid'in seçtiği ayarla).\nBaz: d64, sıcaklık 0,1, γ 0,85, id_drop 0,2, sampled softmax + logQ, AdamW "
+            "A2; featid'in seçtiği ayarla).\nBaz: d64, sıcaklık 0,1, id_drop 0,2, sampled softmax + logQ, AdamW "
             "lr 1e-3, wd 0,01, batch 2048.\nÜrün kulesi: özellikler + fiyat bandı (item_dyn price_mean ondalıkları) + "
-            "log göreli fiyat (+ kimlik); kullanıcı kulesi:\nson 20 olay γ ağırlıklı + geçmiş uzunluğu; puanlanan ürün "
+            "log göreli fiyat (+ kimlik); kullanıcı kulesi:\nK56 (c) havuzu (readout hep açık; γ kullanılmaz) + geçmiş uzunluğu; puanlanan ürün "
             "geçmişten çıkarılır. Cold ürün özelliklerle (S1).\nHücre 2b: GPU aynı seed kontrolü (birebir aynı olmalı)."
             + _ZAMANLI_NOTU + " readout = havuz: kullanıcı\nkulesinin geçmişi son 50 tekil ürün, exp(-yaş/τ) ağırlıklı.",
             "two_tower", "TT", ["dizi", "zaman"],

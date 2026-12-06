@@ -22,7 +22,8 @@ Zaman (K56 f-g, `hm_model/zaman.py`'deki ortak tanımlarla):
    A ve B_k L2'ye girer.
 3. `readout` = "havuz": müşteri-ürün kenarlarının ortalaması exp(-yaş_gün/τ) ağırlıklı olur (LightGCN-zaman ile aynı
    tanım, K56 c); τ = None iken etkisizdir.
-Baz zamansızdır (tau None, mevsim yok, readout yok) ve Bölüm 3'ün bazıdır; katkıyı K32/K33 ölçer.
+Baz zamanlıdır (K56 d-f, v1.5): Bölüm 3'ün bazı + tau 14, mevsim ay, readout havuz (`zaman.BAZ_ZAMAN`); ayarda
+yalnızca tau {7, 14, 28, 56} aranır, mevsim ve readout her zaman açıktır. Kapalı seçenekler yalnızca birim testindedir.
 
 Baz (Bölüm 3): d64, 2 katman, id_drop 0,2, BPR. Belgede olmayanlar (madde 12, LightGCN ile aynı): L2 1e-4, Adam
 lr 1e-3, batch 8192. Varyantlar: id_drop 0,5; reg (L2) 1e-3; d128; 1 katman.
@@ -43,20 +44,19 @@ from hm_model import zaman as Z
 
 warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant checks)")
 
-ZAMAN_DOSYA_SHA256 = "69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f"
+ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
 if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
     raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
 
 OZELLIKLER = ["product_type_idx", "department_idx", "colour_group_idx", "graphical_appearance_idx", "section_idx",
               "garment_group_idx"]
 BAZ = {"d": 64, "katman": 2, "id_drop": 0.2, "l2": 1e-4, "lr": 1e-3, "batch": 8192, "init_std": 0.1,
-       "tau": None, "mevsim": "yok", "readout": "yok"}
+       **Z.BAZ_ZAMAN}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "id_drop0.5": {"id_drop": 0.5}, "l2_1e-3": {"l2": 1e-3}, "d128": {"d": 128},
               "katman1": {"katman": 1}}
 # Optuna arama alanı (Ekip kararları madde 10): baz, Bölüm 3'teki 4 varyant ve zaman seçenekleri (K56 f) alanın içinde.
 ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "katman": ("kat", [1, 2, 3]), "id_drop": ("float", 0.0, 0.6),
-               "l2": ("log", 1e-5, 1e-2), "lr": ("log", 3e-4, 1e-2), "tau": ("kat", Z.TAU_ALANI),
-               "mevsim": ("kat", Z.MEVSIM_ALANI), "readout": ("kat", Z.READOUT_ALANI)}
+               "l2": ("log", 1e-5, 1e-2), "lr": ("log", 3e-4, 1e-2), "tau": ("kat", Z.TAU_ALANI)}
 
 
 class _SpMM(torch.autograd.Function):

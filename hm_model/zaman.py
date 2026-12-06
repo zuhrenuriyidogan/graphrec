@@ -6,7 +6,7 @@ anında bilinen takvim tarihinden gelir (K14, K26, K27, K55).
 
 1. Yakın dönem ağırlığı (`tau`): her epoch'ta eğitim birimleri w = exp(-yaş_gün / τ) ile orantılı olasılıkla
    (iadeli, birim sayısı kadar) çekilir; yaş_gün = birimin eğitimdeki EN SON alışverişinden kesime gün (`day_idx`'in
-   en küçüğü; ALS ile aynı tanım, madde 3). tau = None: düz karıştırma (`rng.permutation`). -> `zaman_agirligi`,
+   en küçüğü; ALS ile aynı tanım, madde 3). tau = None (yalnızca testlerde): düz karıştırma (`rng.permutation`). -> `zaman_agirligi`,
    `AgirlikliSira`.
 2. Mevsim (`mevsim` = "ay"; yalnızca ürün özelliği kullanan modellerde): skora s(ürün, ay) = <A[ay], f(ürün)> +
    Σ_k B_k[ay, özellik_k(ürün)] eklenir; f(ürün) = özellik gömmelerinin toplamı (kimlik hariç), A ve B_k L2'ye girer.
@@ -22,6 +22,10 @@ anında bilinen takvim tarihinden gelir (K14, K26, K27, K55).
 `c`, `u`, `i`, `rng`, `device`, `n_u`, `n_i`, `feats`, `feat`, `user`, `modules`, `opt`, `_item`, `_keep`,
 `_negatives`, `_bpr`. Modele özgü kısımlar üç kancadır: `_cift` (çift skoru), `_havuz_keep` (havuzda ürün
 temsili), `_kip` (eğitim / değerlendirme kipi). Bileşenler kapalıyken model ana modelle birebir aynıdır (testli).
+
+Baz ve arama alanı (K56 d, v1.5): `BAZ_ZAMAN` = τ 14 + mevsim ay + readout havuz; ayarda τ ∈ `TAU_ALANI` = {7, 14,
+28, 56}, mevsim ve readout her zaman açık. Bütün zamanlı modeller (LightFM-zaman, MLP-zaman, LightGCN-zaman,
+GraphSAGE, Two-Tower) bu iki sabiti kullanır.
 """
 
 from __future__ import annotations
@@ -32,7 +36,11 @@ import numpy as np
 import polars as pl
 import torch
 
-TAU_ALANI = [7.0, 14.0, 28.0, 56.0, None]
+# K56 d (v1.5): baz zamanlıdır ve sonuç her zaman zamanlıdır. Ayarda yalnızca τ'nun değeri aranır (τ = yok alanda
+# yok); mevsim (özellikli modellerde) ve readout her zaman açıktır. Kapalı seçenekler kodda kalır (yalnızca birim
+# testleri için: kapalıyken ana modelle birebir aynılık).
+TAU_ALANI = [7.0, 14.0, 28.0, 56.0]
+BAZ_ZAMAN = {"tau": 14.0, "mevsim": "ay", "readout": "havuz"}
 MEVSIM_ALANI = ["yok", "ay"]
 READOUT_ALANI = ["yok", "havuz"]
 HEDEF_ORTA_GUN = 3          # hedef haftası [cut, cut+6]; tahmin ayı = cut + 3 günün ayı

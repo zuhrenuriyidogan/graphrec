@@ -226,6 +226,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   dosyaları yazdı; dizi modelleri ve Two-Tower'da aynı seed CPU'da birebir aynı. Testler
   `unit_tests/test_yeni_modeller.py`. `optuna_ayar.py`'de kipli model listesi genelleşti (Two-Tower: ayar `featid`,
   `feat` onun seçimini kullanır).
+- **Kural belgesi v1.5: baz zamanlı, sonuç her zaman zamanlı (K56 d-f; `DEGISIKLIKLER_v1.5.md`).** Bütün zamanlı
+  modellerde (LightFM-zaman hibrit + id, MLP-zaman, LightGCN-zaman, GraphSAGE, Two-Tower) baz = ana modelin bazı +
+  τ 14 + mevsim ay (özellikli modellerde) + readout havuz (`zaman.BAZ_ZAMAN`); ayarda yalnızca τ {7, 14, 28, 56}
+  aranır, mevsim ve readout hep açık. τ 14'ün kaynağı ALS'nin val ayarı (eşiği aşan denemelerin hepsi τ 14). Ayrı
+  zamansız koşu yok; zamansız ana modellerin mevcut sonuçları karşılaştırma tabanı, GraphSAGE ve Two-Tower'da zamanın
+  katkısı raporlanmaz. Two-Tower'da readout hep açık olduğu için γ kullanılmıyor: γ ve iki γ varyantı alandan çıktı.
+  Kapalı seçenekler yalnızca birim testinde (kapalıyken ana modelle birebir aynılık). Dizi modelleri ve ALS değişmedi.
+  Hiçbir zaman sürümü ya da yeni model daha önce ayar koşmadığı için madde 10 açısından sorun yok.
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
   bootstrap (K37).

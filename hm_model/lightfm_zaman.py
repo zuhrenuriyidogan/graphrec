@@ -9,9 +9,9 @@ zaman bileşeni eklenir; tanımları ve kodu ortak `hm_model/zaman.py`'dedir (ML
    (madde 6, hibritin seçimini kullanır) mevsim'i yok sayar; tau'yu ve readout'u alır.
 3. Pooled readout (`readout` = "havuz"): müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması;
    puanlanan ürün havuzdan çıkarılır (eğitimde ve tahminde). id kipinde de tanımlıdır (kimlik gömmeleri havuzlanır).
-Baz: tau = None, mevsim = "yok", readout = "yok" (deneme 0-1 = zamansız model); bu ayarda model `lightfm.py` ile
-birebir aynıdır (testli). Optuna tau {7, 14, 28, 56, yok}, mevsim {yok, ay} ve readout {yok, havuz} içinden arar:
-zamanın katkısını K32/K33 ölçer. Ana dosya ya da ortak zaman dosyası değişirse koşular başka kodla yapılmış olur:
+Baz (K56 d, v1.5): tau 14, mevsim "ay", readout "havuz" (`zaman.BAZ_ZAMAN`); sonuç her zaman zamanlıdır. Optuna
+yalnızca tau {7, 14, 28, 56} değerini arar, mevsim ve readout her zaman açıktır. Bileşenler kapalıyken (yalnızca
+birim testinde) model `lightfm.py` ile birebir aynıdır. Ana dosya ya da ortak zaman dosyası değişirse koşular başka kodla yapılmış olur:
 aşağıdaki sha256 kontrolleri bunu durdurur (şablon koşu kaydına bu dosyanın sha256'sını yazar).
 """
 
@@ -27,7 +27,7 @@ from hm_model import lightfm as _A
 from hm_model import zaman as Z
 
 ANA_DOSYA_SHA256 = "f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b"
-ZAMAN_DOSYA_SHA256 = "69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f"
+ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
 if hashlib.sha256(Path(_A.__file__).read_bytes()).hexdigest() != ANA_DOSYA_SHA256:
     raise SystemExit("DUR: hm_model/lightfm.py değişmiş; lightfm_zaman bu sürüme göre yazıldı (madde 11)")
 if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
@@ -35,10 +35,9 @@ if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA2
 
 TAU_ALANI, MEVSIM_ALANI, READOUT_ALANI, HAVUZ_L = Z.TAU_ALANI, Z.MEVSIM_ALANI, Z.READOUT_ALANI, Z.HAVUZ_L
 hedef_ayi, havuz_agirligi = Z.hedef_ayi, Z.havuz_agirligi
-BAZ = {**_A.BAZ, "tau": None, "mevsim": "yok", "readout": "yok"}
+BAZ = {**_A.BAZ, **Z.BAZ_ZAMAN}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
-ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI), "mevsim": ("kat", MEVSIM_ALANI),
-               "readout": ("kat", READOUT_ALANI)}
+ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI)}
 
 
 class LightFMZaman(Z.ZamanKarisimi, _A.LightFM):

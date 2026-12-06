@@ -42,7 +42,9 @@ def _egit(m, n=2):
 
 
 MODELLER = [(L, LZ, {"kip": "hibrit"}), (L, LZ, {"kip": "id"}), (M, MZ, {"katmanlar": [16, 8]})]
-ORTAK = {"device": "cpu", "batch": 2048, "d": 16}
+# Baz zamanlıdır (K56 d, v1.5); bileşen testleri kapalı başlangıçtan tek tek açar (ana modeller fazladan anahtarı yok sayar).
+KAPALI = {"tau": None, "mevsim": "yok", "readout": "yok"}
+ORTAK = {"device": "cpu", "batch": 2048, "d": 16, **KAPALI}
 
 
 @pytest.mark.parametrize("A,Z,cfg", MODELLER)
@@ -124,8 +126,11 @@ def test_id_kipinde_mevsim_yok_sayilir():
 
 
 @pytest.mark.parametrize("Z", [LZ, MZ])
-def test_baz_zamansiz_ve_alanda(Z):
-    assert Z.BAZ["tau"] is None and Z.BAZ["mevsim"] == "yok" and Z.BAZ["readout"] == "yok"
+def test_baz_zamanli_ve_alanda(Z):
+    """K56 d (v1.5): baz τ 14 + mevsim ay + readout havuz; ayarda yalnızca τ {7, 14, 28, 56} (τ = yok alanda yok)."""
+    assert (Z.BAZ["tau"], Z.BAZ["mevsim"], Z.BAZ["readout"]) == (14.0, "ay", "havuz")
+    assert Z.ARAMA_ALANI["tau"] == ("kat", [7.0, 14.0, 28.0, 56.0])
+    assert "mevsim" not in Z.ARAMA_ALANI and "readout" not in Z.ARAMA_ALANI
     for k, spec in Z.ARAMA_ALANI.items():
         b = Z.BAZ[k]
         if spec[0] == "kat":

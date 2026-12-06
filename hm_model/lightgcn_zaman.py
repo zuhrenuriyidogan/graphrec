@@ -7,8 +7,9 @@
 2. Pooled readout (`readout` = "havuz"): LightGCN'de müşteri vektörü zaten komşu ürünlerin (normalize) ortalamasıdır;
    readout açıkken bu ortalama son alışverişlere ağırlık verir: komşuluk kenarı w = exp(-yaş_gün/τ),
    Â = D^-1/2 W D^-1/2 (D = ağırlıklı derece). τ = yok iken kenarlar eşit (ana modelin grafı).
-Mevsim terimi yok (ürün özelliği yok). Baz: tau = None, readout = "yok" (deneme 0-1 = zamansız model); bu ayarda
-model `lightgcn.py` ile birebir aynıdır (testli). Optuna tau {7, 14, 28, 56, yok} ve readout {yok, havuz} arar.
+Mevsim terimi yok (ürün özelliği yok). Baz (K56 d, v1.5): tau 14, readout "havuz"; sonuç her zaman zamanlıdır.
+Optuna yalnızca tau {7, 14, 28, 56} değerini arar, readout her zaman açıktır. Bileşenler kapalıyken (yalnızca birim
+testinde) model `lightgcn.py` ile birebir aynıdır.
 Yaş, ağırlık ve ağırlıklı sıra ortak `hm_model/zaman.py`'den gelir (LightFM-zaman, MLP-zaman ile aynı tanım).
 """
 
@@ -24,7 +25,7 @@ from hm_model import lightgcn as _A
 from hm_model import zaman as Z
 
 ANA_DOSYA_SHA256 = "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"
-ZAMAN_DOSYA_SHA256 = "69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f"
+ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
 if hashlib.sha256(Path(_A.__file__).read_bytes()).hexdigest() != ANA_DOSYA_SHA256:
     raise SystemExit("DUR: hm_model/lightgcn.py değişmiş; lightgcn_zaman bu sürüme göre yazıldı (madde 11)")
 if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
@@ -32,9 +33,9 @@ if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA2
 
 TAU_ALANI, READOUT_ALANI = Z.TAU_ALANI, Z.READOUT_ALANI
 zaman_agirligi = Z.zaman_agirligi
-BAZ = {**_A.BAZ, "tau": None, "readout": "yok"}
+BAZ = {**_A.BAZ, "tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
-ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI), "readout": ("kat", READOUT_ALANI)}
+ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", TAU_ALANI)}
 
 
 class LightGCNZaman(Z.AgirlikliSira, _A.LightGCN):

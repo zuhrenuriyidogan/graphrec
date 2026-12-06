@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.4; v1.3 ve v1.4 açıklamaları belgenin başındaki tablolarda). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
+belgesidir** (v1.5; v1.3, v1.4 ve v1.5 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -230,8 +230,8 @@ sonuç belgeleri `sonuclar/` altına yazılır.
   deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
 - Sırada, hepsi zaman sürümüyle (madde 11, K55-K56): LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman. Zaman
   sürümleri hazır (`--model lightfm_zaman|mlp_zaman|lightgcn_zaman`, not defterleri `HM_*_zaman_kaggle.py`); hiçbiri
-  henüz koşulmadı. Arama alanı: τ (hepsi) + mevsim {yok, ay} (LightFM hibrit, MLP) + readout {yok, havuz} (hepsi);
-  baz zamansız. MLP-zaman'ın ilk denemesinden önce GPU'da aynı seed iki kısa koşuda birebir aynı çıkmalı: not
+  henüz koşulmadı. Baz zamanlı (K56 d, v1.5): τ 14 + mevsim ay (LightFM hibrit, MLP) + readout havuz; ayarda
+  yalnızca τ {7, 14, 28, 56}, mevsim ve readout hep açık; sonuç her zaman zamanlı. MLP-zaman'ın ilk denemesinden önce GPU'da aynı seed iki kısa koşuda birebir aynı çıkmalı: not
   defterinde Hücre 2b, `GPU_AYNI_SEED_KONTROLU = True` (farklıysa DUR verir). LightFM-zaman ve LightGCN-zaman'da
   aynı hücre farkı yalnızca raporlar (deterministik algoritmalar açık değil, gürültüyü K32 eşiği ölçer).
   LightFM için bu kuraldan önce başlatılan bir zaman denemesi (baz τ 28 + mevsim açık, yalnızca val) durduruldu;
@@ -277,16 +277,16 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
 | hm_model/optuna_ayar.py | `6a5c302f20bf5de92add3285defa06f7c50e5ef739c96c37ef7593529cd5db01` |
-| hm_model/zaman.py | `69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f` |
-| hm_model/lightfm_zaman.py | `e206c20f12b1d6891988e229e038cdd9d4d5c2fb7b2e79c08bed8832461b391d` |
-| hm_model/mlp_zaman.py | `8f1d95d075ad2c860d29b06377e1f69d6845d57920061a67784c23b0c3e0ea08` |
-| hm_model/lightgcn_zaman.py | `a56a162c8efcc1ca7e3f1ffa42660a31f6e6e1a03cc67a55b9c70682fa94b004` |
+| hm_model/zaman.py | `a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48` |
+| hm_model/lightfm_zaman.py | `b205b9c440631dc33d04d730acb62738bce8ca47bd88af321d032c7c819232b4` |
+| hm_model/mlp_zaman.py | `ed70e816b17bb0830ecf8cf2712ffa0abf1b53a85e8d961d617d0640a4112499` |
+| hm_model/lightgcn_zaman.py | `c6e8684720e2ff74386292dcc3492e565c07895412fcae7ada3963ec283027dd` |
 | hm_model/dizi.py | `a434ae6de544b60283825f3ac229678b3a8814dff9b9558c8e885560228668bf` |
 | hm_model/sasrec.py | `b25f4ea947a36da7bc45d98387802ce830c05507e207306f3d4e0bdf4b6def70` |
 | hm_model/bert4rec.py | `681683a35c6a06b1f28f1d6462dfe0b87f264e78bd2d1fb98f7af51a750c6136` |
 | hm_model/srgnn.py | `5cc7f29149d65f70ca29a163ca9ceaa7024dce3253b88909d95eb0a9adc78d8d` |
-| hm_model/graphsage.py | `5a87a8d2ebafe40f269a6c5d4940f8062acc2e93aa527e8f72b25ecfabe9ef18` |
-| hm_model/two_tower.py | `ff0179ea43796e10670a6e5de13f8f3a3de7d643b5d757249e47184a3847d8ec` |
+| hm_model/graphsage.py | `3a04c1831c48ce0ec614dd4f47cd41dd7be096953183d3d320f94a39c668f9d4` |
+| hm_model/two_tower.py | `42c81e8a719b1a801da40e17e28f3a7e2ab366b1f36a21a756345439d2df5987` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -366,25 +366,25 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      önler); ağırlıklar log ölçeğinde (eski müşteride sıfıra inmez); yeni parametre yok. LightFM id'de de
      tanımlıdır, id kipi hibritin readout seçimini alır. LightGCN'de komşuluk kenarları exp(−yaş_gün/τ) ağırlıklı
      normalize edilir (τ yoksa ana modelin grafı).
-   - **Arama:** τ, modelin `ARAMA_ALANI`'na {7, 14, 28, 56, yok}, mevsim (LightFM, MLP) {yok, ay}, readout (hepsi)
-     {yok, havuz} olarak eklenir.
-     Baz τ = yok, mevsim = yok, readout = yok, yani deneme 0-1 zamansız modeldir; bu ayarda sürüm ana modelle birebir aynıdır
-     (testli). Böylece "zaman işe yarıyor mu?" sorusunu aynı 20 denemelik bütçe ve K32/K33 cevaplar; ayrı ablation
-     koşusu gerekmez. Zamanın hangi parçasının işe yaradığı ayar tablosundaki τ, mevsim ve readout sütunlarından okunur.
+   - **Baz ve arama (K56 d, v1.5): sonuç her zaman zamanlıdır.** Baz = ana modelin bazı + τ 14, mevsim ay (LightFM
+     hibrit, MLP), readout havuz (`zaman.BAZ_ZAMAN`); deneme 0-1 (K32 eşiği) ve K33'ün geri dönüşü bu zamanlı bazdır.
+     `ARAMA_ALANI`'na yalnızca τ {7, 14, 28, 56} eklenir (`zaman.TAU_ALANI`); mevsim ve readout her zaman açık, ayarda
+     kapatılmaz. τ 14'ün kaynağı: ALS'nin val ayarında eşiği aşan denemelerin hepsi τ 14. Bileşenler kapalıyken sürüm
+     ana modelle birebir aynıdır; bu yalnızca birim testidir (kod ana modelin üstüne ekler), koşulmaz. Zamanın katkısı
+     için ayrı zamansız koşu yapılmaz; karşılaştırma tabanı ana modellerin mevcut zamansız sonuçlarıdır.
    - **Protokol:** madde 10 aynen, ayrıca LightFM'de madde 6 (id kipi hibritin seçimini kullanır).
-   - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"). Zamansız
-     sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin
+   - **Raporlama:** sonuçlar ayrı satırda raporlanır ("LightFM-zaman", "MLP-zaman", "LightGCN-zaman"), seçilen τ
+     yazılır. Zamansız sonuçlar karşılaştırma tabanı olarak kalır. Bu sürümler ALS ve MLP'nin Optuna testleri ile LightFM ve MLP'nin
      eski tarama testleri görüldükten sonra eklendi; sonuç belgelerinde bu yazılır.
    - **Bundan sonraki her eğitim zamanlıdır.** LightFM (hibrit + id), MLP ve LightGCN yalnızca zaman sürümüyle
-     koşulur; zamansız model zaten her çalışmanın deneme 0-1'idir (τ = yok), ayrıca koşulmaz. ALS zaten zamanlıdır.
+     koşulur; zamansız ayar koşulmaz. ALS zaten zamanlıdır.
      Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır: ya bu τ
      ağırlığı ya da alışveriş sırası. Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
      `HM_LightGCN_kaggle.py`) yalnızca biten koşuların kaydıdır.
    - **Yeni modeller için (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; K56 f-g):** zaman bilgisi K55'e uyar
      (yalnızca `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırasını zaten kullanır;
-     GraphSAGE ve Two-Tower en az τ ağırlığını kullanır, mevsim ve readout'u ekleyebilir. Bileşenler aynı tanımla
-     uygulanır: kod `hm_model/zaman.py`'den alınır, yeniden yazılmaz (K56 g). Zaman parametreleri `ARAMA_ALANI`'na
-     "yok" seçeneğiyle girer ve baz zamansızdır.
+     GraphSAGE ve Two-Tower üç bileşenin hepsini kullanır. Bileşenler aynı tanımla uygulanır: kod
+     `hm_model/zaman.py`'den alınır, yeniden yazılmaz (K56 g). Baz ve arama yukarıdaki gibi (K56 d, v1.5).
    - **Kapsam dışı (şimdilik):** geçen yılın aynı haftalarının popülerliği gibi `item_dyn` tabanlı mevsim ve güncellik
      özellikleri.
 
@@ -416,15 +416,17 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      maskelenen ürünün aynı sepetteki ürünleri görmesine izin verir (K30); sepet maskesi sonraki sepeti tahmin eden
      görevle ve K29'un hedef tanımıyla aynı biçimdedir.
    - **Zaman (K56 f):** dizi modelleri zamanı alışveriş sırasıyla kullanır, ayrı τ / mevsim / readout yoktur.
-     GraphSAGE ve Two-Tower üç bileşeni de kullanır (`ARAMA_ALANI`'nda τ {7, 14, 28, 56, yok}, mevsim {yok, ay},
-     readout {yok, havuz}); baz zamansız ve Bölüm 3'ün bazıdır. GraphSAGE'de readout = müşteri-ürün kenar ortalamasının
+     GraphSAGE ve Two-Tower üç bileşeni de kullanır; baz = Bölüm 3'ün bazı + τ 14, mevsim ay, readout havuz, ayarda
+     yalnızca τ {7, 14, 28, 56} (K56 d-f, v1.5). GraphSAGE'de readout = müşteri-ürün kenar ortalamasının
      exp(−yaş/τ) ağırlıklı olması (LightGCN-zaman ile aynı, τ yoksa etkisiz); mevsimin özellik gömmesi = özellik
      düğümlerinin başlangıç gömmesi. Two-Tower'da readout = kullanıcı kulesinin geçmişinin K56 (c) havuzu olması (son 50
-     tekil ürün, exp(−yaş/τ)); "yok" iken Bölüm 3'ün son 20 olayı ve γ ağırlığı.
+     tekil ürün, exp(−yaş/τ)). Readout hep açık olduğu için Bölüm 3'ün son 20 olay + γ ağırlığı kullanılmaz: γ ve iki
+     γ varyantı (0,95; 0,7) `ARAMA_ALANI`'nda ve `VARYANTLAR`'da yok (etkisiz parametre aranmaz; γ yolu kodda yalnızca
+     testte).
    - **Two-Tower:** Bölüm 3'teki "τ 0,1" softmax sıcaklığıdır, anahtarı `sicaklik` (zamanın `tau`'suyla karışmaz). Ürün
      kulesi: ürün tipi, departman, renk grubu, desen, bölüm, giysi grubu gömmeleri + fiyat bandı + log(`rel_price`) +
      (kip `featid`) kimlik (id_drop); fiyat bandı = pencerenin `item_dyn.price_mean`'inin 10 eşit dilimi (K13, her
-     pencerede yeniden). Kullanıcı kulesi: son 20 olay (en yeni önce) aynı ürün kulesinden, ağırlık γ^sıra, + geçmiş
+     pencerede yeniden). Kullanıcı kulesi: K56 (c) havuzu (son 50 tekil ürün, exp(−yaş/τ)) aynı ürün kulesinden, + geçmiş
      uzunluğu (alışveriş günü kovaları 1, 2-4, 5-9, 10-19, 20+); kullanıcı kimliği yok. Eğitim birimi tekil (müşteri,
      ürün) çifti; puanlanan ürün kullanıcı geçmişinden çıkarılır (eğitimde pozitif, tahminde aday; K56 c/g ile aynı
      tanım). Belgede olmayanlar: AdamW lr 1e-3, wd 0,01, batch 2048. Ayar `featid` kipinde; `feat` (ablation A2)

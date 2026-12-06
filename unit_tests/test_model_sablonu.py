@@ -418,15 +418,17 @@ def _smoke_veri():
     return replace(S.veri_yukle(S.paket_bul(str(SMOKE)), "val", sp), wd=None)
 
 
-_ZAMAN = [("lightfm", "lightfm_zaman", {"kip": "hibrit", "device": "cpu"}),
-          ("mlp", "mlp_zaman", {"device": "cpu"}),
-          ("lightgcn", "lightgcn_zaman", {"device": "cpu"})]
+_KAPALI = {"tau": None, "mevsim": "yok", "readout": "yok"}   # baz zamanlı (K56 d, v1.5); testler kapalıdan başlar
+_ZAMAN = [("lightfm", "lightfm_zaman", {"kip": "hibrit", "device": "cpu", **_KAPALI}),
+          ("mlp", "mlp_zaman", {"device": "cpu", **_KAPALI}),
+          ("lightgcn", "lightgcn_zaman", {"device": "cpu", "tau": None, "readout": "yok"})]
 
 
 @pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
 @pytest.mark.parametrize("ana,zaman,cfg", _ZAMAN)
 def test_zaman_tau_yok_ana_modelle_birebir(ana, zaman, cfg):
-    """τ = yok: zaman sürümü ana modelle aynı K25 kaybını, epoch kayıplarını ve skorları verir (baz = zamansız model)."""
+    """Bileşenler kapalı: zaman sürümü ana modelle aynı K25 kaybını, epoch kayıplarını ve skorları verir (kod yalnızca
+    ana modelin üstüne ekler; baz zamanlıdır, K56 d v1.5)."""
     import importlib
     A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
     veri, cs = _smoke_veri(), np.arange(30)
@@ -443,10 +445,9 @@ def test_zaman_tau_yok_ana_modelle_birebir(ana, zaman, cfg):
 def test_zaman_agirligi_yakin_donemi_one_cikarir(ana, zaman, cfg):
     import importlib
     A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
-    mevsim = {"mevsim": ("kat", ["yok", "ay"])} if ana in ("lightfm", "mlp") else {}   # özellikli modellerde (K56)
-    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None]), **mevsim,
-                             "readout": ("kat", ["yok", "havuz"])}
-    assert Z.BAZ == {**A.BAZ, "tau": None, **({"mevsim": "yok"} if mevsim else {}), "readout": "yok"}
+    mevsim = {"mevsim": "ay"} if ana in ("lightfm", "mlp") else {}                     # özellikli modellerde (K56 b)
+    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0])}  # K56 d (v1.5): yalnızca τ
+    assert Z.BAZ == {**A.BAZ, "tau": 14.0, **mevsim, "readout": "havuz"}               # baz zamanlı
     veri = _smoke_veri()
     m = Z.model_kur(veri, {**cfg, "tau": 14.0}, 42)
     yas = (veri.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))

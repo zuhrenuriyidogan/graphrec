@@ -23,10 +23,14 @@ Zaman (K56 f-g, `hm_model/zaman.py`'deki ortak tanımlarla):
    (müşteri, ürün, ay), tahminde ay = cut + 3 gün. A ve B_k AdamW ağırlık sönümüyle düzenlenir.
 3. `readout` = "havuz": kullanıcı kulesinin geçmişi K56 (c) havuzu olur: son 50 tekil ürün, ağırlık exp(-yaş/τ)
    (τ yoksa eşit). "yok": Bölüm 3'ün son 20 olayı ve γ ağırlığı.
-Baz zamansızdır (tau None, mevsim yok, readout yok) ve Bölüm 3'ün bazıdır; katkıyı K32/K33 ölçer.
+Baz zamanlıdır (K56 d-f, v1.5): Bölüm 3'ün bazı + tau 14, mevsim ay, readout havuz (`zaman.BAZ_ZAMAN`); ayarda
+yalnızca tau {7, 14, 28, 56} aranır, mevsim ve readout her zaman açıktır. Readout her zaman açık olduğu için
+kullanıcı geçmişi hep K56 (c) havuzudur ve γ (son 20 olayın γ^sıra ağırlığı) kullanılmaz: γ ve Bölüm 3'ün iki γ
+varyantı (0,95; 0,7) arama alanından çıkarıldı (etkisiz parametre aranmaz). Kapalı seçenekler yalnızca birim
+testindedir (orada γ yolu da test edilir).
 
 Baz (Bölüm 3): d64, sıcaklık 0,1, γ 0,85, id_drop 0,2, sampled softmax + logQ. Belgede olmayanlar (madde 12): AdamW
-lr 1e-3, wd 0,01 (dizi modelleri tabanı), batch 2048. Varyantlar: sıcaklık 0,05; d128; γ 0,95; γ 0,7.
+lr 1e-3, wd 0,01 (dizi modelleri tabanı), batch 2048. Varyantlar: sıcaklık 0,05; d128 (γ 0,95 ve γ 0,7 readout yüzünden etkisiz, yukarıda).
 İki sürüm: kip "featid" (ayar bütçesi) ve "feat" (kimliksiz; ablation A2, featid'in seçtiği ayarla, bütçe dışı).
 """
 
@@ -43,7 +47,7 @@ import torch
 from hm_model import dizi as D
 from hm_model import zaman as Z
 
-ZAMAN_DOSYA_SHA256 = "69ee90a3bab9b4e24d899d5027155756ea6a623171a104148268c78d058c227f"
+ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
 if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
     raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
 
@@ -53,13 +57,12 @@ FIYAT_BANDI = 10
 GECMIS = 20
 GUN_KOVALARI = [1, 2, 5, 10, 20]       # alışveriş günü sayısı kovaları (şablonun HIST_BUCKETS'ı); 0 = geçmişsiz
 BAZ = {"kip": "featid", "d": 64, "sicaklik": 0.1, "gamma": 0.85, "id_drop": 0.2, "lr": 1e-3, "wd": 0.01,
-       "batch": 2048, "init_std": 0.05, "tau": None, "mevsim": "yok", "readout": "yok"}
-VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "sicaklik0.05": {"sicaklik": 0.05}, "d128": {"d": 128},
-              "gamma0.95": {"gamma": 0.95}, "gamma0.7": {"gamma": 0.7}}
-# Optuna arama alanı (Ekip kararları madde 10): baz, Bölüm 3'teki 4 varyant ve zaman seçenekleri (K56 f) alanın içinde.
-ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "sicaklik": ("log", 0.03, 0.3), "gamma": ("float", 0.6, 0.99),
-               "id_drop": ("float", 0.0, 0.6), "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI),
-               "mevsim": ("kat", Z.MEVSIM_ALANI), "readout": ("kat", Z.READOUT_ALANI)}
+       "batch": 2048, "init_std": 0.05, **Z.BAZ_ZAMAN}
+VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "sicaklik0.05": {"sicaklik": 0.05}, "d128": {"d": 128}}
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'ün etkili varyantları alanın içinde; zaman (K56 d, v1.5)
+# yalnızca τ'nun değeri. γ yok: readout her zaman açık, γ kullanılmaz.
+ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "sicaklik": ("log", 0.03, 0.3), "id_drop": ("float", 0.0, 0.6),
+               "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI)}
 
 
 class _Kule(torch.nn.Module):

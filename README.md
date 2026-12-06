@@ -256,12 +256,13 @@ tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): te
 `mlp_zaman.py`, `lightgcn_zaman.py`; not defterleri `kaggle_pasteable/HM_*_zaman_kaggle.py`. Ana model aynen
 kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` ile orantılı olasılıkla çekilir, böylece yakın
 dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
-{7, 14, 28, 56, yok} içinden aranır. Ürün özelliği kullanan LightFM hibrit ve MLP'de ayrıca **mevsim** terimi
-var (`mevsim` {yok, ay}): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
+{7, 14, 28, 56} içinden aranır. Ürün özelliği kullanan LightFM hibrit ve MLP'de ayrıca **mevsim** terimi
+var (`mevsim` = ay, her zaman açık): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
 eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Üç sürümde de
-**pooled readout** var (`readout` {yok, havuz}): müşteri vektörü = kimlik + son 50 tekil ürününün `exp(−yaş/τ)`
-ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk kenarları aynı ağırlıkla. Baz τ = yok, mevsim = yok, readout = yok:
-model ana modelle birebir aynıdır, zamanın katkısını K32/K33 ölçer (kural belgesi K55-K56). Smoke'ta τ = 14 ile
+**pooled readout** var (`readout` = havuz, her zaman açık): müşteri vektörü = kimlik + son 50 tekil ürününün `exp(−yaş/τ)`
+ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk kenarları aynı ağırlıkla. **Baz zamanlıdır ve sonuç her zaman zamanlıdır**
+(kural belgesi K56 d, v1.5): baz τ 14 + mevsim ay + readout havuz; ayarda yalnızca τ aranır. Zamansız ana modellerin
+mevcut sonuçları karşılaştırma tabanıdır, ayrı zamansız koşu yapılmaz. Smoke'ta τ = 14 ile
 eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
 lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman
 sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm_model/zaman.py`: BPR'lı ve ürün
@@ -273,8 +274,9 @@ sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm
 Dizi modelleri (`hm_model/dizi.py`) zamanı alışveriş sırasıyla kullanır: gün sepetleri (`date`, `ord_key`), gün sonu
 pozisyonunda hedef = sonraki alışveriş gününün sepetinden rastgele ürün, sampled softmax + logQ ile 4096 negatif (K29),
 hedef sepetinin öbür ürünleri maskeli (K30). BERT4Rec sepet düzeyinde maskeler (maskelenen sepet tek MASK jetonu).
-GraphSAGE (müşteri-ürün-özellik grafı, BPR) ve Two-Tower (özellikli ürün kulesi, son 20 olay γ ağırlıklı kullanıcı
-kulesi, sampled softmax + logQ) τ, mevsim ve readout'u `zaman.py`'den alır; baz zamansızdır. Softmax modellerinde
+GraphSAGE (müşteri-ürün-özellik grafı, BPR) ve Two-Tower (özellikli ürün kulesi, K56 c havuzlu kullanıcı kulesi,
+sampled softmax + logQ) τ, mevsim ve readout'u `zaman.py`'den alır; baz zamanlıdır (τ 14, mevsim ay, readout havuz),
+ayarda yalnızca τ aranır (K56 d-f, v1.5). Two-Tower'da readout hep açık olduğu için γ kullanılmaz ve aranmaz. Softmax modellerinde
 K25 referansı sıcak havuzun tamamındaki softmax'tır (ln(sıcak ürün sayısı)). Smoke'ta K25, K27 ve uçtan uca koşu geçti;
 ayar henüz koşulmadı.
 
@@ -314,4 +316,5 @@ bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıd
 
 Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
 [`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`. v1.4 zaman bilgisi kurallarını
-(K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)).
+(K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)). v1.5
+bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)).
