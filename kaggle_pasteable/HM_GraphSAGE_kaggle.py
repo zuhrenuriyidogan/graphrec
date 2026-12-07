@@ -92,12 +92,12 @@ if SORGU_ANI_TESTI:
 
 
 # %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
-# Aynı seed ve ayarla iki kısa eğitim (2 epoch); zaman bileşenleri açık (tau 14, mevsim ay, readout havuz).
+# Aynı seed ve ayarla iki kısa eğitim (2 epoch); zaman bileşenleri bazdaki gibi açık.
 # CPU'da birebir aynıdır; GPU'da seyrek çarpım yüzünden küçük farklar olabilir; fark raporlanır, K32 eşiği bu gürültüyü ölçer.
 GPU_AYNI_SEED_KONTROLU = False
 if GPU_AYNI_SEED_KONTROLU:
     import torch
-    _c = {**CONFIG, "tau": 14.0, "mevsim": "ay", "readout": "havuz", "device": "cuda" if torch.cuda.is_available() else "cpu"}
+    _c = {**CONFIG, "device": "cuda" if torch.cuda.is_available() else "cpu"}
     _cu = np.arange(min(500, _veri.n_customers))
     _it = _veri.wd.pools["warm"].to_numpy()
 

@@ -1,7 +1,9 @@
 """SASRec (Bölüm 3, model 3) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
 Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı (sepet içinde `ord_key`); ortak dizi kodu
-`hm_model/dizi.py` (K29, K30). Zaman bilgisi alışveriş sırasıdır (K56 f); ayrı τ / mevsim / readout yoktur.
+`hm_model/dizi.py` (K29, K30). Zaman: alışveriş sırası + pooled readout (K56 c, f, v1.6): temsil = son pozisyonun
+  çıktısı + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı gömme ortalaması (`dizi.havuz_logit`; eğitimde önek havuzu,
+  sorgu anı sonraki sepetin günü; tahminde kesim). Baz τ 14, ayarda yalnızca τ; mevsim yok.
 - Model: ürün gömmesi + öğrenilen pozisyon gömmesi -> nedensel Transformer kodlayıcı (ön-normalizasyon) -> son
   LayerNorm. Pozisyon t'nin temsili yalnızca t ve öncesini görür. Skor = <h, ürün gömmesi> (giriş ve çıkış aynı tablo).
 - Eğitim: her müşterinin olayları sondan 50'lik parçalara bölünür (en yeni parça tahmin girdisiyle aynı biçim); her
@@ -20,18 +22,28 @@ from __future__ import annotations
 
 import copy
 
+import hashlib
+from pathlib import Path
+
 import numpy as np
 import torch
 
 from hm_model import dizi as D
+from hm_model import zaman as Z
+
+ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
+if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
+    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
+# K56 c-d-f (v1.6): pooled readout her zaman açık, baz τ 14; ayarda yalnızca τ {7, 14, 28, 56}. Mevsim yok.
+ZAMAN_BAZ = {"tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "dropout": 0.2, "kayip": "sampled", "lr": 1e-3, "wd": 0.01, "batch": 128,
-       "kirpma": 5.0, "L": 50, "init_std": 0.02}
+       "kirpma": 5.0, "L": 50, "init_std": 0.02, **ZAMAN_BAZ}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d64": {"d": 64}, "katman3": {"katman": 3}, "dropout0.1": {"dropout": 0.1},
               "tam_softmax": {"kayip": "tam"}}
-# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde; zaman yalnızca τ (v1.6).
 ARAMA_ALANI = {"d": ("kat", [64, 128]), "katman": ("kat", [1, 2, 3]), "dropout": ("float", 0.0, 0.5),
-               "kayip": ("kat", ["sampled", "tam"]), "lr": ("log", 3e-4, 3e-3)}
+               "kayip": ("kat", ["sampled", "tam"]), "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI)}
 
 
 class SASRec:
@@ -42,6 +54,8 @@ class SASRec:
         c = {**BAZ, **config}
         if c["kayip"] not in ("sampled", "tam"):
             raise ValueError("kayip 'sampled' ya da 'tam' olmalı")
+        Z.secenek_kontrolu(c, mevsim=False)
+        self.tau, self.readout = c["tau"], c["readout"] == "havuz"
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -77,6 +91,13 @@ class SASRec:
         sepet = self.D.sonraki[self.D.bas[idx[kp]]]
         return idx, ok, kp, sepet
 
+    def _havuz(self, idx, kp, sepet):
+        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü (K56 c, v1.6)."""
+        if not self.readout:
+            return None
+        p = idx[kp]
+        return self.D.havuz(self.D.cust[p], p + 1, self.D.gun[self.D.bofs[sepet]], self.tau)
+
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
         """K25 (madde 12): eğitimsiz model, sıcak havuzun tamamında softmax (≈ ln(sıcak ürün sayısı))."""
@@ -85,7 +106,8 @@ class SASRec:
             k = self.rng.choice(self.pb.size, min(self.c["batch"], self.pb.size), replace=False)
             idx, ok, kp, sepet = self._batch(k)
             h = self._kodla(idx, ok)[torch.as_tensor(kp, device=self.device)]
-            loss = self.D.tam_kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight)
+            loss = self.D.tam_kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight,
+                                    self._havuz(idx, kp, sepet))
         return float(loss)
 
     def n_softmax_classes(self) -> int:
@@ -99,7 +121,7 @@ class SASRec:
             idx, ok, kp, sepet = self._batch(order[s:s + self.c["batch"]])
             h = self._kodla(idx, ok)[torch.as_tensor(kp, device=self.device)]
             loss = self.D.kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight, self.rng,
-                                tam=self.c["kayip"] == "tam")
+                                tam=self.c["kayip"] == "tam", havuz=self._havuz(idx, kp, sepet))
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.modules.parameters(), self.c["kirpma"])
@@ -118,7 +140,12 @@ class SASRec:
             H = self._kodla(idx, ok)
             h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(np.maximum(n - 1, 0), device=self.device)]
             h = h * torch.as_tensor(n > 0, dtype=h.dtype, device=self.device)[:, None]   # geçmişsiz müşteri: 0
-            s = (h @ self.emb.weight[it].T).float().cpu().numpy()
+            if self.readout:
+                H_, LW = self.D.havuz_tahmin(cu, self.tau)
+                s = self.D.havuz_logit(h, H_, LW, self.emb.weight, np.asarray(item_idx, dtype=np.int64))
+            else:
+                s = h @ self.emb.weight[it].T
+            s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 
     def get_state(self):

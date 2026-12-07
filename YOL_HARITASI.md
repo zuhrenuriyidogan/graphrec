@@ -1,6 +1,6 @@
 # Yol haritası: Aşama 6-12 (kalan işler)
 
-Kaynak: donmuş belge v1.5 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+Kaynak: donmuş belge v1.6 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
@@ -34,9 +34,9 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
 | 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | zaman sürümüyle koşulur (2a-z); 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
 | 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | zaman sürümüyle koşulur (2a-z, `--kip id`; ayar hibritten) |
-| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` (+ `dizi.py`) | `HM_SASRec_kaggle.py` | none → S2 | yazıldı, smoke geçti (K25, K27); ayar sırada (madde 12) |
-| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` (+ `dizi.py`) | `HM_BERT4Rec_kaggle.py` | none → S2 | yazıldı (sepet maskesi), smoke geçti; ayar sırada (madde 12) |
-| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` (+ `dizi.py`) | `HM_SRGNN_kaggle.py` | none → S2 | yazıldı, smoke geçti; ayar sırada (madde 12) |
+| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` (+ `dizi.py`) | `HM_SASRec_kaggle.py` | none → S2 | yazıldı (sıra + readout), smoke geçti (K25, K27); ayar sırada (madde 12) |
+| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` (+ `dizi.py`) | `HM_BERT4Rec_kaggle.py` | none → S2 | yazıldı (sepet maskesi, sıra + readout), smoke geçti; ayar sırada (madde 12) |
+| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` (+ `dizi.py`) | `HM_SRGNN_kaggle.py` | none → S2 | yazıldı (sıra + readout), smoke geçti; ayar sırada (madde 12) |
 | 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | zaman sürümüyle koşulur (6-z) |
 | 7 | GraphSAGE | Kişi 2 | `hm_model/graphsage.py` (+ `zaman.py`) | `HM_GraphSAGE_kaggle.py` | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |
 | 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (+ `dizi.py`, `zaman.py`) | `HM_TwoTower_kaggle.py` (`KIP` featid / feat) | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |

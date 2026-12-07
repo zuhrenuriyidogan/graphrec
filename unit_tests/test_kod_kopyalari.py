@@ -17,9 +17,9 @@ DEFTERLER = {
     "HM_LightFM_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightfm.py", "zaman.py", "lightfm_zaman.py"],
     "HM_MLP_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py", "zaman.py", "mlp_zaman.py"],
     "HM_LightGCN_zaman_kaggle.py": ["sablon.py", "optuna_ayar.py", "lightgcn.py", "zaman.py", "lightgcn_zaman.py"],
-    "HM_SASRec_kaggle.py": ["sablon.py", "optuna_ayar.py", "dizi.py", "sasrec.py"],
-    "HM_BERT4Rec_kaggle.py": ["sablon.py", "optuna_ayar.py", "dizi.py", "bert4rec.py"],
-    "HM_SRGNN_kaggle.py": ["sablon.py", "optuna_ayar.py", "dizi.py", "srgnn.py"],
+    "HM_SASRec_kaggle.py": ["sablon.py", "optuna_ayar.py", "zaman.py", "dizi.py", "sasrec.py"],
+    "HM_BERT4Rec_kaggle.py": ["sablon.py", "optuna_ayar.py", "zaman.py", "dizi.py", "bert4rec.py"],
+    "HM_SRGNN_kaggle.py": ["sablon.py", "optuna_ayar.py", "zaman.py", "dizi.py", "srgnn.py"],
     "HM_GraphSAGE_kaggle.py": ["sablon.py", "optuna_ayar.py", "zaman.py", "graphsage.py"],
     "HM_TwoTower_kaggle.py": ["sablon.py", "optuna_ayar.py", "dizi.py", "zaman.py", "two_tower.py"],
 }

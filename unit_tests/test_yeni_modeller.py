@@ -57,8 +57,8 @@ def test_k27_sorgu_ani(ad, cfg):
 
 @pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn", "graphsage", "two_tower"])
 def test_arama_alani_bazi_ve_bolum3_varyantlarini_icerir(ad):
-    """Madde 10: alan baz ve Bölüm 3'ün varyantlarını içerir; zaman (K56 d-f, v1.5) yalnızca çift tabanlılarda: baz
-    τ 14 + mevsim ay + readout havuz, ayarda yalnızca τ {7, 14, 28, 56}."""
+    """Madde 10: alan baz ve Bölüm 3'ün varyantlarını içerir; zaman (K56 d-f, v1.6) bütün yeni modellerde: baz τ 14 +
+    readout havuz (+ mevsim ay çift tabanlılarda), ayarda yalnızca τ {7, 14, 28, 56}."""
     from hm_model import optuna_ayar as O
     M = importlib.import_module(f"hm_model.{ad}")
     O.baz_params(M)                                                    # baz alanın içinde (deneme 0-1)
@@ -66,12 +66,10 @@ def test_arama_alani_bazi_ve_bolum3_varyantlarini_icerir(ad):
         for k, x in deg.items():
             spec = M.ARAMA_ALANI[k]
             assert (x in spec[1]) if spec[0] == "kat" else (spec[1] <= x <= spec[2]), (v, k, x)
-    zamanli = "tau" in M.ARAMA_ALANI
-    assert zamanli == (ad in ("graphsage", "two_tower"))
     assert "mevsim" not in M.ARAMA_ALANI and "readout" not in M.ARAMA_ALANI
-    if zamanli:
-        assert (M.BAZ["tau"], M.BAZ["mevsim"], M.BAZ["readout"]) == (14.0, "ay", "havuz")   # baz zamanlı
-        assert M.ARAMA_ALANI["tau"] == ("kat", [7.0, 14.0, 28.0, 56.0])
+    assert M.ARAMA_ALANI["tau"] == ("kat", [7.0, 14.0, 28.0, 56.0])
+    assert (M.BAZ["tau"], M.BAZ["readout"]) == (14.0, "havuz")                              # baz zamanlı
+    assert ("mevsim" in M.BAZ) == (ad in ("graphsage", "two_tower")) and M.BAZ.get("mevsim", "ay") == "ay"
     if ad == "two_tower":
         assert "gamma" not in M.ARAMA_ALANI                     # readout hep açık: γ kullanılmaz, aranmaz
 
@@ -178,7 +176,7 @@ def test_graphsage_readout_tau_yokken_etkisiz():
     assert torch.allclose(s[s > 0], torch.ones_like(s[s > 0]), atol=1e-5)    # eski müşteride de satır toplamı 1
 
 
-@pytest.mark.parametrize("ad", ["sasrec", "two_tower", "graphsage"])
+@pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn", "two_tower", "graphsage"])
 def test_ayni_seed_birebir_cpu(ad):
     """Aynı seed iki koşu CPU'da birebir aynı, baz ayarla (zamanlı; Hücre 2b'nin CPU karşılığı; GraphSAGE'de geri
     yayılım Aᵀ ile)."""
@@ -190,3 +188,70 @@ def test_ayni_seed_birebir_cpu(ad):
         return [m.initial_loss(), m.fit_epoch(1)], m.score_batch(np.arange(30), np.arange(2000))
     (k1, s1), (k2, s2) = kos(), kos()
     assert k1 == k2 and np.array_equal(s1, s2)
+
+
+# ---------------- dizi modellerinde pooled readout (K56 c, f, g; v1.6) ----------------
+def test_dizi_tahmin_havuzu_gecmis_havuzuyla_birebir():
+    """K56 g: tahmin havuzu (sorgu anı kesim) zaman.gecmis_havuzu ile bütün müşterilerde birebir aynı."""
+    from hm_model import dizi as D
+    from hm_model import zaman as Z
+    v = _veri()
+    d = D.Diziler(v)
+    for tau in (7.0, 14.0, None):
+        H0, LW0 = Z.gecmis_havuzu(v, v.n_customers, Z.HAVUZ_L, tau)
+        H1, LW1 = d.havuz_tahmin(np.arange(v.n_customers), tau)
+        assert np.array_equal(H0, H1) and np.array_equal(LW0, LW1)
+
+
+def test_dizi_egitim_havuzu_onekten_ve_sorgu_gununden():
+    """Eğitim havuzu: sorgu günü T'den önceki olaylar (sonraki olaylar sızmaz), yaş = T - son alışveriş günü; kısa
+    pencerede L tekil ürün çıkmayan uzun önekler de tam (4L geri bakışın ötesi)."""
+    from hm_model import dizi as D
+    v = _veri()
+    d = D.Diziler(v)
+    rng = np.random.default_rng(0)
+    p = rng.choice(np.flatnonzero(d.hedefli), 300, replace=False)
+    uzun = np.flatnonzero(d.hedefli & (np.arange(d.item.size) - d.cofs[d.cust] > 4 * 50))[:100]   # uzun önekler
+    p = np.r_[p, uzun]
+    T = d.gun[d.bofs[d.sonraki[d.bas[p]]]]
+    H, LW = d.havuz(d.cust[p], p + 1, T, 14.0)
+    for q in range(p.size):
+        a, b = d.cofs[d.cust[p[q]]], p[q] + 1
+        assert np.all(d.gun[a:b] < T[q])                                       # önek = T'den önceki olaylar
+        son = {}
+        for x in range(a, b):
+            son[d.item[x]] = d.gun[x]                                          # her ürünün son günü
+        bek = sorted(son.items(), key=lambda t: (-t[1], t[0]))[:50]
+        k = len(bek)
+        assert np.array_equal(H[q, :k], [t[0] for t in bek])
+        assert np.array_equal(LW[q, :k], [-(T[q] - t[1]) / 14.0 for t in bek]) and np.all(np.isneginf(LW[q, k:]))
+
+
+def test_dizi_havuz_logit_puanlanan_urunu_cikarir():
+    """Her aday sütunu (tekrar edenler dahil) kendisi çıkarılmış havuzla puanlanır; kaba kuvvetle aynı."""
+    from hm_model import dizi as D
+    from hm_model import zaman as Z
+    v = _veri()
+    d = D.Diziler(v)
+    g = torch.Generator().manual_seed(0)
+    W = torch.randn(v.n_items + 1, 8, generator=g)
+    cu = np.arange(200)
+    H, LW = d.havuz_tahmin(cu, 7.0)
+    h = torch.randn(cu.size, 8, generator=g)
+    gec = np.unique(H[np.isfinite(LW)])
+    aday = np.r_[gec[:150], gec[:40], np.arange(300)]                         # havuzdakiler, tekrarlar, diğerleri
+    s = d.havuz_logit(h, H, LW, W, aday)
+    for r in range(cu.size):
+        for j, x in enumerate(aday):
+            a = torch.as_tensor(Z.havuz_agirligi(LW[r:r + 1], H[r:r + 1], np.array([x])))[0]
+            u = h[r] + (a[:, None] * W[torch.as_tensor(H[r])]).sum(0)
+            assert abs(float(s[r, j]) - float(u @ W[x])) < 1e-4
+
+
+@pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn"])
+def test_dizi_readout_skoru_degistirir(ad):
+    M = importlib.import_module(f"hm_model.{ad}")
+    v = _veri()
+    a = M.model_kur(v, {**KUCUK[ad], "device": "cpu", "readout": "yok"}, 42).score_batch(np.arange(30), np.arange(3000))
+    b = M.model_kur(v, {**KUCUK[ad], "device": "cpu"}, 42).score_batch(np.arange(30), np.arange(3000))
+    assert not np.array_equal(a, b)

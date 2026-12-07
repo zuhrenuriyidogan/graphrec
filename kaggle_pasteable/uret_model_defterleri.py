@@ -336,11 +336,11 @@ zaman_defteri("HM_LightGCN_zaman_kaggle.py", "HM LightGCN-zaman not defteri (zam
 # ---------------- Yeni modeller (K56 f-g: zaman baştan; dizi modelleri alışveriş sırasıyla) ----------------
 def yeni_ayni_seed_hucre(sart, zaman):
     """Hücre 2b (yeni modeller): GPU'da aynı seed iki kısa koşu; sart=True ise birebir aynı olmalı."""
-    ek = (', "tau": 14.0, "mevsim": "ay", "readout": "havuz"' if zaman else "")
+    ek = ""                                   # zaman bileşenleri CONFIG'de (baz zamanlı, K56 d)
     return f'''
 
 # %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
-# Aynı seed ve ayarla iki kısa eğitim (2 epoch){"; zaman bileşenleri açık (tau 14, mevsim ay, readout havuz)" if zaman else ""}.
+# Aynı seed ve ayarla iki kısa eğitim (2 epoch){"; zaman bileşenleri bazdaki gibi açık" if zaman else ""}.
 # {"Model deterministik algoritmalarla çalışır: kayıp ve skorlar BİREBİR aynı olmalı, değilse DUR." if sart else
 "CPU'da birebir aynıdır; GPU'da seyrek çarpım yüzünden küçük farklar olabilir; fark raporlanır, K32 eşiği bu gürültüyü ölçer."}
 GPU_AYNI_SEED_KONTROLU = False
@@ -383,8 +383,10 @@ model_kur = {kisa}.model_kur
         notebook(baslik, ayar, blok, ekstra) + yeni_ayni_seed_hucre(sart, zaman) + optuna_hucre(mod, kip_ifadesi))
 
 
-_DIZI_NOTU = ("\n\nZaman (K56 f): dizi modelleri zamanı alışveriş sırasıyla kullanır (gün sepetleri, sepet içinde ord_key);\n"
-              "ayrı τ / mevsim / readout yoktur. Ortak dizi kodu hm_model/dizi.py: hedef = sonraki alışveriş gününün\n"
+_DIZI_NOTU = ("\n\nZaman (K56 c, f; v1.6): alışveriş sırası (gün sepetleri, sepet içinde ord_key) + pooled readout: temsil +\n"
+              "son 50 tekil ürünün exp(-yaş/τ) ağırlıklı gömme ortalaması (eğitimde tahmin edilen sepetten önceki olaylar,\n"
+              "sorgu anı o sepetin günü; tahminde kesim; puanlanan ürün havuzdan çıkarılır). Baz τ 14, Optuna yalnızca τ\n"
+              "{7, 14, 28, 56} arar; mevsim yok. Ortak dizi kodu hm_model/dizi.py: hedef = sonraki alışveriş gününün\n"
               "sepetinden rastgele ürün, kayıp yalnızca gün sonu pozisyonlarında, sampled softmax + logQ, 4096 negatif\n"
               "(K29); sepet içi ürünler birbirini hedef olarak görmez (K30). K25 (madde 12): ilk kayıp sıcak havuzun\n"
               "tamamındaki softmax, beklenen ln(sıcak ürün sayısı). Cold ürünler -1e9 (S2 Aşama 10'da).\n"
@@ -398,22 +400,22 @@ _YENI_ZAMAN = '''
 TAU = 14.0                   # Hücre 2 için: 7.0 | 14.0 | 28.0 | 56.0 (baz 14; Optuna τ'yu kendisi arar; mevsim ve readout hep açık)'''
 
 yeni_defter("HM_SASRec_kaggle.py", "HM SASRec not defteri (Bölüm 3, model 3) -- ortak şablon + hm_model/dizi.py + "
-            "hm_model/sasrec.py.\n\nBaz: d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW lr 1e-3, wd 0,01, "
-            "batch 128, kırpma 5; son 50 olay." + _DIZI_NOTU, "sasrec", "SR", ["dizi"],
-            _UST + 'MODEL_ADI = "sasrec"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
-            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
+            "hm_model/zaman.py + hm_model/sasrec.py.\n\nBaz: d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW lr 1e-3, wd 0,01, "
+            "batch 128, kırpma 5; son 50 olay." + _DIZI_NOTU, "sasrec", "SR", ["zaman", "dizi"],
+            _UST + 'MODEL_ADI = "sasrec"\n' + _YENI_ORTAK + _YENI_ZAMAN + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True, zaman=True)
 yeni_defter("HM_BERT4Rec_kaggle.py", "HM BERT4Rec not defteri (Bölüm 3, model 4) -- ortak şablon + hm_model/dizi.py + "
-            "hm_model/bert4rec.py.\n\nBaz: d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout 0,2, sampled softmax, "
+            "hm_model/zaman.py + hm_model/bert4rec.py.\n\nBaz: d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout 0,2, sampled softmax, "
             "AdamW lr 1e-3, wd 0,01, batch 128, kırpma 5; son 50 olay.\nSepet maskesi (madde 12): maskelenen gün "
             "sepeti tek MASK jetonu olur, hedef o sepetten rastgele ürün; tahminde dizinin sonuna MASK eklenir." + _DIZI_NOTU,
-            "bert4rec", "BR", ["dizi"],
-            _UST + 'MODEL_ADI = "bert4rec"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
-            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
+            "bert4rec", "BR", ["zaman", "dizi"],
+            _UST + 'MODEL_ADI = "bert4rec"\n' + _YENI_ORTAK + _YENI_ZAMAN + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True, zaman=True)
 yeni_defter("HM_SRGNN_kaggle.py", "HM SR-GNN not defteri (Bölüm 3, model 5) -- ortak şablon + hm_model/dizi.py + "
-            "hm_model/srgnn.py.\n\nBaz: d128, 1 GGNN adımı, son 20 olayın grafı, sampled softmax, Adam lr 1e-3, wd 1e-5, "
-            "batch 256, kırpma 5. Yavaş modeldir (K24 süre bütçesi)." + _DIZI_NOTU, "srgnn", "SG", ["dizi"],
-            _UST + 'MODEL_ADI = "srgnn"\n' + _YENI_ORTAK + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
-            '{"d": 16, "batch": 1024, "device": "cpu"}', True, hiz="GPU (T4) gerekli; yavaş model.")
+            "hm_model/zaman.py + hm_model/srgnn.py.\n\nBaz: d128, 1 GGNN adımı, son 20 olayın grafı, sampled softmax, Adam lr 1e-3, wd 1e-5, "
+            "batch 256, kırpma 5. Yavaş modeldir (K24 süre bütçesi)." + _DIZI_NOTU, "srgnn", "SG", ["zaman", "dizi"],
+            _UST + 'MODEL_ADI = "srgnn"\n' + _YENI_ORTAK + _YENI_ZAMAN + '\nCOLD_SUPPORT = "none"        # S2 Aşama 10\'da',
+            '{"d": 16, "batch": 1024, "device": "cpu"}', True, zaman=True, hiz="GPU (T4) gerekli; yavaş model.")
 yeni_defter("HM_GraphSAGE_kaggle.py", "HM GraphSAGE not defteri (Bölüm 3, model 7) -- ortak şablon + hm_model/zaman.py + "
             "hm_model/graphsage.py.\n\nHeterojen graf: müşteri-ürün (yalnızca eğitim dönemi) + ürün-özellik kenarları; "
             "ortalama toplayıcı, BPR.\nBaz: d64, 2 katman, id_drop 0,2, L2 1e-4, Adam lr 1e-3, batch 8192. Cold ürün "

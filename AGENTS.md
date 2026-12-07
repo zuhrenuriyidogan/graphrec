@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.5; v1.3, v1.4 ve v1.5 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
+belgesidir** (v1.6; v1.3-v1.6 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -281,10 +281,10 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightfm_zaman.py | `b205b9c440631dc33d04d730acb62738bce8ca47bd88af321d032c7c819232b4` |
 | hm_model/mlp_zaman.py | `ed70e816b17bb0830ecf8cf2712ffa0abf1b53a85e8d961d617d0640a4112499` |
 | hm_model/lightgcn_zaman.py | `c6e8684720e2ff74386292dcc3492e565c07895412fcae7ada3963ec283027dd` |
-| hm_model/dizi.py | `a434ae6de544b60283825f3ac229678b3a8814dff9b9558c8e885560228668bf` |
-| hm_model/sasrec.py | `b25f4ea947a36da7bc45d98387802ce830c05507e207306f3d4e0bdf4b6def70` |
-| hm_model/bert4rec.py | `681683a35c6a06b1f28f1d6462dfe0b87f264e78bd2d1fb98f7af51a750c6136` |
-| hm_model/srgnn.py | `5cc7f29149d65f70ca29a163ca9ceaa7024dce3253b88909d95eb0a9adc78d8d` |
+| hm_model/dizi.py | `2f9e365b2cad669022d54ddbb8b082b9ff727c27d348cc7fef03a5281d65ddc0` |
+| hm_model/sasrec.py | `76f336a30c19f5b105ef0e67c697f4c02211138d1789ea80bcbc43da0e9f8816` |
+| hm_model/bert4rec.py | `fb81fd7ea9c008af743ecb1966bb4533cfd06ee87a9bae6d66a73c25adfcf229` |
+| hm_model/srgnn.py | `01bbe53f99ffb0e3a22c5be11c6dc71b562310cb0e8d4fa658ec7d74175d5a9c` |
 | hm_model/graphsage.py | `3a04c1831c48ce0ec614dd4f47cd41dd7be096953183d3d320f94a39c668f9d4` |
 | hm_model/two_tower.py | `42c81e8a719b1a801da40e17e28f3a7e2ab366b1f36a21a756345439d2df5987` |
 
@@ -378,19 +378,19 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      eski tarama testleri görüldükten sonra eklendi; sonuç belgelerinde bu yazılır.
    - **Bundan sonraki her eğitim zamanlıdır.** LightFM (hibrit + id), MLP ve LightGCN yalnızca zaman sürümüyle
      koşulur; zamansız ayar koşulmaz. ALS zaten zamanlıdır.
-     Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır: ya bu τ
-     ağırlığı ya da alışveriş sırası. Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
+     Yeni yazılan her model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) zaman bilgisini kullanır; pooled
+     readout (son alımların ağırlıklandırılması) ALS dışındaki bütün modellerdedir (v1.6). Zamansız not defterleri (`HM_LightFM_kaggle.py`, `HM_MLP_kaggle.py`,
      `HM_LightGCN_kaggle.py`) yalnızca biten koşuların kaydıdır.
    - **Yeni modeller için (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; K56 f-g):** zaman bilgisi K55'e uyar
-     (yalnızca `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırasını zaten kullanır;
-     GraphSAGE ve Two-Tower üç bileşenin hepsini kullanır. Bileşenler aynı tanımla uygulanır: kod
-     `hm_model/zaman.py`'den alınır, yeniden yazılmaz (K56 g). Baz ve arama yukarıdaki gibi (K56 d, v1.5).
+     (yalnızca `date < cut` geçmişi ve sorgu anının takvim tarihi). Dizi modelleri alışveriş sırası + pooled readout
+     (v1.6; mevsim yok), GraphSAGE ve Two-Tower üç bileşenin hepsini kullanır. Bileşenler aynı tanımla uygulanır: kod
+     `hm_model/zaman.py`'den alınır, yeniden yazılmaz (K56 g). Baz ve arama yukarıdaki gibi (K56 d, v1.5-v1.6).
    - **Kapsam dışı (şimdilik):** geçen yılın aynı haftalarının popülerliği gibi `item_dyn` tabanlı mevsim ve güncellik
      özellikleri.
 
 12. **Yeni modeller (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; belgenin açık bıraktığı noktalar, K25,
    K29-K30, K56 f-g) -- ONAYLANDI (6 Aralık 2026):** BERT4Rec sepet maskesi, Two-Tower fiyat bandı, K25 softmax
-   referansı, belgede olmayan lr/batch/L2/wd ve `ARAMA_ALANI` aralıkları (v1.5 zaman alanıyla) kesindir; alan ilk
+   referansı, belgede olmayan lr/batch/L2/wd ve `ARAMA_ALANI` aralıkları (v1.5-v1.6 zaman alanıyla: τ {7, 14, 28, 56}) kesindir; alan ilk
    denemeden sonra değişmez (madde 10). kod `hm_model/dizi.py` (dizi modellerinin ortak kodu), `sasrec.py`, `bert4rec.py`, `srgnn.py`,
    `graphsage.py`, `two_tower.py`; GraphSAGE ve Two-Tower zaman kodunu `zaman.py`'den alır ve onun sha256'sını kontrol
    eder (K56 g). Not defterleri `HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`,
@@ -415,7 +415,14 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
      (kayıpsız). Tahminde son 49 olayın sonuna bir MASK eklenir. Gerekçe: ürün düzeyinde maske çift yönlü dikkatte
      maskelenen ürünün aynı sepetteki ürünleri görmesine izin verir (K30); sepet maskesi sonraki sepeti tahmin eden
      görevle ve K29'un hedef tanımıyla aynı biçimdedir.
-   - **Zaman (K56 f):** dizi modelleri zamanı alışveriş sırasıyla kullanır, ayrı τ / mevsim / readout yoktur.
+   - **Zaman (K56 f-g, v1.6):** dizi modelleri alışveriş sırası + pooled readout: temsil = kodlayıcı çıktısı (SASRec
+     son pozisyon, BERT4Rec MASK, SR-GNN oturum temsili) + son 50 tekil ürünün exp(−yaş/τ) ağırlıklı gömme ortalaması
+     (`dizi.havuz_logit`). Eğitim örneğinin sorgu anı tahmin edilen sepetin günü (SASRec/SR-GNN sonraki sepet,
+     BERT4Rec maskelenen sepet), havuz yalnızca o günden önceki olaylar; tahminde kesim ve havuz `zaman.gecmis_havuzu`
+     ile birebir aynı (testli). Puanlanan her aday havuzdan çıkarılır (eğitimde bütün aday sütunları; ağırlıklar
+     `zaman.havuz_agirligi` ile yeniden normalize). Baz τ 14, ayarda yalnızca τ; mevsim yok. Readout kapalıyken
+     (yalnızca testte) üç model önceki kodla bit bit aynı. ALS'de readout yok (kapalı formül; yakın alımlar güvende
+     zaten exp(−yaş/τ) ağırlıklı, testi görüldü).
      GraphSAGE ve Two-Tower üç bileşeni de kullanır; baz = Bölüm 3'ün bazı + τ 14, mevsim ay, readout havuz, ayarda
      yalnızca τ {7, 14, 28, 56} (K56 d-f, v1.5). GraphSAGE'de readout = müşteri-ürün kenar ortalamasının
      exp(−yaş/τ) ağırlıklı olması (LightGCN-zaman ile aynı, τ yoksa etkisiz); mevsimin özellik gömmesi = özellik

@@ -236,6 +236,13 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Hiçbir zaman sürümü ya da yeni model daha önce ayar koşmadığı için madde 10 açısından sorun yok.
 - **Madde 12 onaylandı:** yeni modellerin K25 softmax referansı, belgede olmayan lr/batch/L2/wd ve arama aralıkları
   kesin; alan ilk denemeden sonra değişmez.
+- **Kural belgesi v1.6: dizi modellerine pooled readout (K56 f-g; `DEGISIKLIKLER_v1.6.md`).** SASRec, BERT4Rec ve
+  SR-GNN'de temsil = kodlayıcı çıktısı + son 50 tekil ürünün exp(−yaş/τ) ağırlıklı gömme ortalaması; baz τ 14,
+  ayarda yalnızca τ, mevsim yok. Eğitimde havuz tahmin edilen sepetten önceki olaylardan (sorgu anı o sepetin günü;
+  kesime göre kurulsaydı hedef sepet havuza sızardı), tahminde kesim (`zaman.gecmis_havuzu` ile bütün smoke
+  müşterilerinde birebir aynı). Puanlanan her aday sütunu kendisi çıkarılmış havuzla puanlanır (log ölçeğinde
+  yeniden normalize; çıkarıp bölme float32'de taşar). Readout kapalıyken üç model önceki kodla bit bit aynı.
+  ALS'ye eklenmedi (kapalı formül havuzu öğrenemez; yakın alımlar zaten güvende ağırlıklı; testi görüldü).
 - Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
   epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
   bootstrap (K37).

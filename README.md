@@ -46,7 +46,7 @@ hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, 
 hm_model/zaman.py            zaman bileşenlerinin ortak kodu (τ, mevsim, pooled readout); yeni modeller de bunu kullanır
 hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim + readout; madde 11, K56)
 hm_model/dizi.py             dizi modellerinin ortak kodu (gün sepetleri, K29 hedef + sampled softmax + logQ, K30)
-hm_model/sasrec.py, bert4rec.py, srgnn.py   dizi modelleri (zaman = alışveriş sırası; madde 12)
+hm_model/sasrec.py, bert4rec.py, srgnn.py   dizi modelleri (zaman = alışveriş sırası + pooled readout; madde 12)
 hm_model/graphsage.py, two_tower.py         çift tabanlı yeni modeller (τ + mevsim + readout zaman.py'den; madde 12)
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
@@ -271,7 +271,9 @@ sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm
 **Yeni modeller (Ekip kararları madde 12; K56 f-g):** SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; not defterleri
 `kaggle_pasteable/HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`, `HM_GraphSAGE_kaggle.py`,
 `HM_TwoTower_kaggle.py`; koşu `python -m hm_model.optuna_ayar <adım> --model sasrec|bert4rec|srgnn|graphsage|two_tower`.
-Dizi modelleri (`hm_model/dizi.py`) zamanı alışveriş sırasıyla kullanır: gün sepetleri (`date`, `ord_key`), gün sonu
+Dizi modelleri (`hm_model/dizi.py`) zamanı alışveriş sırası ve pooled readout ile kullanır (K56 f-g, v1.6: temsil +
+son 50 tekil ürünün exp(−yaş/τ) ağırlıklı gömme ortalaması; eğitimde havuz tahmin edilen sepetten önceki olaylardan,
+sorgu anı o sepetin günü; baz τ 14, ayarda yalnızca τ): gün sepetleri (`date`, `ord_key`), gün sonu
 pozisyonunda hedef = sonraki alışveriş gününün sepetinden rastgele ürün, sampled softmax + logQ ile 4096 negatif (K29),
 hedef sepetinin öbür ürünleri maskeli (K30). BERT4Rec sepet düzeyinde maskeler (maskelenen sepet tek MASK jetonu).
 GraphSAGE (müşteri-ürün-özellik grafı, BPR) ve Two-Tower (özellikli ürün kulesi, K56 c havuzlu kullanıcı kulesi,
@@ -317,4 +319,5 @@ bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıd
 Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
 [`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`. v1.4 zaman bilgisi kurallarını
 (K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)). v1.5
-bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)).
+bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)). v1.6
+dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)).
