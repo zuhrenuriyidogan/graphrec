@@ -315,3 +315,14 @@ yapılırsa raporda **sonradan yapılmış ek deney** olarak ayrı yazılır, an
    `results_optuna/optuna/mlp.db`.
 
 Aynı kod ve seed'le deneme 0 ve 1 birebir aynı çıktı; koşu tekrarlanırsa sonuçlar aynı gelir.
+
+---
+
+## Ek: bağımsız doğrulama (10 Aralık 2026)
+
+- **K37 eşlenik bootstrap** (test, `next_distinct`, T1, NDCG@10; 3 seed ortalaması; 2000 tekrar, %95, seed 0):
+  MLP − R1 +0,00031 [−0,00041, +0,00105], **anlamlı değil**; MLP − R2 −0,00928 [−0,01073, −0,00779]. val, cv1 ve
+  cv2'de MLP − R1 anlamlı (+0,0013 ile +0,0015), ama bu pencereler MLP için iyimser (erken durdurma ve sabit epoch).
+- Ayar tablosundaki üç parametrenin yuvarlaması `tuning/mlp_optuna.csv` ile tam uyuşmuyor (ayrıntı
+  `sonuclar/dogrulama/belge_denetimi.csv`). Hesaplar ve tablolar `sonuclar/dogrulama/` altında.
+

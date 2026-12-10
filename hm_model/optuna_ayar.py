@@ -14,12 +14,15 @@ Protokol:
   kaldığı yerden sürer. Yarıda kalan deneme FAIL sayılır, yerine yenisi koşulur.
 - Doğrulama (`dogrula`, K33): bazı eşikten fazla geçen denemelerden en iyisinin eşik içinde kalanlar (en iyi
   dahil) adaydır; birden çok aday varsa **en ucuzu**, yani ayar koşusunda ölçülen saf eğitim süresi
-  (`train_seconds`, seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; ekip kararı, 10 Aralık 2026).
+  (`train_seconds`, seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; Ekip kararları madde 13, onay bekliyor).
   Seçilen aday ve baz `hm-v1` val'de seed 42/43/44 ile koşulur; aday yalnızca ort3(aday) − ort3(baz) > eşik ise
   seçilir, yoksa baz.
 - Aşama 8 (`ana`): seçilen ayar, `hm-v1`, val/cv1/cv2 × 42/43/44; sonunda 9 en iyi epoch ve alt medyan (madde 8).
 - Aşama 9 (`test`): `--test-onay` ve (epoch'lu modelde) `--sabit-epoch N`; N test öncesi commit edilmiş olmalı
   (madde 8). Her seed bir kez.
+Oturum sınırı (`--en-fazla-kosu N`, Kaggle'ın 12 saatlik oturumu için): adım bu oturumda en fazla N yeni koşu
+yapar ve normal biter; aynı adım önceki çıktı Input olarak eklenip yeniden çalıştırılınca kalan koşulara devam eder
+(var olan koşular atlanır, Optuna denemeleri aynı sırayla sürer). Sınır sonuçları değiştirmez.
 Klasör adı (varyant): `optuna_{deneme:03d}`; baz = `optuna_000`. Her koşunun `config`'inde `ayar_yontemi` ve
 `optuna_deneme` yazar. Tablo: `{tuning}/{model}_optuna.csv`.
 
@@ -122,10 +125,21 @@ def _ozet(sonuclar, sample_id, ad, pencere, varyant, seed) -> dict:
             "train_seconds": p.get("train_seconds")}
 
 
+class OturumSiniri(Exception):
+    """Bu oturumdaki yeni koşu sınırı doldu (`--en-fazla-kosu`); adım sonraki oturumda kaldığı yerden sürer."""
+
+
+def _sinir_doldu(a) -> bool:
+    return getattr(a, "en_fazla_kosu", None) is not None and getattr(a, "_yeni_kosu", 0) >= a.en_fazla_kosu
+
+
 def _kos(a, mod, ad, cfg, paket, pencere, varyant, seed, sure_dk, **kw) -> None:
     if (Path(a.sonuclar) / sid(paket) / ad / pencere / varyant / f"params_seed{seed}.json").exists():
         print(f"ATLA (var): {sid(paket)}/{ad}/{pencere}/{varyant}/seed{seed}", flush=True)
         return
+    if _sinir_doldu(a):
+        raise OturumSiniri()
+    a._yeni_kosu = getattr(a, "_yeni_kosu", 0) + 1
     yol = str(Path(a.paketler) / paket) if a.paketler else paket       # boşsa paket adıyla aranır (Kaggle)
     S.kos(mod.model_kur, model_adi=ad, varyant=varyant, config=cfg, paket=yol,
           pencere=pencere, seed=seed, cikti=a.sonuclar, cold_support=COLD.get(ad, "none"),
@@ -165,6 +179,10 @@ def ayar(a) -> None:
     while True:
         tamam = [t for t in st.trials if t.state == TrialState.COMPLETE]
         if len(tamam) >= a.n_deneme:
+            break
+        if _sinir_doldu(a):                               # deneme başlamadan dur: yarım deneme (FAIL) kalmaz
+            print(f"[{ad}] oturum sınırı: bu oturumda {a._yeni_kosu} deneme koşuldu, {len(tamam)}/{a.n_deneme} tamam. "
+                  "Aynı adımı önceki çıktıyı Input olarak ekleyip yeniden çalıştırın.", flush=True)
             break
         bekleyen = [t for t in st.trials if t.state == TrialState.WAITING]
         if len(tamam) < 2 and not bekleyen:               # deneme 0 ve 1 = baz (K32 eşiği)
@@ -337,6 +355,8 @@ def main(argv=None) -> None:
     ap.add_argument("--sure-dk", type=int, default=90, help="K24: ayar denemesi başına")
     ap.add_argument("--test-onay", action="store_true")
     ap.add_argument("--sabit-epoch", type=int, default=None)
+    ap.add_argument("--en-fazla-kosu", type=int, default=None,
+                    help="bu oturumda en fazla bu kadar yeni koşu (Kaggle'ın 12 saatlik sınırı için); yoksa sınırsız")
     a = ap.parse_args(argv)
     a.tuning = a.tuning or str(Path(a.sonuclar) / "tuning")
     if a.model in KIPLI and a.kip is None:
@@ -345,7 +365,11 @@ def main(argv=None) -> None:
         mod, ad, _ = model_yukle(a.model, a.kip)
         tablo_yaz(a, ad, mod)
     else:
-        {"ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test}[a.adim](a)
+        try:
+            {"ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test}[a.adim](a)
+        except OturumSiniri:
+            print(f"OTURUM SINIRI: bu oturumda {a._yeni_kosu} yeni koşu yapıldı; `{a.adim}` bitmedi. Aynı adımı önceki "
+                  "çıktıyı Input olarak ekleyip yeniden çalıştırın, kaldığı yerden sürer.", flush=True)
 
 
 if __name__ == "__main__":

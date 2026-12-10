@@ -426,6 +426,36 @@ def test_optuna_k33_esik_icindeki_adaylardan_en_ucuz(tmp_path):
         O.tablo(kur("suresiz", (200.0, None, 90.0)), "als", A)
 
 
+@pytest.mark.skipif(not _optuna_var(), reason="optuna yok")
+def test_optuna_oturum_siniri_sonucu_degistirmez(tmp_path, monkeypatch):
+    """--en-fazla-kosu: oturum en fazla N yeni koşu yapıp normal biter; parça parça sürdürülen ayar, sınırsız
+    ayarla aynı denemeleri verir ve yarım (FAIL) deneme bırakmaz. Koşu sahte: skor parametrelerden hesaplanır."""
+    import json
+
+    from optuna.trial import TrialState
+
+    from hm_model import optuna_ayar as O
+
+    def sahte_kos(model_kur, *, model_adi, varyant, config, paket, pencere, seed, cikti, **kw):
+        d = Path(cikti) / O.sid(paket) / model_adi / pencere / varyant
+        d.mkdir(parents=True, exist_ok=True)
+        x = 0.01 + 1e-5 * config["factors"] + (0.002 if config.get("tau") else 0.0) + 1e-4 * config["iterations"]
+        pl.DataFrame({"task": ["next_distinct", "new_item"], "scope": ["T1", "T1"], "ndcg@10": [x, 0.0],
+                      "recall@10": [2 * x, 0.0]}).write_csv(d / f"summary_seed{seed}.csv")
+        (d / f"params_seed{seed}.json").write_text(json.dumps({"best_epoch": 1, "train_seconds": config["factors"]}))
+
+    monkeypatch.setattr(O.S, "kos", sahte_kos)
+    ortak = ["--model", "als", "--paketler", "", "--n-deneme", "6"]
+    O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "tek")])
+    for _ in range(3):
+        O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "parca"), "--en-fazla-kosu", "2"])
+    tek = pl.read_csv(tmp_path / "tek" / "tuning" / "als_optuna.csv")
+    parca = pl.read_csv(tmp_path / "parca" / "tuning" / "als_optuna.csv")
+    assert parca.height == 6 and tek.select("params", "ndcg10_val").equals(parca.select("params", "ndcg10_val"))
+    st = O.calisma(O.argparse.Namespace(sonuclar=str(tmp_path / "parca")), "als")
+    assert all(t.state == TrialState.COMPLETE for t in st.trials)
+
+
 @pytest.mark.skipif(not (_optuna_var() and SMOKE.exists()), reason="optuna ya da smoke paketi yok")
 def test_optuna_als_belirlenimci_ve_devam(tmp_path):
     """Aynı seed aynı denemeleri verir; yarıda kesilip devam ettirilen çalışma kesintisizle aynıdır."""
