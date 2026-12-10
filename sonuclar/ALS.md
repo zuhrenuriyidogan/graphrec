@@ -276,3 +276,22 @@ güçlü. Uzun geçmişli müşterilerde düşüş yok.
 4. Çıktı düzeni: `results_optuna/hm-v1-tune/als/val/optuna_000…019/`, `results_optuna/hm-v1/als/val/{optuna_000,
    optuna_010}/`, `results_optuna/hm-v1/als/{cv1,cv2,test}/optuna_010/`, `results_optuna/tuning/als_optuna.csv`,
    `results_optuna/optuna/als.db`.
+
+---
+
+## Ek: bağımsız doğrulama (10 Aralık 2026)
+
+- **K37 eşlenik bootstrap** (test, `next_distinct`, T1, NDCG@10; model = müşteri başına 3 seed ortalaması; 2000
+  tekrar, %95 yüzdelik, seed 0; n = 11.991): ALS − R4 +0,00227 [+0,00013, +0,00443], ALS − R3 +0,00536
+  [+0,00337, +0,00729], ALS − R2 +0,00641 [+0,00427, +0,00867]. ALS − R4 aralığı sıfırı kıl payı dışlıyor; on
+  karşılaştırma için Holm düzeltmesiyle anlamlı değil (p 0,11), seed 43 tek başına alındığında da aralık sıfırı
+  içeriyor. Recall@10 ve HitRate@10'da ALS − R4 farkı sıfırdan ayırt edilemiyor. En savunulabilir ifade: ALS,
+  NDCG@10'da R4 ile aynı düzeyde ya da biraz önde.
+- **K33:** eşiği beş deneme aştı (7, 10, 11, 12, 13) ve birbirlerinden eşik içinde farklıydı (0,00088 < 0,001).
+  K33 bu durumda en ucuzu seçtirir; kod yalnızca en iyiyi (deneme 10) doğruladı. Düzeltme ve karar AGENTS.md
+  "Ekip kararları" madde 13; bu belgedeki sonuçlar deneme 10'a aittir.
+- **Düzeltmeler:** §"tekrar hedeflerin %31'i ilk 10'da" ifadesindeki %31 HitRate@10'dur; hedeflerin payı
+  (Recall@10) %28,9.
+- Hesaplar `per_user_metrics_seed*.parquet` ve paketin puanlayıcısıyla yeniden hesaplanan R1-R4 üzerinden yapıldı;
+  sonuç dosyaları repoda değildir.
+

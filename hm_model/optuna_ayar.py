@@ -12,8 +12,11 @@ Protokol:
   Hedef: tam pencere `next_distinct` T1 NDCG@10 (`summary_seed42.csv`).
   Durum SQLite'ta ({sonuclar}/optuna/{model}.db): Kaggle oturumu kapanırsa önceki çıktı Input olarak eklenip
   kaldığı yerden sürer. Yarıda kalan deneme FAIL sayılır, yerine yenisi koşulur.
-- Doğrulama (`dogrula`, K33): en iyi deneme bazı eşikten fazla geçtiyse o deneme ve baz `hm-v1` val'de seed
-  42/43/44 ile koşulur; en iyi deneme yalnızca ort3(deneme) − ort3(baz) > eşik ise seçilir, yoksa baz.
+- Doğrulama (`dogrula`, K33): bazı eşikten fazla geçen denemelerden en iyisinin eşik içinde kalanlar (en iyi
+  dahil) adaydır; birden çok aday varsa **en ucuzu**, yani ayar koşusunda ölçülen saf eğitim süresi
+  (`train_seconds`, seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; ekip kararı, 10 Aralık 2026).
+  Seçilen aday ve baz `hm-v1` val'de seed 42/43/44 ile koşulur; aday yalnızca ort3(aday) − ort3(baz) > eşik ise
+  seçilir, yoksa baz.
 - Aşama 8 (`ana`): seçilen ayar, `hm-v1`, val/cv1/cv2 × 42/43/44; sonunda 9 en iyi epoch ve alt medyan (madde 8).
 - Aşama 9 (`test`): `--test-onay` ve (epoch'lu modelde) `--sabit-epoch N`; N test öncesi commit edilmiş olmalı
   (madde 8). Her seed bir kez.
@@ -51,8 +54,8 @@ COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit
         "two_tower_feat": "S1"}
 # Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
 KIPLI = {"lightfm": "hibrit", "lightfm_zaman": "hibrit", "two_tower": "featid"}
-SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "delta_vs_base", "threshold",
-            "exceeded", "validated_3seed", "selected"]
+SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "train_seconds",
+            "delta_vs_base", "threshold", "exceeded", "k33_aday", "validated_3seed", "selected"]
 
 
 def sid(paket: str) -> str:
@@ -115,7 +118,8 @@ def _ozet(sonuclar, sample_id, ad, pencere, varyant, seed) -> dict:
     d = Path(sonuclar) / sample_id / ad / pencere / varyant
     r = pl.read_csv(d / f"summary_seed{seed}.csv").filter((pl.col("task") == "next_distinct") & (pl.col("scope") == "T1"))
     p = json.loads((d / f"params_seed{seed}.json").read_text(encoding="utf-8"))
-    return {"ndcg": float(r["ndcg@10"][0]), "recall": float(r["recall@10"][0]), "best_epoch": p["best_epoch"]}
+    return {"ndcg": float(r["ndcg@10"][0]), "recall": float(r["recall@10"][0]), "best_epoch": p["best_epoch"],
+            "train_seconds": p.get("train_seconds")}
 
 
 def _kos(a, mod, ad, cfg, paket, pencere, varyant, seed, sure_dk, **kw) -> None:
@@ -155,6 +159,7 @@ def ayar(a) -> None:
         o = _ozet(a.sonuclar, sid(a.paket_tune), ad, "val", v, 42)
         trial.set_user_attr("recall10", o["recall"])
         trial.set_user_attr("best_epoch", o["best_epoch"])
+        trial.set_user_attr("train_seconds", o["train_seconds"])
         return o["ndcg"]
 
     while True:
@@ -184,10 +189,28 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
             raise SystemExit(f"DUR (K32): deneme {b.number} baz ayar değil: {b.params} != {bazp}")
     esik = max(abs(b0.value - b1.value), ESIK_ALT)
     adaylar = [t for t in tamam if t.number not in (b0.number, b1.number)]
-    en_iyi = max(adaylar, key=lambda t: (t.value, -t.number)) if adaylar else None
-    asti = en_iyi is not None and en_iyi.value - b0.value > esik
+    asanlar = [t for t in adaylar if t.value - b0.value > esik]
+    asti = bool(asanlar)
+    en_yuksek = max(adaylar, key=lambda t: (t.value, -t.number)) if adaylar else None
+    k33 = []                                               # K33 adayları: en iyinin eşik içindekiler (en iyi dahil)
+    sure = {}
+    if asti:
+        k33 = [t for t in asanlar if en_yuksek.value - t.value <= esik]
+        if len(k33) > 1:                                   # K33: birden çok aday -> en ucuz (saf eğitim süresi)
+            for t in k33:
+                sure[t.number] = _egitim_suresi(a, ad, t)
+            eksik = [n for n, x in sure.items() if x is None]
+            if eksik:
+                raise SystemExit(f"DUR (K33, K46): deneme {eksik} için eğitim süresi (train_seconds) yok; "
+                                 "en ucuz aday seçilemez")
+            en_iyi = min(k33, key=lambda t: (sure[t.number], -t.value, t.number))
+        else:
+            en_iyi = k33[0]
+    else:
+        en_iyi = en_yuksek
     durum = {"esik": esik, "baz": b0.number, "en_iyi": None if en_iyi is None else en_iyi.number, "asti": asti,
-             "n": len(tamam)}
+             "n": len(tamam), "en_yuksek": None if en_yuksek is None else en_yuksek.number,
+             "k33_adaylar": [t.number for t in k33], "k33_kural": "en kısa train_seconds" if len(k33) > 1 else None}
     dogru, secilen = None, None
     if len(tamam) >= a.n_deneme:
         if not asti:
@@ -202,11 +225,26 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
     durum["secilen"] = secilen
     rows = [{"deneme": t.number, "varyant": varyant_adi(t.number), "params": json.dumps(t.params, sort_keys=True),
              "ndcg10_val": t.value, "recall10_val": t.user_attrs.get("recall10"),
-             "best_epoch": t.user_attrs.get("best_epoch"), "delta_vs_base": t.value - b0.value, "threshold": esik,
-             "exceeded": en_iyi is not None and t.number == en_iyi.number and asti,
+             "best_epoch": t.user_attrs.get("best_epoch"),
+             "train_seconds": sure.get(t.number, t.user_attrs.get("train_seconds")),
+             "delta_vs_base": t.value - b0.value, "threshold": esik,
+             "exceeded": t.value - b0.value > esik and t.number not in (b0.number, b1.number),
+             "k33_aday": t.number in durum["k33_adaylar"],
              "validated_3seed": dogru if (en_iyi is not None and t.number == en_iyi.number and asti) else None,
              "selected": secilen is not None and t.number == secilen} for t in tamam]
-    return pl.DataFrame(rows, schema_overrides={"validated_3seed": pl.Boolean}).select(SUTUNLAR), durum
+    return pl.DataFrame(rows, schema_overrides={"validated_3seed": pl.Boolean, "train_seconds": pl.Float64}) \
+        .select(SUTUNLAR), durum
+
+
+def _egitim_suresi(a, ad: str, t) -> float | None:
+    """Denemenin ayar koşusundaki saf eğitim süresi (sn): Optuna kaydı, yoksa koşunun params dosyası."""
+    if t.user_attrs.get("train_seconds") is not None:
+        return float(t.user_attrs["train_seconds"])
+    f = Path(a.sonuclar) / sid(a.paket_tune) / ad / "val" / varyant_adi(t.number) / "params_seed42.json"
+    if not f.exists():
+        return None
+    x = json.loads(f.read_text(encoding="utf-8")).get("train_seconds")
+    return None if x is None else float(x)
 
 
 def _ort3(a, ad, varyant) -> float | None:
