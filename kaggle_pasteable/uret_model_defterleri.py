@@ -23,6 +23,9 @@ def optuna_hucre(modul, kip_ifadesi="None"):
 # çalışması da {{sonuclar}}/optuna/*.db içinde, kaldığı yerden sürer). Paketler: hm-v1-tune ve hm-v1-ana.
 OPTUNA_ADIM = None           # "ayar" | "dogrula" | "ana" | "test"
 OPTUNA_SABIT_EPOCH = None    # yalnızca "test" (epoch'lu model): Aşama 8'in alt medyanı, test öncesi commit edilmiş
+# Kaggle oturumu 12 saat: her commit en fazla bu kadar yeni koşu yapıp normal biter (ayar koşusu <= 90 dk, diğerleri
+# <= 150 dk, K24). "OTURUM SINIRI" yazarsa aynı adımı önceki çıktıyı Add Input ile ekleyip yeniden commit edin.
+OPTUNA_KOSU_SINIRI = 7 if OPTUNA_ADIM == "ayar" else 4
 if OPTUNA_ADIM:
     import glob
     import shutil
@@ -35,6 +38,7 @@ if OPTUNA_ADIM:
             "--sonuclar", "/kaggle/working/results"]
     if {kip_ifadesi} is not None:
         _arg += ["--kip", {kip_ifadesi}]
+    _arg += ["--en-fazla-kosu", str(OPTUNA_KOSU_SINIRI)]
     if OPTUNA_ADIM == "test":
         _arg += ["--test-onay"] + ([] if OPTUNA_SABIT_EPOCH is None else ["--sabit-epoch", str(OPTUNA_SABIT_EPOCH)])
     O.main(_arg)

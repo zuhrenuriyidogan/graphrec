@@ -322,6 +322,13 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - 26-29: test mantığı denetimde; Aşama 3'ten yalnızca `top_k` ve `score_frame` beklenir
   (önerilen sözleşme `AGENTS.md`'de). Yoksa BEKLEMEDE (K46).
 
+- **Bağımsız doğrulama ve K33 düzeltmesi (10 Aralık 2026):** ALS ve MLP'nin müşteri bazındaki test metrikleri ve
+  R1-R4 (paketin puanlayıcısıyla yeniden hesaplandı) üzerinde K37 eşlenik bootstrap (2000 tekrar, %95, seed 0):
+  ALS − R4 +0,00227 [+0,00013, +0,00443], ALS − R2 +0,00641 [+0,00427, +0,00867], MLP − R1 +0,00031
+  [−0,00041, +0,00105] (anlamlı değil). Holm düzeltmesiyle ALS − R4 anlamlı değil (p 0,11). Belgelerdeki 80
+  ortalama dosyalarla birebir tuttu. Aynı denetim K33'ün "en ucuz" maddesinin kodda olmadığını gösterdi;
+  düzeltme AGENTS.md "Ekip kararları" madde 13.
+
 ## 3. Gerçek veri sonuçları
 
 - Ham dosyalar: 105.542 ürün, 1.371.980 müşteri, 31.788.324 işlem, 2018-09-20 → 2020-09-22;

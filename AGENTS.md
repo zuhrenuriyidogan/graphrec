@@ -276,7 +276,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
-| hm_model/optuna_ayar.py | `6a5c302f20bf5de92add3285defa06f7c50e5ef739c96c37ef7593529cd5db01` |
+| hm_model/optuna_ayar.py | `cf54c3f9f6e7964ac494b976f0e3079dc00f476daaf17f13e84308d500ca2711` |
 | hm_model/zaman.py | `a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48` |
 | hm_model/lightfm_zaman.py | `b205b9c440631dc33d04d730acb62738bce8ca47bd88af321d032c7c819232b4` |
 | hm_model/mlp_zaman.py | `ed70e816b17bb0830ecf8cf2712ffa0abf1b53a85e8d961d617d0640a4112499` |
@@ -455,6 +455,19 @@ ana model dosyasının ve `zaman.py`'nin sha256'sını içinde taşır; biri de�
 
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir. Aynısı yeni modeller
 için de geçerlidir (SASRec, BERT4Rec: Kişi 3; SR-GNN: Kişi 4; GraphSAGE, Two-Tower: Kişi 2).
+
+13. **K33 "en ucuz" (10 Aralık 2026; ekip onayı bekliyor, PR #6):** eşiği aşan denemelerden en iyinin eşik içinde kalanlar (en iyi dahil) K33
+   adayıdır; birden çok aday varsa ayar koşusunda ölçülen saf eğitim süresi (`train_seconds`, seed 42) en kısa
+   olan K33'e gider (eşitlikte yüksek NDCG@10, sonra küçük deneme numarası). Süre kaydı yoksa `optuna_ayar.py`
+   durur (K46). Önceki sürüm yalnızca en iyi denemeye bakıyordu; ALS'te beş deneme (7, 10, 11, 12, 13) eşiği
+   aşıp birbirinden 0,00088 farklıydı ve deneme 10 seçildi, K33'e göre aday 7 ya da 11 (3 iterasyon) olmalıydı.
+   ALS sonucu bu not ile raporlanır; yeniden koşulup koşulmayacağı danışmanla kararlaştırılır. `tuning`
+   tablosuna `train_seconds` ve `k33_aday` sütunları eklendi, `exceeded` artık eşiği aşan her denemede doğru.
+   Test: `unit_tests/test_model_sablonu.py::test_optuna_k33_esik_icindeki_adaylardan_en_ucuz`.
+   **Oturum sınırı:** Kaggle'ın 12 saatlik oturumu için `--en-fazla-kosu N` (not defterinde `OPTUNA_KOSU_SINIRI`,
+   ayar 7, diğer adımlar 4): commit N yeni koşudan sonra normal biter, aynı adım önceki çıktı Input olarak eklenip
+   yeniden çalıştırılınca sürer; parça parça ayar sınırsızla aynı denemeleri verir
+   (`test_optuna_oturum_siniri_sonucu_degistirmez`).
 
 **Yerel koşu:** `python -m hm_model.optuna_ayar <adım> --model <m> --paketler ~/hm_data/packages` (not defterinin
 Hücre 3'üyle aynı kod yolu; GPU'lu yerel makinede de böyle koşulur).
