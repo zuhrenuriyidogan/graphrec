@@ -1,4 +1,4 @@
-"""GraphSAGE (Bölüm 3, model 7) -- ortak şablonun ModelArayuzu'na uyar. PyTorch (torch_geometric gerekmez).
+"""GraphSAGE-dikkat: öğrenilen readout'lu GraphSAGE (Bölüm 3, model 7) -- ortak şablonun ModelArayuzu'na uyar. PyTorch (torch_geometric gerekmez).
 
 Heterojen graf (Bölüm 3 notu): düğümler müşteri, ürün ve özellik (ürün tipi, departman, renk grubu, desen, bölüm,
 giysi grubu; `item_static` `*_idx`, 0 = bilinmiyor -> kenar yok, K12). Kenarlar: müşteri-ürün (yalnızca eğitim
@@ -15,38 +15,30 @@ dönemindeki tekil çiftler, `veri.train`, date < cut) ve ürün-özellik (`item
 - Belirlenimcilik: deterministik algoritmalar (warn_only) ve geri yayılımda önceden kurulmuş Aᵀ; CPU'da aynı seed
   birebir aynı. GPU'da seyrek çarpım yüzünden küçük fark olabilir (Hücre 2b raporlar, K32 eşiği ölçer).
 
-Zaman (K56 f-g, `hm_model/zaman.py`'deki ortak tanımlarla):
-1. `tau`: eğitim birimleri exp(-yaş_gün/τ) ile orantılı olasılıkla, iadeli çekilir (K56 a). None: düz karıştırma.
-2. `mevsim` = "ay": skora <A[ay], özellik gömmeleri toplamı> + Σ_k B_k[ay, özellik_k] eklenir (K56 b; özellik
-   gömmesi = özellik düğümünün başlangıç gömmesi); eğitim birimi (müşteri, ürün, ay), tahminde ay = cut + 3 gün;
-   A ve B_k L2'ye girer.
-3. `readout` = "havuz": müşteri-ürün kenarlarının ortalaması exp(-yaş_gün/τ) ağırlıklı olur (LightGCN-zaman ile aynı
-   tanım, K56 c); τ = None iken etkisizdir.
-Baz zamanlıdır (K56 d-f, v1.5): Bölüm 3'ün bazı + tau 14, mevsim ay, readout havuz (`zaman.BAZ_ZAMAN`); ayarda
-yalnızca tau {7, 14, 28, 56} aranır, mevsim ve readout her zaman açıktır. Kapalı seçenekler yalnızca birim testindedir.
-
-Baz (Bölüm 3): d64, 2 katman, id_drop 0,2, BPR. Belgede olmayanlar (madde 12, LightGCN ile aynı): L2 1e-4, Adam
-lr 1e-3, batch 8192. Varyantlar: id_drop 0,5; reg (L2) 1e-3; d128; 1 katman.
+Zaman ve readout (`zaman.py`, `readout.py`):
+1. `tau`: eğitim birimleri exp(-yaş_gün/τ) ile orantılı olasılıkla, iadeli çekilir (K56 a).
+2. Mevsim: skora <A[ay], özellik gömmeleri toplamı> + Σ_k B_k[ay, özellik_k] eklenir (K56 b; özellik gömmesi = özellik
+   düğümünün başlangıç gömmesi); eğitim birimi (müşteri, ürün, ay), tahminde ay = cut + 3 gün; A ve B_k L2'ye girer.
+3. Pooled readout: müşteri = son katmanın müşteri vektörü + son 50 tekil ürünün son katman vektörlerinin ÖĞRENİLEN
+   ağırlıklı ortalaması. Graftaki komşu ortalamaları eşit ağırlıklıdır.
+Baz: Bölüm 3'ün bazı + τ 14. Ayarda τ {7, 14, 28, 56} aranır.
 """
 
 from __future__ import annotations
 
 import copy
-import hashlib
 import warnings
-from pathlib import Path
 
 import numpy as np
-import polars as pl
 import torch
 
+from hm_model import readout as R
 from hm_model import zaman as Z
 
 warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant checks)")
 
-ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
-if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
-    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
+BAGIMLI = {"readout.py": "96cd3e3dfe7cb546f1cda68f4734d8cba8ebc75040315a6237868851a18b4e19", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "5a25ddfa309253fd64879dd25bf3f32e32e830c119dd1ac9cc248b644cc6cf75"}
+R.surum_kontrolu(BAGIMLI)
 
 OZELLIKLER = ["product_type_idx", "department_idx", "colour_group_idx", "graphical_appearance_idx", "section_idx",
               "garment_group_idx"]
@@ -86,17 +78,9 @@ class _Seyrek:
         return _SpMM.apply(self.A, self.AT, X)
 
 
-def _ort_matris(r: np.ndarray, c: np.ndarray, lw: np.ndarray | None, n_r: int, n_c: int, dev) -> "_Seyrek":
-    """Satır normalize seyrek matris (ortalama toplayıcı). lw: kenar log-ağırlığı (None = eşit); satır maksimumu
-    çıkarılarak float64'te normalize edilir (eski kenarlar sıfıra inse de satır toplamı 1 kalır)."""
-    if lw is None:
-        w = np.ones(r.size)
-    else:
-        m = np.full(n_r, -np.inf)
-        np.maximum.at(m, r, lw)
-        w = np.exp(lw - m[r])
-    s = np.bincount(r, weights=w, minlength=n_r)
-    return _Seyrek(r, c, w / s[r], n_r, n_c, dev)
+def _ort_matris(r: np.ndarray, c: np.ndarray, n_r: int, n_c: int, dev) -> "_Seyrek":
+    """Satır normalize seyrek matris (eşit ağırlıklı ortalama toplayıcı)."""
+    return _Seyrek(r, c, 1.0 / np.bincount(r, minlength=n_r)[r], n_r, n_c, dev)
 
 
 class _Katman(torch.nn.Module):
@@ -116,13 +100,13 @@ class _Katman(torch.nn.Module):
         return c, i, f
 
 
-class GraphSAGE:
+class GraphSAGEDikkat(Z.AgirlikliSira):
     epoch_based = True
     loss_type = "bpr"
 
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
-        Z.secenek_kontrolu(c)
+        Z.ayar_kontrolu(c)
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         # Aynı seed: CPU'da birebir aynı (deterministik algoritmalar; ölçüldü: kapalıyken CPU'da da kayıplar farklı).
@@ -132,9 +116,7 @@ class GraphSAGE:
         self.rng = np.random.default_rng(seed)
         self.n_u, self.n_i = veri.n_customers, veri.n_items
         dev, d, std = self.device, c["d"], c["init_std"]
-        pairs = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-                 .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "item_idx"))   # deterministik (K27)
-        pu, pi = pairs["cust_idx"].to_numpy(), pairs["item_idx"].to_numpy()
+        pu, pi, _ = Z.cift_birimleri(veri)                                      # deterministik sıra (K27)
         self.pos_keys = np.sort(pu * self.n_i + pi)
         self.warm_items = np.unique(pi)
         self.is_cold = np.ones(self.n_i, dtype=bool)
@@ -149,13 +131,10 @@ class GraphSAGE:
         fi, fk = np.nonzero(feats > 0)                                          # 0 = bilinmiyor: kenar yok (K12)
         fn = ofs[fk] + feats[fi, fk]
         n_f = int(ofs[-1])
-        self.readout = c["readout"] == "havuz"
-        lw = -pairs["yas"].to_numpy().astype(np.float64) / float(c["tau"]) \
-            if (self.readout and c["tau"] is not None) else None
-        self.A_ci = _ort_matris(pu, pi, lw, self.n_u, self.n_i, dev)
-        self.A_ic = _ort_matris(pi, pu, lw, self.n_i, self.n_u, dev)
-        self.A_if = _ort_matris(fi, fn, None, self.n_i, n_f, dev)
-        self.A_fi = _ort_matris(fn, fi, None, n_f, self.n_i, dev)
+        self.A_ci = _ort_matris(pu, pi, self.n_u, self.n_i, dev)
+        self.A_ic = _ort_matris(pi, pu, self.n_i, self.n_u, dev)
+        self.A_if = _ort_matris(fi, fn, self.n_i, n_f, dev)
+        self.A_fi = _ort_matris(fn, fi, n_f, self.n_i, dev)
 
         def emb(n, dim, s=std):
             e = torch.nn.Embedding(n, dim).to(dev)
@@ -168,19 +147,14 @@ class GraphSAGE:
         self.katmanlar = torch.nn.ModuleList([_Katman(d) for _ in range(c["katman"])]).to(dev)
         mods = [self.user, self.item_id, self.feat, self.katmanlar]
 
-        # ---- eğitim birimleri ve zaman (K56) ----
-        self.u, self.i = pu, pi
-        self.mevsim = c["mevsim"] == "ay"
-        if self.mevsim:
-            self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
-            w = None if c["tau"] is None else np.exp(-yas / float(c["tau"]))
-            self.w = None if w is None else w / w.sum()
-            self.hedef_ay = Z.hedef_ayi(veri.cut)
-            self.ay_vec = emb(12, d, 0.01)                                      # A[ay]; küçük başlangıç (K25)
-            self.ay_b = torch.nn.ModuleList([emb(12 * n, 1, 0.01) for n in self.n_k])   # B_k[ay, özellik]
-            mods += [self.ay_vec, self.ay_b]
-        else:
-            self.w = Z.zaman_agirligi(veri, self.u, self.i, c["tau"])
+        # ---- eğitim birimleri, mevsim ve readout ----
+        self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
+        self.w = Z.ornekleme_agirligi(yas, c["tau"])
+        self.hedef_ay = Z.hedef_ayi(veri.cut)
+        mods += Z.mevsim_kur(self, lambda n, dim: emb(n, dim, 0.01))            # küçük başlangıç (K25)
+        self.gecmis = Z.Gecmis(veri, self.u, yas)
+        self.dikkat = R.DikkatHavuz(d).to(dev)
+        mods.append(self.dikkat)
         self.modules = torch.nn.ModuleList(mods)
         self.opt = torch.optim.Adam(self.modules.parameters(), lr=c["lr"])
         self._final = None
@@ -209,23 +183,16 @@ class GraphSAGE:
             neg[hit] = self.warm_items[self.rng.integers(0, self.warm_items.size, int(hit.sum()))]
         return neg
 
-    def _mevsim(self, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
-        return Z.ZamanKarisimi._mevsim(self, items, ay)                         # K56 g: ortak tanım
-
     def _bpr(self, k: np.ndarray, train: bool):
         hc, hi = self._propagate(train)
         u, p = self.u[k], self.i[k]
         n = self._negatives(u)
-        tu, tp, tn = (torch.as_tensor(a, device=self.device) for a in (u, p, n))
-        x = (hc[tu] * hi[tp]).sum(1) - (hc[tu] * hi[tn]).sum(1)
-        reg = self.user(tu).pow(2).sum() + self.item_id(tp).pow(2).sum() + self.item_id(tn).pow(2).sum()
-        if self.mevsim:
-            ay = torch.as_tensor(self.ay[k], device=self.device)
-            x = x + self._mevsim(tp, ay) - self._mevsim(tn, ay)
-            reg = reg + self.ay_vec(ay).pow(2).sum() + Z.ZamanKarisimi._mevsim_l2(self, tp, ay) \
-                + Z.ZamanKarisimi._mevsim_l2(self, tn, ay)
-        loss = torch.nn.functional.softplus(-x).mean()
-        return loss, reg / (2 * len(u))
+        tu, tp, tn, ay = (torch.as_tensor(a, device=self.device) for a in (u, p, n, self.ay[k]))
+        eu = hc[tu] + Z.havuzla(self.dikkat, hi, *self.gecmis.egitim(k, p))
+        x = (eu * hi[tp]).sum(1) - (eu * hi[tn]).sum(1) + Z.mevsim_skoru(self, tp, ay) - Z.mevsim_skoru(self, tn, ay)
+        reg = self.user(tu).pow(2).sum() + self.item_id(tp).pow(2).sum() + self.item_id(tn).pow(2).sum() \
+            + Z.mevsim_l2(self, tp, tn, ay)
+        return torch.nn.functional.softplus(-x).mean(), reg / (2 * len(u))
 
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
@@ -240,8 +207,7 @@ class GraphSAGE:
 
     def fit_epoch(self, epoch: int) -> float:
         self._final = None
-        n = self.u.size
-        order = self.rng.permutation(n) if self.w is None else self.rng.choice(n, size=n, replace=True, p=self.w)
+        order = self._sira()
         tot, nb = 0.0, 0
         for s in range(0, order.size, self.c["batch"]):
             loss, reg = self._bpr(order[s:s + self.c["batch"]], train=True)
@@ -250,24 +216,23 @@ class GraphSAGE:
             self.opt.step()
             tot += float(loss.detach())
             nb += 1
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def _final_emb(self):
         if self._final is None:
             with torch.no_grad():
                 hc, hi = self._propagate(False)
-                b = (self._mevsim(torch.arange(self.n_i, device=self.device),
-                                  torch.tensor(self.hedef_ay, device=self.device)) if self.mevsim
-                     else torch.zeros(self.n_i, device=self.device))
+                b = Z.mevsim_skoru(self, torch.arange(self.n_i, device=self.device),
+                                   torch.tensor(self.hedef_ay, device=self.device))
                 self._final = (hc, hi, b)
         return self._final
 
     def score_batch(self, cust_idx, item_idx):
         hc, hi, b = self._final_emb()
-        uu = torch.as_tensor(np.asarray(cust_idx, dtype=np.int64), device=self.device)
-        ii = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         with torch.no_grad():
-            return (hc[uu] @ hi[ii].T + b[ii][None, :]).float().cpu().numpy()
+            return Z.graf_puanla(self.dikkat, self.gecmis, hc, hi, b, np.asarray(cust_idx, dtype=np.int64),
+                                 np.asarray(item_idx, dtype=np.int64)).float().cpu().numpy()
 
     def get_state(self):
         return copy.deepcopy(self.modules.state_dict())   # gerçek kopya (K28)
@@ -278,4 +243,4 @@ class GraphSAGE:
 
 
 def model_kur(veri, config, seed):
-    return GraphSAGE(veri, config, seed)
+    return GraphSAGEDikkat(veri, config, seed)

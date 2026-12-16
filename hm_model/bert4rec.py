@@ -1,9 +1,9 @@
 """BERT4Rec (Bölüm 3, model 4) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
 Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı; ortak dizi kodu `hm_model/dizi.py`. Zaman:
-alışveriş sırası + pooled readout (K56 c, f, v1.6): MASK jetonunun temsili + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı
-gömme ortalaması; eğitimde havuz maskelenen sepetten ÖNCEKİ olaylardan, sorgu anı o sepetin günü; tahminde kesim.
-Baz τ 14, ayarda yalnızca τ; mevsim yok. Çift yönlü Transformer kodlayıcı + maskeli tahmin.
+alışveriş sırası + öğrenilen pooled readout (`readout.py`): MASK jetonunun temsili + son 50 tekil ürünün ÖĞRENİLEN
+ağırlıklı gömme ortalaması; eğitimde havuz maskelenen sepetten ÖNCEKİ olaylardan, sorgu anı o sepetin günü; tahminde kesim.
+τ ve mevsim yok. Çift yönlü Transformer kodlayıcı + maskeli tahmin.
 
 Sepet maskesi (Ekip kararları madde 12; K29 ve K30'un BERT4Rec'teki uygulaması):
 - Maskeleme gün sepeti düzeyindedir. Maskelenen sepet girdide TEK bir MASK jetonuna indirilir (sepet boyu sızmaz);
@@ -25,28 +25,22 @@ from __future__ import annotations
 
 import copy
 
-import hashlib
-from pathlib import Path
-
 import numpy as np
 import torch
 
 from hm_model import dizi as D
-from hm_model import zaman as Z
+from hm_model import readout as R
 
-ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
-if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
-    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
-# K56 c-d-f (v1.6): pooled readout her zaman açık, baz τ 14; ayarda yalnızca τ {7, 14, 28, 56}. Mevsim yok.
-ZAMAN_BAZ = {"tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
+BAGIMLI = {"readout.py": "96cd3e3dfe7cb546f1cda68f4734d8cba8ebc75040315a6237868851a18b4e19", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6"}
+R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "p_mask": 0.3, "p_last": 0.5, "dropout": 0.2, "lr": 1e-3, "wd": 0.01,
-       "batch": 128, "kirpma": 5.0, "L": 50, "init_std": 0.02, **ZAMAN_BAZ}
+       "batch": 128, "kirpma": 5.0, "L": 50, "init_std": 0.02, "readout": "dikkat"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "p_mask0.2": {"p_mask": 0.2}, "d64": {"d": 64}, "katman3": {"katman": 3},
               "dropout0.1": {"dropout": 0.1}}
-# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde; zaman yalnızca τ (v1.6).
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
 ARAMA_ALANI = {"p_mask": ("float", 0.1, 0.5), "d": ("kat", [64, 128]), "katman": ("kat", [1, 2, 3]),
-               "dropout": ("float", 0.0, 0.5), "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI)}
+               "dropout": ("float", 0.0, 0.5), "lr": ("log", 3e-4, 3e-3)}
 
 
 class BERT4Rec:
@@ -55,8 +49,8 @@ class BERT4Rec:
 
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
-        Z.secenek_kontrolu(c, mevsim=False)
-        self.tau, self.readout = c["tau"], c["readout"] == "havuz"
+        if c["readout"] != "dikkat":
+            raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -74,7 +68,8 @@ class BERT4Rec:
         self.enc = D.kodlayici(d, c["kafa"], c["katman"], c["dropout"])
         self.norm = torch.nn.LayerNorm(d)
         self.drop = torch.nn.Dropout(c["dropout"])
-        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop]).to(self.device)
+        self.dikkat = R.DikkatHavuz(d)
+        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop, self.dikkat]).to(self.device)
         self.opt = torch.optim.AdamW(self.modules.parameters(), lr=c["lr"], weight_decay=c["wd"])
         self.pb, self.pe = self.D.parcalar(self.L, yalniz_hedefli=False)
 
@@ -118,11 +113,9 @@ class BERT4Rec:
         return tok, ok2, kp, sepet, hedef
 
     def _havuz(self, sepet):
-        """Eğitim havuzu: maskelenen sepetten önceki olaylar, sorgu anı o sepetin günü (K56 c, v1.6)."""
-        if not self.readout:
-            return None
+        """Eğitim havuzu: maskelenen sepetten önceki olaylar, sorgu anı o sepetin günü."""
         e = self.D.bofs[sepet]
-        return self.D.havuz(self.D.cust[e], e, self.D.gun[e], self.tau)
+        return (self.dikkat, *self.D.havuz(self.D.cust[e], e, self.D.gun[e]))
 
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
@@ -147,7 +140,7 @@ class BERT4Rec:
             if not kp.any():
                 continue
             h = self._kodla(tok, ok)[torch.as_tensor(kp, device=self.device)]
-            loss = self.D.kayip(h, sepet, hedef, self.emb.weight, self.rng, havuz=self._havuz(sepet))
+            loss = self.D.kayip(h, sepet, hedef, self.emb.weight, self.rng, self._havuz(sepet))
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.modules.parameters(), self.c["kirpma"])
@@ -155,11 +148,11 @@ class BERT4Rec:
             tot += float(loss.detach())
             nb += 1
         self.modules.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def score_batch(self, cust_idx, item_idx):
         cu = np.asarray(cust_idx, dtype=np.int64)
-        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         self.modules.eval()
         with torch.no_grad():
             idx, ok, n = self.D.son_olaylar(cu, self.L - 1)
@@ -169,11 +162,8 @@ class BERT4Rec:
             ok[np.arange(cu.size), n] = True
             H = self._kodla(tok, ok)
             h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(n, device=self.device)]
-            if self.readout:
-                H_, LW = self.D.havuz_tahmin(cu, self.tau)
-                s = self.D.havuz_logit(h, H_, LW, self.emb.weight, np.asarray(item_idx, dtype=np.int64))
-            else:
-                s = h @ self.emb.weight[it].T
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.emb.weight,
+                                   np.asarray(item_idx, dtype=np.int64))
             s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 

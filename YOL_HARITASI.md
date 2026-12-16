@@ -23,8 +23,8 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 4. Kayıt | sabit epoch ve 9 değer test öncesi commit edilir (madde 8) | commit |
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
-Bitenler: ALS ve MLP (zamansız; `sonuclar/`). **Öncelik (10 Aralık 2026):** LightGCN-zaman -> GraphSAGE -> LightFM-zaman; SASRec, BERT4Rec, SR-GNN ve Two-Tower bekliyor. Kaggle'da her commit `OPTUNA_KOSU_SINIRI` kadar koşu yapıp biter (AGENTS madde 13). Bağımsız doğrulama: `sonuclar/dogrulama/`. Sıradakiler, hepsi zaman sürümüyle: LightFM-zaman hibrit (T4) -> id -> MLP-zaman (RTX 4060) -> LightGCN-zaman.
-**Bundan sonraki her eğitim zamanlı (madde 11, K55-K56):** LightFM, MLP ve LightGCN yalnızca `--model lightfm_zaman | mlp_zaman | lightgcn_zaman` ile koşulur (not defterleri `HM_*_zaman_kaggle.py`). Baz zamanlıdır ve sonuç her zaman zamanlıdır (K56 d, v1.5): baz τ 14 + mevsim ay (LightFM hibrit, MLP) + pooled readout havuz (hepsi; müşteri = kimlik + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı ortalaması, puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde; LightGCN'de ağırlıklı komşuluk); ayarda yalnızca τ {7, 14, 28, 56} aranır, mevsim ve readout hep açık. Zamansız koşu yapılmaz; zamansız ana modellerin mevcut sonuçları karşılaştırma tabanıdır. Yeni modeller zaman bilgisini kullanır (τ ağırlığı ya da alışveriş sırası). Sıra: LightFM-zaman hibrit -> LightFM-zaman id -> MLP-zaman -> LightGCN-zaman; paralel olarak sahipleri SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower'ın ayarına başlar (kod hazır, madde 12).
+Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Bağımsız doğrulama: `sonuclar/dogrulama/`.
+**Sırada (öğrenilen readout, madde 14; `DEGISIKLIKLER_v1.7.md` onaylanınca `ayar`dan başlar):** öncelik LightGCN-dikkat -> GraphSAGE-dikkat -> LightFM-dikkat hibrit -> id; sonra MLP-dikkat, SASRec, BERT4Rec, SR-GNN, Two-Tower. Kaggle'a `kaggle_notebooklari/HM_*.ipynb` Import edilir. İlk denemeden önce GPU'da Hücre 2b. Her commit `OPTUNA_KOSU_SINIRI` kadar koşu yapıp biter (madde 13).
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
@@ -32,25 +32,20 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
-| 2a | LightFM hibrit | Kişi 4 | `hm_model/lightfm.py` (`kip="hibrit"`) | `HM_LightFM_kaggle.py` | S1 | zaman sürümüyle koşulur (2a-z); 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
-| 2b | LightFM id | Kişi 4 | `hm_model/lightfm.py` (`kip="id"`) | `HM_LightFM_kaggle.py` | none → S2 | zaman sürümüyle koşulur (2a-z, `--kip id`; ayar hibritten) |
-| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` (+ `dizi.py`) | `HM_SASRec_kaggle.py` | none → S2 | yazıldı (sıra + readout), smoke geçti (K25, K27); ayar sırada (madde 12) |
-| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` (+ `dizi.py`) | `HM_BERT4Rec_kaggle.py` | none → S2 | yazıldı (sepet maskesi, sıra + readout), smoke geçti; ayar sırada (madde 12) |
-| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` (+ `dizi.py`) | `HM_SRGNN_kaggle.py` | none → S2 | yazıldı (sıra + readout), smoke geçti; ayar sırada (madde 12) |
-| 6 | LightGCN | Kişi 1 | `hm_model/lightgcn.py` | `HM_LightGCN_kaggle.py` | none → S2 | zaman sürümüyle koşulur (6-z) |
-| 7 | GraphSAGE | Kişi 2 | `hm_model/graphsage.py` (+ `zaman.py`) | `HM_GraphSAGE_kaggle.py` | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |
-| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (+ `dizi.py`, `zaman.py`) | `HM_TwoTower_kaggle.py` (`KIP` featid / feat) | S1 | yazıldı (τ + mevsim + readout), smoke geçti; ayar sırada (madde 12) |
-| 2a-z | LightFM-zaman hibrit (+ id) | Kişi 4 | `hm_model/lightfm_zaman.py` | `HM_LightFM_zaman_kaggle.py` | S1 / none | hazır (τ + mevsim + readout; madde 11, K56); Optuna sırada |
-| 6-z | LightGCN-zaman | Kişi 1 | `hm_model/lightgcn_zaman.py` | `HM_LightGCN_zaman_kaggle.py` | none → S2 | hazır, smoke geçti (τ + readout; madde 11, K56) |
-| ek-z | MLP-zaman | ek görev | `hm_model/mlp_zaman.py` | `HM_MLP_zaman_kaggle.py` | S1 | hazır (τ + mevsim + readout; madde 11, K56); ilk denemeden önce GPU'da aynı seed kontrolü (Hücre 2b, `GPU_AYNI_SEED_KONTROLU = True`) |
-| ek | MLP (NCF-tarzı; danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` (yerelde `optuna_ayar`) | S1 | **Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
+| 2b | LightFM-dikkat id | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada (ayar hibritten) |
+| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 6 | LightGCN-dikkat | Kişi 1 | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 7 | GraphSAGE-dikkat | Kişi 2 | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| ek | MLP (danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` | S1 | **zamansız Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
+| ek-d | MLP-dikkat | ek görev | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
 
-Beş yeni model (SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower) yazıldı (madde 12); sahipleri kodu ortak başlangıç
-olarak alır; madde 12'deki seçimler (K25 softmax referansı, lr/batch/L2, arama aralıkları) onaylandı, ilk Optuna
-denemesinden önce GPU'da Hücre 2b çalıştırılır. Bundan sonra yeni model yazan herkes zamanı baştan kullanır: ortak kod `hm_model/zaman.py` (τ ağırlığı `zaman_agirligi` +
-`AgirlikliSira`, mevsim `ay_birimleri` + `hedef_ayi`, pooled readout `gecmis_havuzu` + `havuz_agirligi`; BPR'lı ve ürün
-özellikli modeller için hazır `ZamanKarisimi`), ayrı `*_zaman.py` dosyası gerekmez. Herkes `HM_Model_Sablonu_kaggle.py`'deki "SİZİN MODELİNİZ" bölümünü değiştirir; örnek olarak
-`lightgcn.py` (BPR, epoch'lu), `als.py` (epoch'suz) ve `lightfm.py` (özellikli, S1) kullanılabilir. Dizi
+Ortak kod: `readout.py` (öğrenilen ağırlıklar) -> `dizi.py` (geçmiş) -> `zaman.py` (τ örneklemesi, mevsim, puanlama) -> model.
+Yeni model yazan herkes bunları kullanır, yeniden yazmaz; örnek `graphsage_dikkat.py` (çift tabanlı) ve `sasrec.py` (dizi).
+Madde 12'deki seçimler (K25 softmax referansı, lr/batch/L2, arama aralıkları) kesindir. Dizi
 modelleri kaybı K29'a göre kurar (4096 negatif, popülerlik^0,75, logQ, yalnızca gün sonu pozisyonları; K30).
 
 **Çıktı düzeni (şablon):** `results/{paket}/{model}/{pencere}/{varyant}/` (`paket` = hm-v1-smoke | hm-v1-tune |
@@ -66,10 +61,11 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 | Ön işleme: verinin öncesi ve sonrası | `ONISLEME_RAPORU.md` (ham → örneklem → olaylar → pencereler) | hazır |
 | Dengeli, daha küçük alt küme | %20 paketi; rapor §4: müşteri başına işlem, ürün grubu, kanal ve ay payları tam veriyle aynı (fark ≤ 0,002) | hazır |
 | Sızıntı yok mu? | 30/30 kontrol, 21/21 enjeksiyon; modellerde K26 ve K27 | hazır |
-| Optuna ile ayar | madde 10, `hm_model/optuna_ayar.py` | ALS ve MLP bitti (`sonuclar/`); diğerleri zaman sürümüyle sırada |
-| En az iki basit model (ALS, LightFM) | ALS Optuna: test 0,02129 (> R4); LightFM, LightFM-zaman olarak koşulacak | ALS bitti, LightFM sırada |
-| İsteğe bağlı MLP | Bölüm 3 dışı ek model; LightFM hibritle aynı girdi, skor MLP'den | zamansız Optuna bitti (test 0,00559); MLP-zaman sırada |
-| Zaman bilgisi, mevsim, pooled readout | K55-K56: τ yakın dönem ağırlığı, ay × ürün özelliği mevsim terimi, son satın alımların τ ağırlıklı havuzu | kod hazır, testli; Optuna koşuları sırada |
+| Optuna ile ayar | madde 10, `hm_model/optuna_ayar.py` | ALS ve MLP bitti (`sonuclar/`); diğerleri öğrenilen readout ile sırada |
+| En az iki basit model (ALS, LightFM) | ALS Optuna: test 0,02129 (> R4); LightFM, LightFM-dikkat olarak koşulacak | ALS bitti, LightFM sırada |
+| İsteğe bağlı MLP | Bölüm 3 dışı ek model; LightFM hibritle aynı girdi, skor MLP'den | zamansız Optuna bitti (test 0,00559); MLP-dikkat sırada |
+| Zaman bilgisi, mevsim | K55-K56: τ ile yakın dönem örneklemesi, ay × ürün özelliği mevsim terimi | kod hazır, testli; Optuna koşuları sırada |
+| Pooled readout ağırlıkları öğrenilsin | madde 14: attention havuzu, d 64'te 4168 öğrenilen ağırlık, ALS dışındaki bütün modeller | kod hazır, testli; v1.7 onayı bekliyor |
 | Veri artırma | - | ertelendi |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).
@@ -103,8 +99,8 @@ deneme 0-1 baz, K32 eşiği ve K33 doğrulaması aynı mantıkla; araç `hm_mode
      yakınsa en ucuzu seçilir ve gerekçe yazılır.
   5. `tuning/{model}_tuning.csv` (Bölüm 11 sütunları: `variant, seed, best_epoch, ndcg10_val, recall10_val,
      delta_vs_base, threshold, exceeded, validated_3seed, selected`): eski `ayar_tablosu.py`
-     (`eski_dosyalar/hm_model/`).
-- **Ortak araç durumu (eski):** `eski_dosyalar/hm_model/ayar_tablosu.py`. 6 koşu bitmeden, eşiği aşan varyantın 3 seed
+     (git: commit `cbcf12c`).
+- **Ortak araç durumu (eski):** `ayar_tablosu.py` (git: commit `cbcf12c`). 6 koşu bitmeden, eşiği aşan varyantın 3 seed
   doğrulaması gelmeden ya da birden çok varyant doğrulanıp `SECIM` verilmeden seçim yapmaz; doğrulanmamış varyant
   seçilemez. ALS ile `hm-v1-tune`'da denendi: baz ve baz_tekrar birebir aynı (CPU, deterministik), eşik 0,001.
 - **Kesinleşen kararlar** (AGENTS.md "Ekip kararları"): LightGCN ve LightFM batch 8192 (LightFM Adam); ALS

@@ -1,9 +1,9 @@
 """SASRec (Bölüm 3, model 3) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
 Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı (sepet içinde `ord_key`); ortak dizi kodu
-`hm_model/dizi.py` (K29, K30). Zaman: alışveriş sırası + pooled readout (K56 c, f, v1.6): temsil = son pozisyonun
-  çıktısı + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı gömme ortalaması (`dizi.havuz_logit`; eğitimde önek havuzu,
-  sorgu anı sonraki sepetin günü; tahminde kesim). Baz τ 14, ayarda yalnızca τ; mevsim yok.
+`hm_model/dizi.py` (K29, K30). Zaman: alışveriş sırası + öğrenilen pooled readout (`readout.py`): temsil = son
+  pozisyonun çıktısı + son 50 tekil ürünün ÖĞRENİLEN ağırlıklı gömme ortalaması (`dizi.havuz_logit`; eğitimde önek havuzu,
+  sorgu anı sonraki sepetin günü; tahminde kesim). τ ve mevsim yok.
 - Model: ürün gömmesi + öğrenilen pozisyon gömmesi -> nedensel Transformer kodlayıcı (ön-normalizasyon) -> son
   LayerNorm. Pozisyon t'nin temsili yalnızca t ve öncesini görür. Skor = <h, ürün gömmesi> (giriş ve çıkış aynı tablo).
 - Eğitim: her müşterinin olayları sondan 50'lik parçalara bölünür (en yeni parça tahmin girdisiyle aynı biçim); her
@@ -22,28 +22,22 @@ from __future__ import annotations
 
 import copy
 
-import hashlib
-from pathlib import Path
-
 import numpy as np
 import torch
 
 from hm_model import dizi as D
-from hm_model import zaman as Z
+from hm_model import readout as R
 
-ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
-if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
-    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
-# K56 c-d-f (v1.6): pooled readout her zaman açık, baz τ 14; ayarda yalnızca τ {7, 14, 28, 56}. Mevsim yok.
-ZAMAN_BAZ = {"tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
+BAGIMLI = {"readout.py": "96cd3e3dfe7cb546f1cda68f4734d8cba8ebc75040315a6237868851a18b4e19", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6"}
+R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "dropout": 0.2, "kayip": "sampled", "lr": 1e-3, "wd": 0.01, "batch": 128,
-       "kirpma": 5.0, "L": 50, "init_std": 0.02, **ZAMAN_BAZ}
+       "kirpma": 5.0, "L": 50, "init_std": 0.02, "readout": "dikkat"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d64": {"d": 64}, "katman3": {"katman": 3}, "dropout0.1": {"dropout": 0.1},
               "tam_softmax": {"kayip": "tam"}}
-# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde; zaman yalnızca τ (v1.6).
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
 ARAMA_ALANI = {"d": ("kat", [64, 128]), "katman": ("kat", [1, 2, 3]), "dropout": ("float", 0.0, 0.5),
-               "kayip": ("kat", ["sampled", "tam"]), "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI)}
+               "kayip": ("kat", ["sampled", "tam"]), "lr": ("log", 3e-4, 3e-3)}
 
 
 class SASRec:
@@ -54,8 +48,8 @@ class SASRec:
         c = {**BAZ, **config}
         if c["kayip"] not in ("sampled", "tam"):
             raise ValueError("kayip 'sampled' ya da 'tam' olmalı")
-        Z.secenek_kontrolu(c, mevsim=False)
-        self.tau, self.readout = c["tau"], c["readout"] == "havuz"
+        if c["readout"] != "dikkat":
+            raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -73,7 +67,8 @@ class SASRec:
         self.enc = D.kodlayici(d, c["kafa"], c["katman"], c["dropout"])
         self.norm = torch.nn.LayerNorm(d)
         self.drop = torch.nn.Dropout(c["dropout"])
-        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop]).to(self.device)
+        self.dikkat = R.DikkatHavuz(d)
+        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop, self.dikkat]).to(self.device)
         self.opt = torch.optim.AdamW(self.modules.parameters(), lr=c["lr"], weight_decay=c["wd"])
         self.pb, self.pe = self.D.parcalar(self.L)
         self.causal = D.nedensel_maske(self.L, self.device)
@@ -92,11 +87,9 @@ class SASRec:
         return idx, ok, kp, sepet
 
     def _havuz(self, idx, kp, sepet):
-        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü (K56 c, v1.6)."""
-        if not self.readout:
-            return None
+        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü."""
         p = idx[kp]
-        return self.D.havuz(self.D.cust[p], p + 1, self.D.gun[self.D.bofs[sepet]], self.tau)
+        return (self.dikkat, *self.D.havuz(self.D.cust[p], p + 1, self.D.gun[self.D.bofs[sepet]]))
 
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
@@ -121,7 +114,7 @@ class SASRec:
             idx, ok, kp, sepet = self._batch(order[s:s + self.c["batch"]])
             h = self._kodla(idx, ok)[torch.as_tensor(kp, device=self.device)]
             loss = self.D.kayip(h, sepet, self.D.hedef_cek(self.rng, sepet), self.emb.weight, self.rng,
-                                tam=self.c["kayip"] == "tam", havuz=self._havuz(idx, kp, sepet))
+                                self._havuz(idx, kp, sepet), tam=self.c["kayip"] == "tam")
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.modules.parameters(), self.c["kirpma"])
@@ -129,22 +122,19 @@ class SASRec:
             tot += float(loss.detach())
             nb += 1
         self.modules.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def score_batch(self, cust_idx, item_idx):
         cu = np.asarray(cust_idx, dtype=np.int64)
-        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         self.modules.eval()
         with torch.no_grad():
             idx, ok, n = self.D.son_olaylar(cu, self.L)
             H = self._kodla(idx, ok)
             h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(np.maximum(n - 1, 0), device=self.device)]
             h = h * torch.as_tensor(n > 0, dtype=h.dtype, device=self.device)[:, None]   # geçmişsiz müşteri: 0
-            if self.readout:
-                H_, LW = self.D.havuz_tahmin(cu, self.tau)
-                s = self.D.havuz_logit(h, H_, LW, self.emb.weight, np.asarray(item_idx, dtype=np.int64))
-            else:
-                s = h @ self.emb.weight[it].T
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.emb.weight,
+                                   np.asarray(item_idx, dtype=np.int64))
             s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 

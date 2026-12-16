@@ -1,31 +1,15 @@
-"""Zaman bileşenlerinin ortak kodu (Ekip kararları madde 11, kural belgesi K55-K56).
+"""Çift tabanlı modellerin (LightFM, MLP, LightGCN, GraphSAGE, Two-Tower) ortak zaman kodu (K55-K56; madde 11, 14).
 
-Bütün zaman modelleri (`lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`) ve zamanı kullanacak yeni modeller
-bu dosyayı kullanır; tanımlar tek yerdedir. Her şey yalnızca eğitim döneminden (`veri.train`, date < cut) ve sorgu
-anında bilinen takvim tarihinden gelir (K14, K26, K27, K55).
+Her şey yalnızca eğitim döneminden (`veri.train`, date < cut) ve sorgu anının takvim tarihinden gelir (K55).
+1. Yakın dönem örneklemesi (`tau`, K56 a): her epoch'ta eğitim birimleri exp(-yaş_gün/τ) ile orantılı olasılıkla, iadeli
+   çekilir; yaş_gün = birimin son alışverişinden kesime gün. τ yalnızca buradadır (readout'ta yoktur); ayarda aranır.
+2. Mevsim (K56 b; ürün özelliği kullanan modellerde): skora <A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k] eklenir.
+   Eğitim birimi (müşteri, ürün, ay); tahminde ay = cut + 3 günün ayı.
+3. Öğrenilen pooled readout (`hm_model/readout.py`): `Gecmis` havuzun içeriğini kurar. Eğitimde birimin alışveriş gününden
+   ÖNCEKİ günlerin, tahminde kesimden önceki son 50 tekil ürün; puanlanan ürün çıkarılır. Aynı sepetin ve sonraki
+   günlerin ürünleri girmez: girseydi ağırlıklar "aynı sepette alınmış" bilgisini öğrenirdi, tahminde bu bilgi yoktur.
 
-1. Yakın dönem ağırlığı (`tau`): her epoch'ta eğitim birimleri w = exp(-yaş_gün / τ) ile orantılı olasılıkla
-   (iadeli, birim sayısı kadar) çekilir; yaş_gün = birimin eğitimdeki EN SON alışverişinden kesime gün (`day_idx`'in
-   en küçüğü; ALS ile aynı tanım, madde 3). tau = None (yalnızca testlerde): düz karıştırma (`rng.permutation`). -> `zaman_agirligi`,
-   `AgirlikliSira`.
-2. Mevsim (`mevsim` = "ay"; yalnızca ürün özelliği kullanan modellerde): skora s(ürün, ay) = <A[ay], f(ürün)> +
-   Σ_k B_k[ay, özellik_k(ürün)] eklenir; f(ürün) = özellik gömmelerinin toplamı (kimlik hariç), A ve B_k L2'ye girer.
-   Eğitim birimi (müşteri, ürün, ay) üçlüsüdür (farklı aylarda alınan ürün her ayıyla ayrı birim; τ ağırlığı o
-   aydaki son alışverişe göre); tahminde ay = hedef haftasının ortası (cut + 3 gün). -> `ay_birimleri`, `hedef_ayi`.
-3. Pooled readout (`readout` = "havuz"): müşteri vektörü = kimlik gömmesi + son HAVUZ_L (50) tekil ürünün
-   temsillerinin ağırlıklı ortalaması, a_j ∝ exp(-yaş_j/τ) (τ yoksa eşit). Puanlanan ürün havuzdan çıkarılır:
-   eğitimde pozitif ürün (ezber olmaz), tahminde aday (geçmişteki aday kendi vektörüyle bonus almaz); tanım her
-   yerde aynıdır. Ağırlıklar log ölçeğinde (eski müşteride float32'de sıfıra inmez). Yeni parametre yoktur.
-   -> `gecmis_havuzu`, `havuz_agirligi`, `ZamanKarisimi._havuz`, `ZamanKarisimi._loo_duzelt`.
-
-`ZamanKarisimi`, BPR'lı ve ürün özellikli ana modellere (LightFM, MLP) üç bileşeni ekler. Ana modelden beklenen:
-`c`, `u`, `i`, `rng`, `device`, `n_u`, `n_i`, `feats`, `feat`, `user`, `modules`, `opt`, `_item`, `_keep`,
-`_negatives`, `_bpr`. Modele özgü kısımlar üç kancadır: `_cift` (çift skoru), `_havuz_keep` (havuzda ürün
-temsili), `_kip` (eğitim / değerlendirme kipi). Bileşenler kapalıyken model ana modelle birebir aynıdır (testli).
-
-Baz ve arama alanı (K56 d, v1.5): `BAZ_ZAMAN` = τ 14 + mevsim ay + readout havuz; ayarda τ ∈ `TAU_ALANI` = {7, 14,
-28, 56}, mevsim ve readout her zaman açık. Bütün zamanlı modeller (LightFM-zaman, MLP-zaman, LightGCN-zaman,
-GraphSAGE, Two-Tower) bu iki sabiti kullanır.
+`ZamanKarisimi` üçünü LightFM ve MLP'ye ekler; LightGCN, GraphSAGE ve Two-Tower parçaları doğrudan kullanır.
 """
 
 from __future__ import annotations
@@ -36,75 +20,49 @@ import numpy as np
 import polars as pl
 import torch
 
-# K56 d (v1.5): baz zamanlıdır ve sonuç her zaman zamanlıdır. Ayarda yalnızca τ'nun değeri aranır (τ = yok alanda
-# yok); mevsim (özellikli modellerde) ve readout her zaman açıktır. Kapalı seçenekler kodda kalır (yalnızca birim
-# testleri için: kapalıyken ana modelle birebir aynılık).
+from hm_model import dizi as D
+from hm_model import readout as R
+
 TAU_ALANI = [7.0, 14.0, 28.0, 56.0]
-BAZ_ZAMAN = {"tau": 14.0, "mevsim": "ay", "readout": "havuz"}
-MEVSIM_ALANI = ["yok", "ay"]
-READOUT_ALANI = ["yok", "havuz"]
+BAZ_ZAMAN = {"tau": 14.0, "mevsim": "ay", "readout": "dikkat"}     # mevsim ve readout seçenek değil, kayıttır
 HEDEF_ORTA_GUN = 3          # hedef haftası [cut, cut+6]; tahmin ayı = cut + 3 günün ayı
-HAVUZ_L = 50                # pooled readout: müşterinin eğitimdeki son 50 tekil ürünü (SASRec'in dizi boyu)
 LOO_PARCA = 4096            # tahminde havuzdan çıkarmalı yeniden puanlanan çift sayısı (parça)
+PARCA = 20000               # havuz kurulurken bir seferde işlenen sorgu
 
 
+def ayar_kontrolu(c: dict) -> None:
+    """Eski sürümün seçenekleri (formüllü havuz, kapalı bileşen) sessizce yeni modelle koşulmasın."""
+    if c["readout"] != "dikkat" or c.get("mevsim", "ay") != "ay" or not c["tau"] or c["tau"] <= 0:
+        raise ValueError("readout 'dikkat', mevsim 'ay' ve tau > 0 olmalı")
+
+
+# ---------------- eğitim birimleri ----------------
 def _k26(veri) -> None:
     if (veri.train["date"] >= veri.cut).any():
         raise AssertionError("DUR (K26): kesimden sonra tarihli eğitim olayı")
 
 
-def zaman_agirligi(veri, u: np.ndarray, i: np.ndarray, tau) -> np.ndarray | None:
-    """(u, i) sırasındaki tekil çiftler için normalize exp(-yaş/τ); τ yoksa None."""
-    if tau is None:
-        return None
-    yas = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-           .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "item_idx"))
-    if not (np.array_equal(yas["cust_idx"].to_numpy(), u) and np.array_equal(yas["item_idx"].to_numpy(), i)):
-        raise AssertionError("DUR: yaş tablosu çift sırasıyla eşleşmiyor")
-    w = np.exp(-yas["yas"].to_numpy().astype(np.float64) / float(tau))
-    return w / w.sum()
+def cift_birimleri(veri):
+    """Tekil (müşteri, ürün) çiftleri, (cust_idx, item_idx) sırasıyla. Dönüş: u, i, yaş_gün."""
+    _k26(veri)
+    t = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
+         .agg(pl.col("day_idx").min().cast(pl.Int64).alias("yas")).sort("cust_idx", "item_idx"))
+    return tuple(t[c].to_numpy() for c in ("cust_idx", "item_idx", "yas"))
 
 
 def ay_birimleri(veri):
-    """Mevsim açıkken eğitim birimleri: tekil (müşteri, ürün, ay) üçlüleri, (cust_idx, item_idx, ay) sırasıyla.
-    Aynı ürün aynı müşteriye farklı aylarda alındıysa her ay ayrı birimdir (ör. Aralık ve Ağustos); yaş_gün =
-    o aydaki son alışverişten kesime gün. Dönüş: u, i, ay (0..11), yaş_gün."""
+    """Mevsimli modellerde tekil (müşteri, ürün, ay) üçlüleri: aynı ürün farklı aylarda alındıysa her ay ayrı birimdir,
+    yaş_gün o aydaki son alışverişe göredir. Dönüş: u, i, ay (0..11), yaş_gün."""
     _k26(veri)
-    b = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64),
+    t = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64),
                              (pl.col("date").dt.month().cast(pl.Int64) - 1).alias("ay"))
-         .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "item_idx", "ay"))
-    return (b["cust_idx"].to_numpy(), b["item_idx"].to_numpy(), b["ay"].to_numpy(),
-            b["yas"].to_numpy().astype(np.float64))
+         .agg(pl.col("day_idx").min().cast(pl.Int64).alias("yas")).sort("cust_idx", "item_idx", "ay"))
+    return tuple(t[c].to_numpy() for c in ("cust_idx", "item_idx", "ay", "yas"))
 
 
-def gecmis_havuzu(veri, n_u: int, L: int, tau):
-    """Pooled readout geçmişi: her müşterinin eğitimdeki son L tekil ürünü (en yeni önce; eşitlikte item_idx) ve
-    log-ağırlıkları -yaş_gün/τ (τ yoksa 0). Dönüş: H (n_u, L) ürün, LW (n_u, L) float64 log-ağırlık (dolgu -inf).
-    Ağırlık log ölçeğinde tutulur: exp(-yaş/τ) float32'de eski müşterilerde sıfıra iner (τ=7, yaş > ~600 gün)."""
-    _k26(veri)
-    g = (veri.train.group_by(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-         .agg(pl.col("day_idx").min().alias("yas")).sort("cust_idx", "yas", "item_idx")
-         .with_columns(pl.int_range(pl.len()).over("cust_idx").alias("r")).filter(pl.col("r") < L))
-    u, r = g["cust_idx"].to_numpy(), g["r"].to_numpy()
-    H = np.zeros((n_u, L), dtype=np.int64)
-    LW = np.full((n_u, L), -np.inf, dtype=np.float64)
-    H[u, r] = g["item_idx"].to_numpy()
-    yas = g["yas"].to_numpy().astype(np.float64)
-    LW[u, r] = 0.0 if tau is None else -yas / float(tau)
-    return H, LW
-
-
-def havuz_agirligi(LW: np.ndarray, H: np.ndarray, cikar: np.ndarray | None) -> np.ndarray:
-    """Normalize havuz ağırlıkları a_j ∝ exp(LW_j) (satır toplamı 1; geçmişi boş satır 0). cikar: o satırda bu ürün
-    havuzdan çıkarılır (puanlanan ürün; eğitimde ve tahminde aynı tanım). Satır maksimumu çıkarılarak normalize
-    edilir (ortalama ölçekten bağımsızdır)."""
-    L = LW.copy()
-    if cikar is not None:
-        L[H == cikar[:, None]] = -np.inf
-    m = L.max(1, keepdims=True)
-    W = np.exp(L - np.where(np.isfinite(m), m, 0.0))
-    s = W.sum(1, keepdims=True)
-    return np.divide(W, s, out=np.zeros_like(W), where=s > 0).astype(np.float32)
+def ornekleme_agirligi(yas: np.ndarray, tau: float) -> np.ndarray:
+    w = np.exp(-yas.astype(np.float64) / float(tau))
+    return w / w.sum()
 
 
 def hedef_ayi(cut) -> int:
@@ -112,146 +70,187 @@ def hedef_ayi(cut) -> int:
     return (cut + timedelta(days=HEDEF_ORTA_GUN)).month - 1
 
 
-def secenek_kontrolu(c: dict, mevsim: bool = True) -> None:
-    """Ayardaki zaman seçenekleri geçerli mi (yanlış yazım sessizce "kapalı" sayılmasın)."""
-    if mevsim and c["mevsim"] not in MEVSIM_ALANI:
-        raise ValueError(f"mevsim {MEVSIM_ALANI} içinden olmalı")
-    if c["readout"] not in READOUT_ALANI:
-        raise ValueError(f"readout {READOUT_ALANI} içinden olmalı")
-
-
 class AgirlikliSira:
-    """Yakın dönem ağırlığı: `self.w` None ise düz karıştırma, değilse ağırlıklı iadeli çekim (birim sayısı kadar)."""
-
     def _sira(self) -> np.ndarray:
+        """Bir epoch'un birimleri: `self.w` ile ağırlıklı, iadeli, birim sayısı kadar (K56 a)."""
         n = self.u.size
-        return self.rng.permutation(n) if self.w is None else self.rng.choice(n, size=n, replace=True, p=self.w)
+        return self.rng.choice(n, size=n, replace=True, p=self.w)
+
+
+# ---------------- havuzun içeriği ----------------
+class Gecmis:
+    """Çift tabanlı modellerde havuzdaki ürünler ve yaş kovaları (u, yas: modelin eğitim birimleri)."""
+
+    def __init__(self, veri, u: np.ndarray, yas: np.ndarray, diziler: D.Diziler | None = None):
+        S = diziler or D.Diziler(veri)
+        bas = S.bofs[:-1]
+        bcust, bgun = S.cust[bas], S.gun[bas]
+        M = int(S.cut_gun) + 1
+        anahtar, aranan = bcust * M + bgun, u * M + (S.cut_gun - yas)        # sepetler (müşteri, gün) sıralı
+        self.sepet = np.searchsorted(anahtar, aranan)                        # birim -> sorgu anı olan sepet
+        if not np.array_equal(anahtar[np.minimum(self.sepet, anahtar.size - 1)], aranan):
+            raise AssertionError("DUR: eğitim biriminin alışveriş günü sepetlerde yok")
+        c = np.arange(S.n_u)
+        ilk = np.searchsorted(bcust, c)
+        self.gun_e = self.sepet - ilk[u]                                     # birimden önceki alışveriş günü sayısı
+        self.gun_t = np.searchsorted(bcust, c, side="right") - ilk           # kesimden önceki alışveriş günü sayısı
+        self.n_i = S.n_i
+        self.H_e, self.K_e = self._kur(S, bcust, bas, bgun)                  # sepet başına bir havuz
+        self.H_t, self.K_t = self._kur(S, c, S.cofs[c + 1], np.full(c.size, S.cut_gun))
+
+    @staticmethod
+    def _kur(S, cust, e, T):
+        H = np.zeros((cust.size, R.HAVUZ_L), dtype=np.int32)
+        K = np.full((cust.size, R.HAVUZ_L), -1, dtype=np.int8)
+        for a in range(0, cust.size, PARCA):
+            s = slice(a, a + PARCA)
+            H[s], K[s] = S.havuz(cust[s], e[s], T[s])
+        return H, K
+
+    @staticmethod
+    def _cikar(H, K, cikar):
+        H = H.astype(np.int64)
+        return H, (K if cikar is None else np.where(H == cikar[:, None], np.int8(-1), K))
+
+    def egitim(self, k: np.ndarray, cikar: np.ndarray):
+        """Eğitim birimleri k: (H, kova), pozitif ürün `cikar` çıkarılmış."""
+        s = self.sepet[k]
+        return self._cikar(self.H_e[s], self.K_e[s], cikar)
+
+    def tahmin(self, cust: np.ndarray, cikar: np.ndarray | None = None):
+        return self._cikar(self.H_t[cust], self.K_t[cust], cikar)
+
+    def adaylar(self, cu: np.ndarray, it: np.ndarray):
+        """Müşterinin havuzunda da bulunan adaylar, parça parça: (satır, aday sütunu, ürün). Bunlar kendileri havuzdan
+        çıkarılarak yeniden puanlanır."""
+        pos = np.full(self.n_i, -1, dtype=np.int64)
+        pos[it] = np.arange(it.size)
+        H, K = self.tahmin(cu)
+        r, j = np.nonzero((K >= 0) & (pos[H] >= 0))
+        h = H[r, j]
+        for a in range(0, r.size, LOO_PARCA):
+            s = slice(a, a + LOO_PARCA)
+            yield r[s], pos[h[s]], h[s]
+
+
+def havuzla(dikkat: R.DikkatHavuz, E: torch.Tensor, H: np.ndarray, K: np.ndarray) -> torch.Tensor:
+    """E: bütün ürünlerin vektörleri (n_i, d) -> havuz (Q, d)."""
+    return dikkat(torch.nn.functional.embedding(torch.as_tensor(H, device=E.device), E), K)
+
+
+def graf_puanla(dikkat, gecmis: Gecmis, hc: torch.Tensor, hi: torch.Tensor, b: torch.Tensor | None,
+                cu: np.ndarray, it: np.ndarray) -> torch.Tensor:
+    """Graf modellerinde tahmin: <hc_u + havuz, hi> + b."""
+    t = lambda a: torch.as_tensor(a, device=hi.device)  # noqa: E731
+    s = (hc[t(cu)] + havuzla(dikkat, hi, *gecmis.tahmin(cu))) @ hi[t(it)].T
+    for r, c, h in gecmis.adaylar(cu, it):
+        e = hc[t(cu[r])] + havuzla(dikkat, hi, *gecmis.tahmin(cu[r], h))
+        s[t(r), t(c)] = (e * hi[t(h)]).sum(1)
+    return s if b is None else s + b[t(it)][None, :]
+
+
+# ---------------- mevsim (K56 b): `feats`, `feat`, `n_k`, `ay_vec`, `ay_b` alanları olan modeller ----------------
+def mevsim_kur(m, emb) -> list:
+    """A[ay] ve B_k[ay, özellik] tabloları. emb(n, dim) -> Embedding."""
+    m.ay_vec = emb(12, m.c["d"])
+    m.ay_b = torch.nn.ModuleList([emb(12 * n, 1) for n in m.n_k])
+    return [m.ay_vec, m.ay_b]
+
+
+def mevsim_skoru(m, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
+    """s(ürün, ay) = <A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]. ay: (B,) ya da skaler tensör."""
+    f = m.feats[items]
+    fv = sum(m.feat[k](f[:, k]) for k in range(len(m.n_k)))
+    a = m.ay_vec(ay)
+    s = (fv * a).sum(-1) if a.dim() == 2 else fv @ a
+    for k, n in enumerate(m.n_k):
+        s = s + m.ay_b[k](ay * n + f[:, k]).squeeze(-1)
+    return s
+
+
+def mevsim_l2(m, tp: torch.Tensor, tn: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
+    def b(items):
+        f = m.feats[items]
+        return sum(m.ay_b[k](ay * n + f[:, k]).pow(2).sum() for k, n in enumerate(m.n_k))
+    return m.ay_vec(ay).pow(2).sum() + b(tp) + b(tn)
 
 
 class ZamanKarisimi(AgirlikliSira):
-    """BPR'lı, ürün özellikli ana modellere (LightFM, MLP) τ, mevsim ve pooled readout ekler (modül belgesine bakın).
-    Sınıf tanımında ana modelden ÖNCE yazılır: `class XZaman(ZamanKarisimi, X)`."""
+    """LightFM ve MLP'ye yakın dönem örneklemesi, mevsim ve öğrenilen readout ekler. Sınıf tanımında ana modelden ÖNCE
+    yazılır: `class X(ZamanKarisimi, AnaModel)`. Modele özgü kancalar: `_cift`, `_havuz_keep`, `_kip`."""
 
-    # ---- modele özgü kancalar ----
     def _cift(self, eu: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
         """Eşleşmiş (müşteri, ürün) çiftlerinin sapmasız skoru, (B,)."""
         raise NotImplementedError
 
     def _havuz_keep(self, n: int):
-        """Havuzdaki ürün temsillerinde `_item`'a verilecek keep (kimlik kısmı tutulur)."""
+        """Havuzdaki ürünlerde `_item`'a verilecek keep (kimlik kısmı tutulur)."""
         return None
 
     def _kip(self, egitim: bool) -> None:
         """Eğitim / değerlendirme kipi (dropout'lu modellerde)."""
 
-    # ---- kurulum ----
-    def _zaman_kur(self, veri, mevsim_tanimli: bool) -> None:
+    def _zaman_kur(self, veri, mevsim: bool) -> None:
         """Ana modelin __init__'inden SONRA çağrılır (ana modelin parametreleri ve RNG sırası değişmez)."""
-        self.mevsim = self.c["mevsim"] == "ay" and mevsim_tanimli
-        if self.mevsim:      # eğitim birimleri (müşteri, ürün, ay) üçlüleri; negatifler için pozitif çiftler aynı
+        self.mevsim = mevsim
+        ek = []
+        if mevsim:
             self.u, self.i, self.ay, yas = ay_birimleri(veri)
-            w = None if self.c["tau"] is None else np.exp(-yas / float(self.c["tau"]))
-            self.w = None if w is None else w / w.sum()
-        else:
-            self.w = zaman_agirligi(veri, self.u, self.i, self.c["tau"])
-        if self.mevsim:
             self.hedef_ay = hedef_ayi(veri.cut)
             self.n_k = [int(self.feats[:, k].max()) + 1 for k in range(self.feats.shape[1])]
-            d, std = self.c["d"], self.c["init_std"]
 
             def emb(n, dim):
                 e = torch.nn.Embedding(n, dim).to(self.device)
-                torch.nn.init.normal_(e.weight, std=std)
+                torch.nn.init.normal_(e.weight, std=self.c["init_std"])
                 return e
 
-            self.ay_vec = emb(12, d)                                              # A[ay]
-            self.ay_b = torch.nn.ModuleList([emb(12 * n, 1) for n in self.n_k])   # B_k[ay, özellik]
-            self.modules = torch.nn.ModuleList(list(self.modules) + [self.ay_vec, self.ay_b])
-            self.opt = torch.optim.Adam(self.modules.parameters(), lr=self.c["lr"])
-        self.readout = self.c["readout"] == "havuz"        # yeni parametre yok: ana modelin gömmeleri havuzlanır
-        if self.readout:
-            self.H, self.LW = gecmis_havuzu(veri, self.n_u, HAVUZ_L, self.c["tau"])
+            ek += mevsim_kur(self, emb)
+        else:
+            self.u, self.i, yas = cift_birimleri(veri)
+        self.w = ornekleme_agirligi(yas, self.c["tau"])
+        self.gecmis = Gecmis(veri, self.u, yas)
+        self.dikkat = R.DikkatHavuz(self.c["d"]).to(self.device)
+        self.modules = torch.nn.ModuleList(list(self.modules) + ek + [self.dikkat])
+        self.opt = torch.optim.Adam(self.modules.parameters(), lr=self.c["lr"])
 
-    # ---- mevsim ----
-    def _mevsim(self, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
-        """s(ürün, ay) = <A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]. ay: (B,) ya da skaler tensör."""
-        f = self.feats[items]
-        fv = sum(self.feat[k](f[:, k]) for k in range(len(self.n_k)))
-        a = self.ay_vec(ay)
-        s = (fv * a).sum(-1) if a.dim() == 2 else fv @ a
-        for k, n in enumerate(self.n_k):
-            s = s + self.ay_b[k](ay * n + f[:, k]).squeeze(-1)
-        return s
+    def _havuz(self, H: np.ndarray, K: np.ndarray) -> torch.Tensor:
+        v, _ = self._item(torch.as_tensor(H.reshape(-1), device=self.device), self._havuz_keep(H.size))
+        return self.dikkat(v.view(*H.shape, -1), K)
 
-    def _mevsim_l2(self, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
-        """B_k[ay, özellik] sapmalarının kare toplamı (12 kat parametre, seyrek: L2'ye girer)."""
-        f = self.feats[items]
-        return sum(self.ay_b[k](ay * n + f[:, k]).pow(2).sum() for k, n in enumerate(self.n_k))
-
-    def _mevsim_onbellek(self, v: torch.Tensor, b: torch.Tensor, ti: torch.Tensor) -> torch.Tensor:
-        """Tahminde ürün sapmasına hedef ayının mevsim terimi eklenir."""
-        return b + self._mevsim(ti, torch.tensor(self.hedef_ay, device=self.device))
-
-    # ---- pooled readout ----
-    def _havuz(self, users: np.ndarray, cikar: np.ndarray | None = None) -> torch.Tensor:
-        """Müşterinin son ürünlerinin ağırlıklı ortalaması Σ a_j·v_j, a_j ∝ exp(-yaş_j/τ); cikar: puanlanan ürün
-        havuzdan çıkarılır (eğitimde pozitif, tahminde aday)."""
-        H = self.H[users]
-        W = havuz_agirligi(self.LW[users], H, cikar)
-        th = torch.as_tensor(H.reshape(-1), device=self.device)
-        v, _ = self._item(th, self._havuz_keep(th.numel()))
-        v = v.view(H.shape[0], H.shape[1], -1)
-        return (v * torch.as_tensor(W, device=self.device)[..., None]).sum(1)
-
-    def _gecmis_adaylari(self, cu: np.ndarray, it: np.ndarray):
-        """Tahminde müşterinin havuzunda olan adaylar: (satır, aday sütunu, ürün)."""
-        pos = np.full(self.n_i, -1, dtype=np.int64)
-        pos[it] = np.arange(it.size)
-        H = self.H[cu]
-        ok = np.isfinite(self.LW[cu]) & (pos[H] >= 0)
-        r, j = np.nonzero(ok)
-        return r, pos[H[r, j]], H[r, j]
+    def _hedef_sapma(self, b: torch.Tensor, ti: torch.Tensor) -> torch.Tensor:
+        """Tahminde ürün sapması + hedef ayının mevsim terimi."""
+        return b + mevsim_skoru(self, ti, torch.tensor(self.hedef_ay, device=self.device)) if self.mevsim else b
 
     def _loo_duzelt(self, s: torch.Tensor, e_id: torch.Tensor, cu: np.ndarray, it: np.ndarray, cift_skoru) -> None:
         """Geçmişteki adayları ürün havuzdan çıkarılarak yeniden puanlar (s yerinde değişir). cift_skoru(e, th):
         müşteri vektörleri e ve ürünler th için sapmalı çift skoru."""
-        r, c, h = self._gecmis_adaylari(cu, it)
-        for a in range(0, r.size, LOO_PARCA):
-            rr, cc, hh = r[a:a + LOO_PARCA], c[a:a + LOO_PARCA], h[a:a + LOO_PARCA]
-            th = torch.as_tensor(hh, device=self.device)
-            trr = torch.as_tensor(rr, device=self.device)
-            e = e_id[trr] + self._havuz(cu[rr], cikar=hh)
-            s[trr, torch.as_tensor(cc, device=self.device)] = cift_skoru(e, th)
+        for r, c, h in self.gecmis.adaylar(cu, it):
+            tr, tc, th = (torch.as_tensor(a, device=self.device) for a in (r, c, h))
+            s[tr, tc] = cift_skoru(e_id[tr] + self._havuz(*self.gecmis.tahmin(cu[r], h)), th)
 
-    # ---- eğitim ----
     def _bpr_k(self, k: np.ndarray, train: bool):
-        """k: birim indisleri. Mevsim ve readout kapalıyken ana modelin _bpr'ı (birebir aynı)."""
-        u, p, n = self.u[k], self.i[k], self._negatives(self.u[k])
-        if not self.mevsim and not self.readout:
-            return self._bpr(u, p, n, train=train)
-        tu = torch.as_tensor(u, device=self.device)
-        tp = torch.as_tensor(p, device=self.device)
-        tn = torch.as_tensor(n, device=self.device)
+        """k: birim indisleri. Dönüş: BPR kaybı, L2 terimi."""
+        u, p = self.u[k], self.i[k]
+        n = self._negatives(u)
+        tu, tp, tn = (torch.as_tensor(a, device=self.device) for a in (u, p, n))
         e_id = self.user(tu)
-        eu = e_id + self._havuz(u, cikar=p) if self.readout else e_id
+        eu = e_id + self._havuz(*self.gecmis.egitim(k, p))
         vp, bp = self._item(tp, self._keep(p, train))
         vn, bn = self._item(tn, self._keep(n, train))
         x = self._cift(eu, vp) + bp - self._cift(eu, vn) - bn
         reg = e_id.pow(2).sum() + vp.pow(2).sum() + vn.pow(2).sum()
         if self.mevsim:
             ay = torch.as_tensor(self.ay[k], device=self.device)
-            x = x + self._mevsim(tp, ay) - self._mevsim(tn, ay)
-            reg = reg + self.ay_vec(ay).pow(2).sum() + self._mevsim_l2(tp, ay) + self._mevsim_l2(tn, ay)
-        loss = torch.nn.functional.softplus(-x).mean()
-        return loss, reg / (2 * len(u))
+            x = x + mevsim_skoru(self, tp, ay) - mevsim_skoru(self, tn, ay)
+            reg = reg + mevsim_l2(self, tp, tn, ay)
+        return torch.nn.functional.softplus(-x).mean(), reg / (2 * len(u))
 
     def initial_loss(self) -> float:
         """K25: eğitimsiz BPR kaybı (ln 2 ≈ 0,693 beklenir); bir batch, güncelleme yok."""
         self._kip(False)
         with torch.no_grad():
             k = self.rng.choice(self.u.size, min(self.c["batch"], self.u.size), replace=False)
-            loss, _ = self._bpr_k(k, train=False)
-        return float(loss)
+            return float(self._bpr_k(k, train=False)[0])
 
     def fit_epoch(self, epoch: int) -> float:
         self._item_cache = None
@@ -266,4 +265,5 @@ class ZamanKarisimi(AgirlikliSira):
             tot += float(loss.detach())
             nb += 1
         self._kip(False)
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)

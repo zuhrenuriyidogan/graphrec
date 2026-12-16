@@ -57,7 +57,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti.
 - **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
   ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
-- **Ayar tablosu** (eski `ayar_tablosu.py`, şimdi `eski_dosyalar/hm_model/`): Bölüm 11 sütunları; 6 koşu ve K33
+- **Ayar tablosu** (eski `ayar_tablosu.py`, şimdi yalnızca git'te, commit `cbcf12c`): Bölüm 11 sütunları; 6 koşu ve K33
   doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar (CPU,
   deterministik), eşik 0,001 (resmî ALS sayıları aşağıda, K45). 70 test geçiyor.
 - **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
@@ -243,9 +243,19 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   müşterilerinde birebir aynı). Puanlanan her aday sütunu kendisi çıkarılmış havuzla puanlanır (log ölçeğinde
   yeniden normalize; çıkarıp bölme float32'de taşar). Readout kapalıyken üç model önceki kodla bit bit aynı.
   ALS'ye eklenmedi (kapalı formül havuzu öğrenemez; yakın alımlar zaten güvende ağırlıklı; testi görüldü).
-- Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
-  epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
-  bootstrap (K37).
+- **Pooled readout ağırlıkları artık öğreniliyor, bütün modellerde (madde 14; `DEGISIKLIKLER_v1.7.md`, onay bekliyor).**
+  - **Neden:** danışmanın geri bildirimi: ağırlıklar `exp(−yaş/τ)` formülünden geliyordu, öğrenilen parametre sayısı 0'dı.
+  - **Ne:** `readout.py`: softmax(qᵀ tanh(W v) + b[yaş kovası]); d 64'te 4168, d 128'de 16520 ağırlık. ALS dışındaki sekiz
+    model aynı kodu kullanır. LightGCN'de katman ağırlıkları da öğrenilir.
+  - **Sızıntı önlemi:** eğitim havuzu yalnızca tahmin edilen alışverişten önceki günlerden. Eski tanımda havuza aynı sepet ve
+    sonraki alımlar giriyordu; öğrenilen ağırlık bunu ezberlerdi. Two-Tower'ın geçmiş uzunluğu da aynı nedenle düzeltildi.
+  - **Yapı:** readout -> dizi -> zaman -> model. τ yalnızca çift örneklemesinde; dizi modellerinde τ yok.
+- **Dosya temizliği.** `lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `graphsage.py` ve formüllü not defterleri silindi
+  (git: `c182a75`); eski tarama not defterleri, `ayar_tablosu.py`, `calistir.py` de (git: `cbcf12c`). Yukarıdaki maddelerde
+  adları geçen bu dosyalar artık yalnızca git'tedir. Ana modeller (`lightfm.py`, `mlp.py`, `lightgcn.py`) kaldı: biten
+  sonuçlar onlara ait ve `*_dikkat.py` onların üstüne kurulu.
+- Sırada: v1.7 onayı; sonra her model için `ayar` -> `dogrula` -> `ana` -> sabit epoch commit -> `test` (önce GPU'da
+  Hücre 2b); sonra bootstrap (K37).
 
 ## 2. Son kararlar
 

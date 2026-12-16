@@ -1,9 +1,9 @@
 """SR-GNN (Bölüm 3, model 5) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
 Oturum yoktur: "oturum grafı" = müşterinin son 20 olayından (gün sepetlerine göre sıralı, sepet içinde `ord_key`)
-kurulan yönlü graf (Bölüm 3 notu). Ortak dizi kodu `hm_model/dizi.py`. Zaman: alışveriş sırası + pooled readout
-(K56 c, f, v1.6): temsil s + son 50 tekil ürünün exp(-yaş/τ) ağırlıklı gömme ortalaması (eğitimde önek havuzu, sorgu
-anı sonraki sepetin günü; tahminde kesim). Baz τ 14, ayarda yalnızca τ; mevsim yok.
+kurulan yönlü graf (Bölüm 3 notu). Ortak dizi kodu `hm_model/dizi.py`. Zaman: alışveriş sırası + öğrenilen
+pooled readout (`readout.py`): temsil s + son 50 tekil ürünün ÖĞRENİLEN ağırlıklı gömme ortalaması (eğitimde önek havuzu,
+sorgu anı sonraki sepetin günü; tahminde kesim). τ ve mevsim yok.
 - Graf: düğümler dizideki tekil ürünler; ardışık olaylar arasında yönlü kenar (x_t -> x_{t+1}); giden ve gelen
   komşuluk derece ile normalize (SR-GNN). GGNN adımı: a = [Â_in·W_in·h ; Â_out·W_out·h], h <- GRU(a, h).
 - Okuma: son olayın temsili s_l ve dikkatli toplam s_g = Σ α_t h_t, α_t = qᵀ σ(W1 s_l + W2 h_t); s = W3 [s_l ; s_g].
@@ -24,28 +24,21 @@ from __future__ import annotations
 
 import copy
 
-import hashlib
-from pathlib import Path
-
 import numpy as np
 import torch
 
 from hm_model import dizi as D
-from hm_model import zaman as Z
+from hm_model import readout as R
 
-ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
-if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
-    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
-# K56 c-d-f (v1.6): pooled readout her zaman açık, baz τ 14; ayarda yalnızca τ {7, 14, 28, 56}. Mevsim yok.
-ZAMAN_BAZ = {"tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
+BAGIMLI = {"readout.py": "96cd3e3dfe7cb546f1cda68f4734d8cba8ebc75040315a6237868851a18b4e19", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6"}
+R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "adim": 1, "S": 20, "lr": 1e-3, "wd": 1e-5, "batch": 256, "kirpma": 5.0, "init_std": 0.02,
-       **ZAMAN_BAZ}
+       "readout": "dikkat"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "adim2": {"adim": 2}, "d64": {"d": 64}, "lr2e-3": {"lr": 2e-3},
               "son50": {"S": 50}}
-# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde; zaman yalnızca τ (v1.6).
-ARAMA_ALANI = {"adim": ("kat", [1, 2, 3]), "d": ("kat", [64, 128]), "lr": ("log", 5e-4, 5e-3), "S": ("kat", [20, 50]),
-               "tau": ("kat", Z.TAU_ALANI)}
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
+ARAMA_ALANI = {"adim": ("kat", [1, 2, 3]), "d": ("kat", [64, 128]), "lr": ("log", 5e-4, 5e-3), "S": ("kat", [20, 50])}
 
 
 class _Ag(torch.nn.Module):
@@ -83,8 +76,8 @@ class SRGNN:
 
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
-        Z.secenek_kontrolu(c, mevsim=False)
-        self.tau, self.readout = c["tau"], c["readout"] == "havuz"
+        if c["readout"] != "dikkat":
+            raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -93,7 +86,10 @@ class SRGNN:
         self.D = D.Diziler(veri)
         self.n_i, self.S = veri.n_items, c["S"]
         self.PAD = self.n_i
-        self.ag = _Ag(self.n_i + 1, c["d"], c["adim"], self.PAD, c["init_std"]).to(self.device)
+        self.ag = _Ag(self.n_i + 1, c["d"], c["adim"], self.PAD, c["init_std"])
+        self.ag.dikkat = R.DikkatHavuz(c["d"])                                 # ağın parçası: optimizer ve kayıt içinde
+        self.ag.to(self.device)
+        self.dikkat = self.ag.dikkat
         self.opt = torch.optim.Adam(self.ag.parameters(), lr=c["lr"], weight_decay=c["wd"])
         ex = np.flatnonzero(self.D.hedefli)                                    # gün sonu olayları (K29)
         cust = np.searchsorted(self.D.cofs, ex, side="right") - 1
@@ -134,10 +130,8 @@ class SRGNN:
         return self.ag(*self._oturum(b, e))
 
     def _havuz(self, k):
-        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü (K56 c, v1.6)."""
-        if not self.readout:
-            return None
-        return self.D.havuz(self.ocust[k], self.oe[k], self.D.gun[self.D.bofs[self.osepet[k]]], self.tau)
+        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü."""
+        return (self.dikkat, *self.D.havuz(self.ocust[k], self.oe[k], self.D.gun[self.D.bofs[self.osepet[k]]]))
 
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
@@ -161,7 +155,7 @@ class SRGNN:
             k = order[s:s + self.c["batch"]]
             sepet = self.osepet[k]
             loss = self.D.kayip(self._temsil(self.ob[k], self.oe[k]), sepet, self.D.hedef_cek(self.rng, sepet),
-                                self.ag.emb.weight, self.rng, havuz=self._havuz(k))
+                                self.ag.emb.weight, self.rng, self._havuz(k))
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.ag.parameters(), self.c["kirpma"])
@@ -169,21 +163,18 @@ class SRGNN:
             tot += float(loss.detach())
             nb += 1
         self.ag.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def score_batch(self, cust_idx, item_idx):
         cu = np.asarray(cust_idx, dtype=np.int64)
-        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         self.ag.eval()
         with torch.no_grad():
             e = self.D.cofs[cu + 1]
             b = np.maximum(self.D.cofs[cu], e - self.S)
             h = self._temsil(b, e) * torch.as_tensor(e > b, dtype=torch.float32, device=self.device)[:, None]
-            if self.readout:
-                H_, LW = self.D.havuz_tahmin(cu, self.tau)
-                s = self.D.havuz_logit(h, H_, LW, self.ag.emb.weight, np.asarray(item_idx, dtype=np.int64))
-            else:
-                s = h @ self.ag.emb.weight[it].T
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.ag.emb.weight,
+                                   np.asarray(item_idx, dtype=np.int64))
             s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 

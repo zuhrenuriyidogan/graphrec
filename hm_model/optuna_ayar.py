@@ -52,11 +52,11 @@ YONTEM = "optuna-v1"
 TUNE, ANA = "hm-v1-tune", "hm-v1"
 SEEDLER = (42, 43, 44)
 COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
-        "lightgcn_zaman": "none", "lightfm_zaman_id": "none", "lightfm_zaman_hibrit": "S1", "mlp_zaman": "S1",
-        "sasrec": "none", "bert4rec": "none", "srgnn": "none", "graphsage": "S1", "two_tower_featid": "S1",
+        "lightfm_dikkat_id": "none", "lightfm_dikkat_hibrit": "S1", "mlp_dikkat": "S1", "lightgcn_dikkat": "none",
+        "graphsage_dikkat": "S1", "sasrec": "none", "bert4rec": "none", "srgnn": "none", "two_tower_featid": "S1",
         "two_tower_feat": "S1"}
 # Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
-KIPLI = {"lightfm": "hibrit", "lightfm_zaman": "hibrit", "two_tower": "featid"}
+KIPLI = {"lightfm": "hibrit", "lightfm_dikkat": "hibrit", "two_tower": "featid"}
 SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "train_seconds",
             "delta_vs_base", "threshold", "exceeded", "k33_aday", "validated_3seed", "selected"]
 
@@ -342,9 +342,9 @@ def main(argv=None) -> None:
     ev = Path.home() / "hm_data"
     ap = argparse.ArgumentParser()
     ap.add_argument("adim", choices=["ayar", "dogrula", "ana", "test", "tablo"])
-    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm | mlp | lightgcn | lightfm_zaman | mlp_zaman | "
-                    "lightgcn_zaman | sasrec | bert4rec | srgnn | graphsage | two_tower")
-    ap.add_argument("--kip", default=None, help="lightfm / lightfm_zaman: hibrit | id; two_tower: featid | feat")
+    ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm_dikkat | mlp_dikkat | lightgcn_dikkat | "
+                    "graphsage_dikkat | sasrec | bert4rec | srgnn | two_tower")
+    ap.add_argument("--kip", default=None, help="lightfm_dikkat: hibrit | id; two_tower: featid | feat")
     ap.add_argument("--paketler", default=str(ev / "packages"),
                     help="paket klasörlerinin üstü; Kaggle'da \"\" (paket /kaggle/input altında adıyla aranır)")
     ap.add_argument("--paket-tune", default="hm-v1-tune")
