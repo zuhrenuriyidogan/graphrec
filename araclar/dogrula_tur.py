@@ -18,6 +18,9 @@ Kullanım (repo kökünden):
 Gruplar: lightgcn graphsage mlp lightfm twotower SASRec BERT4Rec SRGNN cpu olcum aciklama tablolar
 (aciklama, lightgcn ve graphsage bittikten sonra; tablolar en son). Her oturumun çıktısı {calisma}/<etiket>.log;
 grup bitince {calisma}/<Grup>_SON dosyası son sonuç klasörünü gösterir. Hata olursa süreç 1 ile çıkar.
+2019 test oturumları (ve CPU 2019 testi) ile tablolar_2019'un stdout'u ne loga ne ekrana yazılır: smoke müşterileri
+hm-v1'in alt kümesidir ve smoke-2019 gerçek 2019 test haftasıdır (v1.8: 2019 haftasının skoru görülmez).
+tablolar_2019'da yalnızca hatasız koştuğu ve üç çıktı dosyasını yazdığı denetlenir; dosyalar açılmadan silinir.
 """
 from __future__ import annotations
 
@@ -75,9 +78,11 @@ def hucreler(ad):
     return ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
 
 
-def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=()):
+def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False):
     """Bir not defterini bir 'oturum' olarak koşar. ayar: izinli ayar satırlarının değerleri ('_n': deneme sayısı).
-    degisim: (eski, yeni) metin çiftleri; her eski metin not defterinde bulunmalı."""
+    degisim: (eski, yeni) metin çiftleri; her eski metin not defterinde bulunmalı.
+    gizli: 2019 test haftasına dokunan oturumlar. smoke müşterileri hm-v1'in alt kümesi ve smoke-2019 gerçek 2019 test
+    haftasıdır; stdout (skor satırları) ne loga ne ekrana yazılır, dönen çıktı boştur. stderr yalnızca loga yazılır."""
     bos = shutil.disk_usage(SP).free / 2**30
     if bos < 3:
         raise SystemExit(f"DUR: diskte {bos:.1f} GB boş alan kaldı (en az 3 GB gerekli); yer açıp grubu yeniden başlatın")
@@ -118,13 +123,14 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=()):
     betik.write_text("\n\n".join(f"print('=== hücre {n + 1}', flush=True)\n" + c for n, c in enumerate(kod)),
                      encoding="utf-8")
     r = subprocess.run([sys.executable, str(betik)], cwd=K, capture_output=True, text=True)
-    (SP / f"{etiket}.log").write_text(r.stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+    stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
+    (SP / f"{etiket}.log").write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
     shutil.rmtree(K / "input", ignore_errors=True)       # disk: girdi kopyası artık gerekmez (çıktı working'de)
     print(f"[{etiket}] {'OK' if r.returncode == 0 else f'HATA rc={r.returncode}'}", flush=True)
     if r.returncode:
-        print(r.stderr[-3000:], flush=True)
+        print(f"stderr: {SP / f'{etiket}.log'}" if gizli else r.stderr[-3000:], flush=True)
         raise SystemExit(1)
-    return K / "working" / "results", r.stdout
+    return K / "working" / "results", ("" if gizli else r.stdout)
 
 
 def sabit_epoch(results: Path, model, kip):
@@ -202,7 +208,7 @@ def defter_turu(ad, model, kip=None, ikinci_kip=None, graf=False, k33=False):
     se = sabit_epoch(son, model, kip)
     print(f"[{e}] sabit epoch = {se}", flush=True)
     onceki = son
-    son, out = oturum(f"{e}_4_test2019", ad, {"OPTUNA_ADIM": "test_2019", "OPTUNA_SABIT_EPOCH": se}, [son])
+    son, _ = oturum(f"{e}_4_test2019", ad, {"OPTUNA_ADIM": "test_2019", "OPTUNA_SABIT_EPOCH": se}, [son], gizli=True)
     temizle(onceki)
     assert len(list(son.glob("hm-v1-smoke-2019/*/test/*/params_seed*.json"))) == 3, "2019 testi: 3 seed"
     assert _tablolar(son) == tablo, "ayar tablosu testte değişti"
@@ -219,7 +225,7 @@ def defter_turu(ad, model, kip=None, ikinci_kip=None, graf=False, k33=False):
         print(f"[{k2}] sabit epoch = {se2}", flush=True)
         onceki = son
         son, _ = oturum(f"{k2}_4_test2019", ad, {"OPTUNA_ADIM": "test_2019", "KIP": ikinci_kip,
-                                                 "OPTUNA_SABIT_EPOCH": se2}, [son])
+                                                 "OPTUNA_SABIT_EPOCH": se2}, [son], gizli=True)
         temizle(onceki)
     (SP / f"{e}_SON").write_text(str(son))
     print(f"[{e}] TAMAM -> {son}", flush=True)
@@ -232,20 +238,21 @@ def cpu_turu(model):
     ortak = ["--model", model, "--paketler", str(SP / "paketler"), "--paket-tune", "hm-v1-smoke",
              "--paket-ana", "hm-v1-smoke-ana", "--sonuclar", str(out), "--n-deneme", "3"]
 
-    def k(adim, *ek):
+    def k(adim, *ek, etiket=None, gizli=False):
         r = subprocess.run(base + [adim] + ortak + list(ek), cwd=REPO, capture_output=True, text=True)
-        (SP / f"cpu_{model}_{adim}{'_'.join(ek)[:20]}.log").write_text(r.stdout + "\n--- STDERR ---\n" + r.stderr,
-                                                                      encoding="utf-8")
-        print(f"[cpu {model} {adim}] rc={r.returncode}", flush=True)
+        log = SP / f"cpu_{model}_{etiket or adim}.log"
+        stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
+        log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+        print(f"[cpu {model} {etiket or adim}] rc={r.returncode}", flush=True)
         if r.returncode:
-            print(r.stderr[-3000:], flush=True)
+            print(f"stderr: {log}" if gizli else r.stderr[-3000:], flush=True)
             raise SystemExit(1)
     for adim in ("ayar", "dogrula", "ana"):
         k(adim)
     se = sabit_epoch(out, model, None)
     ek = ["--test-onay"] + ([] if se is None else ["--sabit-epoch", str(se)])
-    k("test", *ek, "--paket-test", "hm-v1-smoke-2019")
-    k("test", *ek)
+    k("test", *ek, "--paket-test", "hm-v1-smoke-2019", etiket="test2019", gizli=True)
+    k("test", *ek, etiket="test2020")
     (SP / f"cpu_{model}_SON").write_text(str(out))
     print(f"[cpu {model}] TAMAM sabit epoch={se}", flush=True)
 
@@ -304,10 +311,19 @@ def main() -> None:
                                    ("graphsage_dikkat", "GraphSAGE_dikkat")) if (SP / f"{d}_SON").exists()]
         assert len(modeller) == 8, f"tablolar için 8 modelin turu bitmeli: {modeller}"
         for donem in ("2019", "2020"):
-            _, out = oturum(f"tablolar_{donem}", "Tablolar", {"DONEM": donem, "MODELLER": modeller}, girdi,
-                            degisim=[('("hm-v1-smoke-ana", "hm-v1")', '("hm-v1-smoke-ana", "hm-v1-smoke-ana")'),
-                                     ("T.graf_karsilastirmasi(KOK)", "T.graf_karsilastirmasi(KOK, sample_id='hm-v1-smoke')")])
-            print(out[-3000:], flush=True)
+            gizli = donem == "2019"           # 2019: R1-R4 eğitimsiz, yani gerçek 2019 test skorları; çıktı açılmaz
+            res, out = oturum(f"tablolar_{donem}", "Tablolar", {"DONEM": donem, "MODELLER": modeller}, girdi,
+                              degisim=[('("hm-v1-smoke-ana", "hm-v1")', '("hm-v1-smoke-ana", "hm-v1-smoke-ana")'),
+                                       ("T.graf_karsilastirmasi(KOK)",
+                                        "T.graf_karsilastirmasi(KOK, sample_id='hm-v1-smoke')")], gizli=gizli)
+            if gizli:
+                d = res.parent / "tablolar"
+                eksik = [f for f in ("karsilastirma", "ortalamalar", "kosular") if not (d / f"{f}_2019.csv").exists()]
+                shutil.rmtree(d, ignore_errors=True)
+                assert not eksik, f"tablolar_2019: çıktı yok: {eksik}"
+                print("[tablolar_2019] hatasız koştu, üç çıktı dosyası yazıldı ve açılmadan silindi", flush=True)
+            else:
+                print(out[-3000:], flush=True)
     else:
         raise SystemExit(f"bilinmeyen grup: {g}")
 
