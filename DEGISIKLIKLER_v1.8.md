@@ -1,6 +1,6 @@
 # Kural belgesi değişikliği: v1.7 → v1.8 (ön kayıt, 17 Aralık 2026)
 
-Bu belge, **hiçbir model ayarlanmadan ve hiçbir test koşulmadan önce** yazıldı ve danışmana tarihli olarak gönderildi.
+Bu belge, **hiçbir model ayarlanmadan ve hiçbir test koşulmadan önce** yazıldı ve hiçbir `ayar` başlamadan danışmana tarihli olarak gönderilir.
 Kurallar danışmana sorularak değişebilir. Her değişiklik yeni bir sürümdür; günlüğe tarihi, nedeni ve "o sırada test
 sonucu görülmüş müydü" bilgisi yazılır. 2019 testi koşulduktan sonra yapılan bir değişiklik, sonuç tablolarına yalnızca
 "test sonrası" etiketiyle girer.
