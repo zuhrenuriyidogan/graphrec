@@ -57,7 +57,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   (en iyi epoch 12) (K45: yorumlanmaz). İlk kayıp ≈ ln 2 (K25), K27 iki kipte geçti.
 - **Şablon çıktı düzeni:** `results/{sample_id}/{model}/{pencere}/{varyant}/`; ayar koşuları, K33 doğrulaması
   ve asıl koşular üst üste yazılmaz. Her modelde `baz_tekrar` varyantı (K32).
-- **Ayar tablosu** (eski `ayar_tablosu.py`, şimdi `eski_dosyalar/hm_model/`): Bölüm 11 sütunları; 6 koşu ve K33
+- **Ayar tablosu** (eski `ayar_tablosu.py`, şimdi yalnızca git'te, commit `cbcf12c`): Bölüm 11 sütunları; 6 koşu ve K33
   doğrulaması tamamlanmadan seçim yapmaz. `hm-v1-tune` ALS denemesi: baz = baz_tekrar (CPU,
   deterministik), eşik 0,001 (resmî ALS sayıları aşağıda, K45). 70 test geçiyor.
 - **Kod sürümü ve cihaz:** her koşu şablonun ve model dosyasının sha256'sını `params.code` ve run_manifest'e
@@ -129,7 +129,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   üretildi: Hücre 1 kurulum, Hücre 2 duman testi, Hücre 3 Optuna; ekip Kaggle'da main'den baştan yapıştırır. Yeni
   sonuç belgeleri `sonuclar/` altına yazılır.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- **ALS ve MLP Optuna ile bitti (yerelde; `sonuclar/ALS.md`, `sonuclar/MLP.md`).**
+- **ALS ve MLP Optuna ile bitti (yerelde; belgeler şimdi `eski_dosyalar/sonuclar/optuna_v1.7/`; v1.8'de geçersiz).**
   - **ALS:** Optuna bazdan belirgin şekilde iyi bir ayar buldu: deneme 10 (factors 256, reg 0,87, α 12,5,
     5 iterasyon, τ 14). Seçim K33'te doğrulandı: 3 seed'de +0,002, eşik 0,001. Test NDCG@10 0,02129; R4 0,01901'i
     geçiyor. Eski taramada R4 ile başa baştı. Zaman ağırlığı τ en belirleyici ayar.
@@ -236,9 +236,95 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Hiçbir zaman sürümü ya da yeni model daha önce ayar koşmadığı için madde 10 açısından sorun yok.
 - **Madde 12 onaylandı:** yeni modellerin K25 softmax referansı, belgede olmayan lr/batch/L2/wd ve arama aralıkları
   kesin; alan ilk denemeden sonra değişmez.
-- Sırada: LightFM-zaman hibrit (+ id), MLP-zaman, LightGCN-zaman için Optuna (`ayar` -> `dogrula` -> `ana` -> sabit
-  epoch commit -> `test`); paralel olarak sahipleri yeni modellerin ayarına başlar (önce GPU'da Hücre 2b); sonra
-  bootstrap (K37).
+- **Kural belgesi v1.6: dizi modellerine pooled readout (K56 f-g; `DEGISIKLIKLER_v1.6.md`).** SASRec, BERT4Rec ve
+  SR-GNN'de temsil = kodlayıcı çıktısı + son 50 tekil ürünün exp(−yaş/τ) ağırlıklı gömme ortalaması; baz τ 14,
+  ayarda yalnızca τ, mevsim yok. Eğitimde havuz tahmin edilen sepetten önceki olaylardan (sorgu anı o sepetin günü;
+  kesime göre kurulsaydı hedef sepet havuza sızardı), tahminde kesim (`zaman.gecmis_havuzu` ile bütün smoke
+  müşterilerinde birebir aynı). Puanlanan her aday sütunu kendisi çıkarılmış havuzla puanlanır (log ölçeğinde
+  yeniden normalize; çıkarıp bölme float32'de taşar). Readout kapalıyken üç model önceki kodla bit bit aynı.
+  ALS'ye eklenmedi (kapalı formül havuzu öğrenemez; yakın alımlar zaten güvende ağırlıklı; testi görüldü).
+- **Pooled readout ağırlıkları artık öğreniliyor, bütün modellerde (madde 14; `DEGISIKLIKLER_v1.7.md`, onaylandı).**
+  - **Neden:** danışmanın geri bildirimi: ağırlıklar `exp(−yaş/τ)` formülünden geliyordu, öğrenilen parametre sayısı 0'dı.
+  - **Ne:** `readout.py`: softmax(qᵀ tanh(W v) + b[yaş kovası]); d 64'te 4168, d 128'de 16520 ağırlık. ALS dışındaki sekiz
+    model aynı kodu kullanır. LightGCN'de katman ağırlıkları da öğrenilir.
+  - **Sızıntı önlemi:** eğitim havuzu yalnızca tahmin edilen alışverişten önceki günlerden. Eski tanımda havuza aynı sepet ve
+    sonraki alımlar giriyordu; öğrenilen ağırlık bunu ezberlerdi. Two-Tower'ın geçmiş uzunluğu da aynı nedenle düzeltildi.
+  - **Yapı:** readout -> dizi -> zaman -> model. τ yalnızca çift örneklemesinde; dizi modellerinde τ yok.
+- **Dosya temizliği.** `lightfm_zaman.py`, `mlp_zaman.py`, `lightgcn_zaman.py`, `graphsage.py` ve formüllü not defterleri silindi
+  (git: `c182a75`); eski tarama not defterleri, `ayar_tablosu.py`, `calistir.py` de (git: `cbcf12c`). Yukarıdaki maddelerde
+  adları geçen bu dosyalar artık yalnızca git'tedir. Ana modeller (`lightfm.py`, `mlp.py`, `lightgcn.py`) kaldı: biten
+  sonuçlar onlara ait ve `*_dikkat.py` onların üstüne kurulu.
+- **v1.7 onaylandı (17 Aralık 2026):** kural belgesine işlendi (K56 c, d, f, g).
+- Sırada: her model için `ayar` -> `dogrula` -> `ana` -> sabit epoch commit -> `test` (önce GPU'da
+  Hücre 2b); sonra bootstrap (K37).
+
+- **v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt).** Kod taraması üç sorun buldu.
+  - (1) BPR negatifi (Two-Tower'da softmax adayı) müşterinin havuzundaysa havuzdan çıkarılmadan puanlanıyordu (4 yer).
+  - (2) LightGCN ve GraphSAGE eğitimde tahmin edilen alışverişten sonraki kenarları da içeren grafla yayılıyordu.
+  - (3) Optuna'da hata veren deneme tekrarlanıyordu, oturum sınırı yarım deneme bırakabiliyordu, test koruması devam
+    eden testi engelliyordu.
+
+  Düzeltmeler:
+  - Negatif LOO (`zaman.satir_adaylari`, `ortak_adaylar`).
+  - Zamansal graf (`zaman.HaftalikGraf`): birim (müşteri, ürün, hafta); kenar tarihi = çiftin ilk alımı; haftanın
+    grafı, havuzu ve negatifleri H_k'den önce; k = 0 grafı = tahmin grafı.
+  - Optuna:
+    - `TPESampler(seed = 42 + deneme)`;
+    - FAIL kaydı, 3 ardışık hatada DUR;
+    - oturum süresi her koşudan önce denetlenir;
+    - atlanan koşunun config/şablon/model sha256'sı denetlenir;
+    - girdiler çelişki denetimiyle birleştirilir;
+    - test öncesi `ana` tamamlığı, sabit epoch eşitliği ve "başka ayarın testi" denetimi;
+    - `params`'a GPU adı ve epoch süresi.
+
+  **Bütün eski koşular geçersiz;** ALS dahil hepsi baştan. v1.7 Optuna belgeleri `eski_dosyalar/sonuclar/optuna_v1.7/`.
+- **2019 birincil test paketi.**
+  - Pencereler 364 gün geri (`config.WINDOWS_2019`); denetim bağımsız tarihlerle (`sizinti_denetimi --donem 2019`).
+  - Paketin puanlayıcısı kendi kopyası (AST ile yalnızca `WINDOWS` farklı); R1-R4 üretimde yok, W = 14.
+  - `hm-v1-smoke-2019` ve `hm-v1-2019` üretildi, ikisi de denetim 30/30.
+  - hm-v1-2019: test haftasında 11.698 hedefli müşteri, sıcak havuz 61.866 (2020: 12.575 ve 92.769; 2019'un eğitim
+    geçmişi bir yıl kısa).
+  - Örneklem hash tabanlı olduğu için 2019'da hayatta kalma yanlılığı yok.
+  - Kaggle kopyaları (Aşama 2/4/5) güncellendi; Aşama 5'in gömülü kaynakları test ediliyor.
+  - Paket üretiminde bir hata yakalandı: `customer_index.parquet` yalnızca refs adımında yazılıyordu; 2019'da paket
+    üretimi yazıyor.
+- **Yeni modeller FunkSVD ve ItemKNN** (proposal'ın klasik bazları; CPU).
+  - FunkSVD: sapmalı MF, karesel hata, negatif etiket 0, τ örneklemesi.
+  - ItemKNN: büzmeli kosinüs, en yakın k, öz-benzerlik atılır.
+  - hm-v1-tune val, seed 42, baz: ItemKNN NDCG@10 0,0111 (koşu 40 sn); FunkSVD 39. epoch'ta 0,0109 (CPU'da epoch
+    başına ≈ 1,8 dk, ölçüm başka işlerle paylaşılan CPU'da).
+- **Açıklama modülü** (`hm_model/aciklama.py`):
+  - c_j = a_j·⟨v_j, v_i⟩ (toplamı readout katkısı, test edildi); MLP'de gradyan × girdi (sonlu farkla test edildi);
+  - graf silmesi kaba kuvvetle doğrulandı: olaylar eğitimden çıkarılıp model aynı ağırlıklarla kuruldu, fark 1e-4
+    içinde;
+  - havuz silmesinin cebirsel özdeşliği (LightFM) doğrulandı;
+  - sıra, sadakat tablosu ve Wilcoxon, metin kartları, yol cümlesi, anket malzemesi (Latin kare, seed'li seçim),
+    demo verisi.
+- **Diğer eklemeler:**
+  - not defterleri `HM_Aciklama` ve `HM_Tablolar`;
+  - `hm_model/tablolar.py` (seed ortalaması, K37 eşlenik bootstrap, Holm). Referansların kullanıcı başı ortalaması
+    paketteki `refs_val.csv` ile birebir aynı.
+  - `kullanici_calismasi/` (protokol, onam, analiz), `demo/index.html`, `kaggle_notebooklari/KILAVUZ.md`;
+  - optuna `graf` adımı.
+- **Faz 1 son düzeltmeler ve smoke doğrulama turu (17 Aralık).**
+  - Smoke turu repoda: `araclar/dogrula_tur.py` (her adım ayrı "oturum", önceki çıktı Input; oturum sınırı, K33 dalı,
+    graf, 2019 ve 2020 testi, ikinci kip, disk koruması).
+  - Turda bulunan gerçek hatalar:
+    - LightGCN-dikkat ve LightFM-dikkat aynı seed'de birebir aynı değildi (4,5e-8 ve 3,6e-7): simetrik komşuluk
+      için özel geri yayılım ve deterministik algoritmalarla düzeldi; CPU'da bütün modellerde iki koşu birebir aynı.
+    - `dizi._havuz_pencere`, batch'teki bütün sorguların öneki boşken çöküyordu (BERT4Rec test adımında görüldü):
+      düzeldi, test eklendi. Bütün modeller `dizi.py`'ye bağlı olduğu için hepsinin sha256'sı değişti.
+    - 2019 paketinin `SHA256SUMS`'u puanlayıcı içe aktarılırken oluşan `__pycache__` dosyasını listeliyordu:
+      `package.py` bayt kodunu siler, her paketin `SHA256SUMS`'unu doğrulayan test eklendi; iki 2019 paketi
+      yeniden üretildi (veri dosyaları aynı).
+  - Faz 2 için `OPTUNA_ADIM = "olcum"` (baz ×2 ve bütçe raporu `tuning/olcum_{model}.json`) ve `BUTCE_KARARI`
+    koruması (karar commit edilmeden `ayar` tune'da DUR).
+  - Kaggle paketleri (Public): `zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`, `hm-v1-2019-paket` (içindeki
+    klasör ve sample_id `hm-v1-2019`). Dördünün bütün dosyaları Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı;
+    parquet içerikleri yereldeki paketlerle aynı; şablon dördünü de Kaggle düzeninde açtı (K18, K26).
+  - Kullanılmayan Kaggle kopyaları kaldırıldı (`HM_Model_Sablonu_kaggle.py`, `HM_ALS_kaggle.py`,
+    `HM_MLP_kaggle.py`); `kaggle_pasteable/`'daki dosya kümesi test ediliyor. `KILAVUZ.md` hesap, paket, adım ve CPU
+    komutlarıyla yeniden yazıldı; `YOL_HARITASI.md` model tablosuna koşan hesap eklendi.
 
 ## 2. Son kararlar
 
@@ -314,6 +400,13 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   bozuk dosyaya göre yeniden yazılır ki kontrol 18 her şeyi bedavaya yakalamasın.
 - 26-29: test mantığı denetimde; Aşama 3'ten yalnızca `top_k` ve `score_frame` beklenir
   (önerilen sözleşme `AGENTS.md`'de). Yoksa BEKLEMEDE (K46).
+
+- **Bağımsız doğrulama ve K33 düzeltmesi (10 Aralık 2026):** ALS ve MLP'nin müşteri bazındaki test metrikleri ve
+  R1-R4 (paketin puanlayıcısıyla yeniden hesaplandı) üzerinde K37 eşlenik bootstrap (2000 tekrar, %95, seed 0):
+  ALS − R4 +0,00227 [+0,00013, +0,00443], ALS − R2 +0,00641 [+0,00427, +0,00867], MLP − R1 +0,00031
+  [−0,00041, +0,00105] (anlamlı değil). Holm düzeltmesiyle ALS − R4 anlamlı değil (p 0,11). Belgelerdeki 80
+  ortalama dosyalarla birebir tuttu. Aynı denetim K33'ün "en ucuz" maddesinin kodda olmadığını gösterdi;
+  düzeltme AGENTS.md "Ekip kararları" madde 13.
 
 ## 3. Gerçek veri sonuçları
 

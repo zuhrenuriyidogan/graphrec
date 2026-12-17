@@ -5,62 +5,45 @@ gömmesi + göreli fiyat (log rel_price, doğrusal) + (kip "featid") kimlik göm
 normalize. Eğitimde kimlik kısmı id_drop olasılığıyla düşer; cold üründe kimlik yoktur (yalnızca özellikler).
 Fiyat bandı (Ekip kararları madde 12): pencerenin kendi `item_dyn.price_mean`'inin (K13, yalnızca eğitim dönemi)
 10 eşit dilimi (ondalıklar bütün ürünler üzerinden, her pencerede yeniden). Göreli fiyat = log(`rel_price`).
-Kullanıcı kulesi: müşterinin son 20 olayı (en yeni önce) AYNI ürün kulesinden geçer, yakın geçmiş ağırlıklı ortalama
-(ağırlık γ^sıra, sıra 0 = en yeni) + geçmiş uzunluğu gömmesi (alışveriş günü sayısı kovaları 1, 2-4, 5-9, 10-19,
-20+) -> 2 katmanlı MLP -> L2 normalize. Kullanıcı kimliği yoktur.
+Kullanıcı kulesi: müşterinin son 50 tekil ürünü AYNI ürün kulesinden geçer, ÖĞRENİLEN ağırlıklı ortalaması alınır
+(`readout.py`) + geçmiş uzunluğu gömmesi (alışveriş günü sayısı kovaları 0, 1, 2-4, 5-9, 10-19, 20+) -> 2 katmanlı MLP ->
+L2 normalize. Kullanıcı kimliği yoktur.
 Skor = <u, v> / sıcaklık (Bölüm 3'teki "τ 0,1"; zamanın τ'suyla karışmasın diye `sicaklik`).
 Kayıp: sampled softmax + logQ (K29 ile aynı örnekleyici: batch hedefleri + n_train^0,75 ile 4096 negatif); aynı ürünün
 negatif kopyası maskelenir. K25 (madde 12): ilk kayıp sıcak havuzun tamamında softmax, beklenen ln(sıcak ürün).
 
-Eğitim birimi tekil (müşteri, ürün) çifti (K56 f: çift tabanlı model). Puanlanan ürün kullanıcı kulesinin
-geçmişinden ÇIKARILIR: eğitimde pozitif ürün (ezber olmaz), tahminde aday (geçmişteki aday kendi vektörüyle bonus
-almaz); K56 (c)/(g) ile aynı tanım, `zaman.havuz_agirligi` (ürünün bütün tekrarları çıkar, öbür olaylar sıralarını
-ve γ^sıra ağırlıklarını korur, ağırlıklar yeniden normalize edilir).
+Zaman ve readout (`zaman.py`): eğitim birimi (müşteri, ürün, ay), exp(-yaş_gün/τ) ile örneklenir (K56 a); skora mevsim
+terimi eklenir (K56 b; AdamW ağırlık sönümüyle düzenlenir), tahminde ay = cut + 3 gün. Eğitimde kullanıcı kulesi
+(havuz ve geçmiş uzunluğu) yalnızca birimin alışveriş gününden ÖNCEKİ günleri görür; tahminde kesimden öncesini.
+Puanlanan ürün havuzdan çıkarılır. Bölüm 3'ün γ^sıra ağırlığı kullanılmaz, ağırlıklar öğrenilir: γ yoktur.
 
-Zaman (K56 f-g, `hm_model/zaman.py`'deki ortak tanımlarla):
-1. `tau`: birimler exp(-yaş_gün/τ) ile orantılı olasılıkla, iadeli çekilir (K56 a). None: düz karıştırma.
-2. `mevsim` = "ay": skora <A[ay], özellik gömmeleri toplamı> + Σ_k B_k[ay, özellik_k] eklenir (K56 b); eğitim birimi
-   (müşteri, ürün, ay), tahminde ay = cut + 3 gün. A ve B_k AdamW ağırlık sönümüyle düzenlenir.
-3. `readout` = "havuz": kullanıcı kulesinin geçmişi K56 (c) havuzu olur: son 50 tekil ürün, ağırlık exp(-yaş/τ)
-   (τ yoksa eşit). "yok": Bölüm 3'ün son 20 olayı ve γ ağırlığı.
-Baz zamanlıdır (K56 d-f, v1.5): Bölüm 3'ün bazı + tau 14, mevsim ay, readout havuz (`zaman.BAZ_ZAMAN`); ayarda
-yalnızca tau {7, 14, 28, 56} aranır, mevsim ve readout her zaman açıktır. Readout her zaman açık olduğu için
-kullanıcı geçmişi hep K56 (c) havuzudur ve γ (son 20 olayın γ^sıra ağırlığı) kullanılmaz: γ ve Bölüm 3'ün iki γ
-varyantı (0,95; 0,7) arama alanından çıkarıldı (etkisiz parametre aranmaz). Kapalı seçenekler yalnızca birim
-testindedir (orada γ yolu da test edilir).
-
-Baz (Bölüm 3): d64, sıcaklık 0,1, γ 0,85, id_drop 0,2, sampled softmax + logQ. Belgede olmayanlar (madde 12): AdamW
-lr 1e-3, wd 0,01 (dizi modelleri tabanı), batch 2048. Varyantlar: sıcaklık 0,05; d128 (γ 0,95 ve γ 0,7 readout yüzünden etkisiz, yukarıda).
+Baz (Bölüm 3): d64, sıcaklık 0,1, id_drop 0,2, sampled softmax + logQ, τ 14. Belgede olmayanlar (madde 12): AdamW lr 1e-3,
+wd 0,01, batch 2048. Varyantlar: sıcaklık 0,05; d128. Ayarda τ {7, 14, 28, 56} da aranır.
 İki sürüm: kip "featid" (ayar bütçesi) ve "feat" (kimliksiz; ablation A2, featid'in seçtiği ayarla, bütçe dışı).
 """
 
 from __future__ import annotations
 
 import copy
-import hashlib
-from pathlib import Path
 
 import numpy as np
-import polars as pl
 import torch
 
 from hm_model import dizi as D
+from hm_model import readout as R
 from hm_model import zaman as Z
 
-ZAMAN_DOSYA_SHA256 = "a8b518a6926b60710e37d6802c2a47f229ab51dd3e98ae172408c563ec1fed48"
-if hashlib.sha256(Path(Z.__file__).read_bytes()).hexdigest() != ZAMAN_DOSYA_SHA256:
-    raise SystemExit("DUR: hm_model/zaman.py değişmiş; ZAMAN_DOSYA_SHA256'yı güncelleyin (K56 g)")
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f"}
+R.surum_kontrolu(BAGIMLI)
 
 OZELLIKLER = ["product_type_idx", "department_idx", "colour_group_idx", "graphical_appearance_idx", "section_idx",
               "garment_group_idx"]
 FIYAT_BANDI = 10
-GECMIS = 20
 GUN_KOVALARI = [1, 2, 5, 10, 20]       # alışveriş günü sayısı kovaları (şablonun HIST_BUCKETS'ı); 0 = geçmişsiz
-BAZ = {"kip": "featid", "d": 64, "sicaklik": 0.1, "gamma": 0.85, "id_drop": 0.2, "lr": 1e-3, "wd": 0.01,
+BAZ = {"kip": "featid", "d": 64, "sicaklik": 0.1, "id_drop": 0.2, "lr": 1e-3, "wd": 0.01,
        "batch": 2048, "init_std": 0.05, **Z.BAZ_ZAMAN}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "sicaklik0.05": {"sicaklik": 0.05}, "d128": {"d": 128}}
-# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'ün etkili varyantları alanın içinde; zaman (K56 d, v1.5)
-# yalnızca τ'nun değeri. γ yok: readout her zaman açık, γ kullanılmaz.
+# Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'ün etkili varyantları alanın içinde ve τ.
 ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "sicaklik": ("log", 0.03, 0.3), "id_drop": ("float", 0.0, 0.6),
                "lr": ("log", 3e-4, 3e-3), "tau": ("kat", Z.TAU_ALANI)}
 
@@ -75,7 +58,7 @@ class _Kule(torch.nn.Module):
         return torch.nn.functional.normalize(self.ag(x), dim=-1)
 
 
-class TwoTower:
+class TwoTower(Z.AgirlikliSira):
     epoch_based = True
     loss_type = "softmax"
 
@@ -83,7 +66,7 @@ class TwoTower:
         c = {**BAZ, **config}
         if c["kip"] not in ("featid", "feat"):
             raise ValueError("kip 'featid' ya da 'feat' olmalı")
-        Z.secenek_kontrolu(c)
+        Z.ayar_kontrolu(c)
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -120,46 +103,17 @@ class TwoTower:
         self.kul_kule = _Kule(2 * d, d).to(dev)
         mods = [self.feat, self.band_emb, self.rel_lin, self.item_id, self.len_emb, self.urun_kule, self.kul_kule]
 
-        # ---- eğitim birimleri ve zaman (K56) ----
-        pairs = (veri.train.select(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64))
-                 .unique().sort("cust_idx", "item_idx"))                       # deterministik sıra (K27)
-        self.u, self.i = pairs["cust_idx"].to_numpy(), pairs["item_idx"].to_numpy()
-        self.mevsim = c["mevsim"] == "ay"
-        if self.mevsim:
-            self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
-            w = None if c["tau"] is None else np.exp(-yas / float(c["tau"]))
-            self.w = None if w is None else w / w.sum()
-            self.hedef_ay = Z.hedef_ayi(veri.cut)
-            self.ay_vec = emb(12, d)                                            # A[ay]
-            self.ay_b = torch.nn.ModuleList([emb(12 * n, 1) for n in self.n_k]) # B_k[ay, özellik]
-            mods += [self.ay_vec, self.ay_b]
-        else:
-            self.w = Z.zaman_agirligi(veri, self.u, self.i, c["tau"])
-        self.readout = c["readout"] == "havuz"
-        if self.readout:
-            self.H, self.LW = Z.gecmis_havuzu(veri, self.n_u, Z.HAVUZ_L, c["tau"])
-        else:
-            self.H, self.LW = self._son_olaylar(veri, GECMIS, c["gamma"])
-        gun = veri.train.group_by(pl.col("cust_idx").cast(pl.Int64)).agg(pl.col("date").n_unique().alias("g"))
-        ng = np.zeros(self.n_u, dtype=np.int64)
-        ng[gun["cust_idx"].to_numpy()] = gun["g"].to_numpy()
-        self.kova = np.searchsorted(GUN_KOVALARI, ng, side="right")             # 0 = geçmişsiz, 1..5
+        # ---- eğitim birimleri, mevsim ve readout ----
+        self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
+        self.w = Z.ornekleme_agirligi(yas, c["tau"])
+        self.hedef_ay = Z.hedef_ayi(veri.cut)
+        mods += Z.mevsim_kur(self, emb)
+        self.gecmis = Z.Gecmis(veri, self.u, yas, self.D)
+        self.dikkat = R.DikkatHavuz(d).to(dev)
+        mods.append(self.dikkat)
         self.modules = torch.nn.ModuleList(mods)
         self.opt = torch.optim.AdamW(self.modules.parameters(), lr=c["lr"], weight_decay=c["wd"])
         self._item_cache = None
-
-    @staticmethod
-    def _son_olaylar(veri, L: int, gamma: float):
-        """Bölüm 3 kullanıcı girdisi: son L olay (en yeni önce: date, ord_key azalan) ve log-ağırlık sıra·log γ."""
-        g = (veri.train.select(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64), "date", "ord_key")
-             .sort(["cust_idx", "date", "ord_key", "item_idx"], descending=[False, True, True, False])
-             .with_columns(pl.int_range(pl.len()).over("cust_idx").alias("r")).filter(pl.col("r") < L))
-        u, r = g["cust_idx"].to_numpy(), g["r"].to_numpy()
-        H = np.zeros((veri.n_customers, L), dtype=np.int64)
-        LW = np.full((veri.n_customers, L), -np.inf)
-        H[u, r] = g["item_idx"].to_numpy()
-        LW[u, r] = r * np.log(gamma)
-        return H, LW
 
     # ---- kuleler ----
     def _item(self, items: torch.Tensor, keep_id: torch.Tensor):
@@ -177,22 +131,19 @@ class TwoTower:
             keep &= self.rng.random(items_np.size) >= self.c["id_drop"]
         return torch.as_tensor(keep.astype(np.float32), device=self.device)
 
-    def _kullanici(self, users: np.ndarray, cikar: np.ndarray | None) -> torch.Tensor:
-        H = self.H[users]
-        W = torch.as_tensor(Z.havuz_agirligi(self.LW[users], H, cikar), device=self.device)
+    def _kullanici(self, H: np.ndarray, K: np.ndarray, gun: np.ndarray) -> torch.Tensor:
+        """H, K: havuzdaki ürünler ve yaş kovaları; gun: sorgu anından önceki alışveriş günü sayısı."""
         th = torch.as_tensor(H.reshape(-1), device=self.device)
         v, _ = self._item(th, torch.ones(th.numel(), device=self.device))       # geçmiş ürünleri sıcak
-        pool = (v.view(H.shape[0], H.shape[1], -1) * W[..., None]).sum(1)
-        ln = self.len_emb(torch.as_tensor(self.kova[users], device=self.device))
-        return self.kul_kule(torch.cat([pool, ln], dim=-1))
-
-    def _mevsim_ay(self, items: torch.Tensor, ay: torch.Tensor) -> torch.Tensor:
-        return Z.ZamanKarisimi._mevsim(self, items, ay)                         # K56 g: ortak tanım
+        ln = self.len_emb(torch.as_tensor(np.searchsorted(GUN_KOVALARI, gun, side="right"), device=self.device))
+        return self.kul_kule(torch.cat([self.dikkat(v.view(*H.shape, -1), K), ln], dim=-1))
 
     # ---- kayıp ----
     def _kayip(self, k: np.ndarray, train: bool, tam: bool = False) -> torch.Tensor:
-        u, p = self.u[k], self.i[k]
-        uv = self._kullanici(u, cikar=p)
+        p = self.i[k]
+        H, K = self.gecmis.egitim(k, p)
+        gun = self.gecmis.gun_e[k]
+        uv = self._kullanici(H, K, gun)
         if tam:
             aday, etiket = self.D.warm, self.D.warm_pos[p]
         else:
@@ -200,13 +151,21 @@ class TwoTower:
             aday = np.concatenate([ut, self.D.negatifler(self.rng)])
         ta = torch.as_tensor(aday, device=self.device)
         v, _ = self._item(ta, self._keep(aday, train))
-        logit = uv @ v.T / self.c["sicaklik"]
+        logit = uv @ v.T
+        r, Kc, say, sutun = Z.ortak_adaylar(H, K, aday)   # havuzdaki aday kendisi çıkarılmış kullanıcıyla puanlanır
+        bas = np.r_[0, np.cumsum(say)]
+        for a in range(0, r.size, Z.LOO_PARCA):          # kullanıcı vektörü (satır, yuva) başına bir kez
+            s = slice(a, a + Z.LOO_PARCA)
+            uv_s = self._kullanici(H[r[s]], Kc[s], gun[r[s]])
+            tek = torch.as_tensor(np.repeat(np.arange(uv_s.shape[0]), say[s]), device=self.device)
+            tr = torch.as_tensor(np.repeat(r[s], say[s]), device=self.device)
+            tc = torch.as_tensor(sutun[bas[a]:bas[min(a + Z.LOO_PARCA, r.size)]], device=self.device)
+            logit = logit.index_put((tr, tc), (uv_s[tek] * v[tc]).sum(1))
+        logit = logit / self.c["sicaklik"]
         if not tam:
             logit = logit - torch.as_tensor(self.D.logq[aday], dtype=logit.dtype, device=self.device)[None, :]
-        if self.mevsim:
-            ay = torch.as_tensor(self.ay[k], device=self.device)
-            M = torch.stack([self._mevsim_ay(ta, torch.tensor(a, device=self.device)) for a in range(12)])
-            logit = logit + M[ay]
+        M = torch.stack([Z.mevsim_skoru(self, ta, torch.tensor(a, device=self.device)) for a in range(12)])
+        logit = logit + M[torch.as_tensor(self.ay[k], device=self.device)]
         kopya = torch.as_tensor((aday[None, :] == p[:, None]) & (np.arange(aday.size)[None, :] != etiket[:, None]),
                                 device=self.device)
         logit = logit.masked_fill(kopya, float("-inf"))
@@ -227,8 +186,7 @@ class TwoTower:
     def fit_epoch(self, epoch: int) -> float:
         self._item_cache = None
         self.modules.train()
-        n = self.u.size
-        order = self.rng.permutation(n) if self.w is None else self.rng.choice(n, size=n, replace=True, p=self.w)
+        order = self._sira()
         tot, nb = 0.0, 0
         for s in range(0, order.size, self.c["batch"]):
             loss = self._kayip(order[s:s + self.c["batch"]], train=True)
@@ -238,6 +196,7 @@ class TwoTower:
             tot += float(loss.detach())
             nb += 1
         self.modules.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def _all_items(self):
@@ -247,9 +206,7 @@ class TwoTower:
                 all_i = np.arange(self.n_i)
                 ti = torch.as_tensor(all_i, device=self.device)
                 v, _ = self._item(ti, self._keep(all_i, False))
-                b = (self._mevsim_ay(ti, torch.tensor(self.hedef_ay, device=self.device)) if self.mevsim
-                     else torch.zeros(self.n_i, device=self.device))
-                self._item_cache = (v, b)
+                self._item_cache = (v, Z.mevsim_skoru(self, ti, torch.tensor(self.hedef_ay, device=self.device)))
         return self._item_cache
 
     def score_batch(self, cust_idx, item_idx):
@@ -259,13 +216,12 @@ class TwoTower:
         cu = np.asarray(cust_idx, dtype=np.int64)
         self.modules.eval()
         with torch.no_grad():
-            s = self._kullanici(cu, None) @ v_all[tit].T / self.c["sicaklik"] + b_all[tit][None, :]
-            r, col, h = Z.ZamanKarisimi._gecmis_adaylari(self, cu, it)          # geçmişteki adaylar: kendisi çıkarılır
-            for a in range(0, r.size, Z.LOO_PARCA):
-                rr, cc, hh = r[a:a + Z.LOO_PARCA], col[a:a + Z.LOO_PARCA], h[a:a + Z.LOO_PARCA]
-                th = torch.as_tensor(hh, device=self.device)
-                uu = self._kullanici(cu[rr], cikar=hh)
-                s[torch.as_tensor(rr, device=self.device), torch.as_tensor(cc, device=self.device)] = \
+            s = self._kullanici(*self.gecmis.tahmin(cu), self.gecmis.gun_t[cu]) @ v_all[tit].T / self.c["sicaklik"] \
+                + b_all[tit][None, :]
+            for r, c, h in self.gecmis.adaylar(cu, it):                         # geçmişteki adaylar: kendisi çıkarılır
+                th = torch.as_tensor(h, device=self.device)
+                uu = self._kullanici(*self.gecmis.tahmin(cu[r], h), self.gecmis.gun_t[cu[r]])
+                s[torch.as_tensor(r, device=self.device), torch.as_tensor(c, device=self.device)] = \
                     (uu * v_all[th]).sum(1) / self.c["sicaklik"] + b_all[th]
             s = s.float().cpu().numpy()
         return s

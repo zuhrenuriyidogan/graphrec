@@ -10,8 +10,8 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
-| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Zaman sürümleri (τ + mevsim + pooled readout; K55-K56) hazır, Optuna koşuları sırada: LightFM-zaman hibrit → id → MLP-zaman → LightGCN-zaman. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | 2020 paketleri Kaggle'da; 2019 paketleri yerelde hazır (30/30), yüklenecek |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; Kaggle koşuları (Faz 2-3) sırada. Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -43,24 +43,31 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
-hm_model/zaman.py            zaman bileşenlerinin ortak kodu (τ, mevsim, pooled readout); yeni modeller de bunu kullanır
-hm_model/*_zaman.py          LightFM, MLP, LightGCN'in zaman sürümleri (τ + mevsim + readout; madde 11, K56)
-hm_model/dizi.py             dizi modellerinin ortak kodu (gün sepetleri, K29 hedef + sampled softmax + logQ, K30)
-hm_model/sasrec.py, bert4rec.py, srgnn.py   dizi modelleri (zaman = alışveriş sırası; madde 12)
-hm_model/graphsage.py, two_tower.py         çift tabanlı yeni modeller (τ + mevsim + readout zaman.py'den; madde 12)
+hm_model/readout.py          öğrenilen pooled readout (bütün modellerin havuz ağırlıkları; DEGISIKLIKLER_v1.7.md)
+hm_model/funksvd.py, itemknn.py   v1.8 klasik modelleri (CPU)
+hm_model/aciklama.py         atıf, graf silmesiyle sadakat, anket malzemesi, demo verisi (v1.8)
+hm_model/tablolar.py         seed ortalaması, K37 eşlenik bootstrap, Holm (v1.8)
+hm_model/dizi.py             gün sepetleri, son 50 tekil ürün ve yaşları, dizi modellerinin kaybı (K29, K30)
+hm_model/zaman.py            çift tabanlı modellerin ortak kodu: τ örneklemesi, mevsim, havuzun içeriği, puanlama
+hm_model/lightfm_dikkat.py, mlp_dikkat.py, lightgcn_dikkat.py   ana model + öğrenilen readout
+hm_model/graphsage_dikkat.py, two_tower.py                      öbür çift tabanlı modeller (öğrenilen readout)
+hm_model/sasrec.py, bert4rec.py, srgnn.py                       dizi modelleri (öğrenilen readout)
+kaggle_notebooklari/         Kaggle'a Import edilecek .ipynb'ler (sekiz model + HM_Aciklama + HM_Tablolar) ve KILAVUZ.md
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
 requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
 kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
-sonuclar/                    Optuna koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
-eski_dosyalar/               1. bulgu (eski sabit tarama) arşivi: sonuç belgeleri, koşu hücreleri, eski not defterleri; kullanılmaz
+sonuclar/                    v1.8 koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
+eski_dosyalar/               eski koşuların arşivi (1. bulgu ve v1.7 Optuna turu); kullanılmaz
+kullanici_calismasi/         anket protokolü, onam metni ve analiz kodu (v1.8)
+demo/index.html              demo_verisi.json'u yerelde gösteren sayfa (yalnızca sunumda)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
 unit_tests/                  birim testleri (119 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
-`raw/` (ham CSV), `stage1/`, `stage2/{smoke,tune,v1}/`, `packages/` (yayın paketleri).
+`raw/` (ham CSV), `stage1/`, `stage2/{smoke,tune,v1,smoke-2019,v1-2019}/`, `packages/` (yayın paketleri).
 
 ## 2. Yerelde çalıştırma
 
@@ -89,6 +96,11 @@ python -m hm_pipeline.sizinti_denetimi --data-dir ~/hm_data/raw --stage1-dir ~/h
 # Aşama 5: paket (denetim 30/30 değilse durur)
 python -m hm_pipeline.package --stage1-dir ~/hm_data/stage1 --stage2-dir ~/hm_data/stage2 \
     --out-dir ~/hm_data/packages --tier v1
+
+# v1.8: 2019 birincil test paketi (pencereler 364 gün geri; refs adımı yok)
+python -m hm_pipeline.run_stage2 ... --tier v1 --donem 2019
+python -m hm_pipeline.sizinti_denetimi ... --tier v1 --donem 2019
+python -m hm_pipeline.package ... --tier v1 --donem 2019        # -> packages/hm-v1-2019
 ```
 
 ## 3. Kaggle'da çalıştırma
@@ -104,7 +116,7 @@ Aynı not defterinde, sırayla, her dosyanın tamamını bir hücreye yapıştı
 | 4 | `HM_Asama4_kaggle.py` | 15-30 dk (3 paket) | her paket için `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
 | 5 | `HM_Asama5_kaggle.py` | 1-2 dk (+ yükleme) | `SHA256SUMS hatalı satır = 0` (×3), `46 passed`; `PUBLISH = True` ile Dataset'ler oluşur |
 
-Aşama 2-4 smoke, tune ve v1'i birlikte çalıştırır. Not defteri yeniden başlarsa `/kaggle/working`
+Aşama 2-4 smoke, tune ve v1'i (ve 2019 için smoke ile v1'i) birlikte çalıştırır; Aşama 5 2019 paketlerini de üretir. Not defteri yeniden başlarsa `/kaggle/working`
 silinir; 1'den başlayın. Uzun sürdüğü için **Save Version → Save & Run All (Commit)** ile arka planda
 çalıştırmak da mümkündür.
 
@@ -128,13 +140,20 @@ hm-v1/
 | `hm-v1-smoke` | 13.624 | 280.462 | 23 MB | 30/30 |
 | `hm-v1-tune` | 136.872 | 2.842.634 | 156 MB | 30/30 |
 | `hm-v1` | 274.008 | 5.699.733 | 303 MB | 30/30 |
+| `hm-v1-smoke-2019` | 13.624 | (aynı olaylar) | 16 MB | 30/30 (2019 tarihleri) |
+| `hm-v1-2019` | 274.008 | (aynı olaylar) | 191 MB | 30/30 (2019 tarihleri) |
+
+2019 paketlerinde `refs/` yoktur (R1-R4 `HM_Tablolar`'da testle birlikte hesaplanır, W = 14) ve puanlayıcı paketin
+kendi kopyasıdır (yalnızca `WINDOWS` farklı; K18 paketin kendi sha256'sına bakar).
 
 Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
-**Yayınlanan Dataset'ler (Private):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
-`zhrenurydoan/hm-v1-ana` (= `hm-v1`). Not defterinde **Add Input** ile eklenir ve
+**Yayınlanan Dataset'ler (Public):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
+`zhrenurydoan/hm-v1-ana` (= `hm-v1`), `zhrenurydoan/hm-v1-2019-paket` (2019 birincil test paketi; zip içinde
+`hm-v1-2019/` klasörü). Dördünün de bütün dosyaları Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı, içerikleri
+yereldeki paketlerle aynı. Not defterinde **Add Input** ile eklenir ve
 `/kaggle/input/datasets/zhrenurydoan/<url-adı>/` altına bağlanır. Aşağıdaki adımlar yeniden yayın
 (ör. `hm-v1.1`) gerekirse diye duruyor.
 
@@ -196,14 +215,14 @@ Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınm�
 
 ## 6. Model yazma (Aşama 6-9): ortak şablon
 
-Her model sahibi Kaggle'da yeni bir not defterine `kaggle_pasteable/HM_Model_Sablonu_kaggle.py` dosyasının
-iki hücresini yapıştırır, **Add Input** ile paketi ekler ve yalnızca iki yeri değiştirir:
+Ekip Kaggle'da yalnızca `kaggle_notebooklari/HM_*.ipynb` not defterlerini Import eder ve
+`kaggle_notebooklari/KILAVUZ.md`'deki izinli satırları değiştirir (hangi hesabın hangi modeli koşacağı, paketler ve
+adımlar orada). ALS, FunkSVD ve ItemKNN yerel CPU'da `python3 -m hm_model.optuna_ayar` ile koşulur.
 
-1. Hücre 1'in başındaki ayarlar: `PAKET` (`hm-v1-smoke` → `hm-v1-tune` → `hm-v1-ana`), `PENCERE`,
-   `MODEL_ADI`, `VARYANT`, `SEED`, `CONFIG`, `COLD_SUPPORT`.
-2. "SİZİN MODELİNİZ" bölümü: `Model` sınıfı. Arayüz: `epoch_based`, `loss_type`, `initial_loss()`,
-   `n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
-   `get_state()` / `set_state()`.
+Yeni bir model `hm_model/<ad>.py` olarak yazılır (`ModelArayuzu`: `epoch_based`, `loss_type`, `initial_loss()`,
+`n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
+`get_state()` / `set_state()`; `BAZ`, `VARYANTLAR`, `ARAMA_ALANI`) ve not defteri
+`kaggle_pasteable/uret_model_defterleri.py`'ye eklenip üretilir.
 
 Şablonun yaptıkları: paketi bulur ve puanlayıcı sha256'sını doğrular (K18); kesim kontrolleri (K26);
 epoch 0 kontrolü (K25); en fazla 200 epoch ve 10 epoch sabırla erken durdurma, en iyi ağırlıkları geri yükleme
@@ -212,9 +231,9 @@ puanlayıcıdan (K8, K9); top-20 ortak `topk_helper_hm` ile (K16, K17); metrikle
 manifest (K19); test penceresi `TEST_ONAY` olmadan çalışmaz (K6); `sorgu_ani_testi` (K27). Modele hedefler
 verilmez (`veri.wd = None`).
 
-Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'deki R1/R2 değerlerini **farksız**
-üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü). Kaggle'da ilk çalıştırmada smoke / `val` /
-`next_distinct` / T1 için **NDCG@10 = 0,016275** çıkmalıdır (`refs_val.csv`, R2). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
+Şablonun kendi testlerindeki popülerlik modeli (`S.PopulerlikModeli`) `refs_val.csv`'deki R1/R2 değerlerini
+**farksız** üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü; smoke / `val` / `next_distinct` / T1 için
+R2 NDCG@10 = 0,016275). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
 hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
 bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
 
@@ -226,59 +245,51 @@ cihazı (`device`) bulunur.
 
 **Ayar (Aşama 7):** `hm_model/optuna_ayar.py` her modele 20 Optuna denemesi (deneme 0-1 baz, eşik =
 max(|baz − baz tekrarı|, 0,001)), K33 doğrulaması, Aşama 8 ve test; `tuning/{model}_optuna.csv`. Not defterinde
-Hücre 3 (`OPTUNA_ADIM`). Zaman not defterlerinde Hücre 2b: ilk denemeden önce GPU'da aynı seed kontrolü
-(`GPU_AYNI_SEED_KONTROLU = True`; MLP-zaman'da iki koşu birebir aynı olmalı). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
+Hücre 3 (`OPTUNA_ADIM`). Not defterlerinde Hücre 2b: ilk denemeden önce GPU'da aynı seed kontrolü
+(`GPU_AYNI_SEED_KONTROLU = True`; CPU'da bütün modellerde iki koşu birebir aynı, GPU'da fark raporlanır). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
 
-**LightGCN** (zamansız sürüm, kayıt; yeni koşular LightGCN-zaman ile): `kaggle_pasteable/HM_LightGCN_kaggle.py` (şablon + `hm_model/lightgcn.py`; `VARYANT` ile Bölüm 3
+**LightGCN** (zamansız sürüm, kayıt; yeni koşular LightGCN-dikkat ile): not defteri kaldırıldı (git geçmişinde), model `hm_model/lightgcn.py` (`VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
 ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
 
-**ALS:** `kaggle_pasteable/HM_ALS_kaggle.py` (şablon + `hm_model/als.py`; `implicit` yoksa kurar, CPU yeterli).
+**ALS:** `hm_model/als.py`, yerel CPU'da `python3 -m hm_model.optuna_ayar ... --model als` (`implicit` gerekir).
 Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
 tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K21).
 
-**LightFM** (zamansız sürüm, kayıt; yeni koşular LightFM-zaman ile): `kaggle_pasteable/HM_LightFM_kaggle.py` (şablon + `hm_model/lightfm.py`; `KIP = "hibrit"` ya da
+**LightFM** (zamansız sürüm, kayıt; yeni koşular LightFM-dikkat ile): not defteri kaldırıldı (git geçmişinde), model `hm_model/lightfm.py` (`KIP = "hibrit"` ya da
 `"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
 gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
 özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
 batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
 
-**MLP (ek model, danışman isteği):** `hm_model/mlp.py`, not defteri `kaggle_pasteable/HM_MLP_kaggle.py`. LightFM
+**MLP (ek model, danışman isteği):** `hm_model/mlp.py` (zamansız sürüm; not defteri kaldırıldı, MLP-dikkat'in taban sınıfı). LightFM
 hibritle aynı girdi ve eğitim (kimlik + 5 özellik gömmesi, id_drop, BPR, batch 8192, Adam, cold S1); tek fark skor:
 `MLP([müşteri ; ürün])` + ürün sapması. Puanlama parça parça (ilk katman ayrık; GPU belleği < 1 GB), dropout
 yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki koşuda birebir aynı). L2 yalnızca
-gömmelere, MLP ağırlıklarını dropout düzenler. Zamansız MLP'nin Optuna koşusu bitti (`sonuclar/MLP.md`); yeni koşular `--model mlp_zaman` ile.
+gömmelere, MLP ağırlıklarını dropout düzenler. Zamansız MLP'nin v1.7 Optuna koşusu arşivde (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`, v1.8'de geçersiz); yeni koşular `--model mlp_dikkat` ile.
 Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
 tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): test NDCG@10 0,00559
 (`eski_dosyalar/sonuclar/MLP.md`).
 
-**Zaman ağırlıklı sürümler (Ekip kararları madde 11, danışmanın isteği):** `hm_model/lightfm_zaman.py`,
-`mlp_zaman.py`, `lightgcn_zaman.py`; not defterleri `kaggle_pasteable/HM_*_zaman_kaggle.py`. Ana model aynen
-kullanılır; her epoch'ta (müşteri, ürün) çiftleri `exp(−yaş_gün/τ)` ile orantılı olasılıkla çekilir, böylece yakın
-dönem alışverişleri eğitimde daha sık görülür. Bu, ALS'deki zaman ağırlığıyla aynı fikir. τ Optuna'da
-{7, 14, 28, 56} içinden aranır. Ürün özelliği kullanan LightFM hibrit ve MLP'de ayrıca **mevsim** terimi
-var (`mevsim` = ay, her zaman açık): skora ay × ürün özelliği terimi eklenir (`<A[ay], özellik toplamı> + Σ_k B_k[ay, özellik_k]`;
-eğitim birimi (müşteri, ürün, ay) üçlüsü, tahminde hedef haftasının ortasının ayı = cut + 3 gün). Üç sürümde de
-**pooled readout** var (`readout` = havuz, her zaman açık): müşteri vektörü = kimlik + son 50 tekil ürününün `exp(−yaş/τ)`
-ağırlıklı ortalaması (puanlanan ürün havuzdan çıkarılır, eğitimde ve tahminde); LightGCN'de komşuluk kenarları aynı ağırlıkla. **Baz zamanlıdır ve sonuç her zaman zamanlıdır**
-(kural belgesi K56 d, v1.5): baz τ 14 + mevsim ay + readout havuz; ayarda yalnızca τ aranır. Zamansız ana modellerin
-mevcut sonuçları karşılaştırma tabanıdır, ayrı zamansız koşu yapılmaz. Smoke'ta τ = 14 ile
-eğitimdeki son 14 gün payı %1,8'den %62'ye çıkıyor. Koşu: `python -m hm_model.optuna_ayar <adım> --model
-lightfm_zaman|mlp_zaman|lightgcn_zaman`. **Bundan sonraki her eğitim zamanlıdır:** bu üç model yalnızca zaman
-sürümüyle koşulur, yeni modeller de zaman bilgisini kullanır (ortak kod `hm_model/zaman.py`: BPR'lı ve ürün
-özellikli modeller `ZamanKarisimi`'ni, diğerleri `zaman_agirligi` / `AgirlikliSira` / `gecmis_havuzu`'nu kullanır).
+**Öğrenilen readout ve zaman (Ekip kararları madde 11, 14).** ALS dışındaki her modelde müşterinin son 50 tekil ürünü tek
+vektörde toplanır ve **ağırlıklar öğrenilir**: `softmax(qᵀ tanh(W v_j) + b[yaş kovası])` (`hm_model/readout.py`; d 64'te 4168,
+d 128'de 16520 ağırlık). `exp(−yaş/τ)` formülü yoktur; b sıfırdan başlar, yakın alımın önemini model veriden bulur. Eğitimde
+havuza yalnızca tahmin edilen alışverişten önceki günler girer, puanlanan ürün havuzdan çıkarılır.
 
-**Yeni modeller (Ekip kararları madde 12; K56 f-g):** SASRec, BERT4Rec, SR-GNN, GraphSAGE, Two-Tower; not defterleri
-`kaggle_pasteable/HM_SASRec_kaggle.py`, `HM_BERT4Rec_kaggle.py`, `HM_SRGNN_kaggle.py`, `HM_GraphSAGE_kaggle.py`,
-`HM_TwoTower_kaggle.py`; koşu `python -m hm_model.optuna_ayar <adım> --model sasrec|bert4rec|srgnn|graphsage|two_tower`.
-Dizi modelleri (`hm_model/dizi.py`) zamanı alışveriş sırasıyla kullanır: gün sepetleri (`date`, `ord_key`), gün sonu
-pozisyonunda hedef = sonraki alışveriş gününün sepetinden rastgele ürün, sampled softmax + logQ ile 4096 negatif (K29),
-hedef sepetinin öbür ürünleri maskeli (K30). BERT4Rec sepet düzeyinde maskeler (maskelenen sepet tek MASK jetonu).
-GraphSAGE (müşteri-ürün-özellik grafı, BPR) ve Two-Tower (özellikli ürün kulesi, K56 c havuzlu kullanıcı kulesi,
-sampled softmax + logQ) τ, mevsim ve readout'u `zaman.py`'den alır; baz zamanlıdır (τ 14, mevsim ay, readout havuz),
-ayarda yalnızca τ aranır (K56 d-f, v1.5). Two-Tower'da readout hep açık olduğu için γ kullanılmaz ve aranmaz. Softmax modellerinde
-K25 referansı sıcak havuzun tamamındaki softmax'tır (ln(sıcak ürün sayısı)). Smoke'ta K25, K27 ve uçtan uca koşu geçti;
-ayar henüz koşulmadı.
+| Model | Müşteri temsili | τ (örnekleme) | Mevsim |
+|:---|:---|:---|:---|
+| LightFM-dikkat (hibrit / id) | kimlik + havuz | var | hibritte |
+| MLP-dikkat | kimlik + havuz, skor MLP'den | var | var |
+| LightGCN-dikkat | graf temsili + havuz; katman ağırlıkları da öğrenilir | var | yok |
+| GraphSAGE-dikkat | graf temsili + havuz (müşteri-ürün-özellik grafı) | var | var |
+| Two-Tower (featid / feat) | havuz + geçmiş uzunluğu | var | var |
+| SASRec, BERT4Rec, SR-GNN | kodlayıcı çıktısı + havuz | yok (alışveriş sırası) | yok |
+
+τ yalnızca eğitim çiftlerinin ne sıklıkta seçileceğini belirler (baz 14, Optuna {7, 14, 28, 56}). Mevsim, skora ay × ürün özelliği
+terimi ekler (tahminde ay = cut + 3 gün). Dizi modelleri gün sonu pozisyonunda sonraki alışveriş gününün sepetini tahmin eder:
+sampled softmax + logQ, 4096 negatif (K29), hedef sepetinin öbür ürünleri maskeli (K30); BERT4Rec sepet düzeyinde maskeler.
+Softmax modellerinde K25 referansı ln(sıcak ürün sayısı)'dır. Not defterleri `kaggle_notebooklari/HM_*.ipynb`; koşu
+`python -m hm_model.optuna_ayar <adım> --model lightfm_dikkat|mlp_dikkat|lightgcn_dikkat|graphsage_dikkat|two_tower|sasrec|bert4rec|srgnn`. Ayar henüz koşulmadı.
 
 **Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id, SASRec, BERT4Rec, SR-GNN) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
 (puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
@@ -317,4 +328,7 @@ bölünür (1 = en popüler; hiç satılmamış ürünler kova 5). Puanlayıcıd
 Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tablo); gerekçeleri
 [`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`. v1.4 zaman bilgisi kurallarını
 (K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)). v1.5
-bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)).
+bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)). v1.6
+dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)). v1.7 readout ağırlıklarını
+öğrenilen yaptı ([`DEGISIKLIKLER_v1.7.md`](DEGISIKLIKLER_v1.7.md)). v1.8 kod hatalarını düzeltti, 2019 birincil testini, zamansal
+grafı, FunkSVD/ItemKNN'i, açıklama ve kullanıcı çalışmasını ekledi ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)).

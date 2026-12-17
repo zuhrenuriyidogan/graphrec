@@ -393,6 +393,70 @@ def test_optuna_tablo_esik_ve_k33(tmp_path):
         assert df.filter(pl.col("deneme") == 2)["validated_3seed"][0] == (beklenen == 2)
 
 
+@pytest.mark.skipif(not _optuna_var(), reason="optuna yok")
+def test_optuna_k33_esik_icindeki_adaylardan_en_ucuz(tmp_path):
+    """K33: eşiği aşan ve en iyinin eşik içinde kalan denemelerden en kısa eğitim süreli olan K33'e gider;
+    eşik dışında kalan (en iyiden 0,001'den fazla geride) aday olmaz; süre yoksa durur (K46)."""
+    import optuna
+    from optuna.distributions import CategoricalDistribution, FloatDistribution
+
+    from hm_model import als as A
+    from hm_model import optuna_ayar as O
+    dist = {k: (CategoricalDistribution(s[1]) if s[0] == "kat" else FloatDistribution(s[1], s[2], log=s[0] == "log"))
+            for k, s in A.ARAMA_ALANI.items()}
+    baz = O.baz_params(A)
+
+    def kur(kok, sureler):
+        a = _ns(tmp_path / kok, 6)
+        st = O.calisma(a, "als")
+        denemeler = ((baz, 0.0160, 20.0), (baz, 0.0160, 20.0), ({**baz, "factors": 256}, 0.0185, sureler[0]),
+                     ({**baz, "factors": 64}, 0.0178, sureler[1]), ({**baz, "alpha": 20.0}, 0.0182, sureler[2]),
+                     ({**baz, "alpha": 30.0}, 0.0171, 5.0))        # 0,0171: bazı aşar, en iyiden 0,0014 geride
+        for p, v, t in denemeler:
+            attrs = {} if t is None else {"train_seconds": t}
+            st.add_trial(optuna.trial.create_trial(params=p, distributions=dist, value=v, user_attrs=attrs))
+        return a
+
+    df, d = O.tablo(kur("ucuz", (200.0, 60.0, 90.0)), "als", A)
+    assert d["asti"] and d["en_yuksek"] == 2 and d["k33_adaylar"] == [2, 3, 4] and d["en_iyi"] == 3
+    assert df.filter(pl.col("exceeded"))["deneme"].to_list() == [2, 3, 4, 5]
+    assert df.filter(pl.col("k33_aday"))["deneme"].to_list() == [2, 3, 4]
+
+    with pytest.raises(SystemExit, match="train_seconds"):
+        O.tablo(kur("suresiz", (200.0, None, 90.0)), "als", A)
+
+
+@pytest.mark.skipif(not _optuna_var(), reason="optuna yok")
+def test_optuna_oturum_siniri_sonucu_degistirmez(tmp_path, monkeypatch):
+    """--en-fazla-kosu: oturum en fazla N yeni koşu yapıp normal biter; parça parça sürdürülen ayar, sınırsız
+    ayarla aynı denemeleri verir ve yarım (FAIL) deneme bırakmaz. Koşu sahte: skor parametrelerden hesaplanır."""
+    import json
+
+    from optuna.trial import TrialState
+
+    from hm_model import optuna_ayar as O
+
+    def sahte_kos(model_kur, *, model_adi, varyant, config, paket, pencere, seed, cikti, **kw):
+        d = Path(cikti) / O.sid(paket) / model_adi / pencere / varyant
+        d.mkdir(parents=True, exist_ok=True)
+        x = 0.01 + 1e-5 * config["factors"] + (0.002 if config.get("tau") else 0.0) + 1e-4 * config["iterations"]
+        pl.DataFrame({"task": ["next_distinct", "new_item"], "scope": ["T1", "T1"], "ndcg@10": [x, 0.0],
+                      "recall@10": [2 * x, 0.0]}).write_csv(d / f"summary_seed{seed}.csv")
+        (d / f"params_seed{seed}.json").write_text(json.dumps({"best_epoch": 1, "train_seconds": config["factors"]}))
+
+    monkeypatch.setattr(O.S, "kos", sahte_kos)
+    monkeypatch.setattr(O, "BUTCE_KARARI", "test")                     # tune adıyla: bütçe kararı verilmiş say
+    ortak = ["--model", "als", "--paketler", "", "--n-deneme", "6"]
+    O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "tek")])
+    for _ in range(3):
+        O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "parca"), "--en-fazla-kosu", "2"])
+    tek = pl.read_csv(tmp_path / "tek" / "tuning" / "als_optuna.csv")
+    parca = pl.read_csv(tmp_path / "parca" / "tuning" / "als_optuna.csv")
+    assert parca.height == 6 and tek.select("params", "ndcg10_val").equals(parca.select("params", "ndcg10_val"))
+    st = O.calisma(O.argparse.Namespace(sonuclar=str(tmp_path / "parca")), "als")
+    assert all(t.state == TrialState.COMPLETE for t in st.trials)
+
+
 @pytest.mark.skipif(not (_optuna_var() and SMOKE.exists()), reason="optuna ya da smoke paketi yok")
 def test_optuna_als_belirlenimci_ve_devam(tmp_path):
     """Aynı seed aynı denemeleri verir; yarıda kesilip devam ettirilen çalışma kesintisizle aynıdır."""
@@ -409,78 +473,3 @@ def test_optuna_als_belirlenimci_ve_devam(tmp_path):
     cfg = __import__("json").loads((tmp_path / "a" / SMOKE.name / "als" / "val" / "optuna_002" /
                                     "params_seed42.json").read_text())["config"]
     assert cfg["ayar_yontemi"] == "optuna-v1" and cfg["optuna_deneme"] == 2
-
-
-# ---------------- zaman ağırlıklı sürümler (Ekip kararları madde 11) ----------------
-def _smoke_veri():
-    from dataclasses import replace
-    _re, _tk, sp, _ = S.puanlayici_yukle(S.paket_bul(str(SMOKE)))
-    return replace(S.veri_yukle(S.paket_bul(str(SMOKE)), "val", sp), wd=None)
-
-
-_KAPALI = {"tau": None, "mevsim": "yok", "readout": "yok"}   # baz zamanlı (K56 d, v1.5); testler kapalıdan başlar
-_ZAMAN = [("lightfm", "lightfm_zaman", {"kip": "hibrit", "device": "cpu", **_KAPALI}),
-          ("mlp", "mlp_zaman", {"device": "cpu", **_KAPALI}),
-          ("lightgcn", "lightgcn_zaman", {"device": "cpu", "tau": None, "readout": "yok"})]
-
-
-@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
-@pytest.mark.parametrize("ana,zaman,cfg", _ZAMAN)
-def test_zaman_tau_yok_ana_modelle_birebir(ana, zaman, cfg):
-    """Bileşenler kapalı: zaman sürümü ana modelle aynı K25 kaybını, epoch kayıplarını ve skorları verir (kod yalnızca
-    ana modelin üstüne ekler; baz zamanlıdır, K56 d v1.5)."""
-    import importlib
-    A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
-    veri, cs = _smoke_veri(), np.arange(30)
-
-    def kos(K):
-        m = K.model_kur(veri, dict(cfg), 42)
-        return m.initial_loss(), m.fit_epoch(1), m.fit_epoch(2), m.score_batch(cs, np.arange(veri.n_items))
-    a, z = kos(A), kos(Z)
-    assert a[:3] == z[:3] and np.array_equal(a[3], z[3])
-
-
-@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
-@pytest.mark.parametrize("ana,zaman,cfg", _ZAMAN)
-def test_zaman_agirligi_yakin_donemi_one_cikarir(ana, zaman, cfg):
-    import importlib
-    A, Z = importlib.import_module(f"hm_model.{ana}"), importlib.import_module(f"hm_model.{zaman}")
-    mevsim = {"mevsim": "ay"} if ana in ("lightfm", "mlp") else {}                     # özellikli modellerde (K56 b)
-    assert Z.ARAMA_ALANI == {**A.ARAMA_ALANI, "tau": ("kat", [7.0, 14.0, 28.0, 56.0])}  # K56 d (v1.5): yalnızca τ
-    assert Z.BAZ == {**A.BAZ, "tau": 14.0, **mevsim, "readout": "havuz"}               # baz zamanlı
-    veri = _smoke_veri()
-    m = Z.model_kur(veri, {**cfg, "tau": 14.0}, 42)
-    yas = (veri.train.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").min().alias("y"))
-           .sort("cust_idx", "item_idx"))["y"].to_numpy()
-    assert abs(m.w.sum() - 1) < 1e-9 and np.all(np.diff(m.w[np.argsort(yas)]) <= 1e-18)   # yaş büyüdükçe ağırlık azalır
-    sira = m._sira()
-    assert sira.size == m.u.size and np.mean(yas[sira] <= 14) > 10 * np.mean(yas <= 14)
-    assert abs(m.initial_loss() - np.log(2)) < 0.05                                        # K25 değişmez
-
-
-@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
-@pytest.mark.parametrize("zaman,cfg", [("lightfm_zaman", {"kip": "hibrit", "d": 8, "batch": 65536}),
-                                       ("mlp_zaman", {"d": 8, "katmanlar": [16, 8], "batch": 65536})])
-def test_zaman_mevsim_k25_k27(zaman, cfg):
-    """Mevsim açık (K56): K25 ilk kayıp ln 2 ve K27 sorgu anı değişmezliği (tahmin ayı yalnızca kesimden)."""
-    import importlib
-    Z = importlib.import_module(f"hm_model.{zaman}")
-    c = {**cfg, "device": "cpu", "tau": 14.0, "mevsim": "ay"}
-    m = Z.model_kur(_smoke_veri(), c, 42)
-    assert m.mevsim and abs(m.initial_loss() - np.log(2)) < 0.05
-    assert S.sorgu_ani_testi(Z.model_kur, c, str(SMOKE)) is True
-
-
-@pytest.mark.skipif(not _torch_var(), reason="PyTorch yok")
-@pytest.mark.parametrize("zaman,cfg", [("lightfm_zaman", {"kip": "hibrit", "d": 8, "batch": 65536}),
-                                       ("lightfm_zaman", {"kip": "id", "d": 8, "batch": 65536}),
-                                       ("mlp_zaman", {"d": 8, "katmanlar": [16, 8], "batch": 65536}),
-                                       ("lightgcn_zaman", {"d": 8, "katman": 1, "batch": 65536})])
-def test_zaman_readout_k25_k27(zaman, cfg):
-    """Pooled readout açık (K56): K25 ilk kayıp ln 2 ve K27 sorgu anı değişmezliği (geçmiş yalnızca date < cut)."""
-    import importlib
-    Z = importlib.import_module(f"hm_model.{zaman}")
-    c = {**cfg, "device": "cpu", "tau": 14.0, "readout": "havuz", **({"mevsim": "ay"} if "mevsim" in Z.BAZ else {})}
-    m = Z.model_kur(_smoke_veri(), c, 42)
-    assert abs(m.initial_loss() - np.log(2)) < 0.05
-    assert S.sorgu_ani_testi(Z.model_kur, c, str(SMOKE)) is True

@@ -27,13 +27,11 @@ def _veri():
     return _VERI["v"]
 
 
-ZAMAN = {"tau": 14.0, "mevsim": "ay", "readout": "havuz"}          # = baz (K56 d, v1.5)
-KAPALI = {"tau": None, "mevsim": "yok", "readout": "yok"}           # yalnızca testte: zaman bileşenleri kapalı
 KUCUK = {"sasrec": {"d": 16, "katman": 1, "batch": 512}, "bert4rec": {"d": 16, "katman": 1, "batch": 512},
-         "srgnn": {"d": 16, "batch": 1024}, "graphsage": {"d": 16, "katman": 1, "batch": 65536},
+         "srgnn": {"d": 16, "batch": 1024}, "graphsage_dikkat": {"d": 16, "katman": 1, "batch": 65536},
          "two_tower": {"d": 16, "batch": 8192}}
-DURUMLAR = [("sasrec", {}), ("sasrec", {"kayip": "tam"}), ("bert4rec", {}), ("srgnn", {}), ("graphsage", {}),
-            ("graphsage", KAPALI), ("two_tower", {}), ("two_tower", {"kip": "feat"}), ("two_tower", KAPALI)]
+DURUMLAR = [("sasrec", {}), ("sasrec", {"kayip": "tam"}), ("bert4rec", {}), ("srgnn", {}), ("graphsage_dikkat", {}),
+            ("two_tower", {}), ("two_tower", {"kip": "feat"})]
 
 
 @pytest.mark.parametrize("ad,cfg", DURUMLAR)
@@ -48,17 +46,16 @@ def test_k25_ilk_kayip(ad, cfg):
         assert abs(m.initial_loss() - np.log(m.n_softmax_classes())) < 0.02 * np.log(m.n_softmax_classes())
 
 
-@pytest.mark.parametrize("ad,cfg", [("sasrec", {}), ("bert4rec", {}), ("srgnn", {}), ("graphsage", ZAMAN),
-                                    ("two_tower", ZAMAN)])
+@pytest.mark.parametrize("ad,cfg", [("sasrec", {}), ("bert4rec", {}), ("srgnn", {}), ("graphsage_dikkat", {}),
+                                    ("two_tower", {})])
 def test_k27_sorgu_ani(ad, cfg):
     M = importlib.import_module(f"hm_model.{ad}")
     assert S.sorgu_ani_testi(M.model_kur, {**KUCUK[ad], **cfg, "device": "cpu"}, str(SMOKE)) is True
 
 
-@pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn", "graphsage", "two_tower"])
+@pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn", "graphsage_dikkat", "two_tower"])
 def test_arama_alani_bazi_ve_bolum3_varyantlarini_icerir(ad):
-    """Madde 10: alan baz ve Bölüm 3'ün varyantlarını içerir; zaman (K56 d-f, v1.5) yalnızca çift tabanlılarda: baz
-    τ 14 + mevsim ay + readout havuz, ayarda yalnızca τ {7, 14, 28, 56}."""
+    """Madde 10: alan baz ve Bölüm 3'ün varyantlarını içerir."""
     from hm_model import optuna_ayar as O
     M = importlib.import_module(f"hm_model.{ad}")
     O.baz_params(M)                                                    # baz alanın içinde (deneme 0-1)
@@ -66,14 +63,6 @@ def test_arama_alani_bazi_ve_bolum3_varyantlarini_icerir(ad):
         for k, x in deg.items():
             spec = M.ARAMA_ALANI[k]
             assert (x in spec[1]) if spec[0] == "kat" else (spec[1] <= x <= spec[2]), (v, k, x)
-    zamanli = "tau" in M.ARAMA_ALANI
-    assert zamanli == (ad in ("graphsage", "two_tower"))
-    assert "mevsim" not in M.ARAMA_ALANI and "readout" not in M.ARAMA_ALANI
-    if zamanli:
-        assert (M.BAZ["tau"], M.BAZ["mevsim"], M.BAZ["readout"]) == (14.0, "ay", "havuz")   # baz zamanlı
-        assert M.ARAMA_ALANI["tau"] == ("kat", [7.0, 14.0, 28.0, 56.0])
-    if ad == "two_tower":
-        assert "gamma" not in M.ARAMA_ALANI                     # readout hep açık: γ kullanılmaz, aranmaz
 
 
 # ---------------- ortak dizi kodu (K29, K30) ----------------
@@ -142,43 +131,12 @@ def test_cold_dizi_modelleri_puanlamaz_ozellikliler_puanlar():
     for ad in ("sasrec", "srgnn"):
         s = importlib.import_module(f"hm_model.{ad}").model_kur(v, {**KUCUK[ad], "device": "cpu"}, 42).score_batch(cs, cold)
         assert np.all(s == D.COLD_SKOR)
-    for ad in ("graphsage", "two_tower"):
+    for ad in ("graphsage_dikkat", "two_tower"):
         s = importlib.import_module(f"hm_model.{ad}").model_kur(v, {**KUCUK[ad], "device": "cpu"}, 42).score_batch(cs, cold)
         assert np.all(np.isfinite(s)) and np.all(s > -1e8) and np.unique(s[0]).size > 1   # S1: özelliklerden
 
 
-@pytest.mark.parametrize("cfg", [KAPALI, {}])
-def test_two_tower_puanlanan_urun_gecmisten_cikarilir(cfg):
-    """Tahminde geçmişteki aday, kendisi çıkarılmış geçmişle puanlanır (eğitimdeki pozitifle aynı tanım, K56 c/g)."""
-    from hm_model import two_tower as T
-    m = T.model_kur(_veri(), {"d": 16, "device": "cpu", **cfg}, 42)
-    m.fit_epoch(1)
-    cu = np.arange(40)
-    it = np.unique(m.H[cu][np.isfinite(m.LW[cu])])[:300]
-    s = m.score_batch(cu, it)
-    v_all, b_all = m._all_items()
-    with torch.no_grad():
-        for r in range(cu.size):
-            for j, h in enumerate(it):
-                gecmiste = np.any((m.H[cu[r]] == h) & np.isfinite(m.LW[cu[r]]))
-                u = m._kullanici(cu[r:r + 1], np.array([h]) if gecmiste else None)
-                beklenen = float((u[0] * v_all[h]).sum() / m.c["sicaklik"] + b_all[h])
-                assert abs(s[r, j] - beklenen) < 1e-4
-
-
-def test_graphsage_readout_tau_yokken_etkisiz():
-    from hm_model import graphsage as G
-    v = _veri()
-    a = G.model_kur(v, {"d": 16, "katman": 1, "device": "cpu", **KAPALI}, 42)
-    b = G.model_kur(v, {"d": 16, "katman": 1, "device": "cpu", **KAPALI, "readout": "havuz"}, 42)
-    assert torch.equal(a.A_ci.A.to_dense(), b.A_ci.A.to_dense())
-    c = G.model_kur(v, {"d": 16, "katman": 1, "device": "cpu", **KAPALI, "readout": "havuz", "tau": 7.0}, 42)
-    assert not torch.equal(a.A_ci.A.to_dense(), c.A_ci.A.to_dense())
-    s = torch.sparse.mm(c.A_ci.A, torch.ones(c.n_i, 1)).squeeze(1)
-    assert torch.allclose(s[s > 0], torch.ones_like(s[s > 0]), atol=1e-5)    # eski müşteride de satır toplamı 1
-
-
-@pytest.mark.parametrize("ad", ["sasrec", "two_tower", "graphsage"])
+@pytest.mark.parametrize("ad", ["sasrec", "bert4rec", "srgnn", "two_tower", "graphsage_dikkat"])
 def test_ayni_seed_birebir_cpu(ad):
     """Aynı seed iki koşu CPU'da birebir aynı, baz ayarla (zamanlı; Hücre 2b'nin CPU karşılığı; GraphSAGE'de geri
     yayılım Aᵀ ile)."""

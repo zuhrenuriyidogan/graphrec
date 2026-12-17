@@ -1,7 +1,9 @@
 """BERT4Rec (Bölüm 3, model 4) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
-Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı; ortak dizi kodu `hm_model/dizi.py`. Zaman
-bilgisi alışveriş sırasıdır (K56 f). Çift yönlü Transformer kodlayıcı + maskeli tahmin.
+Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı; ortak dizi kodu `hm_model/dizi.py`. Zaman:
+alışveriş sırası + öğrenilen pooled readout (`readout.py`): MASK jetonunun temsili + son 50 tekil ürünün ÖĞRENİLEN
+ağırlıklı gömme ortalaması; eğitimde havuz maskelenen sepetten ÖNCEKİ olaylardan, sorgu anı o sepetin günü; tahminde kesim.
+τ ve mevsim yok. Çift yönlü Transformer kodlayıcı + maskeli tahmin.
 
 Sepet maskesi (Ekip kararları madde 12; K29 ve K30'un BERT4Rec'teki uygulaması):
 - Maskeleme gün sepeti düzeyindedir. Maskelenen sepet girdide TEK bir MASK jetonuna indirilir (sepet boyu sızmaz);
@@ -27,9 +29,13 @@ import numpy as np
 import torch
 
 from hm_model import dizi as D
+from hm_model import readout as R
+
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432"}
+R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "p_mask": 0.3, "p_last": 0.5, "dropout": 0.2, "lr": 1e-3, "wd": 0.01,
-       "batch": 128, "kirpma": 5.0, "L": 50, "init_std": 0.02}
+       "batch": 128, "kirpma": 5.0, "L": 50, "init_std": 0.02, "readout": "dikkat"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "p_mask0.2": {"p_mask": 0.2}, "d64": {"d": 64}, "katman3": {"katman": 3},
               "dropout0.1": {"dropout": 0.1}}
 # Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
@@ -43,6 +49,8 @@ class BERT4Rec:
 
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
+        if c["readout"] != "dikkat":
+            raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -60,7 +68,8 @@ class BERT4Rec:
         self.enc = D.kodlayici(d, c["kafa"], c["katman"], c["dropout"])
         self.norm = torch.nn.LayerNorm(d)
         self.drop = torch.nn.Dropout(c["dropout"])
-        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop]).to(self.device)
+        self.dikkat = R.DikkatHavuz(d)
+        self.modules = torch.nn.ModuleList([self.emb, self.pos, self.enc, self.norm, self.drop, self.dikkat]).to(self.device)
         self.opt = torch.optim.AdamW(self.modules.parameters(), lr=c["lr"], weight_decay=c["wd"])
         self.pb, self.pe = self.D.parcalar(self.L, yalniz_hedefli=False)
 
@@ -103,6 +112,11 @@ class BERT4Rec:
         ok2 = np.take_along_axis(tut, o, 1)
         return tok, ok2, kp, sepet, hedef
 
+    def _havuz(self, sepet):
+        """Eğitim havuzu: maskelenen sepetten önceki olaylar, sorgu anı o sepetin günü."""
+        e = self.D.bofs[sepet]
+        return (self.dikkat, *self.D.havuz(self.D.cust[e], e, self.D.gun[e]))
+
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
         """K25 (madde 12): eğitimsiz model, sıcak havuzun tamamında softmax (≈ ln(sıcak ürün sayısı))."""
@@ -111,7 +125,7 @@ class BERT4Rec:
             k = self.rng.choice(self.pb.size, min(self.c["batch"], self.pb.size), replace=False)
             tok, ok, kp, sepet, hedef = self._maskele(k, self.c["p_mask"], 1.0)
             h = self._kodla(tok, ok)[torch.as_tensor(kp, device=self.device)]
-            loss = self.D.tam_kayip(h, sepet, hedef, self.emb.weight)
+            loss = self.D.tam_kayip(h, sepet, hedef, self.emb.weight, self._havuz(sepet))
         return float(loss)
 
     def n_softmax_classes(self) -> int:
@@ -126,7 +140,7 @@ class BERT4Rec:
             if not kp.any():
                 continue
             h = self._kodla(tok, ok)[torch.as_tensor(kp, device=self.device)]
-            loss = self.D.kayip(h, sepet, hedef, self.emb.weight, self.rng)
+            loss = self.D.kayip(h, sepet, hedef, self.emb.weight, self.rng, self._havuz(sepet))
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.modules.parameters(), self.c["kirpma"])
@@ -134,11 +148,11 @@ class BERT4Rec:
             tot += float(loss.detach())
             nb += 1
         self.modules.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def score_batch(self, cust_idx, item_idx):
         cu = np.asarray(cust_idx, dtype=np.int64)
-        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         self.modules.eval()
         with torch.no_grad():
             idx, ok, n = self.D.son_olaylar(cu, self.L - 1)
@@ -148,7 +162,9 @@ class BERT4Rec:
             ok[np.arange(cu.size), n] = True
             H = self._kodla(tok, ok)
             h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(n, device=self.device)]
-            s = (h @ self.emb.weight[it].T).float().cpu().numpy()
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.emb.weight,
+                                   np.asarray(item_idx, dtype=np.int64))
+            s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 
     def get_state(self):

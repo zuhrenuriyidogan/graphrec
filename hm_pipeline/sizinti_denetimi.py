@@ -39,7 +39,16 @@ RULEBOOK_WINDOWS = {  # Bölüm 2.2
     "val": ("2020-09-09", "2020-09-15"),
     "test": ("2020-09-16", "2020-09-22"),
 }
+# v1.8: 2019 birincil test paketi; dört pencere 364 gün geri (üreticinin config.WINDOWS_2019'undan bağımsız yazıldı)
+RULEBOOK_WINDOWS_2019 = {
+    "cv1": ("2019-08-28", "2019-09-03"),
+    "cv2": ("2019-09-04", "2019-09-10"),
+    "val": ("2019-09-11", "2019-09-17"),
+    "test": ("2019-09-18", "2019-09-24"),
+}
+KLASOR_EKI = ""             # --donem 2019: stage2 klasörü {tier}-2019
 WINDOW_ORDER = ["cv1", "cv2", "val", "test"]
+RULEBOOK_WINDOWS_2020 = dict(RULEBOOK_WINDOWS)
 DATA_START, DATA_END = date(2018, 9, 20), date(2020, 9, 22)  # Bölüm 1
 BUCKET_THRESHOLDS = {"smoke": 10, "tune": 100, "v1": 200, "full": 1000}  # K2
 N_ITEMS = 105_542  # K5
@@ -89,7 +98,7 @@ class Reference:
 # Yükleme
 # --------------------------------------------------------------------------------------
 def load_package(data_dir: Path, stage1_dir: Path, stage2_dir: Path, tier: str) -> Package:
-    out = stage2_dir / tier
+    out = stage2_dir / f"{tier}{KLASOR_EKI}"
     samples = {
         t: pl.read_parquet(stage1_dir / f"customer_sample_{t}.parquet")
         for t in BUCKET_THRESHOLDS
@@ -1051,9 +1060,18 @@ def run(data_dir: Path, stage1_dir: Path, stage2_dir: Path, tier: str,
     report = format_report(tier, res)
     if not peer_hashes:
         report += "Not: ikinci uygulamanın hash'leri verilmedi (--peer-hashes); 17/21'in o kısmı bu çalıştırmada doğrulanmadı.\n"
-    (stage2_dir / tier / "sizinti_denetimi_cikti.txt").write_text(report)
+    (stage2_dir / f"{tier}{KLASOR_EKI}" / "sizinti_denetimi_cikti.txt").write_text(report)
     print(report)
     return 1 if any(s == FAIL for s, _ in res.values()) else 0
+
+
+def donem_sec(donem: str) -> None:
+    """Denetlenen dönemin pencereleri (yerinde değiştirilir: kontroller modül sözlüğünü okur)."""
+    global KLASOR_EKI
+    yeni = RULEBOOK_WINDOWS_2019 if donem == "2019" else RULEBOOK_WINDOWS_2020
+    RULEBOOK_WINDOWS.clear()
+    RULEBOOK_WINDOWS.update(yeni)
+    KLASOR_EKI = "-2019" if donem == "2019" else ""
 
 
 def main() -> None:
@@ -1065,7 +1083,10 @@ def main() -> None:
     p.add_argument("--peer-hashes", type=Path, default=None,
                    help="ikinci uygulamanın target_hash_*/item_dyn_hash_* değerleri (JSON)")
     p.add_argument("--no-injection", action="store_true", help="kontrol 30'u atla")
+    p.add_argument("--donem", choices=["2020", "2019"], default="2020",
+                   help="2019: birincil test paketi (pencereler 364 gün geri, klasör {tier}-2019)")
     a = p.parse_args()
+    donem_sec(a.donem)
     sys.exit(run(a.data_dir, a.stage1_dir, a.stage2_dir, a.tier, a.peer_hashes, not a.no_injection))
 
 

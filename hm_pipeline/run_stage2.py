@@ -26,8 +26,9 @@ from .config import (
     EXPECTED_DEVIATION,
     EXPECTED_V1,
     HASH_FLOAT_DECIMALS,
+    DONEM_EKI,
+    DONEMLER,
     TRANSACTIONS_FILE,
-    WINDOWS,
 )
 from .download import write_config_fragment
 from .events import build_events, events_stats
@@ -104,8 +105,11 @@ def check_expected(ev_stats: dict, win_stats: dict, accept_deviation: bool) -> d
     return report
 
 
-def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_deviation: bool) -> None:
-    out_dir = out_root / tier
+def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_deviation: bool,
+        donem: str = "2020") -> None:
+    """donem "2019" (v1.8): pencereler 364 gün geri kaydırılır, çıktı {tier}-2019 klasörüne. Olaylar aynıdır."""
+    WINDOWS = DONEMLER[donem]
+    out_dir = out_root / f"{tier}{DONEM_EKI[donem]}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     item_index = pl.read_parquet(stage1_dir / "item_index.parquet")
@@ -150,7 +154,8 @@ def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_devi
 
     (out_dir / "window_stats.json").write_text(json.dumps(win_stats, indent=2, ensure_ascii=False))
 
-    expected_report = check_expected(ev_stats, win_stats, accept_deviation) if tier == "v1" else None
+    # §7.2 beklenen büyüklükler yalnızca 2020 pencereleri için yazılmıştır; 2019'da gerçek boyutlar raporlanır
+    expected_report = check_expected(ev_stats, win_stats, accept_deviation) if tier == "v1" and donem == "2020" else None
 
     hashes = stage2_hashes(events, per_window, sample)
     fingerprints = {k: short_hash(v) for k, v in hashes.items() if k.startswith("target_hash_")}
@@ -164,6 +169,7 @@ def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_devi
         {
             "stage2": {
                 "tier": tier,
+                "donem": donem,
                 "data_version": data_version,
                 "windows": {w: {"cut": c, "end": e} for w, (c, e) in WINDOWS.items()},
                 "events_stats": ev_stats,
@@ -185,8 +191,10 @@ def main() -> None:
     p.add_argument("--tier", choices=["smoke", "tune", "v1", "full"], default="smoke")
     p.add_argument("--accept-deviation", action="store_true",
                    help="Bölüm 7.2 sapması açıklandıysa devam et")
+    p.add_argument("--donem", choices=list(DONEMLER), default="2020",
+                   help="2019: birincil test haftası için 364 gün geri kaydırılmış pencereler (v1.8)")
     a = p.parse_args()
-    run(a.data_dir, a.stage1_dir, a.out_dir, a.tier, a.accept_deviation)
+    run(a.data_dir, a.stage1_dir, a.out_dir, a.tier, a.accept_deviation, a.donem)
 
 
 if __name__ == "__main__":

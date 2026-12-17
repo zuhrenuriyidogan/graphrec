@@ -1,7 +1,9 @@
 """SR-GNN (Bölüm 3, model 5) -- ortak şablonun ModelArayuzu'na uyar. PyTorch.
 
 Oturum yoktur: "oturum grafı" = müşterinin son 20 olayından (gün sepetlerine göre sıralı, sepet içinde `ord_key`)
-kurulan yönlü graf (Bölüm 3 notu). Ortak dizi kodu `hm_model/dizi.py`; zaman bilgisi alışveriş sırasıdır (K56 f).
+kurulan yönlü graf (Bölüm 3 notu). Ortak dizi kodu `hm_model/dizi.py`. Zaman: alışveriş sırası + öğrenilen
+pooled readout (`readout.py`): temsil s + son 50 tekil ürünün ÖĞRENİLEN ağırlıklı gömme ortalaması (eğitimde önek havuzu,
+sorgu anı sonraki sepetin günü; tahminde kesim). τ ve mevsim yok.
 - Graf: düğümler dizideki tekil ürünler; ardışık olaylar arasında yönlü kenar (x_t -> x_{t+1}); giden ve gelen
   komşuluk derece ile normalize (SR-GNN). GGNN adımı: a = [Â_in·W_in·h ; Â_out·W_out·h], h <- GRU(a, h).
 - Okuma: son olayın temsili s_l ve dikkatli toplam s_g = Σ α_t h_t, α_t = qᵀ σ(W1 s_l + W2 h_t); s = W3 [s_l ; s_g].
@@ -26,8 +28,13 @@ import numpy as np
 import torch
 
 from hm_model import dizi as D
+from hm_model import readout as R
 
-BAZ = {"d": 128, "adim": 1, "S": 20, "lr": 1e-3, "wd": 1e-5, "batch": 256, "kirpma": 5.0, "init_std": 0.02}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432"}
+R.surum_kontrolu(BAGIMLI)
+
+BAZ = {"d": 128, "adim": 1, "S": 20, "lr": 1e-3, "wd": 1e-5, "batch": 256, "kirpma": 5.0, "init_std": 0.02,
+       "readout": "dikkat"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "adim2": {"adim": 2}, "d64": {"d": 64}, "lr2e-3": {"lr": 2e-3},
               "son50": {"S": 50}}
 # Optuna arama alanı (Ekip kararları madde 10): baz ve Bölüm 3'teki 4 varyant alanın içinde.
@@ -69,6 +76,8 @@ class SRGNN:
 
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
+        if c["readout"] != "dikkat":
+            raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         torch.use_deterministic_algorithms(True)
@@ -77,13 +86,17 @@ class SRGNN:
         self.D = D.Diziler(veri)
         self.n_i, self.S = veri.n_items, c["S"]
         self.PAD = self.n_i
-        self.ag = _Ag(self.n_i + 1, c["d"], c["adim"], self.PAD, c["init_std"]).to(self.device)
+        self.ag = _Ag(self.n_i + 1, c["d"], c["adim"], self.PAD, c["init_std"])
+        self.ag.dikkat = R.DikkatHavuz(c["d"])                                 # ağın parçası: optimizer ve kayıt içinde
+        self.ag.to(self.device)
+        self.dikkat = self.ag.dikkat
         self.opt = torch.optim.Adam(self.ag.parameters(), lr=c["lr"], weight_decay=c["wd"])
         ex = np.flatnonzero(self.D.hedefli)                                    # gün sonu olayları (K29)
         cust = np.searchsorted(self.D.cofs, ex, side="right") - 1
         self.oe = ex + 1
         self.ob = np.maximum(self.D.cofs[cust], self.oe - self.S)
         self.osepet = self.D.sonraki[self.D.bas[ex]]
+        self.ocust = cust
 
     def _oturum(self, b: np.ndarray, e: np.ndarray):
         """[b, e) olaylarından oturum grafı: düğümler, alias (dizi -> düğüm), normalize giriş/çıkış komşulukları."""
@@ -116,6 +129,10 @@ class SRGNN:
     def _temsil(self, b, e):
         return self.ag(*self._oturum(b, e))
 
+    def _havuz(self, k):
+        """Eğitim havuzu: gün sonu pozisyonuna kadarki önek, sorgu anı sonraki sepetin günü."""
+        return (self.dikkat, *self.D.havuz(self.ocust[k], self.oe[k], self.D.gun[self.D.bofs[self.osepet[k]]]))
+
     # ---- ModelArayuzu ----
     def initial_loss(self) -> float:
         """K25 (madde 12): eğitimsiz model, sıcak havuzun tamamında softmax (≈ ln(sıcak ürün sayısı))."""
@@ -124,7 +141,7 @@ class SRGNN:
             k = self.rng.choice(self.oe.size, min(self.c["batch"], self.oe.size), replace=False)
             sepet = self.osepet[k]
             loss = self.D.tam_kayip(self._temsil(self.ob[k], self.oe[k]), sepet, self.D.hedef_cek(self.rng, sepet),
-                                    self.ag.emb.weight)
+                                    self.ag.emb.weight, self._havuz(k))
         return float(loss)
 
     def n_softmax_classes(self) -> int:
@@ -138,7 +155,7 @@ class SRGNN:
             k = order[s:s + self.c["batch"]]
             sepet = self.osepet[k]
             loss = self.D.kayip(self._temsil(self.ob[k], self.oe[k]), sepet, self.D.hedef_cek(self.rng, sepet),
-                                self.ag.emb.weight, self.rng)
+                                self.ag.emb.weight, self.rng, self._havuz(k))
             self.opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.ag.parameters(), self.c["kirpma"])
@@ -146,17 +163,19 @@ class SRGNN:
             tot += float(loss.detach())
             nb += 1
         self.ag.eval()
+        print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 
     def score_batch(self, cust_idx, item_idx):
         cu = np.asarray(cust_idx, dtype=np.int64)
-        it = torch.as_tensor(np.asarray(item_idx, dtype=np.int64), device=self.device)
         self.ag.eval()
         with torch.no_grad():
             e = self.D.cofs[cu + 1]
             b = np.maximum(self.D.cofs[cu], e - self.S)
             h = self._temsil(b, e) * torch.as_tensor(e > b, dtype=torch.float32, device=self.device)[:, None]
-            s = (h @ self.ag.emb.weight[it].T).float().cpu().numpy()
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.ag.emb.weight,
+                                   np.asarray(item_idx, dtype=np.int64))
+            s = s.float().cpu().numpy()
         return self.D.cold_maskele(s, item_idx)
 
     def get_state(self):

@@ -1,0 +1,206 @@
+# Kural belgesi değişikliği: v1.7 → v1.8 (ön kayıt, 17 Aralık 2026)
+
+Bu belge, **hiçbir model ayarlanmadan ve hiçbir test koşulmadan önce** yazıldı ve danışmana tarihli olarak gönderildi.
+Kurallar danışmana sorularak değişebilir. Her değişiklik yeni bir sürümdür; günlüğe tarihi, nedeni ve "o sırada test
+sonucu görülmüş müydü" bilgisi yazılır. 2019 testi koşulduktan sonra yapılan bir değişiklik, sonuç tablolarına yalnızca
+"test sonrası" etiketiyle girer.
+
+v1.7'nin öğrenilen pooled readout'u (K56 c, d, f, g) aynen kalır. Veri, puanlayıcı ve 2020 paketleri aynıdır
+(`RULES_VERSION = "1.3"`).
+
+## 1. Neden yeni sürüm
+
+Kod taraması, eski koşuları geçersiz kılan hatalar buldu:
+- negatif ürün müşterinin havuzundaysa havuzdan çıkarılmadan puanlanıyordu (4 yerde);
+- graf modelleri eğitimde, tahmin edilen alışverişten sonraki kenarları da içeren tek bir graf kullanıyordu;
+- Optuna oturumu kesilince deneme dizisi ve test koruması güvenilir değildi.
+
+**Bu yüzden eski koşuların hepsi geçersiz sayılır.** ALS ve zamansız MLP'nin model kodu bu hatalardan etkilenmedi.
+Yine de bütün modeller aynı düzeltilmiş protokolle (Optuna korumaları, 2019 birincil test) baştan koşulur. ALS dahil
+her model aynı kurallarla karşılaştırılır. Eski sonuçlar `eski_dosyalar/` altındadır ve yeni sonuçlarla karıştırılmaz.
+
+## 2. Test haftası
+
+| | v1.7 | v1.8 |
+|---|---|---|
+| Birincil test | 2020-09-16 – 22 | **2019-09-18 – 24** (`hm-v1-2019` paketi), bütün modeller, bir kez |
+| İkincil test | — | 2020-09-16 – 22 |
+| 2019 paketinin pencereleri | — | 2020 pencereleri 364 gün (52 hafta, aynı haftanın günü) geri |
+
+Neden: 2020 test haftası eski koşularda birkaç modelde görüldü. Bu yüzden 2020 testi ikincil sayılır ve tablolarda
+"eski koşularda görüldü" notuyla verilir. 2019 test haftasına ön işlemede yalnızca aylık toplam satış payları olarak
+bakıldı (`ONISLEME_RAPORU.md`); hiçbir model ya da referans skoru görülmedi.
+
+2019 paketinin kuralları:
+- Ayar ve `ana` yalnızca 2020 paketleriyle yapılır. 2019 paketinden yalnızca test penceresi kullanılır: model, 2019-09-18
+  öncesi verisiyle sıfırdan eğitilir.
+- Paketin puanlayıcısı kendi kopyasıdır ve tek farkı `WINDOWS`'tur. Bu farkı AST testi sınar. K18 paketin kendi
+  sha256'sına bakar.
+- R1–R4 paket üretiminde hesaplanmaz. R2'nin W'su 14'tür (2020 val'in seçimi). Referans skorları sonuç tablolarında
+  testle birlikte hesaplanır.
+- Sızıntı denetimi 30/30, bağımsız yazılmış 2019 tarihleriyle yapılır.
+- Müşteri örneklemi hash tabanlıdır (`int(customer_id[:8], 16) % 1000`) ve etkinliğe bakmaz. Bu yüzden 2019 için
+  hayatta kalma yanlılığı yoktur.
+- **Sınırlamalar (raporda yazılır):**
+  - 2019 haftası, 2020 ayarında eğitim verisinin içindeydi, ama hiçbir zaman hedef olmadı.
+  - `item_static` 2020 ürün listesini içerir; sıcak havuz (T1) bundan etkilenmez.
+  - 2019'un cold ve tam havuz sonuçları raporlanmaz.
+- **Sabit epoch (K35):** Kural "epoch sayısı"dır: 2020 `ana`'sının alt medyanı. 2019 modelinin eğitim geçmişi yaklaşık
+  bir yıl kısa olduğu için aynı epoch sayısında daha az gradyan adımı görür. Sonuca bakılıp "adım sayısı" kuralına
+  geçilmez.
+
+## 3. Kod düzeltmeleri
+
+| # | Düzeltme |
+|---|---|
+| 1 | **Negatif LOO:** BPR'daki negatif ürün (Two-Tower'da softmax adayları) müşterinin havuzundaysa havuzdan çıkarılarak puanlanır. Tahmindeki LOO ile aynı kuraldır. |
+| 2 | **Zamansal graf** (LightGCN-dikkat, GraphSAGE-dikkat; `graf = "zamansal"` baz). Ayrıntı: madde 4. |
+| 3 | **Optuna:**<br>• `TPESampler(seed = 42 + tamamlanan deneme sayısı)`.<br>• Hata veren deneme FAIL olarak kaydedilir ve tekrarlanmaz; 3 ardışık hatada DUR.<br>• Oturum süresi her koşudan önce denetlenir (geçen süre + koşunun bütçesi + 30 dk ≤ 11,5 sa), böylece yarım deneme kalmaz. |
+| 4 | **Devam ve test koruması:**<br>• Atlanacak koşunun yapılandırması, şablon sha256'sı ve model sha256'sı istenenle aynı olmalı.<br>• Test öncesi `ana` tamamlanmış olmalı.<br>• `--sabit-epoch` hesaplanan alt medyana eşit olmalı.<br>• Aynı paket altında başka bir ayarın testi varsa DUR.<br>• Önceki oturumların çıktıları birleştirilir; aynı dosya farklı içerikle iki girdide varsa DUR. |
+| 5 | `params` dosyasına epoch başına süre ve GPU adı yazılır. K33'ün "en ucuz" kuralında GPU'lar farklıysa uyarı verilir. |
+| 6 | FunkSVD ve ItemKNN eklendi (madde 7). |
+| 7 | Açıklama modülü eklendi (madde 8). |
+| 8 | **LightGCN-dikkat'te aynı seed birebir aynı sonuç:** Seyrek çarpımın geri yayılımı paralel toplama yaptığı için aynı seed'le iki eğitim CPU'da farklıydı (skor farkı 4,5e-8). Geri yayılım, GraphSAGE-dikkat'teki gibi satır paralel CSR çarpımıyla yapılır (komşuluk simetrik) ve deterministik algoritmalar açılır. CPU'da iki graf kipinde de birebir aynı olduğu ölçüldü. GPU'da Hücre 2b farkı ölçer ve raporlar; kalan fark varsa K32'nin baz/baz tekrarı eşiği bu gürültüyü kapsar. |
+| 9 | **LightFM-dikkat'te aynı seed birebir aynı sonuç:** gömme geri yayılımındaki paralel toplama yüzünden aynı seed'le iki eğitim CPU'da farklıydı (skor farkı 3,6e-7). MLP-dikkat'teki gibi deterministik algoritmalar açılır; iki kipte de birebir aynı olduğu ölçüldü. Bütün modeller (GraphSAGE, MLP, SASRec, BERT4Rec, SR-GNN, FunkSVD ve düzeltilen ikisi) CPU'da aynı seed'le birebir aynıdır. |
+
+Optuna seçim yöntemi değişmez: hedef tam val penceresidir ve K32/K33 aynen geçerlidir. Erken durdurma 5.000 müşterilik
+sabit val örneğiyle yapılır. Bu örnek Optuna hedefinin içindedir: tune val'deki hedefli müşterilerin %80,5'i, hm-v1
+val'dekilerin %39,8'i. Aynı val'i hem erken durdurmada hem ayar seçiminde kullanmak recsys'te yaygındır. Ama bu seçim
+yanlılığı yaratır: val skorları iyimserdir ve hangi denemenin ve epoch'un seçildiğini etkiler. Tarafsız tahmin testten
+gelir. Bu durum raporda sınırlama olarak yazılır.
+
+## 4. Zamansal graf
+
+Eski graf modelleri eğitimde, tahmin edilen alışverişten sonra kurulan kenarları da görüyordu. Yeni kural:
+- **Eğitim birimi** (müşteri, ürün, hafta) üçlüsüdür. Hafta k, `[cut − 7k − 6, cut − 7k]` günleridir.
+- **H_k ve graf:** H_k o haftanın başlangıcıdır. Hafta k'nın birimleri, yalnızca ilk alım günü H_k'den önce olan
+  kenarlardan kurulan grafla yayılır. Kenar tarihi, çiftin **ilk** alım günüdür.
+- **Havuz ve yaşlar** H_k'ye göre kurulur.
+- **Negatifler** H_k'den önce satılmış ürünlerden çekilir; yalnızca müşterinin o hafta aldıkları dışlanır.
+- **Sıra:** Haftalar 8 batch'lik parçalara bölünür ve karıştırılır.
+- **Tahmin:** Tahmin grafı bütün eğitim kenarlarıdır ve k = 0 grafına eşittir.
+- **Karşılaştırma:** `standart` kip yalnızca karşılaştırma için tutulur. LightGCN'de baz ayar, tune val, 3 seed, iki
+  kip: 6 koşu.
+
+## 5. İstatistik kuralı
+
+- Esas alınan değer **seed ortalamasıdır**; tek seed sonucu bulgu sayılmaz.
+- Güven aralıkları (K37) birincildir, bootstrap p değerleri ikincildir. p_boot'un tabanı 2/2001 ≈ 0,001'dir.
+- **Önceden yazılan onaylayıcı karşılaştırmalar.** Holm düzeltmesi yalnızca bu aile içinde yapılır; diğer bütün
+  karşılaştırmalar "keşif" olarak etiketlenir.
+  - her model − R4;
+  - LightGCN-dikkat − ALS;
+  - GraphSAGE-dikkat − ALS;
+  - zamansal − standart graf (tune val).
+
+## 6. Bütçe kuralı (GPU deneme koşusundan sonra bir kez uygulanır)
+
+- **Ölçüm koşusu:** her model için `OPTUNA_ADIM = "olcum"`: `ayar`'ın deneme 0 ve 1'i (baz, baz tekrarı; sabit ayar,
+  Optuna örneklemesi yok), `hm-v1-tune` val, seed 42. Süre = iki koşunun duvar saati ortalaması (t). Bu iki deneme
+  boşa gitmez: bütçe kararından sonra `ayar` deneme 2'den sürer.
+- **İhtiyaç** = t · (N + graf) + t · r · (6 `dogrula` + `ana` + 3 test 2020) + t · r₁₉ · 3 test 2019.
+  r = hm-v1 / hm-v1-tune val eğitim satırı oranı (5.611.114 / 2.798.173 ≈ 2,0), r₁₉ = hm-v1-2019 test / tune val
+  (≈ 1,07); oranlar paketlerin `window_stats.json`'ından okunur. graf = 6 (yalnızca LightGCN). `ana` 9 koşu (N = 8'de 5).
+  Kipli modelin (LightFM id, Two-Tower feat) ikinci kipi ayar koşmaz; ana ve testleri aynı hesabın ihtiyacına eklenir.
+  Rapor `tuning/olcum_{model}.json`'a yazılır.
+- *Düzeltme (17 Aralık, hiçbir ayar ya da test sonucu görülmeden):* ilk metinde bütün koşular tune süresiyle
+  sayılıyordu; `dogrula`, `ana` ve 2020 testi hm-v1'de koştuğu için ihtiyaç yarı yarıya eksik çıkardı.
+
+| Koşul | N | `ana` cv1/cv2 seed'leri |
+|---|---|---|
+| İhtiyaç ≤ kalan kota × 0,8 | 20 | 42, 43, 44 |
+| Aşıyorsa | 12 | 42, 43, 44 |
+| Yine aşıyorsa | 8 | yalnızca 42 (val 3 seed kalır; sabit epoch 5 değerin alt medyanı) |
+
+Hesabın ihtiyacı = çekirdek modeli + ek modeli (+ ikinci kip). Kota = hesabın 27 Aralık'a kadar kalan Kaggle GPU
+saati. Karar en kısıtlı hesaba göre bütün modellere eşit uygulanır. `optuna_ayar.py`'deki `N_DENEME`, `CV_SEEDLER` ve `BUTCE_KARARI`'na (tarih) yazılır; `BUTCE_KARARI` boşken `ayar` tune'da DUR verir. Karar
+ayar başlamadan commit edilir.
+
+## 7. Yeni modeller: FunkSVD ve ItemKNN
+
+Proposal ALS, FunkSVD ve LightFM'i klasik baz modeller olarak sayar. Bu iki model kurallar kitabının Bölüm 3'ünde yoktu.
+
+### FunkSVD
+
+- **Skor:** r̂ = μ + b_u + b_i + p_uᵀ q_i.
+- **Kayıp:** noktasal karesel hata + L2. Hedef 1 = eğitim çifti; hedef 0 = müşterinin almadığı rastgele sıcak ürün, her
+  pozitife `neg_oran` negatif.
+- **Zaman:** Pozitifler her epoch ∝ exp(−yaş/τ) ile çekilir, diğer çift tabanlı modellerle aynı biçimde.
+- **Eğitim:** epoch'lu; K25'te yalnızca eğitimsiz recall kontrolü yapılır (karesel kayıpta ln 2 referansı yoktur).
+- **Sapma:** Proposal Surprise kütüphanesini anıyor. Surprise açık puan bekler (hepsi 1 olan veride anlamsızlaşır), tam
+  katalog top-20 üretemez ve kurulu değildir. Bu yüzden aynı model PyTorch'ta, diğer modellerle aynı mini-batch Adam
+  (batch 8192) ile eğitilir.
+- **Ayar:** baz d64, lr 2e-3, L2 1e-4, neg_oran 4, τ 14. Arama alanı: d, lr, L2, neg_oran {1, 2, 4, 8},
+  τ {7, 14, 28, 56, yok}.
+
+### ItemKNN
+
+- **Benzerlik:** ikili (müşteri, ürün) matrisinde büzmeli kosinüs. Her ürün için en benzer k komşu tutulur; eşitlikte
+  küçük `item_idx` önce gelir.
+- **Skor:** Σ_{j ∈ geçmiş} exp(−yaş/τ) · sim(i, j).
+- **Öz-benzerlik:** standart ItemKNN gibi atılır. Bu karar önceden yazılır ve val sonucuna göre değiştirilmez; tekrar
+  alımı R3/R4 ölçer.
+- **Ayar:** epoch yok. Baz k 100, shrink 10, τ 14. Arama alanı: k {20, 50, 100, 200, 400}, shrink {0, 10, 50, 100},
+  τ {7, 14, 28, 56, yok}.
+
+ALS, FunkSVD ve ItemKNN CPU'da koşar. Cold ürünler bu modellerde puanlanamaz (K42).
+
+## 8. Açıklama ve sadakat
+
+- **Atıf** (öğrenilen readout'tan): c_j = a_j · ⟨v_j, v_i⟩. Σ c_j, readout'un skora katkısının tamamıdır. MLP-dikkat'te
+  gradyan × girdi kullanılır.
+- **Birincil sadakat ölçütü: graf silmesi.** LightGCN-dikkat ve GraphSAGE-dikkat'te (u, j) kenarı tahmin grafından ve j
+  havuzdan birlikte kaldırılır. Yayılım baştan hesaplanır, skor düşüşü ve sıcak havuzdaki sıra değişimi ölçülür.
+- **Karşılaştırma:** en yüksek c_j / en yüksek a_j / rastgele havuz ürünü, eşlenik tek yönlü Wilcoxon, val'de.
+  Müşteri sayısı önceden belirlenir: hedef 1.000, en az 200.
+- **Yalnızca havuzdan silme** nokta çarpımlı modellerde bağımsız bir test değildir:
+  Δ_j = c_j − (a_j / (1 − a_j)) Σ_{k≠j} c_k (cebirsel özdeşlik). Bu yüzden "tutarlılık kontrolü" olarak verilir. MLP'de
+  bağımsızdır.
+- **Yol cümlesi** (ortak özellikler ve birlikte alan müşteri sayısı, yalnızca date < cut verisinden) gerekçe olarak
+  sunulur. Sadakat iddiası yalnızca atıf için yapılır.
+
+## 9. Kullanıcı çalışması
+
+- **Model önceden sabittir: LightGCN-dikkat.** "En iyi model" seçimi yapılmaz. Ağırlıklar, seçilen ayarın hm-v1 val
+  seed 42 koşusundan gelir.
+- **Tasarım:** denek içi, 3 koşul (açıklamasız / ürün atfı / atıf + yol cümlesi). Latin kare: 3 form; N ≥ 18 ve 3'ün
+  katı.
+- **Maddeler:** 12–15 madde.
+  - Uygunluk ölçütü: geçmişte ≥ 5 ürün, önerinin en az bir yolu var, bütün ürünlerin `detail_desc` alanı dolu.
+  - Maddeler uygun val müşterilerinden sabit seed'le çekilir; elle seçilmez.
+- **Ürün gösterimi:** Fotoğraf kullanılmaz. Ürünler `articles.csv`'den metin kartıyla gösterilir: ad, tip, renk,
+  bölüm, giysi grubu, kısaltılmış açıklama.
+- **Ölçümler:**
+  - Likert 1–5: anlaşılırlık, şeffaflık, güven, kabul;
+  - nesnel kavrama sorusu: "Bu öneri hangi geçmiş ürününüz yüzünden?" (doğru cevap en yüksek c_j'li ürün);
+  - 1 dikkat kontrolü maddesi;
+  - anonim katılım ve onam metni.
+- **Analiz:** Friedman, ardından Holm düzeltmeli Wilcoxon, etki büyüklükleriyle. Sonuç "ön kanıt" olarak yazılır.
+  18 katılımcıya ulaşılmazsa yalnızca betimsel tablo verilir, "pilot" etiketiyle.
+- **Sınırlamalar:**
+  - Katılımcılar başka bir müşterinin geçmişini değerlendiriyor.
+  - Moda ürünü normalde görselle değerlendirilir.
+  - Bu yüzden anket önerinin beğenilmesini değil, açıklamanın anlaşılırlığını ve güveni ölçer.
+- **Etik onay:** Etik onay gelmezse anket yapılmaz; açıklama yalnızca sadakatle değerlendirilir.
+
+## 10. Kapsam
+
+- **Zorunlu çekirdek:**
+  - ALS, FunkSVD, LightFM (hibrit + id), MLP-dikkat, LightGCN-dikkat, GraphSAGE-dikkat, ItemKNN;
+  - 2019 testi;
+  - graf karşılaştırması;
+  - açıklama ve sadakat ölçümü;
+  - kullanıcı çalışması.
+- **Ek:** Two-Tower, SASRec, BERT4Rec, SR-GNN, 2020 testleri. Bütçe yetmezse sondan başlanarak bırakılır: önce SR-GNN,
+  sonra BERT4Rec, SASRec, Two-Tower, en son 2020 testleri. Karar ayar başlamadan verilir.
+- **Kapsam dışı (raporda yazılır):**
+  - Aşama 10 cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar.
+  - Aşama 12: tam veri.
+  - K54'ün maliyet ekseni.
+
+## 11. Kayda alınan önceki değişiklikler
+
+- Optuna, K31'in sabit varyant taramasının yerine geçti (Ekip kararları madde 10).
+- SR-GNN'de karışık hassasiyet kullanılmaz.
+- BERT4Rec'te sepet maskesi uygulanır.
+- K56(b) ile K56(f) arasındaki mevsim çelişkisinde dizi modellerinde mevsim terimi yoktur.

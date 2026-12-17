@@ -1,13 +1,19 @@
-# Sonuçlar (Optuna ile ayar)
+# Sonuçlar (kural belgesi v1.8)
 
-Optuna ile yapılan koşuların (AGENTS.md "Ekip kararları" madde 10) model başına sonuç belgeleri buraya yazılır:
-ayar tablosu (`tuning/{model}_optuna.csv`: 20 deneme, eşik, K33 kararı), seçilen ayar, 9 en iyi epoch ve sabit
-epoch (testten önce commit edilir), test sonuçları ve yorum. Sonuç dosyalarının kendisi repoda değildir.
+Bütün modeller v1.8'in düzeltilmiş koduyla baştan koşulur (`DEGISIKLIKLER_v1.8.md`). Önceki koşuların hepsi geçersiz
+sayılır ve yeni sonuçlarla aynı tabloya konmaz. Optuna turunun (v1.7) belgeleri `eski_dosyalar/sonuclar/optuna_v1.7/`
+altındadır; ilk turunkiler `eski_dosyalar/sonuclar/` altındadır.
 
-Belgelerde şu not yer alır: Optuna koşuları, eski sabit taramanın (1. bulgu, `eski_dosyalar/`) ALS, LightFM hibrit
-ve MLP testleri görüldükten sonra başladı.
+Model başına belge buraya yazılır:
+- ayar tablosu (`tuning/{model}_optuna.csv`);
+- seçilen ayar;
+- `ana`'nın en iyi epoch'ları ve sabit epoch (testten önce commit edilir);
+- 2019 testi (birincil) ve 2020 testi (ikincil, "eski koşularda görüldü" notuyla);
+- yorum.
 
-| Model | Belge | Seçilen | Test NDCG@10 (`next_distinct`, T1) |
+Karşılaştırma tabloları `HM_Tablolar` not defterinden gelir. Esas değer seed ortalamasıdır; K37 güven aralıkları
+birincildir; Holm yalnızca önceden yazılı onaylayıcı ailede uygulanır. Sonuç dosyalarının kendisi repoda değildir.
+
+| Model | Belge | Seçilen | 2019 test NDCG@10 (`next_distinct`, T1) |
 |:---|:---|:---|---:|
-| ALS | [ALS.md](ALS.md) | deneme 10 (K33 ile doğrulandı); epoch'suz | 0,02129 ± 0,00045 |
-| MLP (ek model) | [MLP.md](MLP.md) | deneme 0 (baz); sabit epoch 20 | 0,00559 ± 0,0002 |
+| henüz yok | | | |

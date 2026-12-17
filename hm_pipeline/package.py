@@ -34,6 +34,8 @@ import polars as pl
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_IDS = {"smoke": "hm-v1-smoke", "tune": "hm-v1-tune", "v1": "hm-v1", "full": "hm-full"}
+# v1.8: 2019 birincil test paketi (`--donem 2019`): sample_id'ye "-2019" eklenir (hm-v1-2019, hm-v1-smoke-2019), sonuçlar
+# results/{sample_id}/ altında 2020 testinden ayrı klasöre yazılır.
 WINDOWS = ["cv1", "cv2", "val", "test"]
 STAGE3_FILES = ["rec_eval_hm.py", "score_predictions_hm.py", "topk_helper_hm.py"]
 STAGE2_FILES = ["events.parquet", "events_stats.txt", "window_stats.json", "customer_index.parquet",
@@ -57,14 +59,35 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def check_ready(pkg_src: Path) -> None:
+def puanlayici_kopyasi(metin: str, pencereler: dict) -> str:
+    """Kökteki puanlayıcının, yalnızca `WINDOWS = {...}` ataması değiştirilmiş kopyası (2019 paketi)."""
+    import ast
+    agac = ast.parse(metin)
+    hedef = [n for n in agac.body if isinstance(n, ast.Assign) and [getattr(x, "id", None) for x in n.targets] == ["WINDOWS"]]
+    if len(hedef) != 1:
+        sys.exit("DUR: puanlayıcıda tek bir `WINDOWS = ...` ataması bulunamadı")
+    satirlar = metin.splitlines(keepends=True)
+    n = hedef[0]
+    yeni = "WINDOWS = {" + ", ".join(f'"{w}": ("{c}", "{e}")' for w, (c, e) in pencereler.items()) + "}\n"
+    return "".join(satirlar[:n.lineno - 1]) + yeni + "".join(satirlar[n.end_lineno:])
+
+
+def _modul_yukle(yol: Path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_puanlayici_{yol.parent.name}", yol)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def check_ready(pkg_src: Path, refs: bool = True) -> None:
     report = pkg_src / "sizinti_denetimi_cikti.txt"
     if not report.exists():
         sys.exit(f"DUR: {report} yok -- önce sızıntı denetimi (Aşama 4)")
     verdict = [l for l in report.read_text().splitlines() if l.startswith("SONUÇ:")]
     if not verdict or "30 geçti, 0 başarısız, 0 beklemede" not in verdict[-1]:
         sys.exit(f"DUR: denetim 30/30 değil, paket yayınlanmaz: {verdict[-1] if verdict else '?'}")
-    if not all((pkg_src / "refs" / f"refs_{w}.csv").exists() for w in WINDOWS):
+    if refs and not all((pkg_src / "refs" / f"refs_{w}.csv").exists() for w in WINDOWS):
         sys.exit("DUR: refs/refs_*.csv eksik -- önce `python -m hm_pipeline.refs`")
 
 
@@ -143,10 +166,12 @@ def _dots(text: str) -> str:
     return re.sub(r"(?<=\d),(?=\d{3}\b)", ".", text)
 
 
-def build(stage1_dir: Path, stage2_dir: Path, out_root: Path, tier: str) -> Path:
-    src = stage2_dir / tier
-    check_ready(src)
-    sample_id = SAMPLE_IDS[tier]
+def build(stage1_dir: Path, stage2_dir: Path, out_root: Path, tier: str, donem: str = "2020") -> Path:
+    from .config import DONEM_EKI, DONEMLER, R2_W_2019
+    ek = DONEM_EKI[donem]
+    src = stage2_dir / f"{tier}{ek}"
+    check_ready(src, refs=donem == "2020")      # 2019: R1–R4 paket üretiminde hesaplanmaz (test sonucu görülmez)
+    sample_id = SAMPLE_IDS[tier] + ek
     dst = out_root / sample_id
     if dst.exists():
         shutil.rmtree(dst)
@@ -154,18 +179,26 @@ def build(stage1_dir: Path, stage2_dir: Path, out_root: Path, tier: str) -> Path
 
     for f in ["item_index.parquet", "item_static.parquet"]:
         shutil.copy2(stage1_dir / f, dst / f)
+    if donem != "2020":                          # 2020'de refs yazar; 2019'da refs yok, eşleme stage1 örnekleminden
+        from .refs import ensure_customer_index
+        ensure_customer_index(src, stage1_dir, tier)
     for f in STAGE2_FILES:
         shutil.copy2(src / f, dst / f)
     for w in WINDOWS:
         (dst / w).mkdir()
         for f in WINDOW_FILES:
             shutil.copy2(src / w / f, dst / w / f)
-    shutil.copytree(src / "refs", dst / "refs")
+    if donem == "2020":
+        shutil.copytree(src / "refs", dst / "refs")
     cidx = pl.read_parquet(src / "customer_index.parquet")
     build_cust_static(stage1_dir, cidx).write_parquet(dst / "cust_static.parquet")
 
     for f in STAGE3_FILES:
         shutil.copy2(REPO_ROOT / f, dst / f)
+    if donem != "2020":                          # puanlayıcının kendi kopyası: yalnızca pencere tarihleri farklı
+        (dst / "score_predictions_hm.py").write_text(
+            puanlayici_kopyasi((REPO_ROOT / "score_predictions_hm.py").read_text(encoding="utf-8"), DONEMLER[donem]),
+            encoding="utf-8")
     shutil.copytree(REPO_ROOT / "hm_pipeline", dst / "hm_pipeline",
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copytree(REPO_ROOT / "unit_tests", dst / "unit_tests", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -173,18 +206,26 @@ def build(stage1_dir: Path, stage2_dir: Path, out_root: Path, tier: str) -> Path
 
     s1 = json.loads((stage1_dir / "config_hm_v1.json").read_text())
     s2 = json.loads((src / "config_hm_v1.json").read_text())
-    import score_predictions_hm as sp  # kökteki puanlayıcı (sha256 dosyadan)
+    sp = _modul_yukle(dst / "score_predictions_hm.py")   # paketteki puanlayıcı (2019'da kendi kopyası)
+    if {w: tuple(v) for w, v in sp.WINDOWS.items()} != DONEMLER[donem]:
+        sys.exit("DUR: paketteki puanlayıcının pencereleri dönemle aynı değil")
 
     cfg = {**s1, **s2,
            "package": {"sample_id": sample_id, "tier": tier, "rules_version": sp.RULES_VERSION,
                        "n_customers": cidx.height, "scorer_sha256": sha256_file(dst / "score_predictions_hm.py"),
                        "protocol_hash": sp.protocol_hash(),
                        "stage3_sha256": {f: sha256_file(dst / f) for f in STAGE3_FILES}}}
-    if cfg["package"]["scorer_sha256"] != sp.scorer_sha256():
+    if donem == "2020" and cfg["package"]["scorer_sha256"] != sha256_file(REPO_ROOT / "score_predictions_hm.py"):
         sys.exit("DUR: paketteki puanlayıcı sha256'sı kökteki dosyayla aynı değil")
+    if donem != "2020":
+        cfg["package"]["donem"] = donem
+        cfg["refs"] = {"R2_W": R2_W_2019, "not": "2019 paketinde W yeniden seçilmez (2020 val'in seçimi, v1.8); "
+                       "R1-R4 skorları HM_Tablolar'da testle birlikte hesaplanır"}
     (dst / "config_hm_v1.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False, sort_keys=True))
     (dst / "README.md").write_text(readme(sample_id, tier, cfg))
 
+    for c in list(dst.rglob("__pycache__")):       # puanlayıcı yukarıda içe aktarıldı; bayt kodu pakete girmez
+        shutil.rmtree(c, ignore_errors=True)
     files = sorted(p for p in dst.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
     (dst / "SHA256SUMS").write_text("".join(f"{sha256_file(p)}  {p.relative_to(dst)}\n" for p in files))
     print(f"[Aşama 5] {sample_id}: {len(files)} dosya, "
@@ -198,8 +239,10 @@ def main() -> None:
     p.add_argument("--stage2-dir", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--tier", choices=list(SAMPLE_IDS), default="smoke")
+    p.add_argument("--donem", choices=["2020", "2019"], default="2020",
+                   help="2019: birincil test paketi (stage2 klasörü {tier}-2019, paket {sample_id}-2019)")
     a = p.parse_args()
-    build(a.stage1_dir, a.stage2_dir, a.out_dir, a.tier)
+    build(a.stage1_dir, a.stage2_dir, a.out_dir, a.tier, a.donem)
 
 
 if __name__ == "__main__":
