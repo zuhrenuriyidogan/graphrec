@@ -73,9 +73,6 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_Asama3_kaggle.py       Aşama 3 (rec_eval/topk/puanlayıcı + R1-R4) -- 3 dosyayı /kaggle/working'e aynen
                             yazar, import eder, kaba kuvvet testini ve referansları çalıştırır (4 hücre).
   HM_Asama4_kaggle.py       Aşama 4 sızıntı denetiminin tek dosyalık kopyası (4 hücre).
-  HM_Model_Sablonu_kaggle.py  model sahiplerinin iki hücreli not defteri (şablon gömülü).
-  HM_ALS_kaggle.py          ALS not defteri (şablon + als.py gömülü).
-  HM_MLP_kaggle.py          MLP not defteri (şablon + mlp.py gömülü).
   HM_{LightFM,MLP,LightGCN,GraphSAGE}_dikkat_kaggle.py, HM_{TwoTower,SASRec,BERT4Rec,SRGNN}_kaggle.py
                             öğrenilen readout'lu sekiz model; Kaggle'a Import edilecek .ipynb'leri `kaggle_notebooklari/` altında.
   uret_model_defterleri.py  not defterlerini, modellerdeki BAGIMLI sha256'larını ve aşağıdaki sha256 tablosunu yeniler.
@@ -231,8 +228,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 
 **Durum (Faz 1, kod):**
 - **Kod:** hazır; birim testleri ve smoke doğrulama turu `özet.md`'de.
-- **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30; Kaggle'a Private Dataset
-  `hm-v1-2019` olarak yüklenecek).
+- **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30); Kaggle'da Public Dataset
+  `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
 - **Sırada (Faz 2):** dört hesapta GPU deneme koşusu, ardından bütçe kararı (N 20/12/8; `optuna_ayar.N_DENEME`,
   `CV_SEEDLER`).
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
@@ -293,18 +290,18 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
-| hm_model/optuna_ayar.py | `e530ff09149fbb07f58254981b7acff06897dbdf1de7d2b6b9f0f80a07002d6f` |
+| hm_model/optuna_ayar.py | `ecb65735e10b8de90425e3c012e5e4660379e2f5e256cca55b1e295b54f2c7e0` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
-| hm_model/dizi.py | `91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6` |
-| hm_model/sasrec.py | `920163b8be3a494cc5da6d05563cad55b31961eb4ef9bef511a4bc9f8ef56e81` |
-| hm_model/bert4rec.py | `ef604bff9095d12c2693cbf32b46350b349675aed263e7e13a13f68f10b39b13` |
-| hm_model/srgnn.py | `d749be48b5c6fa18338db05a9af61f15c9614607b79052fa9c5ca8d2d0c5a903` |
-| hm_model/two_tower.py | `f8fd214023bb7f16c95fecf5f64e1c86361dd6ba52e8f599e9c39c684decfabf` |
+| hm_model/dizi.py | `2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432` |
+| hm_model/sasrec.py | `91f49cb4a4aa8ffc50a8574ecea2b580b4d5af7724b7d66627c394d42501a066` |
+| hm_model/bert4rec.py | `818e88e1c00b04c166d82dbb83db51324320694169211bd304d5c93a73891b40` |
+| hm_model/srgnn.py | `b92586f6413c2d35e1eab20a2d6c9e4bdca07c55cded7ac1c18788f4a8fa6ac0` |
+| hm_model/two_tower.py | `da302a6baa1fa8de1b8393679b7bf0096099f52e36748d6ea7eac4598b9eac5c` |
 | hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
-| hm_model/lightfm_dikkat.py | `8a5e557e1e2fb0bb55eaf46d183d2f9cdf0ad786f5984d1645250d7b26048cf2` |
-| hm_model/mlp_dikkat.py | `f5127c32de3c11f33c48a8d52ce4daf71f9e6f187dbb3b39e7156e5cfff4ff53` |
-| hm_model/lightgcn_dikkat.py | `d9d4fd11682cba8b8a8906321449ad621bc2db93b1b9d5280b8e952210eaef5a` |
-| hm_model/graphsage_dikkat.py | `1d771e77ea91044e844f1025841643a30a18fbc164320bbe5794b4a5d1fb99fb` |
+| hm_model/lightfm_dikkat.py | `efc6166556d5bb0d253ed973d97169fb28b2cb756b3a36a608d85aa4468d047d` |
+| hm_model/mlp_dikkat.py | `2fb1620cdf53cae8d4cb4650163b01ff4c347844d7379c5d728bd6f60957d344` |
+| hm_model/lightgcn_dikkat.py | `a5bbcfa0786a149f8881b6247ff94af164d46e3d6876e0e0517c705f750c9634` |
+| hm_model/graphsage_dikkat.py | `97a17829543d3eaabbfb5f9460ec74c899609a713d25ab048ed93eb262b2e51e` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -410,9 +407,12 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      ara katmanlarda ReLU, skor iç çarpım, BPR. Özellik değeri 0 (bilinmiyor, K12) kenar vermez. Ürün başlangıcı kimlik
      × keep (id_drop; cold'da 0), cold ürün özellik kenarlarıyla puanlanır (S1). Belgede olmayanlar (LightGCN ile aynı):
      L2 1e-4, Adam lr 1e-3, batch 8192. `torch_geometric` gerekmez (düz seyrek matris çarpımı; tam veride de aynı kod).
-   - **Belirlenimcilik:** dizi modelleri ve Two-Tower `torch.use_deterministic_algorithms(True)` ile çalışır; Hücre 2b'de
-     aynı seed birebir aynı olmalıdır. GraphSAGE de deterministik algoritmaları açar (`warn_only`; geri yayılım önceden
-     kurulmuş Aᵀ ile) ve CPU'da birebir aynıdır; GPU'da seyrek çarpım yüzünden Hücre 2b farkı yalnızca raporlar.
+   - **Belirlenimcilik (v1.8):** bütün modeller CPU'da aynı seed'le birebir aynıdır (ölçüldü: her model ve kip, 2 epoch,
+     kayıplar ve 500 müşterinin skorları). Dizi modelleri, Two-Tower, MLP-dikkat, LightFM-dikkat ve FunkSVD
+     `torch.use_deterministic_algorithms(True)` ile çalışır. LightGCN-dikkat ve GraphSAGE-dikkat deterministik
+     algoritmaları `warn_only` ile açar ve geri yayılımı satır paralel CSR çarpımıyla yapar (LightGCN'de komşuluk simetrik,
+     GraphSAGE'de önceden kurulmuş Aᵀ). v1.8'den önce LightGCN-dikkat (fark 4,5e-8) ve LightFM-dikkat (3,6e-7) birebir
+     aynı değildi. GPU'da Hücre 2b farkı ölçer; kalan fark K32'nin baz/baz tekrarı eşiğine girer.
      Karışık hassasiyet kullanılmaz (SR-GNN dahil).
    - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower deterministik algoritmaları
      katı açar; CUDA'da bu kipte hiç koşulmadı: birebir aynı çıkmalı, deterministik sürümü olmayan bir işlem varsa koşu

@@ -224,6 +224,8 @@ def build(stage1_dir: Path, stage2_dir: Path, out_root: Path, tier: str, donem: 
     (dst / "config_hm_v1.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False, sort_keys=True))
     (dst / "README.md").write_text(readme(sample_id, tier, cfg))
 
+    for c in list(dst.rglob("__pycache__")):       # puanlayıcı yukarıda içe aktarıldı; bayt kodu pakete girmez
+        shutil.rmtree(c, ignore_errors=True)
     files = sorted(p for p in dst.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
     (dst / "SHA256SUMS").write_text("".join(f"{sha256_file(p)}  {p.relative_to(dst)}\n" for p in files))
     print(f"[Aşama 5] {sample_id}: {len(files)} dosya, "

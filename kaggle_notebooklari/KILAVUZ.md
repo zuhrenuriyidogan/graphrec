@@ -1,5 +1,8 @@
 # Kaggle kılavuzu (kural belgesi v1.8)
 
+Bu klasördeki `.ipynb` dosyaları Kaggle'a yüklenecek not defterleridir. Başka hiçbir dosya Kaggle'a yapıştırılmaz.
+Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle değiştirilmez.
+
 ## Kurallar
 
 - Notebook'taki koda dokunulmaz. Yalnızca aşağıda adı geçen ayar satırları değişir: `KIP`, `SORGU_ANI_TESTI`,
@@ -10,42 +13,72 @@
 - Test'e geçmeden önce `sabit_epoch` sayısı Talha'ya gönderilmiş ve onun git'e kaydettiği teyit edilmiş olmalı.
 - `dogrula` adımına Talha haber vermeden geçilmez.
 
-## Hesaplar
+## Kim ne koşar
 
 Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
-| Hesap | Çekirdek | Ek (çekirdek bitince) |
+| Hesap | Çekirdek not defteri | Ek not defteri (çekirdek bitince) |
 |---|---|---|
-| A | HM_LightGCN_dikkat (+ `graf` adımı) | HM_TwoTower |
-| B | HM_GraphSAGE_dikkat | HM_SASRec |
-| C | HM_LightFM_dikkat (`KIP = "hibrit"`, sonra `"id"`) | HM_BERT4Rec |
-| D | HM_MLP_dikkat | HM_SRGNN |
-| Yerel CPU | ALS, FunkSVD, ItemKNN (`python3 -m hm_model.optuna_ayar …`) | — |
+| A | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
+| B | `HM_GraphSAGE_dikkat.ipynb` | `HM_SASRec.ipynb` |
+| C | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
+| D | `HM_MLP_dikkat.ipynb` | `HM_SRGNN.ipynb` |
+| Yerel CPU | ALS, FunkSVD, ItemKNN (not defteri yok, aşağıdaki komutlar) | — |
+| Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 
-Paketler (Add Input, Private Dataset):
-- `hm-v1-smoke`: duman testi;
-- `hm-v1-tune`: ayar ve graf karşılaştırması;
-- `hm-v1-ana`: dogrula, ana, 2020 testi;
-- `hm-v1-2019`: birincil test.
+## Hazırlık (her hesapta bir kez)
 
-## Adımlar (her biri ayrı Save & Run All / Commit)
+1. Kaggle hesabında telefon doğrulaması yapılmış olmalı (yoksa GPU ve internet seçilemez).
+2. **Not defterini içe aktar:** Kaggle → **Create → New Notebook** → **File → Import Notebook** → repodaki
+   `kaggle_notebooklari/HM_<model>.ipynb` dosyası (git dalı `v1.8`).
+3. Sağdaki **Settings** panelinde: **Accelerator = GPU**. Dört hesap da aynı GPU tipini seçer ve sonra değiştirmez
+   (her koşu GPU adını kaydeder; farklı GPU'lar tabloda uyarı olarak görünür).
+4. **Paketleri ekle:** sağdaki **Input → Add Input → Datasets**, arama kutusuna `zhrenurydoan` yaz ve dördünü de ekle.
+   Not defteri paketi adıyla bulur; dördü de her zaman ekli kalabilir, hangisinin kullanılacağını adım seçer.
+   2019 paketinin dataset adı `hm-v1-2019-paket`, içindeki paket klasörü `hm-v1-2019`: not defteri ve komutlar
+   paketi bu klasör adıyla (`hm-v1-2019`) arar.
 
-1. **Duman testi** (`hm-v1-smoke`):
-   - `OPTUNA_ADIM = None`. İlk sefer `SORGU_ANI_TESTI = True`.
-   - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True`.
-   - Çıktıyı (ekran görüntüsü) Talha'ya at.
-2. **`OPTUNA_ADIM = "ayar"`** (`hm-v1-tune`): Optuna denemeleri.
-   - "OTURUM SINIRI" yazarsa aynı adımı tekrar commit et. Önceki sürümün çıktısını (yalnızca sonuncusu yeter) Add Input
-     ile ekle; kaldığı yerden sürer.
+| Dataset | Ne için |
+|---|---|
+| [hm-v1-smoke](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-smoke) | duman testi |
+| [hm-v1-tune](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-tune) | `olcum`, `ayar`, `graf` |
+| [hm-v1-ana](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-ana) | `olcum`, `dogrula`, `ana`, 2020 `test` |
+| [hm-v1-2019-paket](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-2019-paket) | `olcum`, `test_2019` (birincil test) |
+
+## Her adım nasıl koşulur
+
+1. Hücre 1'in en üstündeki `OPTUNA_ADIM` (ve gerekiyorsa `KIP`, `OPTUNA_SABIT_EPOCH`) satırını değiştir.
+2. **Önceki çıktıyı ekle** (ilk adım hariç): **Add Input → Your Work → Notebooks** → bu not defterinin kendisi.
+   Yalnızca en son sürümün çıktısı yeter. Not defteri onu `/kaggle/working/results` altına kopyalar ve kaldığı yerden
+   sürer.
+3. Sağ üstte **Save Version → Save & Run All (Commit)**. Oturum 12 saate kadar sürer; tarayıcıyı kapatabilirsin.
+4. Bitince sürümün **Output** sekmesindeki son satırların ekran görüntüsünü Talha'ya at.
+
+## Adımlar (sırayla, her biri ayrı Save & Run All)
+
+1. **Duman testi:** `OPTUNA_ADIM = None`.
+   - İlk sefer `SORGU_ANI_TESTI = True`.
+   - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True`: çıktıdaki "kayıplar aynı=..." ve "skor en büyük fark=..."
+     satırını Talha'ya at.
+   - Bitince ikisini `False`'a geri al.
+2. **`OPTUNA_ADIM = "olcum"`** (Faz 2): baz ayarla iki koşu ve GPU saati raporu ("FAZ 2 ÖLÇÜM ..." satırı).
+   Raporu Talha'ya at. Bütçe kararı (deneme sayısı N) bütün hesaplardan sonra verilir ve git'e kaydedilir. Talha
+   yeni not defteri sürümünü verir; **o "ayar başlayabilir" demeden 3. adıma geçilmez.**
+3. **`OPTUNA_ADIM = "ayar"`**: Optuna denemeleri. `olcum` çıktısı Input olarak ekli; deneme 2'den sürer.
+   - "OTURUM SINIRI" yazarsa aynı adımı tekrar commit et (önceki sürümün çıktısı Input'ta); kaldığı yerden sürer.
    - Hata veren deneme kaydedilir ve atlanır; 3 ardışık hatada not defteri DUR der: Talha'ya haber ver.
-3. **`OPTUNA_ADIM = "graf"`**: yalnızca A hesabı, LightGCN. Zamansal ve standart graf, 6 koşu.
-4. **`OPTUNA_ADIM = "dogrula"`**: Talha'ya haber vermeden geçilmez.
-5. **`OPTUNA_ADIM = "ana"`**: val, cv1, cv2. Bitince not defteri sabit epoch'u yazar; bu sayıyı Talha'ya gönder.
-6. **`OPTUNA_ADIM = "test_2019"`**:
-   - `OPTUNA_SABIT_EPOCH = <Talha'nın commit ettiği sayı>`.
-   - `hm-v1-2019` paketini Add Input ile ekle.
+4. **`OPTUNA_ADIM = "graf"`**: yalnızca A hesabı, LightGCN. Zamansal ve standart graf, 6 koşu.
+5. **`OPTUNA_ADIM = "dogrula"`**: Talha'ya haber vermeden geçilmez.
+6. **`OPTUNA_ADIM = "ana"`**: val, cv1, cv2. Bitince çıktıda "sabit_epoch = <sayı>" yazar; bu sayıyı Talha'ya
+   gönder.
+7. **`OPTUNA_ADIM = "test_2019"`** (birincil test):
+   - `OPTUNA_SABIT_EPOCH = <Talha'nın git'e kaydettiği sayı>`.
    - Bir kez koşulur.
-7. **`OPTUNA_ADIM = "test"`** (2020, ikincil): aynı sabit epoch ile, zaman kalırsa ve Talha derse.
+8. **`OPTUNA_ADIM = "test"`** (2020, ikincil): aynı sabit epoch ile; zaman kalırsa ve Talha derse.
+
+**Kipli modeller (LightFM: `"hibrit"` → `"id"`; Two-Tower: `"featid"` → `"feat"`):** 1–6 arası adımlar ilk kiple
+koşulur. Sonra `KIP` ikinci kipe çevrilir ve yalnızca `ana`, `test_2019` (ve gerekirse `test`) koşulur. İkinci kip
+ayar koşmaz, ilk kipin seçtiği ayarı kullanır. Sabit epoch her kip için ayrıdır; ikisini de Talha'ya gönder.
 
 Not defteri kendisi şunları denetler ve tutmazsa DUR der:
 - girdi olarak eklenen eski çıktı istenen koşuyla aynı mı;
@@ -55,17 +88,39 @@ Not defteri kendisi şunları denetler ve tutmazsa DUR der:
 
 DUR görünce ekran görüntüsünü Talha'ya at.
 
-**Not defterinin sürümü:** Yeni sürümü yalnızca Talha söylerse al. Her koşu şablonun (`sablon.py`) ve modelin
-sha256'sını kaydeder (model dosyası bağımlı dosyaların sha256'sını içerir). Yeni sürümde bunlardan biri değiştiyse
-önceki çıktılar "şablon sha256" ya da "... sha256" DUR'u verir: bu bir hata değil, o modelin eski koşuları geçersizdir
-ve Talha ne yapılacağını söyler. Yalnızca adım yönetimi (`optuna_ayar.py`, ör. bütçe kararı) değiştiyse DUR çıkmaz,
-eski çıktılarla sürülür.
+**Not defterinin sürümü:** Yeni sürümü yalnızca Talha söylerse al (yeniden Import Notebook ile ya da hücreleri
+değiştirerek; aynı not defterinde kalırsa önceki çıktılar Input olarak eklenebilir). Her koşu şablonun (`sablon.py`)
+ve modelin sha256'sını kaydeder (model dosyası bağımlı dosyaların sha256'sını içerir). Yeni sürümde bunlardan biri
+değiştiyse önceki çıktılar "şablon sha256" ya da "... sha256" DUR'u verir: bu bir hata değil, o modelin eski koşuları
+geçersizdir ve Talha ne yapılacağını söyler. Yalnızca adım yönetimi (`optuna_ayar.py`, ör. bütçe kararı) değiştiyse
+DUR çıkmaz, eski çıktılarla sürülür.
 
-## Açıklama ve tablolar
+## Yerel CPU: ALS, FunkSVD, ItemKNN
+
+Repo kökünden, paketler `~/hm_data/packages` altında (`hm-v1-tune`, `hm-v1`, `hm-v1-2019`). Adım sırası ve kurallar
+GPU modelleriyle aynı; `ayar` de bütçe kararı git'e kaydedilmeden başlamaz (aynı N bütün modellere uygulanır).
+
+Her model için (`<m>` = `als`, `funksvd`, `itemknn`) sırayla:
+
+```bash
+python3 -m hm_model.optuna_ayar ayar    --model <m>
+python3 -m hm_model.optuna_ayar dogrula --model <m>      # Talha'ya haber vermeden koşulmaz
+python3 -m hm_model.optuna_ayar ana     --model <m>      # funksvd: çıktıdaki sabit_epoch'u Talha'ya gönder
+# birincil test, bir kez (FunkSVD epoch'lu: --sabit-epoch <Talha'nın kaydettiği sayı>; ALS ve ItemKNN istemez)
+python3 -m hm_model.optuna_ayar test    --model <m> --test-onay --paket-test hm-v1-2019 [--sabit-epoch N]
+```
+
+Sonuçlar `~/hm_data/results_optuna` altında. Bitince bu klasörü Kaggle'a Dataset olarak yükle (HM_Tablolar onu Input
+olarak alır).
+
+## Açıklama ve tablolar (Talha)
 
 - **HM_Aciklama:** Input olarak `hm-v1-ana`, LightGCN (ve GraphSAGE) not defterlerinin son çıktısı ve H&M yarışma
-  verisi (`articles.csv`) eklenir. `ADIM` sırayla `"anket"`, `"sadakat"`, `"demo"` yapılır.
+  verisi (`articles.csv`; **Add Input → Competitions → H&M Personalized Fashion Recommendations**) eklenir. `ADIM`
+  sırayla `"anket"`, `"sadakat"`, `"demo"` yapılır.
   - Anket malzemesi LightGCN'in `dogrula` (ya da `ana`'nın ilk) koşusu bitince üretilebilir.
-- **HM_Tablolar:** bütün modellerin test çıktıları ve test paketi eklenir. Önce `DONEM = "2019"`, sonra `"2020"`.
+- **HM_Tablolar:** bütün modellerin test çıktıları (her not defterinin son çıktısı ve CPU sonuç dataset'i) ve test
+  paketi eklenir. Önce `DONEM = "2019"`, sonra `"2020"`.
 
-Her oturumun sonunda çıktıyı Kaggle Dataset olarak kaydet ve Talha ile paylaş.
+Her oturumun sonunda çıktı not defterinin kendi sürümünde kalır. Not defterini Talha ile paylaş
+(**Share → Add collaborators**), böylece çıktısını kendi not defterine Input olarak ekleyebilir.

@@ -37,7 +37,7 @@ from hm_model import zaman as Z
 
 warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant checks)")
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f"}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f"}
 R.surum_kontrolu(BAGIMLI)
 
 OZELLIKLER = ["product_type_idx", "department_idx", "colour_group_idx", "graphical_appearance_idx", "section_idx",

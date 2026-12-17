@@ -14,9 +14,7 @@ IPYNB = {"LightFM_dikkat": ["zaman.py", "lightfm.py", "lightfm_dikkat.py"], "MLP
          "LightGCN_dikkat": ["zaman.py", "lightgcn.py", "lightgcn_dikkat.py"],
          "GraphSAGE_dikkat": ["zaman.py", "graphsage_dikkat.py"], "TwoTower": ["zaman.py", "two_tower.py"],
          "SASRec": ["sasrec.py"], "BERT4Rec": ["bert4rec.py"], "SRGNN": ["srgnn.py"]}
-DEFTERLER = {"HM_Model_Sablonu_kaggle.py": ["sablon.py"], "HM_ALS_kaggle.py": ["sablon.py", "optuna_ayar.py", "als.py"],
-             "HM_MLP_kaggle.py": ["sablon.py", "optuna_ayar.py", "mlp.py"],
-             **{f"HM_{ad}_kaggle.py": _ORTAK + d for ad, d in IPYNB.items()}}
+DEFTERLER = {f"HM_{ad}_kaggle.py": _ORTAK + d for ad, d in IPYNB.items()}
 
 
 @pytest.mark.parametrize("defter,dosyalar", DEFTERLER.items())
@@ -48,6 +46,11 @@ def test_agents_sha_tablosu_guncel():
 
 def test_fazla_not_defteri_ve_eski_formul_yok():
     assert {p.name for p in (KOK / "kaggle_notebooklari").glob("*.ipynb")} == {f"HM_{ad}.ipynb" for ad in IPYNB} | {"HM_Aciklama.ipynb", "HM_Tablolar.ipynb"}
+    # kaggle_pasteable: not defterlerinin .py kopyaları + veri hattının (Aşama 1-5) Kaggle kopyaları; eski şablon,
+    # ALS (yerel CPU) ve zamansız MLP not defterleri kaldırıldı
+    assert {p.name for p in (KOK / "kaggle_pasteable").glob("HM_*_kaggle.py")} == (
+        {f"HM_{ad}_kaggle.py" for ad in IPYNB} | {"HM_Aciklama_kaggle.py", "HM_Tablolar_kaggle.py"}
+        | {f"HM_Asama{n}_kaggle.py" for n in range(1, 6)})
     for p in (KOK / "hm_model").glob("*.py"):
         assert not re.search(r"havuz_agirligi|gecmis_havuzu|_zaman\b", p.read_text(encoding="utf-8")), p.name
 

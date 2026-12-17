@@ -120,7 +120,8 @@ class Diziler:
         pos = np.repeat(b, n) + (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n))
         it, gn = self.item[pos], self.gun[pos]
         o = np.lexsort((-pos, it, satir))                                     # her (satır, ürün) için en yeni olay
-        ilk = np.r_[True, (satir[o][1:] != satir[o][:-1]) | (it[o][1:] != it[o][:-1])]
+        ilk = np.ones(o.size, dtype=bool)                                     # boş önek: o boş, ilk de boş
+        ilk[1:] = (satir[o][1:] != satir[o][:-1]) | (it[o][1:] != it[o][:-1])
         o = o[ilk]
         satir, it, gn = satir[o], it[o], gn[o]
         o = np.lexsort((it, -gn, satir))                                      # sıra: (yaş, item_idx)

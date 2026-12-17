@@ -158,6 +158,19 @@ def test_dizi_egitim_havuzu_onekten_ve_uzun_gecmiste_tam():
         assert Y[q, :len(bek)].tolist() == [T[q] - t[1] for t in bek] and np.all(Y[q, len(bek):] == -1)
 
 
+def test_dizi_havuzu_bos_onekte_bos_doner():
+    """Batch'teki bütün sorguların öneki boşsa (ör. son küçük batch) hata vermez, havuz boş döner."""
+    d = D.Diziler(_veri(n_u=12))
+    c = np.array([0, 3, 5])
+    for e in (d.cofs[c], d.cofs[c[:1]]):                                    # öneki boş sorgular
+        k = c[:e.size]
+        H, Y = d.havuz_yas(k, e, np.full(e.size, d.cut_gun))
+        assert H.shape == (e.size, R.HAVUZ_L) and np.all(H == 0) and np.all(Y == -1)
+    karisik = np.array([d.cofs[0], d.cofs[3] + 2])                            # biri boş, biri dolu
+    H, Y = d.havuz_yas(np.array([0, 3]), karisik, np.full(2, d.cut_gun))
+    assert np.all(Y[0] == -1) and (Y[1] >= 0).sum() >= 1
+
+
 # ---------------- puanlanan ürün havuzdan çıkar ----------------
 @pytest.mark.parametrize("ad,cfg", CIFT)
 def test_tahminde_aday_kendi_havuzunda_yok(ad, cfg):

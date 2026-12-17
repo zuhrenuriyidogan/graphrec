@@ -5,6 +5,8 @@ ilkesi korunur (her modele aynı sayıda deneme), K32 eşiği ve K33 doğrulamas
 puanlayıcı değişmez; Optuna yalnızca hangi ayarın deneneceğini seçer.
 
 Protokol:
+- Ölçüm (`olcum`, planın Faz 2'si): yalnızca deneme 0 ve 1 (baz, baz tekrarı) koşulur; bütçe raporu
+  `tuning/olcum_{model}.json` (v1.8 madde 6). Bütçe kararı commit edilince `ayar` deneme 2'den sürer.
 - Ayar (`ayar`): `hm-v1-tune`, val, seed 42, toplam N_DENEME tamamlanmış deneme. Deneme 0 ve 1 baz ayardır
   (eşik K32 = max(|d0 − d1|, 0,001); baz her zaman karşılaştırmada). Kalanlar TPE ile modelin `ARAMA_ALANI`'ndan.
   Örnekleyici her denemede `TPESampler(seed=42 + bütün denemelerin sayısı)` ile yeniden kurulur (FAIL dahil:
@@ -61,6 +63,7 @@ SEEDLER = (42, 43, 44)
 # Bütçe kararı (planın Faz 2'si; GPU deneme koşusundan sonra bir kez yazılır ve commit edilir): N_DENEME ve
 # cv1/cv2'nin seed'leri. Val her zaman 3 seed. Değişince bu dosyanın sha256'sı, dolayısıyla not defterleri değişir.
 CV_SEEDLER = (42, 43, 44)
+BUTCE_KARARI = None         # Faz 2 bütçe kararının tarihi ("2026-12-21" gibi); None iken `ayar` tune'da başlamaz
 ARDISIK_FAIL = 3            # bu kadar ardışık hata veren deneme -> DUR
 COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
         "lightfm_dikkat_id": "none", "lightfm_dikkat_hibrit": "S1", "mlp_dikkat": "S1", "lightgcn_dikkat": "none",
@@ -244,7 +247,9 @@ def calisma(a, ad: str):
     return optuna.create_study(study_name=ad, storage=f"sqlite:///{db}", direction="maximize", load_if_exists=True)
 
 
-def ayar(a) -> None:
+def ayar(a, olcum: bool = False) -> None:
+    """Optuna denemeleri (madde 10). olcum=True: yalnızca deneme 0 ve 1 (baz, baz tekrarı; sabit ayar, TPE yok)
+    koşulur ve bütçe raporu yazılır (planın Faz 2'si); sonraki `ayar` oturumu deneme 2'den sürer."""
     import optuna
     from optuna.trial import TrialState
     mod, ad, ekstra = model_yukle(a.model, a.kip)
@@ -265,13 +270,18 @@ def ayar(a) -> None:
         trial.set_user_attr("train_seconds", o["train_seconds"])
         return o["ndcg"]
 
+    if not olcum and BUTCE_KARARI is None and "smoke" not in sid(a.paket_tune, a.paketler):
+        raise SystemExit("DUR (v1.8 madde 6): bütçe kararı (N_DENEME, CV_SEEDLER, BUTCE_KARARI) commit edilmedi. "
+                         "Önce bütün hesaplarda `olcum`; Talha kararı yazıp not defterlerini yenileyince `ayar`.")
+    hedef_n = 2 if olcum else a.n_deneme
+    duvar = {}                                            # bu oturumda yeni koşulan denemelerin duvar saati (sn)
     while True:
         tamam = [t for t in st.trials if t.state == TrialState.COMPLETE]
-        if len(tamam) >= a.n_deneme:
+        if len(tamam) >= hedef_n:
             break
         if _sinir_doldu(a, a.sure_dk * 60):               # deneme başlamadan dur: yarım deneme (FAIL) kalmaz
             print(f"[{ad}] OTURUM SINIRI: bu oturumda {getattr(a, '_yeni_kosu', 0)} deneme koşuldu, "
-                  f"{len(tamam)}/{a.n_deneme} tamam. Aynı adımı önceki çıktıyı Input olarak ekleyip yeniden "
+                  f"{len(tamam)}/{hedef_n} tamam. Aynı adımı önceki çıktıyı Input olarak ekleyip yeniden "
                   "çalıştırın.", flush=True)
             return
         bekleyen = [t for t in st.trials if t.state == TrialState.WAITING]
@@ -281,8 +291,11 @@ def ayar(a) -> None:
         # tekrar gelmez. Kesintisiz oturumda (FAIL yoksa) dizi, tamamlanan sayısına göre kurulanla aynıdır.
         st.sampler = optuna.samplers.TPESampler(seed=42 + len(st.trials))
         trial = st.ask()
+        t0, once = time.time(), getattr(a, "_yeni_kosu", 0)
         try:
             deger = hedef(trial)
+            if getattr(a, "_yeni_kosu", 0) > once:
+                duvar[trial.number] = time.time() - t0
         except OturumSiniri:                              # olmamalı (yukarıda denetlendi); yine de FAIL sayılmaz
             trial.set_user_attr("oturum_siniri", True)
             st.tell(trial, state=TrialState.FAIL)
@@ -299,7 +312,66 @@ def ayar(a) -> None:
                                  "kod ya da ortam sorunu. Ekran görüntüsünü Talha'ya atın.") from e
             continue
         st.tell(trial, deger)
-    tablo_yaz(a, ad, mod)
+    if olcum:
+        olcum_raporu(a, ad, duvar)
+    else:
+        tablo_yaz(a, ad, mod)
+
+
+def _egitim_satiri(paket: str, paketler, pencere: str) -> int | None:
+    try:
+        pkg = S.paket_bul(str(Path(paketler) / paket) if paketler else paket)
+    except FileNotFoundError:
+        return None
+    return int(json.loads((pkg / "window_stats.json").read_text())[pencere]["n_blocks_train_rows"])
+
+
+def olcum_raporu(a, ad: str, duvar: dict) -> dict:
+    """Faz 2 bütçe raporu (v1.8 madde 6). Koşu süresi = deneme 0 ve 1'in duvar saati ortalaması (tune val). dogrula,
+    ana ve 2020 testi hm-v1'de, 2019 testi hm-v1-2019'da koşar: süre eğitim satırı oranıyla ölçeklenir (paketlerin
+    window_stats.json'ı). 2019 paketi bağlı değilse oran olarak hm-v1'inki alınır (üst sınır)."""
+    tune_sid = sid(a.paket_tune, a.paketler)
+    ps = [json.loads((Path(a.sonuclar) / tune_sid / ad / "val" / varyant_adi(n) / "params_seed42.json")
+                     .read_text(encoding="utf-8")) for n in (0, 1)]
+    sure = [duvar.get(n) for n in (0, 1)]
+    if any(x is None for x in sure):                     # önceki oturumda koşulmuş: duvar saati yok
+        sure = [float(p.get("train_seconds") or 0.0) * 1.25 for p in ps]
+        kaynak = "train_seconds × 1,25 (duvar saati bu oturumda ölçülmedi)"
+    else:
+        kaynak = "duvar saati"
+    t = sum(sure) / len(sure) / 3600
+    n_tune = _egitim_satiri(a.paket_tune, a.paketler, "val")
+    n_ana = _egitim_satiri(a.paket_ana, a.paketler, "val")
+    if n_tune is None or n_ana is None:
+        raise SystemExit(f"DUR: oran için {a.paket_tune} ve {a.paket_ana} paketleri Input olarak eklenmeli")
+    n_19 = _egitim_satiri(a.paket_test or "hm-v1-2019", a.paketler, "test")
+    r_ana, r_19 = n_ana / n_tune, (n_19 if n_19 is not None else n_ana) / n_tune
+    graf = 6 if ad == "lightgcn_dikkat" else 0
+    satirlar = []
+    for n, cv in ((20, 3), (12, 3), (8, 1)):
+        ana = 3 + 2 * cv
+        saat = t * (n + graf) + t * r_ana * (6 + ana + 3) + t * r_19 * 3
+        satirlar.append({"N": n, "cv_seed": cv, "ana_kosu": ana, "ihtiyac_saat": round(saat, 2)})
+    rapor = {"model": ad, "gpu": ps[0].get("gpu"), "kosu_saat_tune": round(t, 4), "kaynak": kaynak,
+             "epoch_saniye": [p.get("epoch_seconds") for p in ps], "en_iyi_epoch": [p.get("best_epoch") for p in ps],
+             "oran_hm_v1": round(r_ana, 3), "oran_2019": round(r_19, 3), "graf_kosusu": graf,
+             "formul": "t·(N + graf) + t·oran_hm_v1·(6 dogrula + ana + 3 test 2020) + t·oran_2019·3 test 2019",
+             "secenekler": satirlar}
+    if a.model in KIPLI:                                   # öbür kip ayar koşmaz, ana ve testleri koşar
+        rapor["ikinci_kip_ek_saat"] = {str(r["N"]): round(t * r_ana * (r["ana_kosu"] + 3) + t * r_19 * 3, 2)
+                                       for r in satirlar}
+    out = Path(a.tuning) / f"olcum_{ad}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rapor, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[{ad}] FAZ 2 ÖLÇÜM ({kaynak}): tune koşusu {t * 60:.1f} dk, GPU {rapor['gpu']}; hm-v1/tune = {r_ana:.2f}, "
+          f"2019/tune = {r_19:.2f}", flush=True)
+    for x in satirlar:
+        print(f"  N = {x['N']:>2}, cv1/cv2 seed {x['cv_seed']}: {x['ihtiyac_saat']:.1f} GPU saati", flush=True)
+    if "ikinci_kip_ek_saat" in rapor:
+        print(f"  ikinci kip (ana + testler) ek: {rapor['ikinci_kip_ek_saat']}", flush=True)
+    print(f"  -> {out}. Bu çıktıyı Talha'ya gönderin; karar (N_DENEME, CV_SEEDLER) bütün hesaplardan sonra bir kez "
+          "verilir. Karar commit edilmeden `ayar` başlatılmaz.", flush=True)
+    return rapor
 
 
 def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
@@ -505,7 +577,7 @@ def test(a) -> None:
 def main(argv=None) -> None:
     ev = Path.home() / "hm_data"
     ap = argparse.ArgumentParser()
-    ap.add_argument("adim", choices=["ayar", "dogrula", "ana", "test", "tablo", "graf"])
+    ap.add_argument("adim", choices=["olcum", "ayar", "dogrula", "ana", "test", "tablo", "graf"])
     ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm_dikkat | mlp_dikkat | lightgcn_dikkat | "
                     "graphsage_dikkat | sasrec | bert4rec | srgnn | two_tower")
     ap.add_argument("--kip", default=None, help="lightfm_dikkat: hibrit | id; two_tower: featid | feat")
@@ -538,7 +610,8 @@ def main(argv=None) -> None:
         tablo_yaz(a, ad, mod)
     else:
         try:
-            {"ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test, "graf": graf}[a.adim](a)
+            {"olcum": lambda x: ayar(x, olcum=True), "ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test,
+             "graf": graf}[a.adim](a)
         except OturumSiniri:
             print(f"OTURUM SINIRI: bu oturumda {getattr(a, '_yeni_kosu', 0)} yeni koşu yapıldı; `{a.adim}` bitmedi. Aynı adımı önceki "
                   "çıktıyı Input olarak ekleyip yeniden çalıştırın, kaldığı yerden sürer.", flush=True)

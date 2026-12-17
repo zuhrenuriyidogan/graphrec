@@ -31,7 +31,7 @@ import torch
 from hm_model import dizi as D
 from hm_model import readout as R
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6"}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "p_mask": 0.3, "p_last": 0.5, "dropout": 0.2, "lr": 1e-3, "wd": 0.01,

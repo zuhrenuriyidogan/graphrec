@@ -95,7 +95,16 @@ Eski graf modelleri eğitimde, tahmin edilen alışverişten sonra kurulan kenar
 
 ## 6. Bütçe kuralı (GPU deneme koşusundan sonra bir kez uygulanır)
 
-İhtiyaç = ölçülen koşu süresi × koşu sayısı. Koşu sayısı: N ayar + 6 `dogrula` + 9 `ana` + 3 test.
+- **Ölçüm koşusu:** her model için `OPTUNA_ADIM = "olcum"`: `ayar`'ın deneme 0 ve 1'i (baz, baz tekrarı; sabit ayar,
+  Optuna örneklemesi yok), `hm-v1-tune` val, seed 42. Süre = iki koşunun duvar saati ortalaması (t). Bu iki deneme
+  boşa gitmez: bütçe kararından sonra `ayar` deneme 2'den sürer.
+- **İhtiyaç** = t · (N + graf) + t · r · (6 `dogrula` + `ana` + 3 test 2020) + t · r₁₉ · 3 test 2019.
+  r = hm-v1 / hm-v1-tune val eğitim satırı oranı (5.611.114 / 2.798.173 ≈ 2,0), r₁₉ = hm-v1-2019 test / tune val
+  (≈ 1,07); oranlar paketlerin `window_stats.json`'ından okunur. graf = 6 (yalnızca LightGCN). `ana` 9 koşu (N = 8'de 5).
+  Kipli modelin (LightFM id, Two-Tower feat) ikinci kipi ayar koşmaz; ana ve testleri aynı hesabın ihtiyacına eklenir.
+  Rapor `tuning/olcum_{model}.json`'a yazılır.
+- *Düzeltme (17 Aralık, hiçbir ayar ya da test sonucu görülmeden):* ilk metinde bütün koşular tune süresiyle
+  sayılıyordu; `dogrula`, `ana` ve 2020 testi hm-v1'de koştuğu için ihtiyaç yarı yarıya eksik çıkardı.
 
 | Koşul | N | `ana` cv1/cv2 seed'leri |
 |---|---|---|
@@ -103,7 +112,8 @@ Eski graf modelleri eğitimde, tahmin edilen alışverişten sonra kurulan kenar
 | Aşıyorsa | 12 | 42, 43, 44 |
 | Yine aşıyorsa | 8 | yalnızca 42 (val 3 seed kalır; sabit epoch 5 değerin alt medyanı) |
 
-Karar en kısıtlı hesaba göre bütün modellere eşit uygulanır. `optuna_ayar.py`'deki `N_DENEME` ve `CV_SEEDLER`'e yazılır,
+Hesabın ihtiyacı = çekirdek modeli + ek modeli (+ ikinci kip). Kota = hesabın 27 Aralık'a kadar kalan Kaggle GPU
+saati. Karar en kısıtlı hesaba göre bütün modellere eşit uygulanır. `optuna_ayar.py`'deki `N_DENEME`, `CV_SEEDLER` ve `BUTCE_KARARI`'na (tarih) yazılır; `BUTCE_KARARI` boşken `ayar` tune'da DUR verir. Karar
 ayar başlamadan commit edilir.
 
 ## 7. Yeni modeller: FunkSVD ve ItemKNN

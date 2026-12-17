@@ -4,7 +4,8 @@ Kullanım (repo kökünden):  python kaggle_pasteable/uret_model_defterleri.py .
 Model not defterlerine Hücre 3 (Optuna ile ayar, Ekip kararları madde 10) eklenir; optuna_ayar.py gömülür.
 Eski sabit tarama dosyaları eski_dosyalar/ altındadır; bu üretici onları kullanmaz.
 Üretir: kaggle_pasteable/HM_*_kaggle.py; öğrenilen readout'lu sekiz modelin Kaggle'a Import edilecek .ipynb'leri
-        kaggle_notebooklari/ altında. ALS ve MLP (zamansız) bitmiş koşuların kaydıdır, yalnızca .py.
+        kaggle_notebooklari/ altında; HM_Aciklama, HM_Tablolar. ALS, FunkSVD ve ItemKNN not defteri değil, yerel CPU'da
+        `python3 -m hm_model.optuna_ayar` ile koşulur.
 Önce modellerdeki BAGIMLI sha256'larını ve AGENTS.md'deki sha256 tablosunu günceller.
 """
 import hashlib
@@ -94,7 +95,7 @@ import time
 from pathlib import Path
 
 OTURUM_BASI = time.time()
-OPTUNA_ADIM = None           # None (Hücre 2/2b) | "ayar" | "dogrula" | "ana" | "test_2019" | "test" | "graf" (yalnızca LightGCN: zamansal/standart graf, 6 koşu)
+OPTUNA_ADIM = None           # None (Hücre 2/2b) | "olcum" (Faz 2: baz ×2, bütçe raporu) | "ayar" | "dogrula" | "ana" | "test_2019" | "test" | "graf" (yalnızca LightGCN: zamansal/standart graf, 6 koşu)
 OPTUNA_SABIT_EPOCH = None    # yalnızca test adımları (epoch'lu model): Talha'nın commit ettiği sabit epoch
 {ayarlar}
 TEST_ONAY = False            # K6: test penceresi yalnızca nihai testte True
@@ -143,82 +144,6 @@ SORGU_ANI_TESTI = False
 if SORGU_ANI_TESTI and OPTUNA_ADIM is None:
     assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
 '''
-
-genel_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
-PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
-MODEL_ADI = "populerlik"     # ör. "lightgcn", "sasrec", "als"
-VARYANT = "baz"              # Bölüm 3 tablosundaki yapılandırma adı; ayarda ayrıca "baz_tekrar" (K32)
-SEED = 42                    # K23: 42, 43, 44
-CONFIG = {"kolon": "n_last14"}   # modelinizin ayarları (params.json'a yazılır)
-K27_CONFIG = CONFIG          # K27 testi için küçük yapılandırma
-COLD_SUPPORT = "none"        # "native" | "S1" | "S2" | "none" (params.json)'''
-genel_model='''# ---------------- SİZİN MODELİNİZ ----------------
-# Modelin göreceği veri (hedefler modele VERİLMEZ, veri.wd = None):
-#   veri.train       : cust_idx, item_idx, date, day_idx, ord_key, price   (yalnızca date < cut)
-#   veri.item_static : ürün özellikleri (*_idx, 0 = bilinmiyor)    veri.item_dyn: bu pencerenin ürün istatistikleri
-#   veri.cust_static : müşteri özellikleri                          veri.n_items = 105.542, veri.n_customers
-# Arayüz (ayrıntı: S.ModelArayuzu): epoch_based, loss_type ("bpr" | "softmax" | "none"), initial_loss(),
-#   n_softmax_classes(), fit_epoch(epoch) -> ortalama kayıp, score_batch(cust_idx, item_idx) -> numpy skor
-#   matrisi, get_state() (GERÇEK KOPYA: copy.deepcopy(model.state_dict())) / set_state(state).
-# Maskeleme, top-20, puanlama ve kayıtları şablon yapar; model metrik hesaplamaz (K16).
-class Model(S.PopulerlikModeli):
-    """Hazır örnek: R2 popülerliği. Kendi modelinizi bu sınıfın yerine yazın.
-    Beklenen (smoke, val): next_distinct / T1 NDCG@10 = 0,016275 (refs_val.csv, R2)."""
-    pass
-
-
-def model_kur(veri, config, seed):
-    return Model(veri, config, seed)
-# -------------------------------------------------'''
-open(f"{R}/kaggle_pasteable/HM_Model_Sablonu_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM model not defteri şablonu (Aşama 6-9): iki hücre (Aşama 6 madde 1).\n\nYalnızca ayarları ve \"SİZİN MODELİNİZ\" bölümünü değiştirin. Hazır gelen model popülerliktir (R2); önce\nonu çalıştırıp şablonun uçtan uca çalıştığını görün.\n\nYeni model için Optuna (Hücre 3): model `hm_model/<ad>.py` olarak repoya eklenir, `BAZ` ve `ARAMA_ALANI` yazılır\nve bu üreticiye kendi not defteri eklenir (ALS/LightFM/MLP/LightGCN örnek).\nYeni modeller öğrenilen readout kullanır (`hm_model/readout.py`, madde 14): çift tabanlılar `hm_model/zaman.py`\nile (örnek `hm_model/graphsage_dikkat.py`), dizi modelleri `hm_model/dizi.py` ile.", genel_ayar, genel_model))
-
-als=open(f"{R}/hm_model/als.py", encoding="utf-8").read()
-als_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
-PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
-MODEL_ADI = "als"
-VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
-SEED = 42                    # K23: 42, 43, 44
-COLD_SUPPORT = "none"        # S2 Aşama 10'da eklenince "S2"'''
-als_model='''# ---------------- ALS (hm_model/als.py) ----------------
-try:
-    import implicit  # noqa: F401
-except ImportError:   # Kaggle'da yüklü gelmeyebilir (Internet açık olmalı)
-    import subprocess
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "implicit"], check=True)
-import hm_model.als as A  # noqa: E402
-
-importlib.reload(A)
-CONFIG = {**A.BAZ, **A.VARYANTLAR[VARYANT]}             # params.json'a tam yapılandırma yazılır
-K27_CONFIG = {"factors": 16, "num_threads": 1}          # K27: küçük, tek iş parçacığı (deterministik)
-model_kur = A.model_kur
-# CPU yeterli (Bölüm 3: "ALS CPU'da koşar"); hızlandırıcı gerekmez.'''
-als_dosya=f'''_ALS = {als!r}
-Path("/kaggle/working/hm_model/als.py").write_text(_ALS)
-'''
-open(f"{R}/kaggle_pasteable/HM_ALS_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("HM ALS not defteri (Bölüm 3, model 1; Kişi 4) -- ortak şablon + hm_model/als.py.\n\nGüven 1 + α·w, w = exp(-yaş_gün/τ); yaş_gün = çiftin son alışverişinden kesime gün. Epoch yok:\niterasyon sayısı ayar parametresi (K21). Cold ürünler -1e9 skor alır (S2 Aşama 10'da).", als_ayar, als_model, als_dosya) + optuna_hucre("als"))
-
-mlp=open(f"{R}/hm_model/mlp.py", encoding="utf-8").read()
-mlp_ayar='''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
-PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)
-MODEL_ADI = "mlp"
-VARYANT = "baz"              # Hücre 2 tek koşu (duman testi); ayar Hücre 3 (Optuna) ile yapılır
-SEED = 42                    # K23: 42, 43, 44
-COLD_SUPPORT = "S1"          # cold ürün özelliklerle puanlanır (LightFM hibritle aynı ürün temsili)'''
-mlp_model='''# ---------------- MLP (hm_model/mlp.py) ----------------
-import hm_model.mlp as P  # noqa: E402
-
-importlib.reload(P)
-CONFIG = {**P.BAZ, **P.VARYANTLAR[VARYANT]}             # params.json'a tam yapılandırma yazılır
-K27_CONFIG = {"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu"}   # K27: küçük, CPU
-model_kur = P.model_kur
-# Hızlandırıcı: GPU (T4) önerilir; smoke'ta CPU da yeterli.'''
-mlp_dosya=f'''_MLP = {mlp!r}
-Path("/kaggle/working/hm_model/mlp.py").write_text(_MLP)
-'''
-open(f"{R}/kaggle_pasteable/HM_MLP_kaggle.py", "w", encoding="utf-8", newline="\n").write(
-    notebook("DİKKAT (Ekip kararları madde 11): yeni eğitimler öğrenilen readout'la yapılır -> HM_MLP_dikkat.ipynb.\nBu zamansız not defteri yalnızca biten koşuların kaydı ve karşılaştırma içindir.\n\nHM MLP not defteri (NCF-tarzı; danışmanın istediği ek klasik model) -- ortak şablon + hm_model/mlp.py.\n\nVaryantı VARYANT ile seçin. Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2,\nBPR, batch 8192, Adam. Ürün = kimlik + ürün tipi + departman + bölüm + renk grubu + desen gömmeleri (LightFM\nhibritle aynı); skor = MLP([müşteri ; ürün]) + ürün sapması. Cold ürün yalnızca özelliklerle puanlanır (S1).", mlp_ayar, mlp_model, mlp_dosya) + optuna_hucre("mlp"))
 
 _UST = '''PAKET = "hm-v1-smoke"        # duman testi: hm-v1-smoke | ayar: hm-v1-tune | asıl deney: hm-v1-ana
 PENCERE = "val"              # "cv1" | "cv2" | "val"   ("test" yalnızca nihai testte)

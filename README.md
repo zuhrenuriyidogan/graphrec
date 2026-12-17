@@ -150,8 +150,10 @@ Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı):
 
 ## 5. Paketleri Kaggle Dataset olarak yayınlama
 
-**Yayınlanan Dataset'ler (Private):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
-`zhrenurydoan/hm-v1-ana` (= `hm-v1`). Not defterinde **Add Input** ile eklenir ve
+**Yayınlanan Dataset'ler (Public):** `zhrenurydoan/hm-v1-smoke`, `zhrenurydoan/hm-v1-tune`,
+`zhrenurydoan/hm-v1-ana` (= `hm-v1`), `zhrenurydoan/hm-v1-2019-paket` (2019 birincil test paketi; zip içinde
+`hm-v1-2019/` klasörü). Dördünün de bütün dosyaları Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı, içerikleri
+yereldeki paketlerle aynı. Not defterinde **Add Input** ile eklenir ve
 `/kaggle/input/datasets/zhrenurydoan/<url-adı>/` altına bağlanır. Aşağıdaki adımlar yeniden yayın
 (ör. `hm-v1.1`) gerekirse diye duruyor.
 
@@ -213,14 +215,14 @@ Bir hata bulunursa düzeltme `hm-v1.1` olarak yayınlanır; eski paketle alınm�
 
 ## 6. Model yazma (Aşama 6-9): ortak şablon
 
-Her model sahibi Kaggle'da yeni bir not defterine `kaggle_pasteable/HM_Model_Sablonu_kaggle.py` dosyasının
-iki hücresini yapıştırır, **Add Input** ile paketi ekler ve yalnızca iki yeri değiştirir:
+Ekip Kaggle'da yalnızca `kaggle_notebooklari/HM_*.ipynb` not defterlerini Import eder ve
+`kaggle_notebooklari/KILAVUZ.md`'deki izinli satırları değiştirir (hangi hesabın hangi modeli koşacağı, paketler ve
+adımlar orada). ALS, FunkSVD ve ItemKNN yerel CPU'da `python3 -m hm_model.optuna_ayar` ile koşulur.
 
-1. Hücre 1'in başındaki ayarlar: `PAKET` (`hm-v1-smoke` → `hm-v1-tune` → `hm-v1-ana`), `PENCERE`,
-   `MODEL_ADI`, `VARYANT`, `SEED`, `CONFIG`, `COLD_SUPPORT`.
-2. "SİZİN MODELİNİZ" bölümü: `Model` sınıfı. Arayüz: `epoch_based`, `loss_type`, `initial_loss()`,
-   `n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
-   `get_state()` / `set_state()`.
+Yeni bir model `hm_model/<ad>.py` olarak yazılır (`ModelArayuzu`: `epoch_based`, `loss_type`, `initial_loss()`,
+`n_softmax_classes()`, `fit_epoch(epoch)`, `score_batch(cust_idx, item_idx)` (numpy skor matrisi),
+`get_state()` / `set_state()`; `BAZ`, `VARYANTLAR`, `ARAMA_ALANI`) ve not defteri
+`kaggle_pasteable/uret_model_defterleri.py`'ye eklenip üretilir.
 
 Şablonun yaptıkları: paketi bulur ve puanlayıcı sha256'sını doğrular (K18); kesim kontrolleri (K26);
 epoch 0 kontrolü (K25); en fazla 200 epoch ve 10 epoch sabırla erken durdurma, en iyi ağırlıkları geri yükleme
@@ -229,9 +231,9 @@ puanlayıcıdan (K8, K9); top-20 ortak `topk_helper_hm` ile (K16, K17); metrikle
 manifest (K19); test penceresi `TEST_ONAY` olmadan çalışmaz (K6); `sorgu_ani_testi` (K27). Modele hedefler
 verilmez (`veri.wd = None`).
 
-Hazır gelen örnek model R2 popülerliğidir; şablon onunla `refs_val.csv`'deki R1/R2 değerlerini **farksız**
-üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü). Kaggle'da ilk çalıştırmada smoke / `val` /
-`next_distinct` / T1 için **NDCG@10 = 0,016275** çıkmalıdır (`refs_val.csv`, R2). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
+Şablonun kendi testlerindeki popülerlik modeli (`S.PopulerlikModeli`) `refs_val.csv`'deki R1/R2 değerlerini
+**farksız** üretir (smoke'ta `cv1`, `cv2`, `val`; v1'de `val` ölçüldü; smoke / `val` / `next_distinct` / T1 için
+R2 NDCG@10 = 0,016275). Bilinçli hatalı modeller (test penceresi, yanlış ilk kayıp, NaN/şekil
 hatası, hedef haftasını diskten okuyan model) testlerde durdurulur. v1'de tam pencere puanlaması ≈ 1,6 GB
 bellek ve ≈ 3 dk; epoch başına doğrulama ≈ 7 sn (5.000 müşteri).
 
@@ -244,13 +246,13 @@ cihazı (`device`) bulunur.
 **Ayar (Aşama 7):** `hm_model/optuna_ayar.py` her modele 20 Optuna denemesi (deneme 0-1 baz, eşik =
 max(|baz − baz tekrarı|, 0,001)), K33 doğrulaması, Aşama 8 ve test; `tuning/{model}_optuna.csv`. Not defterinde
 Hücre 3 (`OPTUNA_ADIM`). Not defterlerinde Hücre 2b: ilk denemeden önce GPU'da aynı seed kontrolü
-(`GPU_AYNI_SEED_KONTROLU = True`; MLP, dizi modelleri ve Two-Tower'da iki koşu birebir aynı olmalı). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
+(`GPU_AYNI_SEED_KONTROLU = True`; CPU'da bütün modellerde iki koşu birebir aynı, GPU'da fark raporlanır). Eski 6 koşuluk sabit tarama `eski_dosyalar/` altında arşivlidir.
 
 **LightGCN** (zamansız sürüm, kayıt; yeni koşular LightGCN-dikkat ile): not defteri kaldırıldı (git geçmişinde), model `hm_model/lightgcn.py` (`VARYANT` ile Bölüm 3
 varyantları). Smoke'ta ilk BPR kaybı 0,6865 (ln 2 = 0,6931, K25), K27 testi küçük yapılandırmayla geçer,
 ağırlıklar `best_seed{s}.pt`. GPU (T4) önerilir; CPU'da smoke epoch'u ≈ 18 sn.
 
-**ALS:** `kaggle_pasteable/HM_ALS_kaggle.py` (şablon + `hm_model/als.py`; `implicit` yoksa kurar, CPU yeterli).
+**ALS:** `hm_model/als.py`, yerel CPU'da `python3 -m hm_model.optuna_ayar ... --model als` (`implicit` gerekir).
 Güven `1 + α·w`, `w = exp(−yaş_gün/τ)`; **yaş_gün = çiftin eğitimdeki son alışverişinden kesime gün** (belge
 tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K21).
 
@@ -260,7 +262,7 @@ gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılı
 özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
 batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
 
-**MLP (ek model, danışman isteği):** `hm_model/mlp.py`, not defteri `kaggle_pasteable/HM_MLP_kaggle.py`. LightFM
+**MLP (ek model, danışman isteği):** `hm_model/mlp.py` (zamansız sürüm; not defteri kaldırıldı, MLP-dikkat'in taban sınıfı). LightFM
 hibritle aynı girdi ve eğitim (kimlik + 5 özellik gömmesi, id_drop, BPR, batch 8192, Adam, cold S1); tek fark skor:
 `MLP([müşteri ; ürün])` + ürün sapması. Puanlama parça parça (ilk katman ayrık; GPU belleği < 1 GB), dropout
 yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki koşuda birebir aynı). L2 yalnızca

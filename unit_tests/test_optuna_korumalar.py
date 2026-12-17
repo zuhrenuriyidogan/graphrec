@@ -14,6 +14,21 @@ from hm_model import optuna_ayar as O  # noqa: E402
 ORTAK = ["--model", "als", "--paketler", ""]
 
 
+@pytest.fixture(autouse=True)
+def _butce_karari(monkeypatch):
+    monkeypatch.setattr(O, "BUTCE_KARARI", "test")
+
+
+def test_butce_karari_yokken_ayar_tune_da_durur(tmp_path, monkeypatch):
+    monkeypatch.setattr(O, "BUTCE_KARARI", None)
+    monkeypatch.setattr(O.S, "kos", _sahte())
+    with pytest.raises(SystemExit, match="bütçe kararı"):
+        O.main(["ayar", *ORTAK, "--n-deneme", "4", "--sonuclar", str(tmp_path)])
+    satir = {"hm-v1-tune": 100, "hm-v1": 200}                       # olcum kararsız da koşar
+    monkeypatch.setattr(O, "_egitim_satiri", lambda paket, paketler, pencere: satir.get(paket))
+    O.main(["olcum", *ORTAK, "--paket-ana", "hm-v1", "--sonuclar", str(tmp_path)])
+
+
 def _sahte(hata=lambda cfg: False, epoch=lambda cfg, pencere, seed: 3):
     def kos(model_kur, *, model_adi, varyant, config, paket, pencere, seed, cikti, sabit_epoch=None, **kw):
         if hata(config):
@@ -148,3 +163,28 @@ def test_graf_adimi_alti_kosu(monkeypatch, tmp_path):
     assert sorted(k[5] for k in kayit) == [42, 42, 43, 43, 44, 44]
     with pytest.raises(SystemExit):
         O.main(["graf", "--model", "mlp_dikkat", "--sonuclar", str(tmp_path)])
+
+
+def test_olcum_yalniz_iki_baz_denemesi_ve_butce(tmp_path, monkeypatch):
+    """Faz 2 (v1.8 madde 6): `olcum` yalnızca deneme 0 ve 1'i (baz) koşar, ayar tablosu yazmaz; bütçe hm-v1 ve 2019
+    koşularını eğitim satırı oranıyla ölçekler; sonraki `ayar` deneme 2'den sürer."""
+    from optuna.trial import TrialState
+    monkeypatch.setattr(O.S, "kos", _sahte())
+    satir = {"hm-v1-tune": 100, "hm-v1": 200, "hm-v1-2019": 107}
+    monkeypatch.setattr(O, "_egitim_satiri", lambda paket, paketler, pencere: satir.get(paket))
+    O.main(["olcum", *ORTAK, "--paket-ana", "hm-v1", "--sonuclar", str(tmp_path)])
+    st = O.calisma(O.argparse.Namespace(sonuclar=str(tmp_path)), "als")
+    assert [t.number for t in st.trials if t.state == TrialState.COMPLETE] == [0, 1]
+    assert not (tmp_path / "tuning" / "als_optuna.csv").exists()          # seçim yok: dogrula/ana başlayamaz
+    a = O.argparse.Namespace(sonuclar=str(tmp_path), tuning=str(tmp_path / "tuning"), paket_tune="hm-v1-tune",
+                             paket_ana="hm-v1", paket_test=None, paketler="", model="als")
+    r = O.olcum_raporu(a, "als", {0: 3600.0, 1: 3600.0})                   # koşu 1 saat
+    assert r["oran_hm_v1"] == 2.0 and r["oran_2019"] == 1.07
+    s = {x["N"]: x["ihtiyac_saat"] for x in r["secenekler"]}
+    assert s[20] == round(20 + 2.0 * (6 + 9 + 3) + 1.07 * 3, 2)            # 59,21
+    assert s[12] == round(12 + 2.0 * (6 + 9 + 3) + 1.07 * 3, 2)
+    assert s[8] == round(8 + 2.0 * (6 + 5 + 3) + 1.07 * 3, 2)              # cv1/cv2 tek seed: ana 5 koşu
+    O.main(["ayar", *ORTAK, "--n-deneme", "4", "--sonuclar", str(tmp_path)])
+    st = O.calisma(O.argparse.Namespace(sonuclar=str(tmp_path)), "als")
+    assert len([t for t in st.trials if t.state == TrialState.COMPLETE]) == 4
+    assert (tmp_path / "tuning" / "als_optuna.csv").exists()

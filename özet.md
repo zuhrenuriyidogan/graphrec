@@ -306,6 +306,25 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     paketteki `refs_val.csv` ile birebir aynı.
   - `kullanici_calismasi/` (protokol, onam, analiz), `demo/index.html`, `kaggle_notebooklari/KILAVUZ.md`;
   - optuna `graf` adımı.
+- **Faz 1 son düzeltmeler ve smoke doğrulama turu (17 Aralık).**
+  - Smoke turu repoda: `araclar/dogrula_tur.py` (her adım ayrı "oturum", önceki çıktı Input; oturum sınırı, K33 dalı,
+    graf, 2019 ve 2020 testi, ikinci kip, disk koruması).
+  - Turda bulunan gerçek hatalar:
+    - LightGCN-dikkat ve LightFM-dikkat aynı seed'de birebir aynı değildi (4,5e-8 ve 3,6e-7): simetrik komşuluk
+      için özel geri yayılım ve deterministik algoritmalarla düzeldi; CPU'da bütün modellerde iki koşu birebir aynı.
+    - `dizi._havuz_pencere`, batch'teki bütün sorguların öneki boşken çöküyordu (BERT4Rec test adımında görüldü):
+      düzeldi, test eklendi. Bütün modeller `dizi.py`'ye bağlı olduğu için hepsinin sha256'sı değişti.
+    - 2019 paketinin `SHA256SUMS`'u puanlayıcı içe aktarılırken oluşan `__pycache__` dosyasını listeliyordu:
+      `package.py` bayt kodunu siler, her paketin `SHA256SUMS`'unu doğrulayan test eklendi; iki 2019 paketi
+      yeniden üretildi (veri dosyaları aynı).
+  - Faz 2 için `OPTUNA_ADIM = "olcum"` (baz ×2 ve bütçe raporu `tuning/olcum_{model}.json`) ve `BUTCE_KARARI`
+    koruması (karar commit edilmeden `ayar` tune'da DUR).
+  - Kaggle paketleri (Public): `zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`, `hm-v1-2019-paket` (içindeki
+    klasör ve sample_id `hm-v1-2019`). Dördünün bütün dosyaları Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı;
+    parquet içerikleri yereldeki paketlerle aynı; şablon dördünü de Kaggle düzeninde açtı (K18, K26).
+  - Kullanılmayan Kaggle kopyaları kaldırıldı (`HM_Model_Sablonu_kaggle.py`, `HM_ALS_kaggle.py`,
+    `HM_MLP_kaggle.py`); `kaggle_pasteable/`'daki dosya kümesi test ediliyor. `KILAVUZ.md` hesap, paket, adım ve CPU
+    komutlarıyla yeniden yazıldı; `YOL_HARITASI.md` model tablosuna koşan hesap eklendi.
 
 ## 2. Son kararlar
 

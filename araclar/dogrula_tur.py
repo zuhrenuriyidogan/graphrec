@@ -15,7 +15,7 @@ CPU modelleri (komut satırı), HM_Aciklama (anket, sadakat, demo), HM_Tablolar 
 Gerekenler: ~/hm_data/packages altında hm-v1-smoke ve hm-v1-smoke-2019; articles.csv (anket/demo için).
 Kullanım (repo kökünden):
   python3 araclar/dogrula_tur.py <grup> [--calisma ~/hm_dogrula] [--paketler ~/hm_data/packages] [--articles yol]
-Gruplar: lightgcn graphsage mlp lightfm twotower SASRec BERT4Rec SRGNN cpu aciklama tablolar
+Gruplar: lightgcn graphsage mlp lightfm twotower SASRec BERT4Rec SRGNN cpu olcum aciklama tablolar
 (aciklama, lightgcn ve graphsage bittikten sonra; tablolar en son). Her oturumun çıktısı {calisma}/<etiket>.log;
 grup bitince {calisma}/<Grup>_SON dosyası son sonuç klasörünü gösterir. Hata olursa süreç 1 ile çıkar.
 """
@@ -275,6 +275,14 @@ def main() -> None:
         defter_turu("TwoTower", "two_tower", "featid", ikinci_kip="feat")
     elif g in ("SASRec", "BERT4Rec", "SRGNN"):
         defter_turu(g, g.lower())
+    elif g == "olcum":                                    # Faz 2: olcum (baz ×2, bütçe raporu) -> ayar deneme 2'den
+        r0, out = oturum("MLP_olcum_0", "MLP_dikkat", {"OPTUNA_ADIM": "olcum"}, [])
+        assert "FAZ 2 ÖLÇÜM" in out and out.count("en iyi epoch=") == 2, "olcum: iki baz denemesi ve rapor"
+        assert not list(r0.glob("tuning/*_optuna.csv")) and list(r0.glob("tuning/olcum_*.json"))
+        r1, out = oturum("MLP_olcum_1_ayar", "MLP_dikkat", {"OPTUNA_ADIM": "ayar"}, [r0])
+        assert out.count("en iyi epoch=") == 1 and "deneme 2" in out, "ayar deneme 2'den sürmeli"
+        temizle(r0, r1)
+        print("[olcum] TAMAM", flush=True)
     elif g == "cpu":
         for m in ("als", "funksvd", "itemknn"):
             cpu_turu(m)

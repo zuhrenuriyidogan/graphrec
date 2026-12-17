@@ -445,6 +445,7 @@ def test_optuna_oturum_siniri_sonucu_degistirmez(tmp_path, monkeypatch):
         (d / f"params_seed{seed}.json").write_text(json.dumps({"best_epoch": 1, "train_seconds": config["factors"]}))
 
     monkeypatch.setattr(O.S, "kos", sahte_kos)
+    monkeypatch.setattr(O, "BUTCE_KARARI", "test")                     # tune adıyla: bütçe kararı verilmiş say
     ortak = ["--model", "als", "--paketler", "", "--n-deneme", "6"]
     O.main(["ayar", *ortak, "--sonuclar", str(tmp_path / "tek")])
     for _ in range(3):

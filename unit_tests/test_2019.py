@@ -60,3 +60,18 @@ def test_hicbir_model_cust_static_kullanmaz():
         if f.name in ("sablon.py",):                           # şablon yalnızca yükler ve Veri'de taşır
             continue
         assert not re.search(r"cust_static", f.read_text(encoding="utf-8")), f.name
+
+
+def test_paketlerin_sha256sums_kendi_dosyalarini_dogrular():
+    """Her yerel paketin SHA256SUMS'u yalnızca paketin dosyalarını listeler (bayt kodu yok) ve hepsi tutar:
+    README'deki `shasum -a 256 -c SHA256SUMS` Kaggle kopyasında da geçer."""
+    import hashlib
+    import pytest
+    paketler = [p for p in (Path.home() / "hm_data" / "packages").glob("hm-v1*") if (p / "SHA256SUMS").is_file()]
+    if not paketler:
+        pytest.skip("yerel paket yok")
+    for p in paketler:
+        satirlar = [s.split("  ", 1) for s in (p / "SHA256SUMS").read_text().splitlines()]
+        assert not any("__pycache__" in f or f.endswith(".pyc") for _, f in satirlar), p.name
+        for h, f in satirlar:
+            assert hashlib.sha256((p / f).read_bytes()).hexdigest() == h, f"{p.name}/{f}"
