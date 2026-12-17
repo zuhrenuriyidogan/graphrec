@@ -1,7 +1,8 @@
 # Kural belgesi değişikliği: v1.7 → v1.8 (ön kayıt, 17 Aralık 2026)
 
 Bu belge, **hiçbir model ayarlanmadan ve hiçbir test koşulmadan önce** yazıldı ve hiçbir `ayar` başlamadan danışmana tarihli olarak gönderilir.
-Kurallar danışmana sorularak değişebilir. Her değişiklik yeni bir sürümdür; günlüğe tarihi, nedeni ve "o sırada test
+Gönderim: ……………… (tarih ve saat, gönderilince yazılır). Gönderimden sonra kurallar donar: danışmana sorularak
+değişebilir, ama her değişiklik yeni bir sürümdür; günlüğe tarihi, nedeni ve "o sırada test
 sonucu görülmüş müydü" bilgisi yazılır. 2019 testi koşulduktan sonra yapılan bir değişiklik, sonuç tablolarına yalnızca
 "test sonrası" etiketiyle girer.
 
@@ -207,12 +208,13 @@ ALS, FunkSVD ve ItemKNN CPU'da koşar. Cold ürünler bu modellerde puanlanamaz 
 
 ## 12. Ek (18 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
 
-Kural değişikliği yoktur; ölçümün ve kodun düzeltilmesidir.
+Kural değişikliği yoktur. Madde 1, K33'teki "eğitim süresi"nin yorumunu netleştirir; diğerleri ölçümün ve kodun
+düzeltilmesidir.
 
 | # | Değişiklik | Neden |
 |---|---|---|
 | 1 | K33'ün "en ucuz" kuralı `fit_seconds` ile uygulanır: yalnızca `fit_epoch` çağrılarının süresi (GPU'da çağrı öncesi ve sonrası senkronize edilerek). `train_seconds` (duvar saati, epoch arası değerlendirme dahil) `params`'ta ve ayar tablosunda kalır; oturum bütçesi hâlâ onunla hesaplanır. `fit_seconds` yoksa DUR; duvar saatine geri düşülmez. | Duvar saati erken durdurma değerlendirmesini de içerir. Bu yüzden "saf eğitim süresi" değildir ve epoch sayısı farklı denemelerde sıralamayı bozabilir. |
-| 2 | SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat, LightFM-dikkat ve FunkSVD deterministik algoritmaları `warn_only=True` ile açar (LightGCN-dikkat ve GraphSAGE-dikkat zaten öyleydi). Şablon cuBLAS ayarını CUDA başlamadan yapar. | Katı kipte, deterministik sürümü olmayan bir CUDA işlemi koşuyu hata ile düşürür. CPU'da sonuç değişmez. GPU'da birebir aynılık Hücre 2b'de ölçülür: SASRec, BERT4Rec, SR-GNN, Two-Tower ve MLP-dikkat'te şarttır, farklıysa durur. |
+| 2 | SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat, LightFM-dikkat ve FunkSVD deterministik algoritmaları `warn_only=True` ile açar (LightGCN-dikkat ve GraphSAGE-dikkat zaten öyleydi). Şablon cuBLAS ayarını CUDA başlamadan yapar. | Katı kipte, deterministik sürümü olmayan bir CUDA işlemi koşuyu hata ile düşürür. CPU'da sonuç değişmez. GPU'da birebir aynılık Hücre 2b'de (duman oturumu) ölçülür: SASRec, BERT4Rec, SR-GNN, Two-Tower ve MLP-dikkat'te şarttır, farklıysa o duman oturumu durur. **Önceden yazılı devam kuralı:** fark ve nedeni (uyarıdaki işlem) raporlanır; o model LightGCN, GraphSAGE ve LightFM gibi farkı raporlayan kipe geçer ve ayara devam edilir, çünkü K32'nin eşiği (baz ile baz tekrarının farkı) bu gürültüyü zaten kapsar. Model kodu değişmez. |
 | 3 | Sadakat çıktısına betimsel sütunlar eklendi: `skor`, `taban`, `atif_toplam`, `atif_payi` = \|Σc_j\| / (\|taban\| + \|Σc_j\|). | Atıf yalnızca skorun havuzdan gelen kısmını açıklar; bu payın ne kadar olduğu raporda verilir. MLP'de yazılmaz (c_j gradyan × girdidir, toplamsal değildir). |
 | 4 | `HM_Tablolar` tablolardan önce bütün koşuların `params`'taki kod sürümünü denetler: şablon sha256'sı bütün modellerde, model dosyası sha256'sı her modelde tek olmalı; değilse DUR ve farklı olan koşular yeniden koşulur. | Devam korumasındaki sha denetimi yalnızca atlanan koşularda çalışır; eski not defteri sürümüyle sıfırdan başlayan bir hesap orada yakalanmaz. |
 
@@ -232,10 +234,12 @@ Bunlar sonuç görülmeden yazıldı ve raporda sonuçtan bağımsız olarak ver
 - **K33 süre gürültüsü:** `fit_seconds` aynı hesapta ve aynı GPU tipinde ölçülür, ama Kaggle oturumları farklı
   makinelere düşebilir. Adayların süre farkı küçükse seçim bu gürültüden etkilenebilir. Gürültünün büyüklüğü
   `olcum`'daki iki baz koşusunun ve oturumlar arası `fit_epoch_seconds` farkıyla raporlanır.
-- **Erken durdurma örneği:** 5.000 müşteri; seçilen epoch bu örneğin gürültüsünü taşır (madde 3).
+- **Erken durdurma örneği:** 5.000 müşteri; seçilen epoch bu örneğin gürültüsünü taşır (madde 3'ün son paragrafı).
 - **Metrik:** NDCG@10 (sıcak havuz, örnek müşteriler) Kaggle'ın MAP@12'siyle karşılaştırılamaz; Kaggle puanı verilmez.
-- **ALS ve dikkatli modeller:** ALS'nin zaman ağırlığı elle yazılmış bir formüldür, diğer modellerinki öğrenilir.
-  ALS ile graf modelleri arasındaki fark yalnızca graf etkisi değildir.
+- **Klasik taban çizgileri ve dikkatli modeller:** ALS, FunkSVD ve ItemKNN'in zaman ağırlığı elle yazılmış bir
+  formüldür (exp(−yaş/τ), τ ayarlanır); dikkatli modellerin ağırlıkları öğrenilir. Bu modellerle graf modelleri
+  arasındaki fark yalnızca graf etkisi değildir. Graf modelleri doğrulukta bir klasik taban çizgisinin altında
+  kalırsa, sonuç bu farkla birlikte yorumlanır.
 - **Sorgu anı:** Tahmin test haftasının başındaki kesimle yapılır. Haftanın sonraki günlerindeki alımlar 0–6 gün
   eski geçmişle tahmin edilir; bütün modellerde aynıdır.
 - **Graf ile LightFM'nin kontrollü karşılaştırmaları** (LightGCN-dikkat − LightFM-dikkat id, GraphSAGE-dikkat −

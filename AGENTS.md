@@ -426,7 +426,8 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      aynı değildi. GPU'da Hücre 2b farkı ölçer; kalan fark K32'nin baz/baz tekrarı eşiğine girer.
      Karışık hassasiyet kullanılmaz (SR-GNN dahil).
    - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower
-     CUDA'da hiç koşulmadı: Hücre 2b bunlarda ve MLP-dikkat'te birebir aynılığı şart koşar (farklıysa durur);
+     CUDA'da hiç koşulmadı: Hücre 2b bunlarda ve MLP-dikkat'te birebir aynılığı şart koşar (farklıysa duman oturumu durur; önceden yazılı devam kuralı v1.8 madde 12: fark raporlanır,
+     model raporlama kipine geçer, K32 eşiği gürültüyü kapsar);
      LightFM, LightGCN ve GraphSAGE'de farkı raporlar. Bellek: SASRec tam softmax
      varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 
