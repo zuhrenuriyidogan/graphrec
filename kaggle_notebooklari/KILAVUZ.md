@@ -28,7 +28,8 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
 ## Hazırlık (her hesapta bir kez)
 
-1. Kaggle hesabında telefon doğrulaması yapılmış olmalı (yoksa GPU ve internet seçilemez).
+1. Kaggle hesabında telefon doğrulaması yapılmış olmalı (yoksa GPU seçilemez). İnternet gerekmez: not defterleri
+   paket kurmaz ve internete bağlanmaz, veri dataset olarak eklenir. Dört hesapta Internet ayarı aynı kalsın (kapalı).
 2. **Not defterini içe aktar:** Kaggle → **Create → New Notebook** → **File → Import Notebook** → repodaki
    `kaggle_notebooklari/HM_<model>.ipynb` dosyası (git dalı `main`). Dört hesap da Talha'nın söylediği aynı commit'ten
    (etiket) alır: koşular kod sürümünü kaydeder ve HM_Tablolar farklı sürümden gelen koşuda DUR der.
@@ -46,6 +47,25 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | [hm-v1-ana](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-ana) | `olcum`, `dogrula`, `ana`, 2020 `test` |
 | [hm-v1-2019-paket](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-2019-paket) | `olcum`, `test_2019` (birincil test) |
 
+## Ortak şartlar (dört hesap da aynı)
+
+Modeller farklı hesaplarda koşulur ama hepsi Kaggle'ın sunucularında koşar; kişisel bilgisayar sonucu etkilemez.
+Aynı kod, aynı GPU tipi ve aynı ortamla aynı seed aynı sonucu verir. Bunun için:
+
+| # | Şart | Nasıl |
+|---|---|---|
+| 1 | Aynı kod | Not defteri Talha'nın verdiği etiketten (`faz2-baslangic`) alınır. Sonraki sürümü yalnızca Talha söyleyince al. HM_Tablolar farklı kod sürümünden gelen koşuda DUR der. |
+| 2 | Aynı GPU tipi | Settings → Accelerator'da dört hesap da **GPU T4 x2** seçer ve proje boyunca değiştirmez (kod tek GPU kullanır). Her koşu GPU adını kaydeder. |
+| 3 | Aynı Kaggle ortamı | Not defterleri aynı gün oluşturulur ve Settings → Environment'ta ortam sabitlenir ("pin to original environment"). Not defterleri pip ile hiçbir şey kurmaz: torch, optuna, polars, numpy, scipy Kaggle'ın hazır ortamından gelir, ortam sabitlenince hepsi sabitlenir. Kaggle ortamı günceller; torch sürümü değişirse sayılar değişebilir. Her koşu kütüphane sürümlerini kaydeder; `olcum` sonrası dört hesap karşılaştırılır. |
+| 4 | Aynı veri | Dört dataset (aşağıda) Add Input ile eklenir; not defteri puanlayıcının sha256'sını denetler (K18). |
+| 5 | Aynı deneme sayısı ve seed | Kodda sabit; elle değiştirilmez. |
+| 6 | Bir model, bir hesap | Bir modelin bütün adımları aynı hesapta, aynı not defterinde koşulur. Aynı not defterinin iki oturumu aynı anda açılmaz. |
+| 7 | Paylaşım | Not defteri Talha ile paylaşılır (Share → Add collaborators). |
+
+**GPU bütçesi:** Her hesabın Kaggle'da haftalık ücretsiz GPU kotası vardır (Kaggle hesap ayarlarında görünür). Her
+hesap iki model koşar; bir modelin işi ≈ N deneme + 6 `dogrula` + `ana` (9 koşu) + testler. `olcum` bir koşunun
+süresini ölçer; deneme sayısı N (20, 12 ya da 8) en kısıtlı hesaba göre, bütün modellere eşit seçilir (v1.8 madde 6).
+
 ## Her adım nasıl koşulur
 
 1. Hücre 1'in en üstündeki `OPTUNA_ADIM` (ve gerekiyorsa `KIP`, `OPTUNA_SABIT_EPOCH`) satırını değiştir.
@@ -60,7 +80,8 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 1. **Duman testi:** `OPTUNA_ADIM = None`.
    - İlk sefer `SORGU_ANI_TESTI = True`.
    - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True` (varsayılanı `False`; açılmazsa bu kontrol hiç koşmaz): çıktıdaki "kayıplar aynı=..." ve "skor en büyük fark=..."
-     satırını Talha'ya at.
+     satırını Talha'ya at. Aynı satırda `cihaz=cuda` yazmalı; `cihaz=cpu` ise GPU atanmamıştır: durdur ve Accelerator'ı
+     kontrol et.
    - Bitince ikisini `False`'a geri al.
 2. **`OPTUNA_ADIM = "olcum"`** (Faz 2): baz ayarla iki koşu ve GPU saati raporu ("FAZ 2 ÖLÇÜM ..." satırı).
    Raporu Talha'ya at. Bütçe kararı (deneme sayısı N) bütün hesaplardan sonra verilir ve git'e kaydedilir. Talha

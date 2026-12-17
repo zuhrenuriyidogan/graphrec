@@ -229,6 +229,9 @@ Bunlar sonuç görülmeden yazıldı ve raporda sonuçtan bağımsız olarak ver
   aramadır; raporda böyle adlandırılır.
 - **K33 doğrulaması bağımsız değildir:** tune müşterileri hm-v1 örneğinin alt kümesidir. `dogrula` 3 seed'le gürültüyü
   azaltır ama bağımsız bir örnek değildir.
+- **K33 süre gürültüsü:** `fit_seconds` aynı hesapta ve aynı GPU tipinde ölçülür, ama Kaggle oturumları farklı
+  makinelere düşebilir. Adayların süre farkı küçükse seçim bu gürültüden etkilenebilir. Gürültünün büyüklüğü
+  `olcum`'daki iki baz koşusunun ve oturumlar arası `fit_epoch_seconds` farkıyla raporlanır.
 - **Erken durdurma örneği:** 5.000 müşteri; seçilen epoch bu örneğin gürültüsünü taşır (madde 3).
 - **Metrik:** NDCG@10 (sıcak havuz, örnek müşteriler) Kaggle'ın MAP@12'siyle karşılaştırılamaz; Kaggle puanı verilmez.
 - **ALS ve dikkatli modeller:** ALS'nin zaman ağırlığı elle yazılmış bir formüldür, diğer modellerinki öğrenilir.
