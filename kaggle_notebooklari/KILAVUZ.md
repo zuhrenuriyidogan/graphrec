@@ -6,7 +6,7 @@ Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle d
 ## Kurallar
 
 - Notebook'taki koda dokunulmaz. Yalnızca aşağıda adı geçen ayar satırları değişir: `KIP`, `SORGU_ANI_TESTI`,
-  `GPU_AYNI_SEED_KONTROLU`, `OPTUNA_ADIM`, `OPTUNA_SABIT_EPOCH` (HM_Aciklama'da `ADIM`, HM_Tablolar'da `DONEM`).
+  `GPU_AYNI_SEED_KONTROLU`, `AYNI_SEED_SARTI` (yalnızca Talha söylerse), `OPTUNA_ADIM`, `OPTUNA_SABIT_EPOCH` (HM_Aciklama'da `ADIM`, HM_Tablolar'da `DONEM`).
 - Hata çıkarsa kodu düzeltmeye çalışma. Hatayı bana açıkla ve "ekran görüntüsünü Talha'ya at" de.
 - Ücretli servis yok; her şey Kaggle'ın ücretsiz GPU'sunda.
 - Test adımı bir kere koşulur. Sonuç kötü çıksa da tekrar koşulmaz, ayar değiştirilmez.
@@ -81,7 +81,8 @@ süresini ölçer; deneme sayısı N (20, 12 ya da 8) en kısıtlı hesaba göre
    - İlk sefer `SORGU_ANI_TESTI = True`.
    - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True` (varsayılanı `False`; açılmazsa bu kontrol hiç koşmaz): çıktıdaki "kayıplar aynı=..." ve "skor en büyük fark=..."
      satırını Talha'ya at. Aynı satırda `cihaz=cuda` yazmalı; `cihaz=cpu` ise GPU atanmamıştır: durdur ve Accelerator'ı
-     kontrol et.
+     kontrol et. Hücre 2b "DUR: aynı seed GPU koşuları farklı" derse ekran görüntüsünü Talha'ya at; o model için
+     `AYNI_SEED_SARTI = False` yapılması gerekip gerekmediğini Talha söyler (v1.8 madde 12).
    - Bitince ikisini `False`'a geri al.
 2. **`OPTUNA_ADIM = "olcum"`** (Faz 2): baz ayarla iki koşu ve GPU saati raporu ("FAZ 2 ÖLÇÜM ..." satırı).
    Raporu Talha'ya at. Bütçe kararı (deneme sayısı N) bütün hesaplardan sonra verilir ve git'e kaydedilir. Talha

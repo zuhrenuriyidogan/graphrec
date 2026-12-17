@@ -233,7 +233,9 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30); Kaggle'da Public Dataset
   `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
 - **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
-  koşar; turda bulunan hatalar ve düzeltmeleri `özet.md`'de.
+  koşar. 18 Aralık turu: LightGCN, GraphSAGE, MLP, LightFM (iki kip), SASRec, BERT4Rec ve ALS bütün adımlarıyla geçti;
+  SR-GNN, Two-Tower, FunkSVD, ItemKNN, olcum, açıklama ve tablolar disk dolduğu için yarıda kaldı ve başka bilgisayarda
+  sürdürülür (`sonuclar/DUMAN_TURU_v1.8.md`); turda bulunan hatalar ve düzeltmeleri `özet.md`'de.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
@@ -427,7 +429,7 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      Karışık hassasiyet kullanılmaz (SR-GNN dahil).
    - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower
      CUDA'da hiç koşulmadı: Hücre 2b bunlarda ve MLP-dikkat'te birebir aynılığı şart koşar (farklıysa duman oturumu durur; önceden yazılı devam kuralı v1.8 madde 12: fark raporlanır,
-     model raporlama kipine geçer, K32 eşiği gürültüyü kapsar);
+     not defterinde `AYNI_SEED_SARTI = False`, K32 eşiği gürültüyü kapsar);
      LightFM, LightGCN ve GraphSAGE'de farkı raporlar. Bellek: SASRec tam softmax
      varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 

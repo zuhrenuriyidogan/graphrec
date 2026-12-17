@@ -109,7 +109,10 @@ if SORGU_ANI_TESTI and OPTUNA_ADIM is None:
 # %% [Hücre 2b: GPU aynı seed kontrolü (ilk Optuna denemesinden önce bir kez, GPU açıkken)]
 # Aynı seed ve ayarla iki kısa eğitim (2 epoch), baz ayarla.
 # GPU'da küçük farklar olabilir (seyrek çarpım ya da deterministik olmayan toplama); fark raporlanır, K32 eşiği bu gürültüyü ölçer.
+# AYNI_SEED_SARTI: True ise fark çıkınca DUR. Fark çıkarsa Talha'nın söylemesiyle False yapılır (v1.8 madde 12 devam
+# kuralı: fark raporlanır, K32 eşiği gürültüyü kapsar); model kodu ve sha256 değişmez.
 GPU_AYNI_SEED_KONTROLU = False
+AYNI_SEED_SARTI = False
 if GPU_AYNI_SEED_KONTROLU and OPTUNA_ADIM is None:
     from dataclasses import replace
 
@@ -126,7 +129,8 @@ if GPU_AYNI_SEED_KONTROLU and OPTUNA_ADIM is None:
     (_k1, _s1), (_k2, _s2) = _iki_epoch(), _iki_epoch()
     _fark = float(np.abs(_s1 - _s2).max())
     print(f"cihaz={_c['device']}  kayıplar aynı={np.array_equal(_k1, _k2)}  skor en büyük fark={_fark:.3g}")
-    pass
+    if AYNI_SEED_SARTI:
+        assert np.array_equal(_k1, _k2) and np.array_equal(_s1, _s2), "DUR: aynı seed GPU koşuları farklı"
 
 
 # %% [Hücre 3 (Ekip kararları madde 10): Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test]

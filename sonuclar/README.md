@@ -17,3 +17,5 @@ birincildir; Holm yalnızca önceden yazılı onaylayıcı ailede uygulanır. So
 | Model | Belge | Seçilen | 2019 test NDCG@10 (`next_distinct`, T1) |
 |:---|:---|:---|---:|
 | henüz yok | | | |
+
+Duman (smoke) doğrulama turunun kaydı: `DUMAN_TURU_v1.8.md` (sayılar yorumlanmaz).

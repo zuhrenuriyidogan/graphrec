@@ -1,0 +1,83 @@
+# Faz 1 duman (smoke) doğrulama turu (v1.8, 18 Aralık 2026)
+
+Bu belge, Kaggle not defterlerinin bütün adımlarının yerelde, smoke paketlerinde çalıştırıldığı turun kaydıdır.
+Amaç kodun uçtan uca çalıştığını görmektir; **sayılar yorumlanmaz** (MAX_EPOCHS 2, smoke örneklemi, CPU).
+Betik: `araclar/dogrula_tur.py`. Her adım ayrı bir "oturum"dur ve önceki adımın çıktısı Kaggle'daki gibi Input olarak
+eklenir.
+
+**Ortam:** macOS, CPU, Python 3.13.5; torch 2.15.0, polars 2.1.0, optuna 5.1.0, implicit 0.7.3, scipy 1.18.1,
+numpy 2.3.3. Kod: v1.8, 18 Aralık ekleri dahil (K33 `fit_seconds`, `warn_only`, atıf payı, kod sürümü denetimi).
+Model ve şablon dosyaları bu belgenin commit'indekiyle aynıdır (`AGENTS.md` sha256 tablosu).
+
+## Sonuç: tamamlanan gruplar
+
+Her grupta adımlar: duman (K27 sorgu anı testi + Hücre 2b aynı seed) → ayar → oturum sınırı → ayar devamı →
+(LightGCN: graf karşılaştırması) → dogrula → ana → sabit epoch → 2019 testi → 2020 testi.
+
+| Grup | Bütün adımlar | K27 | Hücre 2b (CPU) | Sabit epoch (smoke) | Notlar |
+|---|---|---|---|---|---|
+| LightGCN-dikkat | geçti | geçti | kayıplar aynı, skor farkı 0 | 2 | graf adımı geçti; K33 dalı zorlandı ve geçti |
+| GraphSAGE-dikkat | geçti | geçti | aynı, 0 | 1 | |
+| MLP-dikkat | geçti | geçti | aynı, 0 | 2 | |
+| LightFM-dikkat (hibrit + id) | geçti | geçti | aynı, 0 | 2 / 2 | ikinci kip (id): ana + 2019 testi geçti |
+| SASRec | geçti | geçti | aynı, 0 | 1 | |
+| BERT4Rec | geçti | geçti | aynı, 0 | 2 | |
+| CPU: ALS | geçti | — | — | epoch'suz | |
+
+**Saf eğitim süresi (`fit_seconds`):** 287 koşunun hepsinde yazıldı. Val koşularında epoch başına medyan (CPU, smoke):
+
+| Model | `fit_epoch_seconds` | duvar saati `epoch_seconds` |
+|---|---:|---:|
+| LightGCN-dikkat | 13,55 | 21,57 |
+| GraphSAGE-dikkat | 24,80 | 47,66 |
+| MLP-dikkat | 16,53 | 25,80 |
+| LightFM-dikkat | 12,40 | 13,96 |
+| SASRec | 41,87 | 47,77 |
+| BERT4Rec | 38,44 | 40,23 |
+| ALS | 2,68 | 3,26 |
+
+Duvar saati epoch arası değerlendirmeyi de içerdiği için büyüktür; fark K33'ün `fit_seconds`'a geçmesinin nedenidir.
+Test adımında (değerlendirme yok) iki süre neredeyse aynıdır; `fit_seconds` en fazla 0,05 sn büyük çıktı. Bu
+yuvarlamadır (`train_seconds` 0,1, `fit_seconds` 0,01 sn'ye yuvarlanır); hiçbir karar bu farka bağlı değildir.
+
+## Tamamlanmayan gruplar (kod hatası değil)
+
+Tur, bilgisayarın diski dolduğu için yarıda kaldı (tur her oturumdan önce en az 3 GB boş yer ister). Ardından
+iCloud, masaüstündeki repo dosyalarının yerel kopyalarını boşalttı ve dosyalar okunamaz oldu.
+
+| Grup | Geçen adımlar | Durum |
+|---|---|---|
+| SR-GNN | duman (K27, Hücre 2b: aynı, 0), ayar, oturum sınırı, devam, dogrula | `ana`'dan önce disk korumasıyla durdu |
+| Two-Tower | duman (K27, Hücre 2b: aynı, 0), ayar, oturum sınırı, devam | `dogrula` sırasında durduruldu |
+| CPU: FunkSVD, ItemKNN | — | repo dosyaları okunamadı |
+| olcum | — | başlamadı |
+| HM_Aciklama | anket | sadakat adımı disk korumasıyla durdu |
+| HM_Tablolar | — | bütün modeller bitince koşulur |
+
+Kalan gruplar diski yeterli (en az 15 GB boş) başka bir bilgisayarda, aynı commit'ten koşulur. Talimat:
+`kaggle_notebooklari/KILAVUZ.md` değil, bu belgenin son bölümü.
+
+## Bu turdan sonra eklenen
+
+- Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı (SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat'te `True`). GPU'da fark
+  çıkarsa v1.8 madde 12'nin devam kuralıyla `False` yapılır; model kodu ve sha256 değişmez. Turun geçen gruplarındaki
+  davranış bayrağın varsayılanıyla aynıdır.
+
+## Turu başka bilgisayarda sürdürmek
+
+Gerekenler: Python 3.12+ ve `pip install -r requirements-stage1.txt -r requirements-model.txt`; en az 15 GB boş disk;
+repo iCloud ya da OneDrive gibi eşitlenen bir klasörde olmamalı.
+
+1. Repo: `git clone https://github.com/tunaycakicit/graphrec.git && cd graphrec && git checkout main`.
+2. Paketler: `hm-v1-smoke` ve `hm-v1-smoke-2019` `~/hm_data/packages/` altına (ekipten gelen
+   `hm-smoke-paketleri.zip`). Her paketin `SHA256SUMS`'u doğrulanır: paket klasöründe `shasum -a 256 -c SHA256SUMS`.
+3. `articles.csv`: `~/hm_data/raw/data/raw/articles.csv` (HF `einrafh/hnm-fashion-recommendations-data`,
+   revision `acde210b0090be673abdba5f989c48925c856f78`, dosya `data/raw/articles.csv`).
+4. Testler: `python3 -m pytest unit_tests/` (hepsi geçmeli).
+5. Gruplar (repo kökünden; üç terminalde paralel olabilir):
+   - `python3 araclar/dogrula_tur.py lightgcn` → `graphsage` → `mlp`
+   - `python3 araclar/dogrula_tur.py lightfm` → `twotower` → `olcum`
+   - `python3 araclar/dogrula_tur.py SASRec` → `BERT4Rec` → `SRGNN` → `cpu`
+   - bunlar bitince `aciklama`, en son `tablolar`.
+   Her grup sonunda `[Grup] TAMAM` yazar; her oturumun logu `~/hm_dogrula/<oturum>.log`.
+6. Sonuçlar bu belgeye aynı tablo biçiminde eklenir.

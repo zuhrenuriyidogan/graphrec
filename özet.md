@@ -337,6 +337,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     alınmasını ve `GPU_AYNI_SEED_KONTROLU`'nun ilk oturumda açılmasını yazar.
   - Sınırlamalar ve Faz 5 tanıları sonuç görülmeden yazıldı; graf ile LightFM'nin kontrollü karşılaştırmaları keşif
     olarak verilir, onaylayıcı aile değişmedi.
+- **Duman turu (18 Aralık).** Ayrıntı `sonuclar/DUMAN_TURU_v1.8.md`.
+  - Bütün adımlarıyla geçenler: LightGCN-dikkat (graf ve K33 dalı dahil), GraphSAGE-dikkat, MLP-dikkat, LightFM-dikkat
+    (iki kip), SASRec, BERT4Rec, ALS. Hepsinde K27 geçti; CPU'da aynı seed kayıp ve skorları birebir aynı.
+  - `fit_seconds` 287 koşunun hepsinde yazıldı; testte duvar saatinden en fazla 0,05 sn büyük (yuvarlama).
+  - Disk doldu ve iCloud masaüstündeki repo dosyalarını boşalttı: SR-GNN (`dogrula`'ya kadar geçti), Two-Tower (ayar
+    devamına kadar geçti), FunkSVD, ItemKNN, olcum, açıklama (anket geçti) ve tablolar başka bilgisayarda sürdürülür.
+  - Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı: GPU'da fark çıkarsa v1.8 madde 12'nin devam kuralı not defteri yeniden
+    üretilmeden uygulanır.
 
 ## 2. Son kararlar
 
