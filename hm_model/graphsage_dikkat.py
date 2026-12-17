@@ -37,13 +37,13 @@ from hm_model import zaman as Z
 
 warnings.filterwarnings("ignore", message="Sparse (CSR tensor support|invariant checks)")
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "5a25ddfa309253fd64879dd25bf3f32e32e830c119dd1ac9cc248b644cc6cf75"}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f"}
 R.surum_kontrolu(BAGIMLI)
 
 OZELLIKLER = ["product_type_idx", "department_idx", "colour_group_idx", "graphical_appearance_idx", "section_idx",
               "garment_group_idx"]
 BAZ = {"d": 64, "katman": 2, "id_drop": 0.2, "l2": 1e-4, "lr": 1e-3, "batch": 8192, "init_std": 0.1,
-       **Z.BAZ_ZAMAN}
+       **Z.BAZ_ZAMAN, "graf": "zamansal"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "id_drop0.5": {"id_drop": 0.5}, "l2_1e-3": {"l2": 1e-3}, "d128": {"d": 128},
               "katman1": {"katman": 1}}
 # Optuna arama alanı (Ekip kararları madde 10): baz, Bölüm 3'teki 4 varyant ve zaman seçenekleri (K56 f) alanın içinde.
@@ -107,6 +107,8 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
     def __init__(self, veri, config: dict, seed: int):
         c = {**BAZ, **config}
         Z.ayar_kontrolu(c)
+        if c["graf"] not in Z.GRAF_KIPLERI:
+            raise ValueError(f"graf {Z.GRAF_KIPLERI} içinden olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
         # Aynı seed: CPU'da birebir aynı (deterministik algoritmalar; ölçüldü: kapalıyken CPU'da da kayıplar farklı).
@@ -148,11 +150,18 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
         mods = [self.user, self.item_id, self.feat, self.katmanlar]
 
         # ---- eğitim birimleri, mevsim ve readout ----
-        self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
+        if c["graf"] == "standart":
+            self.hg = None
+            self.u, self.i, self.ay, yas = Z.ay_birimleri(veri)
+            self.gecmis = Z.Gecmis(veri, self.u, yas)
+        else:                                                                   # zamansal (v1.8): (müşteri, ürün, hafta)
+            S = Z.D.Diziler(veri)
+            self.hg = Z.HaftalikGraf(veri, S)
+            self.u, self.i, self.ay, yas = self.hg.u, self.hg.i, self.hg.ay, self.hg.yas
+            self.gecmis = Z.Gecmis(veri, self.u[:0], yas[:0], S)               # yalnızca tahmin havuzları
         self.w = Z.ornekleme_agirligi(yas, c["tau"])
         self.hedef_ay = Z.hedef_ayi(veri.cut)
         mods += Z.mevsim_kur(self, lambda n, dim: emb(n, dim, 0.01))            # küçük başlangıç (K25)
-        self.gecmis = Z.Gecmis(veri, self.u, yas)
         self.dikkat = R.DikkatHavuz(d).to(dev)
         mods.append(self.dikkat)
         self.modules = torch.nn.ModuleList(mods)
@@ -166,13 +175,14 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
             keep = keep & (self.rng.random(self.n_i) >= self.c["id_drop"])
         return torch.as_tensor(keep.astype(np.float32), device=self.device)
 
-    def _propagate(self, train: bool):
+    def _propagate(self, train: bool, A: tuple | None = None):
+        A_ci, A_ic = (self.A_ci, self.A_ic) if A is None else A
         hc = self.user.weight
         hi = self.item_id.weight * self._keep(train)[:, None]
         hf = torch.cat([e.weight for e in self.feat])
         n = len(self.katmanlar)
         for j, k in enumerate(self.katmanlar):
-            hc, hi, hf = k(hc, hi, hf, self.A_ci, self.A_ic, self.A_if, self.A_fi, son=j == n - 1)
+            hc, hi, hf = k(hc, hi, hf, A_ci, A_ic, self.A_if, self.A_fi, son=j == n - 1)
         return hc, hi
 
     def _negatives(self, users: np.ndarray) -> np.ndarray:
@@ -183,13 +193,35 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
             neg[hit] = self.warm_items[self.rng.integers(0, self.warm_items.size, int(hit.sum()))]
         return neg
 
-    def _bpr(self, k: np.ndarray, train: bool):
-        hc, hi = self._propagate(train)
+    def _ci_kur(self, u: np.ndarray, i: np.ndarray) -> tuple:
+        """Verilen müşteri-ürün kenarlarının ortalama matrisleri (A_ci, A_ic)."""
+        return (_ort_matris(u, i, self.n_u, self.n_i, self.device), _ort_matris(i, u, self.n_i, self.n_u, self.device))
+
+    def _parcalar(self, order: np.ndarray):
+        """(birimler, A) parçaları: standartta tek parça ve bütün graf; zamansalda hafta parçaları."""
+        if self.hg is None:
+            yield order, None
+            return
+        son, A = None, None
+        for p in self.hg.parcalar(order, self.c["batch"], self.rng):
+            h = int(self.hg.hafta[p[0]])
+            if h != son:
+                son, A = h, self._ci_kur(*self.hg.kenarlar(h))
+            yield p, A
+
+    def _bpr(self, k: np.ndarray, train: bool, A: tuple | None = None):
+        hc, hi = self._propagate(train, A)
         u, p = self.u[k], self.i[k]
-        n = self._negatives(u)
+        n = self._negatives(u) if self.hg is None else self.hg.negatifler(self.rng, k)
         tu, tp, tn, ay = (torch.as_tensor(a, device=self.device) for a in (u, p, n, self.ay[k]))
-        eu = hc[tu] + Z.havuzla(self.dikkat, hi, *self.gecmis.egitim(k, p))
-        x = (eu * hi[tp]).sum(1) - (eu * hi[tn]).sum(1) + Z.mevsim_skoru(self, tp, ay) - Z.mevsim_skoru(self, tn, ay)
+        H, K = (self.gecmis if self.hg is None else self.hg).egitim(k, p)
+        eu = hc[tu] + Z.havuzla(self.dikkat, hi, H, K)
+        r, Kr = Z.satir_adaylari(H, K, n)                 # negatif havuzdaysa o da çıkarılarak puanlanır
+        eun = eu
+        if r.size:
+            tr = torch.as_tensor(r, device=self.device)
+            eun = eu.index_put((tr,), hc[tu[tr]] + Z.havuzla(self.dikkat, hi, H[r], Kr))
+        x = (eu * hi[tp]).sum(1) - (eun * hi[tn]).sum(1) + Z.mevsim_skoru(self, tp, ay) - Z.mevsim_skoru(self, tn, ay)
         reg = self.user(tu).pow(2).sum() + self.item_id(tp).pow(2).sum() + self.item_id(tn).pow(2).sum() \
             + Z.mevsim_l2(self, tp, tn, ay)
         return torch.nn.functional.softplus(-x).mean(), reg / (2 * len(u))
@@ -199,8 +231,8 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
         """K25: eğitimsiz BPR kaybı (ln 2 ≈ 0,693 beklenir); bir batch, güncelleme yok."""
         with torch.no_grad():
             k = self.rng.choice(self.u.size, min(self.c["batch"], self.u.size), replace=False)
-            loss, _ = self._bpr(k, train=False)
-        return float(loss)
+            top = [(float(self._bpr(p, False, A)[0]), p.size) for p, A in self._parcalar(k)]
+        return sum(x * n for x, n in top) / sum(n for _, n in top)
 
     def n_softmax_classes(self):
         return None
@@ -209,13 +241,14 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
         self._final = None
         order = self._sira()
         tot, nb = 0.0, 0
-        for s in range(0, order.size, self.c["batch"]):
-            loss, reg = self._bpr(order[s:s + self.c["batch"]], train=True)
-            self.opt.zero_grad()
-            (loss + self.c["l2"] * reg).backward()
-            self.opt.step()
-            tot += float(loss.detach())
-            nb += 1
+        for parca, A in self._parcalar(order):
+            for s in range(0, parca.size, self.c["batch"]):
+                loss, reg = self._bpr(parca[s:s + self.c["batch"]], True, A)
+                self.opt.zero_grad()
+                (loss + self.c["l2"] * reg).backward()
+                self.opt.step()
+                tot += float(loss.detach())
+                nb += 1
         print(self.dikkat.ozet(), flush=True)
         return tot / max(nb, 1)
 

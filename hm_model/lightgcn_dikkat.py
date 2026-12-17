@@ -19,45 +19,103 @@ from hm_model import lightgcn as _A
 from hm_model import readout as R
 from hm_model import zaman as Z
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "5a25ddfa309253fd64879dd25bf3f32e32e830c119dd1ac9cc248b644cc6cf75", "lightgcn.py": "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "lightgcn.py": "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"}
 R.surum_kontrolu(BAGIMLI)
 
-BAZ = {**_A.BAZ, "tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"]}
+BAZ = {**_A.BAZ, "tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"], "graf": "zamansal"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
 ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", Z.TAU_ALANI)}
 
 
+class _SimSpMM(torch.autograd.Function):
+    """Y = A·X, A simetrik (normalize komşuluk: (r, c) ve (c, r) girdileri aynı çarpım). Geri yayılım Aᵀ = A ile aynı
+    satır paralel CSR çarpımıdır: torch'un seyrek geri yayılımı paralel toplama yaptığı için aynı seed iki koşuda
+    farklı sonuç veriyordu (CPU'da ölçüldü: skor farkı 4,5e-8; GraphSAGE'deki `_SpMM` ile aynı çözüm)."""
+
+    @staticmethod
+    def forward(ctx, A, X):
+        ctx.A = A
+        return torch.sparse.mm(A, X)
+
+    @staticmethod
+    def backward(ctx, G):
+        return None, torch.sparse.mm(ctx.A, G)
+
+
 class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
     def __init__(self, veri, config: dict, seed: int):
+        # Aynı seed birebir aynı (CPU'da ölçüldü); warn_only: CUDA'da deterministik sürümü olmayan işlem koşuyu
+        # durdurmaz, Hücre 2b farkı raporlar.
+        torch.use_deterministic_algorithms(True, warn_only=True)
         c = {**BAZ, **config}
         Z.ayar_kontrolu(c)
-        super().__init__(veri, c, seed)
-        self.u, self.i, yas = Z.cift_birimleri(veri)                   # ana modelin çiftleri, aynı sırada
+        if c["graf"] not in Z.GRAF_KIPLERI:
+            raise ValueError(f"graf {Z.GRAF_KIPLERI} içinden olmalı")
+        super().__init__(veri, c, seed)                                 # self.adj: bütün eğitim kenarları (tahmin grafı)
+        if c["graf"] == "standart":
+            self.hg = None
+            self.u, self.i, yas = Z.cift_birimleri(veri)               # ana modelin çiftleri, aynı sırada
+            self.gecmis = Z.Gecmis(veri, self.u, yas)
+        else:                                                           # zamansal (v1.8): birim (müşteri, ürün, hafta)
+            S = Z.D.Diziler(veri)
+            self.hg = Z.HaftalikGraf(veri, S)
+            self.u, self.i, yas = self.hg.u, self.hg.i, self.hg.yas
+            self.gecmis = Z.Gecmis(veri, self.u[:0], yas[:0], S)       # yalnızca tahmin havuzları
         self.w = Z.ornekleme_agirligi(yas, c["tau"])
-        self.gecmis = Z.Gecmis(veri, self.u, yas)
         self.dikkat = R.DikkatHavuz(c["d"]).to(self.device)
         self.katman_s = torch.nn.Parameter(torch.zeros(c["katman"] + 1, device=self.device))
         self.modules = torch.nn.ModuleDict({"emb": self.emb, "dikkat": self.dikkat,
                                             "katman": torch.nn.ParameterList([self.katman_s])})
         self.opt = torch.optim.Adam(self.modules.parameters(), lr=c["lr"])
 
-    def _propagate(self) -> torch.Tensor:
+    def _adj_kur(self, u: np.ndarray, i: np.ndarray) -> torch.Tensor:
+        """Verilen kenarların normalize komşuluğu (`lightgcn._norm_adj`'ın formülü)."""
+        n = self.n_u + self.n_i
+        r = np.concatenate([u, self.n_u + i])
+        col = np.concatenate([self.n_u + i, u])
+        deg = np.bincount(r, minlength=n).astype(np.float64)
+        dinv = np.zeros(n)
+        dinv[deg > 0] = deg[deg > 0] ** -0.5
+        idx = torch.from_numpy(np.vstack([r, col]))
+        val = torch.from_numpy(dinv[r] * dinv[col]).float()
+        return torch.sparse_coo_tensor(idx, val, (n, n)).coalesce().to_sparse_csr().to(self.device)
+
+    def _propagate(self, adj: torch.Tensor | None = None) -> torch.Tensor:
+        adj = self.adj if adj is None else adj
         a = torch.softmax(self.katman_s, 0)
         e = self.emb.weight
         acc = a[0] * e
         for k in range(self.c["katman"]):
-            e = torch.sparse.mm(self.adj, e)
+            e = _SimSpMM.apply(adj, e)
             acc = acc + a[k + 1] * e
         return acc
 
-    def _bpr_k(self, k: np.ndarray):
-        final = self._propagate()
+    def _parcalar(self, order: np.ndarray):
+        """(birimler, komşuluk) parçaları: standartta tek parça ve bütün graf; zamansalda hafta parçaları."""
+        if self.hg is None:
+            yield order, self.adj
+            return
+        son, adj = None, None
+        for p in self.hg.parcalar(order, self.c["batch"], self.rng):
+            h = int(self.hg.hafta[p[0]])
+            if h != son:
+                son, adj = h, self._adj_kur(*self.hg.kenarlar(h))
+            yield p, adj
+
+    def _bpr_k(self, k: np.ndarray, adj: torch.Tensor | None = None):
+        final = self._propagate(adj)
         hc, hi = final[:self.n_u], final[self.n_u:]
         u, p = self.u[k], self.i[k]
-        n = self._negatives(u)
+        n = self._negatives(u) if self.hg is None else self.hg.negatifler(self.rng, k)
         tu, tp, tn = (torch.as_tensor(x, device=self.device) for x in (u, p, n))
-        eu = hc[tu] + Z.havuzla(self.dikkat, hi, *self.gecmis.egitim(k, p))
-        x = (eu * hi[tp]).sum(1) - (eu * hi[tn]).sum(1)
+        H, K = (self.gecmis if self.hg is None else self.hg).egitim(k, p)
+        eu = hc[tu] + Z.havuzla(self.dikkat, hi, H, K)
+        r, Kr = Z.satir_adaylari(H, K, n)                 # negatif havuzdaysa o da çıkarılarak puanlanır
+        eun = eu
+        if r.size:
+            tr = torch.as_tensor(r, device=self.device)
+            eun = eu.index_put((tr,), hc[tu[tr]] + Z.havuzla(self.dikkat, hi, H[r], Kr))
+        x = (eu * hi[tp]).sum(1) - (eun * hi[tn]).sum(1)
         ego = self.emb.weight
         reg = (ego[tu].pow(2).sum() + ego[self.n_u + tp].pow(2).sum() + ego[self.n_u + tn].pow(2).sum()) / (2 * len(u))
         return torch.nn.functional.softplus(-x).mean(), reg
@@ -66,19 +124,21 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
         """K25: eğitimsiz BPR kaybı (ln 2 ≈ 0,693 beklenir)."""
         with torch.no_grad():
             k = self.rng.choice(self.u.size, min(self.c["batch"], self.u.size), replace=False)
-            return float(self._bpr_k(k)[0])
+            top = [(float(self._bpr_k(p, adj)[0]), p.size) for p, adj in self._parcalar(k)]
+            return sum(x * n for x, n in top) / sum(n for _, n in top)
 
     def fit_epoch(self, epoch: int) -> float:
         self._final = None
         order = self._sira()
         tot, nb = 0.0, 0
-        for s in range(0, order.size, self.c["batch"]):
-            loss, reg = self._bpr_k(order[s:s + self.c["batch"]])
-            self.opt.zero_grad()
-            (loss + self.c["l2"] * reg).backward()
-            self.opt.step()
-            tot += float(loss.detach())
-            nb += 1
+        for parca, adj in self._parcalar(order):
+            for s in range(0, parca.size, self.c["batch"]):
+                loss, reg = self._bpr_k(parca[s:s + self.c["batch"]], adj)
+                self.opt.zero_grad()
+                (loss + self.c["l2"] * reg).backward()
+                self.opt.step()
+                tot += float(loss.detach())
+                nb += 1
         alfa = " ".join(f"{x:.3f}" for x in torch.softmax(self.katman_s.detach(), 0).tolist())
         print(f"{self.dikkat.ozet()} | katman ağırlıkları ({self.katman_s.numel()}): {alfa}", flush=True)
         return tot / max(nb, 1)

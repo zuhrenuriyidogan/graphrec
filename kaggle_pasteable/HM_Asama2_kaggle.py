@@ -53,6 +53,20 @@ WINDOWS = {
     "test": ("2020-09-16", "2020-09-22"),
 }
 
+
+def _kaydir(pencereler: dict, gun: int) -> dict:
+    from datetime import date, timedelta
+    k = lambda s: (date.fromisoformat(s) - timedelta(days=gun)).isoformat()  # noqa: E731
+    return {w: (k(c), k(e)) for w, (c, e) in pencereler.items()}
+
+
+# v1.8: birincil test haftası 2019 (hiç görülmemiş). Dört pencere 364 gün (52 hafta) geri kaydırılır: haftanın günü
+# aynı kalır. Ayar ve `ana` yalnızca 2020 paketleriyle; 2019 paketinden yalnızca test penceresi kullanılır.
+WINDOWS_2019 = _kaydir(WINDOWS, 364)
+DONEMLER = {"2020": WINDOWS, "2019": WINDOWS_2019}
+DONEM_EKI = {"2020": "", "2019": "-2019"}          # stage2 klasörü {tier}{ek}, paket {sample_id}{ek}
+TIERS_2019 = ["smoke", "v1"]                       # 2019 paketleri (tune gerekmez: ayar yalnızca 2020'de)
+
 # K13 "son N gün": day_idx = (cut - date) gün, eğitimde day_idx >= 1.
 # "son 7 gün" = cut-7 .. cut-1 = day_idx 1..7 (<= 7).
 LAST_N_DAYS = (7, 14, 28)
@@ -450,8 +464,11 @@ def check_expected(ev_stats: dict, win_stats: dict, accept_deviation: bool) -> d
     return report
 
 
-def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_deviation: bool) -> None:
-    out_dir = out_root / tier
+def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_deviation: bool,
+        donem: str = "2020") -> None:
+    """donem "2019" (v1.8): pencereler 364 gün geri kaydırılır, çıktı {tier}-2019 klasörüne. Olaylar aynıdır."""
+    WINDOWS = DONEMLER[donem]
+    out_dir = out_root / f"{tier}{DONEM_EKI[donem]}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     item_index = pl.read_parquet(stage1_dir / "item_index.parquet")
@@ -496,7 +513,8 @@ def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_devi
 
     (out_dir / "window_stats.json").write_text(json.dumps(win_stats, indent=2, ensure_ascii=False))
 
-    expected_report = check_expected(ev_stats, win_stats, accept_deviation) if tier == "v1" else None
+    # §7.2 beklenen büyüklükler yalnızca 2020 pencereleri için yazılmıştır; 2019'da gerçek boyutlar raporlanır
+    expected_report = check_expected(ev_stats, win_stats, accept_deviation) if tier == "v1" and donem == "2020" else None
 
     hashes = stage2_hashes(events, per_window, sample)
     fingerprints = {k: short_hash(v) for k, v in hashes.items() if k.startswith("target_hash_")}
@@ -510,6 +528,7 @@ def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_devi
         {
             "stage2": {
                 "tier": tier,
+                "donem": donem,
                 "data_version": data_version,
                 "windows": {w: {"cut": c, "end": e} for w, (c, e) in WINDOWS.items()},
                 "events_stats": ev_stats,
@@ -526,3 +545,6 @@ def run(data_dir: Path, stage1_dir: Path, out_root: Path, tier: str, accept_devi
 for _tier in TIERS:
     print(f"\n===== {_tier} =====")
     run(DATA_DIR, STAGE1_DIR, STAGE2_DIR, _tier, ACCEPT_DEVIATION)
+for _tier in TIERS_2019:
+    print(f"\n===== {_tier} (2019) =====")
+    run(DATA_DIR, STAGE1_DIR, STAGE2_DIR, _tier, ACCEPT_DEVIATION, "2019")

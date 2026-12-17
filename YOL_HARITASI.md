@@ -1,6 +1,6 @@
 # Yol haritası: Aşama 6-12 (kalan işler)
 
-Kaynak: donmuş belge v1.7 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+Kaynak: donmuş belge v1.8 (`DEGISIKLIKLER_v1.8.md`) (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
@@ -17,31 +17,48 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 
 | Adım | Komut (`python -m hm_model.optuna_ayar ... --model <m>`; Kaggle'da Hücre 3 `OPTUNA_ADIM`) | Çıktı |
 |:---|:---|:---|
-| 1. Ayar | `ayar` (20 deneme, `hm-v1-tune`, val, seed 42; yarıda kalırsa aynı komut kaldığı yerden sürer) | `tuning/{model}_optuna.csv` |
+| 1. Ayar | `ayar` (N deneme (bütçe kuralı: 20/12/8), `hm-v1-tune`, val, seed 42; yarıda kalırsa aynı komut kaldığı yerden sürer) | `tuning/{model}_optuna.csv` |
+| 1b. Graf | `graf` (yalnızca LightGCN: zamansal/standart, baz, tune val, 3 seed) | `graf_*` koşuları |
 | 2. K33 | `dogrula` (en iyi deneme eşiği aşarsa onu ve bazı `hm-v1` val'de 3 seed) | `selected` sütunu |
 | 3. Aşama 8 | `ana` (seçilen ayar, val/cv1/cv2 × 42/43/44; 9 en iyi epoch ve alt medyan yazdırılır) | sabit epoch |
 | 4. Kayıt | sabit epoch ve 9 değer test öncesi commit edilir (madde 8) | commit |
-| 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
+| 5. Aşama 9 | `test --test-onay --sabit-epoch N --paket-test hm-v1-2019` (birincil; Kaggle `test_2019`), sonra 2020 (`test`, ikincil); her seed bir kez | test sonuçları |
+| 6. Açıklama | `HM_Aciklama`: `anket` (LightGCN val seed 42 biter bitmez), `sadakat`, `demo` | anket/, sadakat/, demo_verisi.json |
+| 7. Tablolar | `HM_Tablolar`: `DONEM` 2019, 2020 | karşılaştırma ve ortalama tabloları |
 
-Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Bağımsız doğrulama: `sonuclar/dogrulama/`.
-**Sırada (öğrenilen readout, madde 14; kural belgesi v1.7; `ayar`dan başlar):** öncelik LightGCN-dikkat -> GraphSAGE-dikkat -> LightFM-dikkat hibrit -> id; sonra MLP-dikkat, SASRec, BERT4Rec, SR-GNN, Two-Tower. Kaggle'a `kaggle_notebooklari/HM_*.ipynb` Import edilir. İlk denemeden önce GPU'da Hücre 2b. Her commit `OPTUNA_KOSU_SINIRI` kadar koşu yapıp biter (madde 13).
-Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
+**v1.8: bütün eski koşular geçersiz, hepsi baştan** (v1.7 Optuna belgeleri `eski_dosyalar/sonuclar/optuna_v1.7/`, 1. bulgu `eski_dosyalar/sonuclar/`).
+
+**Sıra (önkoşullara göre):**
+1. Faz 1: kod ve smoke doğrulama turu.
+2. Faz 2: dört hesapta GPU deneme koşusu; bütçe kararı (`N_DENEME`, `CV_SEEDLER`) commit edilir.
+3. Faz 3: `ayar` → `dogrula` → `ana`, hesap düzeni `kaggle_notebooklari/KILAVUZ.md`'de:
+   - A: LightGCN + graf, sonra Two-Tower;
+   - B: GraphSAGE, sonra SASRec;
+   - C: LightFM hibrit + id, sonra BERT4Rec;
+   - D: MLP-dikkat, sonra SR-GNN;
+   - yerel CPU: ALS, FunkSVD, ItemKNN.
+4. Faz 4: sabit epoch commit; 2019 testi, sonra 2020.
+5. Faz 5: tablolar, anket analizi, rapor.
+
+Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Teslim: 1 Ocak 2027.
 
 ## Model durumu
 
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
-| 2a | LightFM-dikkat hibrit | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
-| 2b | LightFM-dikkat id | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none → S2 | öğrenilen readout (madde 14); ayar sırada (ayar hibritten) |
-| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
-| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
-| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
-| 6 | LightGCN-dikkat | Kişi 1 | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
-| 7 | GraphSAGE-dikkat | Kişi 2 | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
-| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
-| ek | MLP (danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` | S1 | **zamansız Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
-| ek-d | MLP-dikkat | ek görev | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
+| 1 | ALS | Kişi 4 | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | none | v1.8'de baştan (eski Optuna sonucu geçersiz, `eski_dosyalar/sonuclar/optuna_v1.7/ALS.md`) |
+| 1b | FunkSVD (v1.8) | — | `hm_model/funksvd.py` | yerel CPU | none | kod ve testler hazır; ayar sırada |
+| 1c | ItemKNN (v1.8) | — | `hm_model/itemknn.py` | yerel CPU | none | kod ve testler hazır; ayar sırada |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
+| 2b | LightFM-dikkat id | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none → S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
+| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none → S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none → S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none → S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 6 | LightGCN-dikkat | Kişi 1 | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none | zamansal graf (v1.8) + öğrenilen readout; anket modeli; ayar sırada |
+| 7 | GraphSAGE-dikkat | Kişi 2 | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| ek | MLP zamansız (kayıt) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
+| ek-d | MLP-dikkat | ek görev | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 
 Ortak kod: `readout.py` (öğrenilen ağırlıklar) -> `dizi.py` (geçmiş) -> `zaman.py` (τ örneklemesi, mevsim, puanlama) -> model.
 Yeni model yazan herkes bunları kullanır, yeniden yazmaz; örnek `graphsage_dikkat.py` (çift tabanlı) ve `sasrec.py` (dizi).

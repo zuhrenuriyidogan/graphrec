@@ -48,26 +48,25 @@ def optuna_hucre(modul, kip_ifadesi="None"):
 # Sırayla bir adım seçip Save & Run All (Commit). Her adım bir önceki adımın sonuç klasörünü ister: önceki sürümün
 # çıktısını Add Input ile ekleyin; aşağıdaki döngü onu /kaggle/working/results altına kopyalar (Optuna
 # çalışması da {{sonuclar}}/optuna/*.db içinde, kaldığı yerden sürer). Paketler: hm-v1-tune ve hm-v1-ana.
-OPTUNA_ADIM = None           # "ayar" | "dogrula" | "ana" | "test"
-OPTUNA_SABIT_EPOCH = None    # yalnızca "test" (epoch'lu model): Aşama 8'in alt medyanı, test öncesi commit edilmiş
-# Kaggle oturumu 12 saat: her commit en fazla bu kadar yeni koşu yapıp normal biter (ayar koşusu <= 90 dk, diğerleri
-# <= 150 dk, K24). "OTURUM SINIRI" yazarsa aynı adımı önceki çıktıyı Add Input ile ekleyip yeniden commit edin.
-OPTUNA_KOSU_SINIRI = 7 if OPTUNA_ADIM == "ayar" else 4
+# OPTUNA_ADIM ve OPTUNA_SABIT_EPOCH Hücre 1'in başında. Önceki oturumun çıktısı (yalnızca sonuncusu yeter)
+# sıralı ve çelişki denetimiyle kopyalanır. Oturum süresi (11,5 sa) korunur: sığmayan koşu başlatılmaz,
+# "OTURUM SINIRI" yazar; aynı adımı önceki çıktıyı Add Input ile ekleyip yeniden commit edin.
 if OPTUNA_ADIM:
     import glob
-    import shutil
 
-    for _onceki in glob.glob("/kaggle/input/**/results/optuna", recursive=True):   # önceki oturumun sonuçları
-        shutil.copytree(Path(_onceki).parent, "/kaggle/working/results", dirs_exist_ok=True)
     import hm_model.optuna_ayar as O
     importlib.reload(O)
-    _arg = [OPTUNA_ADIM, "--model", "{modul}", "--paketler", "", "--paket-ana", "hm-v1-ana",
-            "--sonuclar", "/kaggle/working/results"]
+    O.girdileri_birlestir([str(Path(p).parent) for p in glob.glob("/kaggle/input/**/results/optuna", recursive=True)],
+                          "/kaggle/working/results")
+    _adim = "test" if OPTUNA_ADIM == "test_2019" else OPTUNA_ADIM
+    _arg = [_adim, "--model", "{modul}", "--paketler", "", "--paket-ana", "hm-v1-ana",
+            "--sonuclar", "/kaggle/working/results", "--oturum-saat", "11.5", "--oturum-basi", str(OTURUM_BASI)]
     if {kip_ifadesi} is not None:
         _arg += ["--kip", {kip_ifadesi}]
-    _arg += ["--en-fazla-kosu", str(OPTUNA_KOSU_SINIRI)]
-    if OPTUNA_ADIM == "test":
+    if _adim == "test":
         _arg += ["--test-onay"] + ([] if OPTUNA_SABIT_EPOCH is None else ["--sabit-epoch", str(OPTUNA_SABIT_EPOCH)])
+    if OPTUNA_ADIM == "test_2019":
+        _arg += ["--paket-test", "hm-v1-2019"]
     O.main(_arg)
 '''
 
@@ -81,18 +80,22 @@ Hücre 2: eğitim (K21 erken durdurma, K22 sabit doğrulama örneği, K25 epoch 
 Add Input ile paketi ekleyin (hm-v1-smoke / hm-v1-tune / hm-v1-ana).
 Çıktı: /kaggle/working/results/{{paket}}/{{MODEL_ADI}}/{{PENCERE}}/{{VARYANT}}/ (dosya adları _seed{{SEED}} ekli;
 paket = hm-v1-smoke | hm-v1-tune | hm-v1).
-Hücre 3: Optuna ile ayar ve sonrası (Ekip kararları madde 10). Hücre 1'i çalıştırın, sonra Hücre 3'te OPTUNA_ADIM
-sırayla "ayar" (20 Optuna denemesi) -> "dogrula" (K33) -> "ana" (val/cv1/cv2 × 3 seed, sabit epoch) -> "test";
-her adım ayrı Save & Run All (Commit), önceki oturumun çıktısı Add Input ile eklenir. Hücre 2 tek koşu/duman
-testi içindir.
+Hücre 3: Optuna ile ayar ve sonrası (Ekip kararları madde 10). Hücre 1'in başındaki OPTUNA_ADIM sırayla
+"ayar" (Optuna denemeleri) -> "dogrula" (K33) -> "ana" (val/cv1/cv2, sabit epoch) -> "test_2019" (birincil test)
+-> "test" (2020, ikincil); her adım ayrı Save & Run All (Commit), önceki oturumun çıktısı Add Input ile eklenir.
+OPTUNA_ADIM doluyken Hücre 2/2b ve smoke paketi atlanır. Hücre 2 tek koşu/duman testi içindir (OPTUNA_ADIM = None).
 Test kipi (K6, K35, K36): PENCERE="test" yalnızca TEST_ONAY=True ve (epoch'lu modelde) SABIT_EPOCH ile;
 testte epoch arası değerlendirme yoktur, son epoch puanlanır.
 """
 
 # %% [Hücre 1: ayarlar, şablon, veri + kesim kontrolleri, model]
 import sys
+import time
 from pathlib import Path
 
+OTURUM_BASI = time.time()
+OPTUNA_ADIM = None           # None (Hücre 2/2b) | "ayar" | "dogrula" | "ana" | "test_2019" | "test" | "graf" (yalnızca LightGCN: zamansal/standart graf, 6 koşu)
+OPTUNA_SABIT_EPOCH = None    # yalnızca test adımları (epoch'lu model): Talha'nın commit ettiği sabit epoch
 {ayarlar}
 TEST_ONAY = False            # K6: test penceresi yalnızca nihai testte True
 SABIT_EPOCH = None           # K35/K36: nihai testte cv1/cv2/val en iyi epoch'larının alt medyanı (int)
@@ -115,26 +118,29 @@ import hm_model.sablon as S  # noqa: E402
 
 importlib.reload(S)
 
-# Veri yükleme ve kesim kontrolleri (K26: assert + 3.000 örneğin düz dilimlemeyle doğrulanması)
-_pkg = S.paket_bul(PAKET)
-_re, _tk, _sp, _cfg = S.puanlayici_yukle(_pkg)      # puanlayıcı sha256 kontrolü (K18)
-_veri = S.veri_yukle(_pkg, PENCERE, _sp, test_onay=TEST_ONAY)
-print(f"paket={{_pkg}}  pencere={{PENCERE}}  eğitim olayı={{_veri.train.height:,}}  müşteri={{_veri.n_customers:,}}  "
-      f"sıcak havuz={{_veri.wd.pools['warm'].len():,}}  -> K26 kontrolleri geçti")
+# Veri yükleme ve kesim kontrolleri (K26: assert + 3.000 örneğin düz dilimlemeyle doğrulanması); yalnızca
+# Hücre 2/2b için (Hücre 3 her koşuda paketi kendisi yükler, smoke paketi gerekmez)
+if OPTUNA_ADIM is None:
+    _pkg = S.paket_bul(PAKET)
+    _re, _tk, _sp, _cfg = S.puanlayici_yukle(_pkg)      # puanlayıcı sha256 kontrolü (K18)
+    _veri = S.veri_yukle(_pkg, PENCERE, _sp, test_onay=TEST_ONAY)
+    print(f"paket={{_pkg}}  pencere={{PENCERE}}  eğitim olayı={{_veri.train.height:,}}  müşteri={{_veri.n_customers:,}}  "
+          f"sıcak havuz={{_veri.wd.pools['warm'].len():,}}  -> K26 kontrolleri geçti")
 
 {model_blok}
 
 
-# %% [Hücre 2: eğitim, tahmin dosyaları, kayıtlar]
-sonuc = S.kos(model_kur, model_adi=MODEL_ADI, varyant=VARYANT, config=CONFIG, paket=PAKET, pencere=PENCERE,
-              seed=SEED, cold_support=COLD_SUPPORT, sure_butcesi=SURE_BUTCESI_DK * 60, test_onay=TEST_ONAY,
-              sabit_epoch=SABIT_EPOCH,
-              device="cuda" if "torch" in sys.modules and sys.modules["torch"].cuda.is_available() else "cpu")
-print(pl.read_csv(sonuc["out"] / f"summary_seed{{SEED}}.csv"))
+# %% [Hücre 2: eğitim, tahmin dosyaları, kayıtlar (yalnızca OPTUNA_ADIM = None iken)]
+if OPTUNA_ADIM is None:
+    sonuc = S.kos(model_kur, model_adi=MODEL_ADI, varyant=VARYANT, config=CONFIG, paket=PAKET, pencere=PENCERE,
+                  seed=SEED, cold_support=COLD_SUPPORT, sure_butcesi=SURE_BUTCESI_DK * 60, test_onay=TEST_ONAY,
+                  sabit_epoch=SABIT_EPOCH,
+                  device="cuda" if "torch" in sys.modules and sys.modules["torch"].cuda.is_available() else "cpu")
+    print(pl.read_csv(sonuc["out"] / f"summary_seed{{SEED}}.csv"))
 
 # K27: her model ailesi için en az bir kez; küçük yapılandırma ve CPU ile (test tek iş parçacığında çalışır).
 SORGU_ANI_TESTI = False
-if SORGU_ANI_TESTI:
+if SORGU_ANI_TESTI and OPTUNA_ADIM is None:
     assert S.sorgu_ani_testi(model_kur, K27_CONFIG, PAKET, pencere="val"), "DUR: K27 sorgu anı testi geçmedi"
 '''
 
@@ -228,14 +234,16 @@ def ayni_seed_hucre(sart):
 # {"Model deterministik algoritmalarla çalışır: kayıp ve skorlar BİREBİR aynı olmalı, değilse DUR." if sart else
 "GPU'da küçük farklar olabilir (seyrek çarpım ya da deterministik olmayan toplama); fark raporlanır, K32 eşiği bu gürültüyü ölçer."}
 GPU_AYNI_SEED_KONTROLU = False
-if GPU_AYNI_SEED_KONTROLU:
+if GPU_AYNI_SEED_KONTROLU and OPTUNA_ADIM is None:
+    from dataclasses import replace
+
     import torch
     _c = {{**CONFIG, "device": "cuda" if torch.cuda.is_available() else "cpu"}}
     _cu = np.arange(min(500, _veri.n_customers))
     _it = _veri.wd.pools["warm"].to_numpy()
 
     def _iki_epoch():
-        m = model_kur(_veri, _c, SEED)
+        m = model_kur(replace(_veri, wd=None), _c, SEED)      # model hedeflere erişemez (şablondaki gibi)
         k = [m.initial_loss()] + [m.fit_epoch(e) for e in (1, 2)]
         return np.array(k), np.asarray(m.score_batch(_cu, _it))
 
@@ -330,3 +338,164 @@ defter("BERT4Rec", "Baz: d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout
 defter("SRGNN", "Baz: d128, 1 GGNN adımı, son 20 olayın grafı, Adam lr 1e-3, wd 1e-5, batch 256." + _DIZI, "srgnn", "M",
        ["readout", "dizi"], 'MODEL_ADI = "srgnn"\nCOLD_SUPPORT = "none"', '{"d": 16, "batch": 1024, "device": "cpu"}', True,
        hiz="GPU (T4) gerekli; yavaş model.")
+
+
+# ---------------- HM_Aciklama (v1.8 C-4: sadakat, anket malzemesi, demo) ----------------
+def aciklama_defteri():
+    dosyalar = ["sablon", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]
+    gom = ""
+    for f in dosyalar:
+        with open(f"{R}/hm_model/{f}.py", encoding="utf-8") as h:
+            gom += f'Path("/kaggle/working/hm_model/{f}.py").write_text({h.read()!r})\n'
+    metin = f'''"""HM Açıklama not defteri (kural belgesi v1.8, madde 8-9) -- sadakat ölçümü, anket malzemesi, demo verisi.
+
+Input olarak ekleyin: hm-v1-ana paketi; LightGCN-dikkat (ve GraphSAGE-dikkat) not defterinin son çıktısı (results:
+tuning/*_optuna.csv ve hm-v1/{{model}}/val/{{seçilen varyant}}/ seed 42 koşusu); H&M yarışma verisi (articles.csv).
+Model, Optuna tablosunda SEÇİLEN varyantın hm-v1 val seed 42 ağırlıklarıyla kurulur; test penceresi kullanılmaz.
+ADIM:
+  "anket"   : LightGCN-dikkat (önceden sabit anket modeli) ile 15 madde + 3 Latin kare formu -> anket/
+  "sadakat" : graf silmesi; en yüksek c_j / en yüksek a_j / rastgele, eşlenik Wilcoxon -> sadakat/
+  "demo"    : demo_verisi.json (yalnızca sunumda gösterilir, herkese açık yayınlanmaz)
+Hata çıkarsa kodu düzeltmeye çalışmayın; ekran görüntüsünü Talha'ya atın.
+"""
+
+# %% [Hücre 1: ayarlar ve kod]
+import sys
+from pathlib import Path
+
+ADIM = "anket"               # "anket" | "sadakat" | "demo"
+N_SADAKAT = 1000             # sadakat müşteri sayısı (önceden: hedef 1000, en az 200)
+N_MADDE = 15
+
+Path("/kaggle/working/hm_model").mkdir(parents=True, exist_ok=True)
+Path("/kaggle/working/hm_model/__init__.py").write_text("")
+{gom}if "/kaggle/working" not in sys.path:
+    sys.path.insert(0, "/kaggle/working")
+import glob  # noqa: E402
+import json  # noqa: E402
+
+import numpy as np  # noqa: E402
+import polars as pl  # noqa: E402
+import torch  # noqa: E402
+
+import hm_model.aciklama as A  # noqa: E402
+import hm_model.sablon as S  # noqa: E402
+
+CIKTI = Path("/kaggle/working")
+_art = sorted(glob.glob("/kaggle/input/**/articles.csv", recursive=True))
+assert _art, "DUR: articles.csv yok; H&M yarışma verisini Add Input ile ekleyin"
+_dev = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def _yukle(model):
+    kosu = A.secilen_kosu("/kaggle/input", model)
+    m, veri, wd = A.modeli_yukle(kosu, "hm-v1-ana", device=_dev)
+    print(f"{{model}}: {{kosu}}  cihaz={{_dev}}")
+    return kosu, m, veri, wd
+
+
+# %% [Hücre 2: adım]
+if ADIM == "anket":
+    kosu, m, veri, wd = _yukle("lightgcn_dikkat")
+    ur = A.urun_tablosu(_art[0], pl.read_parquet(S.paket_bul("hm-v1-ana") / "item_index.parquet"))
+    mal = A.anket_malzemesi(m, veri, ur, A.oneriler(kosu), n_madde=N_MADDE)
+    (CIKTI / "anket").mkdir(exist_ok=True)
+    (CIKTI / "anket" / "anket_malzemesi.json").write_text(json.dumps(mal, ensure_ascii=False, indent=1))
+    for f in mal["formlar"]:
+        (CIKTI / "anket" / f"form_{{f}}.md").write_text(A.form_metni(mal, f))
+    print(f"{{len(mal['maddeler'])}} madde ({{mal['bakilan_musteri']}} müşteriye bakıldı) -> {{CIKTI / 'anket'}}")
+elif ADIM == "sadakat":
+    (CIKTI / "sadakat").mkdir(exist_ok=True)
+    for model in ("lightgcn_dikkat", "graphsage_dikkat"):
+        try:
+            kosu, m, veri, wd = _yukle(model)
+        except SystemExit as e:
+            print(f"{{model}} atlandı: {{e}}")
+            continue
+        o = A.oneriler(kosu).filter(pl.col("rank") == 1)
+        sec = np.random.default_rng(42).permutation(o.height)[:N_SADAKAT]
+        ciftler = [(int(o["cust_idx"][int(k)]), int(o["item_idx"][int(k)])) for k in sec]
+        df = A.sadakat(m, ciftler, wd.pools["warm"].to_numpy(), seed=42)
+        df.write_csv(CIKTI / "sadakat" / f"{{model}}_silme.csv")
+        t = A.sadakat_testi(df)
+        t.write_csv(CIKTI / "sadakat" / f"{{model}}_wilcoxon.csv")
+        print(model, df["u"].n_unique(), "müşteri")
+        print(t)
+elif ADIM == "demo":
+    kosu, m, veri, wd = _yukle("lightgcn_dikkat")
+    ur = A.urun_tablosu(_art[0], pl.read_parquet(S.paket_bul("hm-v1-ana") / "item_index.parquet"))
+    d = A.demo_verisi(m, veri, ur, A.oneriler(kosu, n=10))
+    (CIKTI / "demo_verisi.json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    print("demo_verisi.json yazıldı")
+else:
+    raise ValueError("ADIM: anket | sadakat | demo")
+'''
+    with open(f"{R}/kaggle_pasteable/HM_Aciklama_kaggle.py", "w", encoding="utf-8", newline="\n") as f:
+        f.write(metin)
+    ipynb_yaz(metin, f"{R}/kaggle_notebooklari/HM_Aciklama.ipynb")
+
+
+aciklama_defteri()
+
+
+# ---------------- HM_Tablolar (v1.8 madde 5; K37) ----------------
+def tablolar_defteri():
+    gom = ""
+    for f in ["sablon", "optuna_ayar", "tablolar"]:
+        with open(f"{R}/hm_model/{f}.py", encoding="utf-8") as h:
+            gom += f'Path("/kaggle/working/hm_model/{f}.py").write_text({h.read()!r})\n'
+    metin = f'''"""HM Tablolar not defteri (kural belgesi v1.8 madde 5; K37) -- sonuç tabloları yalnızca Input'taki sonuç klasörlerinden.
+
+Input olarak ekleyin: test paketi (hm-v1-2019 ya da hm-v1-ana) ve her modelin not defterinin son çıktısı (results).
+Esas değer seed ortalaması; eşlenik kullanıcı-küme bootstrap (2000 tekrar, %95, seed 0); Holm yalnızca önceden yazılı
+onaylayıcı ailede (her model − R4, LightGCN-dikkat − ALS, GraphSAGE-dikkat − ALS, zamansal − standart graf).
+R1–R4 paketin kendi puanlayıcısıyla burada hesaplanır. Metrik: next_distinct, T1, NDCG@10.
+Bir modelin test sonucu yoksa DUR (eksik model sessizce atlanmaz; MODELLER'den çıkarıp nedenini rapora yazın).
+"""
+
+# %% [Hücre 1: ayarlar ve kod]
+import sys
+from pathlib import Path
+
+DONEM = "2019"               # "2019" (birincil) | "2020" (ikincil)
+MODELLER = ["als", "funksvd", "itemknn", "lightfm_dikkat_hibrit", "lightfm_dikkat_id", "mlp_dikkat",
+            "lightgcn_dikkat", "graphsage_dikkat"]   # ekler yetiştiyse: two_tower_featid, sasrec, bert4rec, srgnn
+
+Path("/kaggle/working/hm_model").mkdir(parents=True, exist_ok=True)
+Path("/kaggle/working/hm_model/__init__.py").write_text("")
+{gom}if "/kaggle/working" not in sys.path:
+    sys.path.insert(0, "/kaggle/working")
+import polars as pl  # noqa: E402
+
+import hm_model.tablolar as T  # noqa: E402
+
+# %% [Hücre 2: tablolar]
+KOK = "/kaggle/input"
+PAKET, SID = ("hm-v1-2019", "hm-v1-2019") if DONEM == "2019" else ("hm-v1-ana", "hm-v1")
+tablo = dict(T.referans_kullanici(PAKET, "test"))
+ozet = []
+for m in MODELLER:
+    v = T.secilen_varyant(KOK, m)
+    tablo[m], _s = T.model_kullanici(KOK, SID, m, "test", v)
+    ozet.append(T.kosu_ozeti(KOK, SID, m, "test", v))
+try:
+    graf = T.graf_karsilastirmasi(KOK)
+except SystemExit as e:
+    print("graf karşılaştırması yok:", e)
+    graf = None
+sonuc = T.sonuc_tablosu(tablo, MODELLER, graf)
+ort = pl.DataFrame([{{"ad": k, "n": v.height, "ndcg10_seed_ort": float(v["deger"].mean())}} for k, v in tablo.items()])
+Path("/kaggle/working/tablolar").mkdir(exist_ok=True)
+sonuc.write_csv(f"/kaggle/working/tablolar/karsilastirma_{{DONEM}}.csv")
+ort.write_csv(f"/kaggle/working/tablolar/ortalamalar_{{DONEM}}.csv")
+pl.DataFrame(ozet).with_columns(pl.all().cast(pl.Utf8)).write_csv(f"/kaggle/working/tablolar/kosular_{{DONEM}}.csv")
+pl.Config.set_tbl_rows(100)
+print(ort)
+print(sonuc.filter(pl.col("tur") == "onaylayici"))
+'''
+    with open(f"{R}/kaggle_pasteable/HM_Tablolar_kaggle.py", "w", encoding="utf-8", newline="\n") as f:
+        f.write(metin)
+    ipynb_yaz(metin, f"{R}/kaggle_notebooklari/HM_Tablolar.ipynb")
+
+
+tablolar_defteri()

@@ -129,7 +129,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   üretildi: Hücre 1 kurulum, Hücre 2 duman testi, Hücre 3 Optuna; ekip Kaggle'da main'den baştan yapıştırır. Yeni
   sonuç belgeleri `sonuclar/` altına yazılır.
 - Kalan aşamaların ayrıntılı planı: `YOL_HARITASI.md`.
-- **ALS ve MLP Optuna ile bitti (yerelde; `sonuclar/ALS.md`, `sonuclar/MLP.md`).**
+- **ALS ve MLP Optuna ile bitti (yerelde; belgeler şimdi `eski_dosyalar/sonuclar/optuna_v1.7/`; v1.8'de geçersiz).**
   - **ALS:** Optuna bazdan belirgin şekilde iyi bir ayar buldu: deneme 10 (factors 256, reg 0,87, α 12,5,
     5 iterasyon, τ 14). Seçim K33'te doğrulandı: 3 seed'de +0,002, eşik 0,001. Test NDCG@10 0,02129; R4 0,01901'i
     geçiyor. Eski taramada R4 ile başa baştı. Zaman ağırlığı τ en belirleyici ayar.
@@ -257,6 +257,55 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **v1.7 onaylandı (17 Aralık 2026):** kural belgesine işlendi (K56 c, d, f, g).
 - Sırada: her model için `ayar` -> `dogrula` -> `ana` -> sabit epoch commit -> `test` (önce GPU'da
   Hücre 2b); sonra bootstrap (K37).
+
+- **v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt).** Kod taraması üç sorun buldu.
+  - (1) BPR negatifi (Two-Tower'da softmax adayı) müşterinin havuzundaysa havuzdan çıkarılmadan puanlanıyordu (4 yer).
+  - (2) LightGCN ve GraphSAGE eğitimde tahmin edilen alışverişten sonraki kenarları da içeren grafla yayılıyordu.
+  - (3) Optuna'da hata veren deneme tekrarlanıyordu, oturum sınırı yarım deneme bırakabiliyordu, test koruması devam
+    eden testi engelliyordu.
+
+  Düzeltmeler:
+  - Negatif LOO (`zaman.satir_adaylari`, `ortak_adaylar`).
+  - Zamansal graf (`zaman.HaftalikGraf`): birim (müşteri, ürün, hafta); kenar tarihi = çiftin ilk alımı; haftanın
+    grafı, havuzu ve negatifleri H_k'den önce; k = 0 grafı = tahmin grafı.
+  - Optuna:
+    - `TPESampler(seed = 42 + deneme)`;
+    - FAIL kaydı, 3 ardışık hatada DUR;
+    - oturum süresi her koşudan önce denetlenir;
+    - atlanan koşunun config/şablon/model sha256'sı denetlenir;
+    - girdiler çelişki denetimiyle birleştirilir;
+    - test öncesi `ana` tamamlığı, sabit epoch eşitliği ve "başka ayarın testi" denetimi;
+    - `params`'a GPU adı ve epoch süresi.
+
+  **Bütün eski koşular geçersiz;** ALS dahil hepsi baştan. v1.7 Optuna belgeleri `eski_dosyalar/sonuclar/optuna_v1.7/`.
+- **2019 birincil test paketi.**
+  - Pencereler 364 gün geri (`config.WINDOWS_2019`); denetim bağımsız tarihlerle (`sizinti_denetimi --donem 2019`).
+  - Paketin puanlayıcısı kendi kopyası (AST ile yalnızca `WINDOWS` farklı); R1-R4 üretimde yok, W = 14.
+  - `hm-v1-smoke-2019` ve `hm-v1-2019` üretildi, ikisi de denetim 30/30.
+  - hm-v1-2019: test haftasında 11.698 hedefli müşteri, sıcak havuz 61.866 (2020: 12.575 ve 92.769; 2019'un eğitim
+    geçmişi bir yıl kısa).
+  - Örneklem hash tabanlı olduğu için 2019'da hayatta kalma yanlılığı yok.
+  - Kaggle kopyaları (Aşama 2/4/5) güncellendi; Aşama 5'in gömülü kaynakları test ediliyor.
+  - Paket üretiminde bir hata yakalandı: `customer_index.parquet` yalnızca refs adımında yazılıyordu; 2019'da paket
+    üretimi yazıyor.
+- **Yeni modeller FunkSVD ve ItemKNN** (proposal'ın klasik bazları; CPU).
+  - FunkSVD: sapmalı MF, karesel hata, negatif etiket 0, τ örneklemesi.
+  - ItemKNN: büzmeli kosinüs, en yakın k, öz-benzerlik atılır.
+  - hm-v1-tune val, seed 42, baz: ItemKNN NDCG@10 0,0111 (koşu 40 sn); FunkSVD 39. epoch'ta 0,0109 (CPU'da epoch
+    başına ≈ 1,8 dk, ölçüm başka işlerle paylaşılan CPU'da).
+- **Açıklama modülü** (`hm_model/aciklama.py`):
+  - c_j = a_j·⟨v_j, v_i⟩ (toplamı readout katkısı, test edildi); MLP'de gradyan × girdi (sonlu farkla test edildi);
+  - graf silmesi kaba kuvvetle doğrulandı: olaylar eğitimden çıkarılıp model aynı ağırlıklarla kuruldu, fark 1e-4
+    içinde;
+  - havuz silmesinin cebirsel özdeşliği (LightFM) doğrulandı;
+  - sıra, sadakat tablosu ve Wilcoxon, metin kartları, yol cümlesi, anket malzemesi (Latin kare, seed'li seçim),
+    demo verisi.
+- **Diğer eklemeler:**
+  - not defterleri `HM_Aciklama` ve `HM_Tablolar`;
+  - `hm_model/tablolar.py` (seed ortalaması, K37 eşlenik bootstrap, Holm). Referansların kullanıcı başı ortalaması
+    paketteki `refs_val.csv` ile birebir aynı.
+  - `kullanici_calismasi/` (protokol, onam, analiz), `demo/index.html`, `kaggle_notebooklari/KILAVUZ.md`;
+  - optuna `graf` adımı.
 
 ## 2. Son kararlar
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>GraphRec demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.4rem; }
+  .kart { border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; margin: 6px 0; background: #fafafa; }
+  .oneri { border-left: 4px solid #2a6; }
+  .atif { color: #555; font-size: .92rem; margin-top: 4px; }
+  .yol { color: #264; font-size: .92rem; font-style: italic; }
+  select, input { font-size: 1rem; margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>GraphRec: açıklamalı öneri demosu</h1>
+<p>HM_Aciklama not defterinin ürettiği <code>demo_verisi.json</code> dosyasını seçin. Yalnızca bu bilgisayarda açılır;
+hiçbir yere gönderilmez. Ürünler metin kartıyla gösterilir (fotoğraf yok).</p>
+<input type="file" id="dosya" accept=".json">
+<div id="secim" hidden><label>Müşteri: <select id="musteri"></select></label></div>
+<div id="icerik"></div>
+<script>
+let veri = null;
+const el = (tag, cls, metin) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  if (metin !== undefined) e.textContent = metin; return e; };
+document.getElementById("dosya").addEventListener("change", async (ev) => {
+  veri = JSON.parse(await ev.target.files[0].text());
+  const s = document.getElementById("musteri"); s.replaceChildren();
+  veri.musteriler.forEach((m, k) => s.appendChild(el("option", null, `müşteri ${m.cust_idx}`)).value = k);
+  document.getElementById("secim").hidden = false; goster(0);
+});
+document.getElementById("musteri").addEventListener("change", (ev) => goster(+ev.target.value));
+function goster(k) {
+  const m = veri.musteriler[k], kut = document.getElementById("icerik"); kut.replaceChildren();
+  kut.appendChild(el("h2", null, "Geçmişte aldıkları (en yeniden eskiye)"));
+  m.gecmis.forEach(g => kut.appendChild(el("div", "kart", g.kart)));
+  kut.appendChild(el("h2", null, `Öneriler (${veri.model})`));
+  m.oneriler.forEach((o, r) => {
+    const d = el("div", "kart oneri"); d.appendChild(el("div", null, `${r + 1}. ${o.kart}`));
+    if (o.atif.length) d.appendChild(el("div", "atif", "En çok etkileyen geçmiş ürünler: " +
+      o.atif.map(a => `${a.kart.split(":")[0]} (ağırlık ${a.a.toFixed(2)}, katkı ${a.c.toFixed(3)})`).join("; ")));
+    if (o.yol_cumlesi) d.appendChild(el("div", "yol", o.yol_cumlesi));
+    kut.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>

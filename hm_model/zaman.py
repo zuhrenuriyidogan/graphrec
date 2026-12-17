@@ -133,6 +133,119 @@ class Gecmis:
             yield r[s], pos[h[s]], h[s]
 
 
+def satir_adaylari(H: np.ndarray, K: np.ndarray, n: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Eğitimde her satırın tek adayı n[r] (BPR negatifi) o satırın havuzundaysa: o satırlar ve n'si de çıkarılmış
+    kovalar. Aday, tahmindeki gibi kendi havuzundan çıkarılarak puanlanır (`Gecmis.adaylar`)."""
+    m = (H == n[:, None]) & (K >= 0)
+    r = np.nonzero(m.any(1))[0]
+    return r, np.where(m[r], np.int8(-1), K[r])
+
+
+def ortak_adaylar(H: np.ndarray, K: np.ndarray, aday: np.ndarray):
+    """Eğitimde bütün satırlara ortak aday listesi (`aday`, tekrar edebilir). Dönüş, havuzunda aday bulunan her
+    (satır, havuz yuvası) için bir kez: satır r, o ürün çıkarılmış kovalar Kc, ürünün aday listesindeki tekrar
+    sayısı `say` ve bu yuvaların sütunları `sutun` (yuva sırasıyla, toplam say.sum())."""
+    sira = np.argsort(aday, kind="stable")
+    sirali = aday[sira]
+    r, j = np.nonzero(K >= 0)
+    h = H[r, j]
+    lo, hi = np.searchsorted(sirali, h, "left"), np.searchsorted(sirali, h, "right")
+    var = hi > lo
+    r, j, lo, say = r[var], j[var], lo[var], (hi - lo)[var]
+    Kc = K[r].copy()
+    Kc[np.arange(r.size), j] = -1
+    sutun = sira[np.repeat(lo - np.cumsum(say) + say, say) + np.arange(say.sum())]
+    return r, Kc, say, sutun
+
+
+# ---------------- zamansal graf (v1.8; LightGCN ve GraphSAGE, `graf="zamansal"`) ----------------
+GRAF_KIPLERI = ("zamansal", "standart")
+HAFTA_PARCA_BATCH = 8       # bir haftanın birimleri en fazla bu kadar batch'lik parçalara bölünüp karıştırılır
+
+
+def hafta_no(day_idx):
+    """Kesimden geriye 7 günlük haftalar: H_k = [cut − 7k, cut − 7(k−1)), k ≥ 1 (day_idx = cut − gün ≥ 1)."""
+    return (day_idx + 6) // 7
+
+
+class HaftalikGraf:
+    """Eğitimi testin kopyası yapar: H_k haftasındaki her alışveriş, yalnızca H_k başlangıcından ÖNCEKİ bilgiyle
+    tahmin edilir (graf kenarları, readout havuzu ve yaşları, negatiflerin havuzu); tahminde k = 0 (kesim).
+    Birim: tekil (müşteri, ürün, hafta). Yaş = birimin o haftadaki son alımının kesime uzaklığı (τ örneklemesi);
+    ay = o alımın ayı (mevsim). Birim yalnızca müşterinin H_k'den önce geçmişi varsa ve ürün H_k'den önce
+    satılmışsa eğitime girer (testte de geçmişsiz müşteri yok, T1 havuzu kesimden önce satılmış ürünler).
+    Kenar (müşteri, ürün), çiftin İLK alım gününden itibaren vardır."""
+
+    def __init__(self, veri, diziler: D.Diziler | None = None):
+        _k26(veri)
+        t = veri.train.select(pl.col("cust_idx").cast(pl.Int64), pl.col("item_idx").cast(pl.Int64),
+                              pl.col("day_idx").cast(pl.Int64), "date")
+        self.n_u, self.n_i = veri.n_customers, veri.n_items
+        ilk_m = t.group_by("cust_idx").agg(pl.col("day_idx").max().alias("m"))
+        ilk_u = t.group_by("item_idx").agg(pl.col("day_idx").max().alias("i"))
+        b = (t.with_columns(hafta_no(pl.col("day_idx")).alias("hafta"))
+             .sort("day_idx").group_by("cust_idx", "item_idx", "hafta", maintain_order=True)
+             .agg(pl.col("day_idx").first().alias("yas"), pl.col("date").first().dt.month().cast(pl.Int64).alias("ay"))
+             .join(ilk_m, on="cust_idx").join(ilk_u, on="item_idx")
+             .filter((pl.col("m") > 7 * pl.col("hafta")) & (pl.col("i") > 7 * pl.col("hafta")))
+             .sort("hafta", "cust_idx", "item_idx"))                                    # deterministik (K27)
+        self.u, self.i, self.hafta = (b[c].to_numpy() for c in ("cust_idx", "item_idx", "hafta"))
+        self.yas, self.ay = b["yas"].to_numpy(), b["ay"].to_numpy() - 1
+        k = (t.group_by("cust_idx", "item_idx").agg(pl.col("day_idx").max().alias("ilk"))
+             .sort(["ilk", "cust_idx", "item_idx"], descending=[True, False, False]))
+        self.ku, self.ki, self.kilk = (k[c].to_numpy() for c in ("cust_idx", "item_idx", "ilk"))
+        s = ilk_u.sort(["i", "item_idx"], descending=[True, False])
+        self.urun_sira, self.urun_ilk = s["item_idx"].to_numpy(), s["i"].to_numpy()
+        self.alim = np.sort((self.hafta * self.n_u + self.u) * self.n_i + self.i)       # o haftanın alımları
+        # readout havuzu: her (müşteri, hafta) için H_k başlangıcından önceki son 50 tekil ürün, yaşlar ona göre
+        S = diziler or D.Diziler(veri)
+        anahtar = self.hafta * self.n_u + self.u
+        q, self.sorgu = np.unique(anahtar, return_inverse=True)
+        qh, qc = q // self.n_u, q % self.n_u
+        T = S.cut_gun - 7 * qh
+        M = int(S.cut_gun) + 1
+        e = np.searchsorted(S.cust * M + S.gun, qc * M + T, side="left")                 # T'den önceki olaylar
+        self.H = np.zeros((q.size, R.HAVUZ_L), dtype=np.int32)
+        self.K = np.full((q.size, R.HAVUZ_L), -1, dtype=np.int8)
+        for a in range(0, q.size, PARCA):
+            sl = slice(a, a + PARCA)
+            self.H[sl], self.K[sl] = S.havuz(qc[sl], e[sl], T[sl])
+
+    def kenarlar(self, h: int):
+        """H_h başlangıcından önce var olan kenarlar (ilk alım günü > 7h); h = 0: bütün eğitim kenarları."""
+        m = int(np.searchsorted(-self.kilk, -7 * h, side="left"))
+        return self.ku[:m], self.ki[:m]
+
+    def egitim(self, k: np.ndarray, cikar: np.ndarray):
+        """Birimler k: H_k'den önceki havuz ve kovaları, `cikar` (pozitif) çıkarılmış."""
+        s = self.sorgu[k]
+        return Gecmis._cikar(self.H[s], self.K[s], cikar)
+
+    def negatifler(self, rng, k: np.ndarray) -> np.ndarray:
+        """H_k başlangıcından önce satılmış ürünlerden düzgün; müşterinin O HAFTAKİ alımlarına denk gelenler
+        yeniden çekilir (bütün zamanların alımları dışlanmaz: o, geleceği kullanmak olurdu)."""
+        h, u = self.hafta[k], self.u[k]
+        n_h = np.searchsorted(-self.urun_ilk, -7 * h, side="left")                       # ilk satış > 7h olanlar
+        neg = np.empty(k.size, dtype=np.int64)
+        j = np.arange(k.size)
+        for _ in range(20):
+            neg[j] = self.urun_sira[np.minimum((rng.random(j.size) * n_h[j]).astype(np.int64), n_h[j] - 1)]
+            anahtar = (h[j] * self.n_u + u[j]) * self.n_i + neg[j]
+            j = j[self.alim[np.clip(np.searchsorted(self.alim, anahtar), 0, self.alim.size - 1)] == anahtar]
+            if not j.size:
+                return neg
+        raise AssertionError("DUR: o haftanın bütün ürünlerini almış müşteri için negatif bulunamadı")
+
+    def parcalar(self, order: np.ndarray, batch: int, rng) -> list[np.ndarray]:
+        """Bir epoch'un (örneklenmiş) birimleri: haftaya göre gruplanır, her hafta en fazla HAFTA_PARCA_BATCH batch'lik
+        parçalara bölünür, parçaların sırası seed'li karıştırılır. Graf yalnızca hafta değişince yeniden kurulur."""
+        o = order[np.argsort(self.hafta[order], kind="stable")]
+        sinir = np.flatnonzero(np.diff(self.hafta[o])) + 1
+        boy = batch * HAFTA_PARCA_BATCH
+        p = [x[a:a + boy] for x in np.split(o, sinir) for a in range(0, x.size, boy)]
+        return [p[j] for j in rng.permutation(len(p))]
+
+
 def havuzla(dikkat: R.DikkatHavuz, E: torch.Tensor, H: np.ndarray, K: np.ndarray) -> torch.Tensor:
     """E: bütün ürünlerin vektörleri (n_i, d) -> havuz (Q, d)."""
     return dikkat(torch.nn.functional.embedding(torch.as_tensor(H, device=E.device), E), K)
@@ -234,10 +347,16 @@ class ZamanKarisimi(AgirlikliSira):
         n = self._negatives(u)
         tu, tp, tn = (torch.as_tensor(a, device=self.device) for a in (u, p, n))
         e_id = self.user(tu)
-        eu = e_id + self._havuz(*self.gecmis.egitim(k, p))
+        H, K = self.gecmis.egitim(k, p)
+        eu = e_id + self._havuz(H, K)
+        r, Kr = satir_adaylari(H, K, n)                   # negatif havuzdaysa o da çıkarılarak puanlanır
+        eun = eu
+        if r.size:
+            tr = torch.as_tensor(r, device=self.device)
+            eun = eu.index_put((tr,), e_id[tr] + self._havuz(H[r], Kr))
         vp, bp = self._item(tp, self._keep(p, train))
         vn, bn = self._item(tn, self._keep(n, train))
-        x = self._cift(eu, vp) + bp - self._cift(eu, vn) - bn
+        x = self._cift(eu, vp) + bp - self._cift(eun, vn) - bn
         reg = e_id.pow(2).sum() + vp.pow(2).sum() + vn.pow(2).sum()
         if self.mevsim:
             ay = torch.as_tensor(self.ay[k], device=self.device)

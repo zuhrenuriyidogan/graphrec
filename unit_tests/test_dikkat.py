@@ -22,6 +22,7 @@ OZELLIK = ["product_type_idx", "department_idx", "section_idx", "colour_group_id
 CIFT = [("lightfm_dikkat", {"kip": "hibrit"}), ("lightfm_dikkat", {"kip": "id"}), ("mlp_dikkat", {"katmanlar": [16, 8]}),
         ("lightgcn_dikkat", {}), ("graphsage_dikkat", {}), ("two_tower", {})]
 DIZI = [("sasrec", {"batch": 64}), ("bert4rec", {"batch": 64}), ("srgnn", {"batch": 256})]
+GRAFLI = ("lightgcn_dikkat", "graphsage_dikkat")
 MEVSIMLI = [m for m in CIFT if m[1].get("kip") != "id" and m[0] != "lightgcn_dikkat"]
 
 
@@ -108,9 +109,10 @@ def test_lightgcn_katman_agirligi_baslangicta_ortalama():
 # ---------------- havuzun içeriği ----------------
 @pytest.mark.parametrize("ad,cfg", CIFT)
 def test_havuz_yalnizca_onceki_gunlerden_kaba_kuvvet(ad, cfg):
-    """Eğitim havuzu = birimin alışveriş gününden ÖNCE alınan son 50 tekil ürün (pozitif hariç), yaş o güne göre."""
+    """Eğitim havuzu = birimin alışveriş gününden ÖNCE alınan son 50 tekil ürün (pozitif hariç), yaş o güne göre.
+    Graf modellerinde standart kip (zamansal kipin havuzu: test_zamansal_graf.py)."""
     v = _veri()
-    m = _kur(ad, cfg, v)
+    m = _kur(ad, {**cfg, "graf": "standart"} if ad in GRAFLI else cfg, v)
     ev = list(zip(*(v.train[c].to_list() for c in ("cust_idx", "item_idx", "day_idx", "date"))))
     for k in np.random.default_rng(1).choice(m.u.size, 150, replace=False):
         benim = [x for x in ev if x[0] == m.u[k]]
@@ -217,7 +219,7 @@ def test_hedef_ayi_yalnizca_kesimden():
 @pytest.mark.parametrize("ad,cfg", MEVSIMLI)
 def test_mevsim_terimi_herkese_ayni_ve_cold_ozellikten(ad, cfg):
     v = _veri()
-    m = _kur(ad, cfg, v)
+    m = _kur(ad, {**cfg, "graf": "standart"} if ad in GRAFLI else cfg, v)      # zamansal birim: hafta (ayrı test)
     ay = v.train.with_columns(pl.col("date").dt.month().alias("ay")).select("cust_idx", "item_idx", "ay").unique()
     assert m.u.size == ay.height                                               # birim (müşteri, ürün, ay)
     m.fit_epoch(1)

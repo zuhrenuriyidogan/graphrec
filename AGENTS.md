@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.7; v1.3-v1.7 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
+belgesidir** (v1.8; v1.3-v1.8 açıklamaları belgenin başında; v1.8'in ayrıntısı `DEGISIKLIKLER_v1.8.md`). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -57,6 +57,12 @@ hm_model/lightfm_dikkat.py, mlp_dikkat.py, lightgcn_dikkat.py  ana model + öğr
 hm_model/graphsage_dikkat.py, two_tower.py  çift tabanlı modeller; sasrec.py, bert4rec.py, srgnn.py  dizi modelleri.
                           Hepsi öğrenilen readout kullanır; formüllü readout kodu repoda yoktur.
 hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> test (madde 10); not defterlerinde Hücre 3.
+                          `graf` adımı: zamansal/standart graf karşılaştırması (v1.8 madde 4).
+hm_model/funksvd.py, itemknn.py  v1.8 klasik modelleri (CPU): sapmalı MF + karesel hata; büzmeli kosinüs ItemKNN.
+hm_model/aciklama.py      açıklama (atıf c_j, MLP'de gradyan × girdi), graf silmesi ile sadakat, anket malzemesi, demo verisi.
+hm_model/tablolar.py      sonuç tabloları: seed ortalaması, K37 eşlenik bootstrap, Holm (önceden yazılı aile), R1-R4.
+kullanici_calismasi/      PROTOKOL.md (anket ön kaydı, onam metni) ve analiz.py (Friedman + Holm'lu Wilcoxon).
+demo/index.html           demo_verisi.json'u yerelde gösteren sayfa (yalnızca sunumda; yayınlanmaz).
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
 
 kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama paket
@@ -75,15 +81,18 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   uret_model_defterleri.py  not defterlerini, modellerdeki BAGIMLI sha256'larını ve aşağıdaki sha256 tablosunu yeniler.
   HM_Asama5_kaggle.py       Aşama 5: hm_pipeline/ + unit_tests/ kaynaklarını yazar, paketleri üretir/doğrular,
                             PUBLISH=True ile Kaggle Dataset (Private) oluşturur (3 hücre).
-  # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1).
+  HM_Aciklama_kaggle.py, HM_Tablolar_kaggle.py  açıklama/sadakat/anket/demo ve sonuç tabloları not defterleri.
+  # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1; 2019: smoke, v1).
+kaggle_notebooklari/KILAVUZ.md  ekibin Kaggle kılavuzu (izinli satırlar, hesaplar, adım sırası).
   # hm_pipeline/ veya unit_tests/ değişirse HM_Asama5_kaggle.py yeniden üretilir.
   # Kök dizindeki Aşama 3 dosyaları değişirse HM_Asama3_kaggle.py yeniden üretilir.
 
-eski_dosyalar/            # 1. bulgu (eski sabit tarama) arşivi; KULLANILMAZ, yalnızca kayıt (eski_dosyalar/README.md).
-  sonuclar/                 ALS, LightFM hibrit, MLP sonuç belgeleri ve üç modelin karşılaştırması.
+eski_dosyalar/            # eski koşuların arşivi; KULLANILMAZ, yalnızca kayıt (eski_dosyalar/README.md).
+  sonuclar/                 1. bulgu: ALS, LightFM hibrit, MLP sonuç belgeleri ve üç modelin karşılaştırması.
+  sonuclar/optuna_v1.7/     v1.7 Optuna turu: ALS ve MLP belgeleri, bağımsız doğrulama (v1.8'de geçersiz).
   kosular/                  o koşuların Kaggle/yerel oturum hücreleri.
                             Eski not defterleri, ayar_tablosu.py ve calistir.py git'te: commit cbcf12c.
-sonuclar/                 Optuna ile yapılan koşuların sonuç belgeleri (model başına bir .md).
+sonuclar/                 v1.8 koşularının sonuç belgeleri (model başına bir .md; henüz yok).
   # Her yeni aşama hem hm_pipeline/'a hem buraya (HM_AsamaN_kaggle.py) eklenir.
 
 unit_tests/test_stage1.py Sentetik verilerle birim testleri (gerçek veri gerekmez).
@@ -101,8 +110,8 @@ döngüsüne giriyordu. Veri bu yüzden repo dışına, iCloud senkronizasyonu
 olmayan `~/hm_data/` altına taşındı:
 - `~/hm_data/raw/` -- ham CSV'ler (`--data-dir` buraya işaret eder)
 - `~/hm_data/stage1/` -- Aşama 1 çıktıları (`--out-dir` buraya işaret eder)
-- `~/hm_data/stage2/{smoke,tune,v1}/` -- Aşama 2 çıktıları (events, pencere klasörleri, config, refs/, denetim raporu)
-- `~/hm_data/packages/{hm-v1-smoke,hm-v1-tune,hm-v1}/` -- Aşama 5 yayın paketleri (SHA256SUMS ile)
+- `~/hm_data/stage2/{smoke,tune,v1,smoke-2019,v1-2019}/` -- Aşama 2 çıktıları (events, pencere klasörleri, config, refs/, denetim raporu)
+- `~/hm_data/packages/{hm-v1-smoke,hm-v1-tune,hm-v1,hm-v1-smoke-2019,hm-v1-2019}/` -- Aşama 5 yayın paketleri (SHA256SUMS ile)
 
 `data/` artık repoda yok ve `.gitignore`'daki eski `data/` satırı artık
 kullanılmıyor (zararsız, kalabilir). Yeni bir aşama eklerken `--data-dir`/`--out-dir`
@@ -210,49 +219,59 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-**Öğrenilen readout bütün modellerde (madde 14, `DEGISIKLIKLER_v1.7.md`; onaylandı).** ALS dışındaki sekiz modelin hepsi
-pooled readout ağırlıklarını öğrenir. Formüllü `*_zaman.py` ve `graphsage.py` silindi (git: `c182a75`). Yüklenecek dosyalar
-`kaggle_notebooklari/HM_*.ipynb`. Kod ve testler hazır; Kaggle ayarı (`ayar`) başlamadı, baştan başlar.
+**v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt):** Kod taramasında eski koşuları geçersiz
+kılan hatalar bulundu ve düzeltildi:
+- negatif ürün havuzdaysa havuzdan çıkarılmadan puanlanıyordu (4 yerde);
+- graf modelleri eğitimde gelecek kenarları görüyordu (artık zamansal graf);
+- Optuna oturum/devam/test korumaları eksikti.
 
-Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
-`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM, MLP için tamam.
+**Bütün modeller (ALS dahil) düzeltilmiş kodla baştan koşulur.** v1.7 Optuna turunun belgeleri
+`eski_dosyalar/sonuclar/optuna_v1.7/`, 1. bulgu `eski_dosyalar/sonuclar/` altındadır. Hiçbiri yeni tablolara girmez.
+Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 
-**Optuna ile baştan (danışmanın isteği, Ekip kararları madde 10).** ALS, LightFM hibrit (+ id) ve MLP Aşama 7'den
-itibaren Optuna ile yeniden koşulur; öbür modeller aynı yolla. Veri, paketler
-ve puanlayıcı değişmez. Komut: `python -m hm_model.optuna_ayar ayar|dogrula|ana|test --model <model>
-[--kip hibrit|id|featid|feat]` (Kaggle: not defterlerinde Hücre 3). Sonuç klasörü yerelde varsayılan `~/hm_data/results_optuna/`;
-sonuç belgeleri `sonuclar/` altına yazılır.
+**Durum (Faz 1, kod):**
+- **Kod:** hazır; birim testleri ve smoke doğrulama turu `özet.md`'de.
+- **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30; Kaggle'a Private Dataset
+  `hm-v1-2019` olarak yüklenecek).
+- **Sırada (Faz 2):** dört hesapta GPU deneme koşusu, ardından bütçe kararı (N 20/12/8; `optuna_ayar.N_DENEME`,
+  `CV_SEEDLER`).
+- **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
 
-**Optuna sonuçları (yerelde, Windows; test = `next_distinct` T1 NDCG@10, 3 seed):**
-- **ALS:** `sonuclar/ALS.md`. Deneme 10 seçildi (factors 256, reg 0,874, α 12,48, 5 iterasyon, τ 14). Seçim K33 ile
-  doğrulandı: ort3 farkı +0,00199 > eşik 0,001. **Test 0,02129 ± 0,00045**; R4 0,01901'in üstünde, 12 koşunun
-  12'sinde kendi penceresinin R4'ünü geçiyor. τ kaldırılınca skor %30-40 düşüyor.
-- **MLP:** `sonuclar/MLP.md`. En iyi deneme bazı +0,00078 geçti (eşiğin altında), bu yüzden **baz** seçildi; K33
-  gerekmedi. Sabit epoch 20, testten önce commit edildi (`b731345`). **Test 0,00559 ± 0,0002**; baz ve kod
-  deterministik olduğu için eski taramanın baz koşularıyla bayt bayt aynı.
-- **Sırada:** `--model lightfm_dikkat|mlp_dikkat|lightgcn_dikkat|graphsage_dikkat|two_tower|sasrec|bert4rec|srgnn`.
-  Hiçbirinin ayarı koşulmadı. İlk denemeden önce GPU'da Hücre 2b (`GPU_AYNI_SEED_KONTROLU = True`): MLP, dizi modelleri ve
-  Two-Tower'da iki koşu birebir aynı olmalı (değilse DUR); LightFM, LightGCN ve GraphSAGE'de fark yalnızca raporlanır.
-  LightFM için eski bir zaman denemesi (baz τ 28, yalnızca val) durduruldu; sonuçları kullanılmaz, test görülmedi.
-- ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı.
-- SASRec, BERT4Rec: Kişi 3; SR-GNN: Kişi 4; GraphSAGE, Two-Tower: Kişi 2. Sahipleri kodu ortak başlangıç olarak alır.
+| Hesap | Çekirdek | Ek |
+|---|---|---|
+| A | LightGCN-dikkat (+ `graf` adımı) | Two-Tower |
+| B | GraphSAGE-dikkat | SASRec |
+| C | LightFM-dikkat hibrit + id | BERT4Rec |
+| D | MLP-dikkat | SR-GNN |
+| Yerel CPU | ALS, FunkSVD, ItemKNN | — |
 
-**1. bulgu (eski sabit tarama: K31, baz + 4 varyant) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni
-sonuçlarla aynı tabloya konmaz.** Testi görülmüş üç model: ALS (test NDCG@10 0,01917), LightFM hibrit (0,00596;
-sabit epoch 5), MLP (0,00559; sabit epoch 20); belgeler `eski_dosyalar/sonuclar/`. **Not:** Optuna koşuları bu üç
-modelin testi görüldükten sonra başladı; yeni sonuç belgelerinde bu açıkça yazılır.
-Kalan aşamaların ayrıntısı ve ortak araçların durumu: `YOL_HARITASI.md`.
+**Adım sırası** (`OPTUNA_ADIM`, Hücre 1'in başında):
+- `ayar` → (`graf`) → `dogrula` → `ana` → `test_2019` (birincil, `hm-v1-2019`) → `test` (2020, ikincil).
+- Her adım ayrı Commit; önceki oturumun çıktısı Add Input ile eklenir.
+- Hücre 3 girdileri çelişki denetimiyle birleştirir. Oturum süresi (11,5 sa) her koşudan önce denetlenir.
+- `OPTUNA_KOSU_SINIRI` / `--en-fazla-kosu` not defterlerinden kaldırıldı.
 
-**Sabit epoch yöntemi (K35):** "Ekip kararları" madde 8.
+**Test koruması:**
+- `ana` bitmiş olmalı.
+- `--sabit-epoch` hesaplanan alt medyana eşit olmalı.
+- Aynı paket altında başka ayarın testi varsa DUR.
+- Atlanan koşunun yapılandırması ve kod sha256'ları istenenle aynı olmalı.
 
-**Kaggle koşu düzeni (model sahipleri için):** main'den güncel `kaggle_pasteable/HM_<Model>_kaggle.py` yeni bir
-not defterine baştan yapıştırılır (eski not defterleri kullanılmaz). Hücre 1 çalışır, sonra **Hücre 3**'te `OPTUNA_ADIM` sırayla
-`"ayar"` (20 deneme) -> `"dogrula"` (K33) -> `"ana"` (val/cv1/cv2 × 3 seed, sabit epoch yazdırılır) -> `"test"`
-verilir; Hücre 2 yalnızca duman testi içindir. Her adım ayrı **Save & Run All (Commit)** oturumu; bir önceki oturumun çıktısı Add
-Input ile eklenir, Hücre 3 onu `/kaggle/working/results` altına kopyalar (Optuna kaldığı yerden sürer). Paketler:
-`hm-v1-tune` ve `hm-v1-ana`. **"ana" ile "test" arasında (K35, madde 8):** 9 en iyi epoch ve `sabit_epoch`
-commit edilir; test ancak bundan sonra (`OPTUNA_SABIT_EPOCH`), her seed bir kez (K36). Yerelde aynısı:
-`python -m hm_model.optuna_ayar ayar|dogrula|ana|test --model <m>`.
+**Sabit epoch** (madde 8): test öncesi Talha'ya gönderilir ve git'e işlenir.
+
+**Açıklama ve anket:**
+- Anket modeli önceden sabit: LightGCN-dikkat, seçilen ayarın hm-v1 val seed 42 ağırlıkları.
+- `HM_Aciklama` (`ADIM` = `anket` | `sadakat` | `demo`) ürünleri fotoğrafsız metin kartlarıyla gösterir.
+- Anket protokolü `kullanici_calismasi/PROTOKOL.md`; analiz `kullanici_calismasi/analiz.py`.
+
+**Tablolar:** `HM_Tablolar` (`DONEM` 2019 | 2020). Seed ortalaması esas; K37 aralıkları birincil; Holm yalnızca
+önceden yazılı ailede (her model − R4, LightGCN-dikkat − ALS, GraphSAGE-dikkat − ALS, zamansal − standart graf).
+
+Aşama 1-5 tamam. 2020 paketleri Kaggle'da: `zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
+`hm-v1-smoke`, `hm-v1-tune`, `hm-v1`. Kalan aşamalar: `YOL_HARITASI.md`.
+
+**Yerel komut:** `python -m hm_model.optuna_ayar ayar|graf|dogrula|ana|test --model <m> [--kip …]
+[--paket-test hm-v1-2019]`. Varsayılan sonuç klasörü: `~/hm_data/results_optuna/`.
 
 **Herkes aynı kodla eğitir.** Model sahibi yalnızca `ModelArayuzu`'nu yazar; geri kalan her şey
 `hm_model/sablon.py`'dedir (README §6). Kaggle not defterleri şablonun ve model dosyasının **gömülü kopyasını**
@@ -265,23 +284,27 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 
 | Dosya | sha256 |
 |:---|:---|
-| hm_model/sablon.py | `3f63a9e30f30f4fe2025553ab0c30634af53fb60482d4f137703f264ba4182f2` |
+| hm_model/sablon.py | `3aaefa8ae5d32703aa39ce5e7a44d2da7ae785b87ee39d65c35c3d9a591fc53f` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
+| hm_model/aciklama.py | `3759350bd853bcd0133f2b819ef3a0b074c0d184c903355883aa054358829738` |
+| hm_model/tablolar.py | `e4f9bcbfd7b423dbccc374e01864e6c904ff6f0120e76880407de446bc5c5782` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
+| hm_model/funksvd.py | `6347600fe09b759de387d718baaeee01bb6907dd9fcfdcc19fd1597615fff658` |
+| hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
-| hm_model/optuna_ayar.py | `b3e8f5f922c69bd275f4cf5eac37042980fd9177405f21ceb9b9c457fd37a781` |
-| hm_model/zaman.py | `5a25ddfa309253fd64879dd25bf3f32e32e830c119dd1ac9cc248b644cc6cf75` |
+| hm_model/optuna_ayar.py | `e530ff09149fbb07f58254981b7acff06897dbdf1de7d2b6b9f0f80a07002d6f` |
+| hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
 | hm_model/dizi.py | `91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6` |
 | hm_model/sasrec.py | `920163b8be3a494cc5da6d05563cad55b31961eb4ef9bef511a4bc9f8ef56e81` |
 | hm_model/bert4rec.py | `ef604bff9095d12c2693cbf32b46350b349675aed263e7e13a13f68f10b39b13` |
 | hm_model/srgnn.py | `d749be48b5c6fa18338db05a9af61f15c9614607b79052fa9c5ca8d2d0c5a903` |
-| hm_model/two_tower.py | `1d9c07dce30095190d33432191fce693ad5f9e8c6a160415b4bc0262f17bb893` |
+| hm_model/two_tower.py | `f8fd214023bb7f16c95fecf5f64e1c86361dd6ba52e8f599e9c39c684decfabf` |
 | hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
-| hm_model/lightfm_dikkat.py | `e507f0dd49cd3081bb79f80ff87596b34f6a1462cda0356e3f39e97e0fd25294` |
-| hm_model/mlp_dikkat.py | `aa33dfe4d0c80dc437e3f4f1acfb8f071f421a4eebcd2bc3295f08b82c0f13be` |
-| hm_model/lightgcn_dikkat.py | `1b75867c7aca51f9a2b385e87e821f3310abf36887ea3ed16f570cc6b1f7acf1` |
-| hm_model/graphsage_dikkat.py | `ff2350351ecc3d7f751672dd653da696a7f3dc90c515ab092ef123573331b474` |
+| hm_model/lightfm_dikkat.py | `8a5e557e1e2fb0bb55eaf46d183d2f9cdf0ad786f5984d1645250d7b26048cf2` |
+| hm_model/mlp_dikkat.py | `f5127c32de3c11f33c48a8d52ce4daf71f9e6f187dbb3b39e7156e5cfff4ff53` |
+| hm_model/lightgcn_dikkat.py | `d9d4fd11682cba8b8a8906321449ad621bc2db93b1b9d5280b8e952210eaef5a` |
+| hm_model/graphsage_dikkat.py | `1d771e77ea91044e844f1025841643a30a18fbc164320bbe5794b4a5d1fb99fb` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -327,7 +350,8 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
    tamamlanmış deneme** (eşit bütçe ilkesi korunur), `hm-v1-tune`, val, seed 42, denemeler sırayla. Deneme 0 ve 1
    baz ayar: eşik (K32) = max(|d0 − d1|, 0,001). Kalan 18 deneme TPE ile modelin `ARAMA_ALANI`'ndan (alan Bölüm
    3'teki baz ve 4 varyantı içerir, ilk denemeden önce commit edilir, sonradan değişmez); örnekleyici her denemede
-   `TPESampler(seed=42 + tamamlanan deneme)`: yarıda kesilip devam eden çalışma kesintisizle aynı denemeleri verir.
+   `TPESampler(seed=42 + tamamlanan deneme)` (v1.8: hata veren deneme FAIL kaydedilir ve tekrarlanmaz; deneme dizisi
+   oturumların nerede kesildiğine bağlı olabilir, bu yüzden "kesintisizle aynı denemeler" iddiası yapılmaz).
    Hedef: tam pencere `next_distinct` T1 NDCG@10. **K33 aynen:** en iyi deneme bazı eşikten fazla geçerse o deneme
    ve baz `hm-v1` val'de 3 seed; ancak ort3 farkı > eşik ise seçilir, yoksa baz. Aşama 8-9 ve madde 8 aynen (sabit
    epoch **her model için** test öncesi commit edilir). LightFM: ayar hibrit kipte, id kipi aynı ayarı
@@ -395,6 +419,16 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      hata verir (o zaman `warn_only=True` ve Hücre 2b'nin eşitlik kontrolü korunur). Bellek: SASRec tam softmax
      varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 
+13. **K33 "en ucuz" (10 Aralık 2026; ekip onayı bekliyor, PR #6):** eşiği aşan denemelerden en iyinin eşik içinde kalanlar (en iyi dahil) K33
+   adayıdır; birden çok aday varsa ayar koşusunda ölçülen saf eğitim süresi (`train_seconds`, seed 42) en kısa
+   olan K33'e gider (eşitlikte yüksek NDCG@10, sonra küçük deneme numarası). Süre kaydı yoksa `optuna_ayar.py`
+   durur (K46). Önceki sürüm yalnızca en iyi denemeye bakıyordu; ALS'te beş deneme (7, 10, 11, 12, 13) eşiği
+   aşıp birbirinden 0,00088 farklıydı ve deneme 10 seçildi, K33'e göre aday 7 ya da 11 (3 iterasyon) olmalıydı.
+   ALS sonucu bu not ile raporlanır; yeniden koşulup koşulmayacağı danışmanla kararlaştırılır. `tuning`
+   tablosuna `train_seconds` ve `k33_aday` sütunları eklendi, `exceeded` artık eşiği aşan her denemede doğru.
+   Test: `unit_tests/test_model_sablonu.py::test_optuna_k33_esik_icindeki_adaylardan_en_ucuz`.
+   v1.8: `params`'a GPU adı ve epoch başına süre yazılır; adayların GPU'ları farklıysa `tablo` uyarır.
+
 14. **Öğrenilen pooled readout (danışmanın geri bildirimi; `DEGISIKLIKLER_v1.7.md`, onaylandı).** ALS dışındaki bütün
    modellerde aynı tanım, tek kod (`hm_model/readout.py`):
    - **Ağırlık:** a_j = softmax(qᵀ tanh(W v_j) + b[yaş kovası_j]), havuz = Σ a_j v_j. W, q, b modelle birlikte öğrenilir: d 64'te
@@ -408,21 +442,29 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
    - **Protokol:** madde 10; LightFM id, hibritin seçimini kullanır (madde 6). Ayar baştan yapılır, eski ayar taşınmaz.
    - ALS'de readout yok: kapalı formül, yakın alımlar güvende zaten ağırlıklı, testi görüldü.
 
+15. **v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt, hiçbir ayar ve test koşulmadan önce):**
+   - **Negatif LOO:** BPR negatifi (Two-Tower'da softmax adayı) havuzdaysa havuzdan çıkarılarak puanlanır
+     (`zaman.satir_adaylari`, `ortak_adaylar`).
+   - **Zamansal graf (LightGCN/GraphSAGE baz `graf="zamansal"`):**
+     - eğitim birimi (müşteri, ürün, hafta);
+     - hafta k yalnızca ilk alımı H_k'den önce olan kenarların grafıyla yayılır;
+     - havuz ve yaşlar H_k'ye göre;
+     - negatifler H_k'den önce satılmış ürünlerden, o haftanın alımları hariç;
+     - haftalar 8 batch'lik parçalar halinde karıştırılır;
+     - k = 0 grafı tahmin grafına eşittir;
+     - `standart` yalnızca karşılaştırma için (`graf` adımı).
+   - **2019 birincil test** (`hm-v1-2019`; pencereler 364 gün geri, paketin kendi puanlayıcı kopyası, R1-R4 paket
+     üretiminde yok, W = 14). Sabit epoch kuralı "epoch sayısı"dır.
+   - **İstatistik:** seed ortalaması esas; K37 aralıkları birincil; Holm yalnızca önceden yazılı ailede.
+   - **Bütçe kuralı:** N 20/12/8; N = 8'de `ana` cv1/cv2 tek seed.
+   - **Yeni modeller:** FunkSVD ve ItemKNN (Surprise kullanılmaz, gerekçe belgede); öz-benzerlik atılır (önceden
+     yazılı).
+   - **Açıklama:** c_j = a_j·⟨v_j, v_i⟩ (MLP'de gradyan × girdi). Birincil sadakat ölçütü graf silmesidir;
+     havuzdan silme nokta çarpımlı modellerde yalnızca tutarlılık kontrolüdür (cebirsel özdeşlik).
+   - **Anket:** LightGCN-dikkat, metin kartları, Latin kare.
+
 ALS ve LightFM Kişi 4'ün modelleridir: buradaki kod ortak başlangıçtır, Kişi 4'e haber verilir. Aynısı yeni modeller
 için de geçerlidir (SASRec, BERT4Rec: Kişi 3; SR-GNN: Kişi 4; GraphSAGE, Two-Tower: Kişi 2).
-
-13. **K33 "en ucuz" (10 Aralık 2026; ekip onayı bekliyor, PR #6):** eşiği aşan denemelerden en iyinin eşik içinde kalanlar (en iyi dahil) K33
-   adayıdır; birden çok aday varsa ayar koşusunda ölçülen saf eğitim süresi (`train_seconds`, seed 42) en kısa
-   olan K33'e gider (eşitlikte yüksek NDCG@10, sonra küçük deneme numarası). Süre kaydı yoksa `optuna_ayar.py`
-   durur (K46). Önceki sürüm yalnızca en iyi denemeye bakıyordu; ALS'te beş deneme (7, 10, 11, 12, 13) eşiği
-   aşıp birbirinden 0,00088 farklıydı ve deneme 10 seçildi, K33'e göre aday 7 ya da 11 (3 iterasyon) olmalıydı.
-   ALS sonucu bu not ile raporlanır; yeniden koşulup koşulmayacağı danışmanla kararlaştırılır. `tuning`
-   tablosuna `train_seconds` ve `k33_aday` sütunları eklendi, `exceeded` artık eşiği aşan her denemede doğru.
-   Test: `unit_tests/test_model_sablonu.py::test_optuna_k33_esik_icindeki_adaylardan_en_ucuz`.
-   **Oturum sınırı:** Kaggle'ın 12 saatlik oturumu için `--en-fazla-kosu N` (not defterinde `OPTUNA_KOSU_SINIRI`,
-   ayar 7, diğer adımlar 4): commit N yeni koşudan sonra normal biter, aynı adım önceki çıktı Input olarak eklenip
-   yeniden çalıştırılınca sürer; parça parça ayar sınırsızla aynı denemeleri verir
-   (`test_optuna_oturum_siniri_sonucu_degistirmez`).
 
 **Yerel koşu:** `python -m hm_model.optuna_ayar <adım> --model <m> --paketler ~/hm_data/packages` (not defterinin
 Hücre 3'üyle aynı kod yolu; GPU'lu yerel makinede de böyle koşulur).

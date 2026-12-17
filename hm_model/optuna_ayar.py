@@ -7,8 +7,9 @@ puanlayıcı değişmez; Optuna yalnızca hangi ayarın deneneceğini seçer.
 Protokol:
 - Ayar (`ayar`): `hm-v1-tune`, val, seed 42, toplam N_DENEME tamamlanmış deneme. Deneme 0 ve 1 baz ayardır
   (eşik K32 = max(|d0 − d1|, 0,001); baz her zaman karşılaştırmada). Kalanlar TPE ile modelin `ARAMA_ALANI`'ndan.
-  Örnekleyici her denemede `TPESampler(seed=42 + tamamlanan deneme sayısı)` ile yeniden kurulur: oturum yarıda
-  kesilip devam ettirilse de aynı geçmişten aynı deneme gelir. Denemeler sırayla (paralel değil) koşulur.
+  Örnekleyici her denemede `TPESampler(seed=42 + bütün denemelerin sayısı)` ile yeniden kurulur (FAIL dahil:
+  hata veren deneme aynı parametrelerle tekrar gelmez). Hata veren deneme FAIL kaydedilir ve sonrakine geçilir;
+  3 ardışık FAIL'de DUR. Denemeler sırayla (paralel değil) koşulur.
   Hedef: tam pencere `next_distinct` T1 NDCG@10 (`summary_seed42.csv`).
   Durum SQLite'ta ({sonuclar}/optuna/{model}.db): Kaggle oturumu kapanırsa önceki çıktı Input olarak eklenip
   kaldığı yerden sürer. Yarıda kalan deneme FAIL sayılır, yerine yenisi koşulur.
@@ -17,12 +18,15 @@ Protokol:
   (`train_seconds`, seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; Ekip kararları madde 13, onay bekliyor).
   Seçilen aday ve baz `hm-v1` val'de seed 42/43/44 ile koşulur; aday yalnızca ort3(aday) − ort3(baz) > eşik ise
   seçilir, yoksa baz.
-- Aşama 8 (`ana`): seçilen ayar, `hm-v1`, val/cv1/cv2 × 42/43/44; sonunda 9 en iyi epoch ve alt medyan (madde 8).
-- Aşama 9 (`test`): `--test-onay` ve (epoch'lu modelde) `--sabit-epoch N`; N test öncesi commit edilmiş olmalı
-  (madde 8). Her seed bir kez.
-Oturum sınırı (`--en-fazla-kosu N`, Kaggle'ın 12 saatlik oturumu için): adım bu oturumda en fazla N yeni koşu
-yapar ve normal biter; aynı adım önceki çıktı Input olarak eklenip yeniden çalıştırılınca kalan koşulara devam eder
-(var olan koşular atlanır, Optuna denemeleri aynı sırayla sürer). Sınır sonuçları değiştirmez.
+- Aşama 8 (`ana`): seçilen ayar, `hm-v1`, val × 42/43/44 ve cv1/cv2 × CV_SEEDLER (bütçe kararı); sonunda en iyi
+  epoch'ların alt medyanı (madde 8). İlk koşu val/seed 42'dir (anket modelinin ağırlıkları).
+- Aşama 9 (`test`): `--test-onay` ve (epoch'lu modelde) `--sabit-epoch N`. N, `ana` sonuçlarından yeniden
+  hesaplanır ve verilenle aynı olmalıdır; aynı modelin başka ayarla test sonucu varsa DUR. `--paket-test hm-v1-2019`
+  ile 2019 testi (ayrı sample_id, ayrı klasör). Her seed bir kez; kesilen test kalan seed'lerden sürer.
+Var olan koşu atlanırken yapılandırması, şablon/model sha256'sı ve (testte) sabit epoch'u karşılaştırılır; farklıysa DUR.
+Oturum sınırı (Kaggle'ın 12 saatlik oturumu için): `--en-fazla-kosu N` (en fazla N yeni koşu) ve `--oturum-saat S`
+(geçen süre + yeni koşunun bütçesi + 30 dk > S saat ise koşu başlatılmaz). Adım normal biter; aynı adım önceki çıktı
+Input olarak eklenip yeniden çalıştırılınca kalan koşulara devam eder. Sınır sonuçları değiştirmez.
 Klasör adı (varyant): `optuna_{deneme:03d}`; baz = `optuna_000`. Her koşunun `config`'inde `ayar_yontemi` ve
 `optuna_deneme` yazar. Tablo: `{tuning}/{model}_optuna.csv`.
 
@@ -38,8 +42,11 @@ Two-Tower aynı düzende: ayar `featid` kipinde; `feat` (kimliksiz, ablation A2)
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import json
+import time
+import traceback
 from pathlib import Path
 
 import polars as pl
@@ -51,20 +58,37 @@ ESIK_ALT = 0.001            # K32
 YONTEM = "optuna-v1"
 TUNE, ANA = "hm-v1-tune", "hm-v1"
 SEEDLER = (42, 43, 44)
+# Bütçe kararı (planın Faz 2'si; GPU deneme koşusundan sonra bir kez yazılır ve commit edilir): N_DENEME ve
+# cv1/cv2'nin seed'leri. Val her zaman 3 seed. Değişince bu dosyanın sha256'sı, dolayısıyla not defterleri değişir.
+CV_SEEDLER = (42, 43, 44)
+ARDISIK_FAIL = 3            # bu kadar ardışık hata veren deneme -> DUR
 COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
         "lightfm_dikkat_id": "none", "lightfm_dikkat_hibrit": "S1", "mlp_dikkat": "S1", "lightgcn_dikkat": "none",
         "graphsage_dikkat": "S1", "sasrec": "none", "bert4rec": "none", "srgnn": "none", "two_tower_featid": "S1",
-        "two_tower_feat": "S1"}
+        "two_tower_feat": "S1",
+        "funksvd": "none", "itemknn": "none"}
 # Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
 KIPLI = {"lightfm": "hibrit", "lightfm_dikkat": "hibrit", "two_tower": "featid"}
 SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "train_seconds",
             "delta_vs_base", "threshold", "exceeded", "k33_aday", "validated_3seed", "selected"]
 
 
-def sid(paket: str) -> str:
-    """Paket adı -> sonuç klasöründeki sample_id (Kaggle'da hm-v1-ana, sonuçta hm-v1)."""
-    ad = Path(paket).name
-    return ANA if ad in ("hm-v1-ana", ANA) else ad
+_SID: dict[str, str] = {}
+
+
+def sid(paket: str, paketler: str | None = None) -> str:
+    """Paket -> sonuç klasöründeki sample_id. Paket bulunursa paketin kendi config'inden okunur (şablon da sonucu
+    oraya yazar; Kaggle'da hm-v1-ana -> hm-v1, hm-v1-2019 -> hm-v1-2019). Bulunamazsa (yalnızca sahte testler)
+    ad eşlemesi kullanılır."""
+    yol = str(Path(paketler) / paket) if paketler else paket
+    if yol not in _SID:
+        try:
+            pkg = S.paket_bul(yol)
+            _SID[yol] = json.loads((pkg / "config_hm_v1.json").read_text())["package"]["sample_id"]
+        except (FileNotFoundError, OSError, KeyError):
+            ad = Path(paket).name
+            return ANA if ad in ("hm-v1-ana", ANA) else ad
+    return _SID[yol]
 
 
 def varyant_adi(n: int) -> str:
@@ -126,24 +150,89 @@ def _ozet(sonuclar, sample_id, ad, pencere, varyant, seed) -> dict:
 
 
 class OturumSiniri(Exception):
-    """Bu oturumdaki yeni koşu sınırı doldu (`--en-fazla-kosu`); adım sonraki oturumda kaldığı yerden sürer."""
+    """Bu oturumda yeni koşuya yer yok (`--en-fazla-kosu` ya da `--oturum-saat`); adım sonraki oturumda
+    kaldığı yerden sürer."""
 
 
-def _sinir_doldu(a) -> bool:
-    return getattr(a, "en_fazla_kosu", None) is not None and getattr(a, "_yeni_kosu", 0) >= a.en_fazla_kosu
+GUVENLIK_SN = 30 * 60       # süre sınırında koşu bütçesinin üstüne bırakılan pay (tam puanlama, kayıtlar)
 
 
-def _kos(a, mod, ad, cfg, paket, pencere, varyant, seed, sure_dk, **kw) -> None:
-    if (Path(a.sonuclar) / sid(paket) / ad / pencere / varyant / f"params_seed{seed}.json").exists():
-        print(f"ATLA (var): {sid(paket)}/{ad}/{pencere}/{varyant}/seed{seed}", flush=True)
+def _sinir_doldu(a, gerek_sn: float = 0.0) -> bool:
+    """Koşu sayısı sınırı doldu mu, ya da `gerek_sn` saniyelik yeni koşu oturumun süresine sığmıyor mu?"""
+    if getattr(a, "en_fazla_kosu", None) is not None and getattr(a, "_yeni_kosu", 0) >= a.en_fazla_kosu:
+        return True
+    saat = getattr(a, "oturum_saat", None)
+    if saat is None:
+        return False
+    basi = getattr(a, "oturum_basi", None) or getattr(a, "_baslangic", None) or time.time()
+    return time.time() - basi + gerek_sn + GUVENLIK_SN > saat * 3600
+
+
+def _json(x):
+    return json.loads(json.dumps(x, sort_keys=True, default=str))
+
+
+def _sha(f: Path) -> str:
+    return hashlib.sha256(Path(f).read_bytes()).hexdigest()
+
+
+def _var_olan_uyusuyor_mu(f: Path, cfg: dict, sabit_epoch: int | None) -> None:
+    """Atlanacak koşu istenenle aynı mı? Yapılandırma, şablon ve model kodu (sha256) ve testte sabit epoch
+    aynı olmalı; değilse DUR (eski koddan ya da başka ayardan kalmış çıktı sessizce kullanılmaz)."""
+    p = json.loads(f.read_text(encoding="utf-8"))
+    farklar = []
+    if "config" in p and _json(p["config"]) != _json(cfg):
+        farklar.append("config")
+    kod = p.get("code") or {}
+    if kod.get("template_sha256") and kod["template_sha256"] != _sha(S.__file__):
+        farklar.append("şablon sha256")
+    mf = kod.get("model_file")
+    if kod.get("model_sha256") and mf and (Path(S.__file__).parent / mf).is_file() \
+            and kod["model_sha256"] != _sha(Path(S.__file__).parent / mf):
+        farklar.append(f"{mf} sha256")
+    if sabit_epoch is not None and p.get("best_epoch") != sabit_epoch:
+        farklar.append(f"sabit epoch ({p.get('best_epoch')} != {sabit_epoch})")
+    if farklar:
+        raise SystemExit(f"DUR: {f} var ama istenen koşuyla aynı değil ({', '.join(farklar)}). Eski ya da yanlış "
+                         "çıktı Input olarak eklenmiş olabilir; Talha'ya haber verin.")
+
+
+def _kos(a, mod, ad, cfg, paket, pencere, varyant, seed, sure_dk, gerek_sn=None, **kw) -> None:
+    f = Path(a.sonuclar) / sid(paket, a.paketler) / ad / pencere / varyant / f"params_seed{seed}.json"
+    if f.exists():
+        _var_olan_uyusuyor_mu(f, cfg, kw.get("sabit_epoch"))
+        print(f"ATLA (var): {sid(paket, a.paketler)}/{ad}/{pencere}/{varyant}/seed{seed}", flush=True)
         return
-    if _sinir_doldu(a):
+    if _sinir_doldu(a, sure_dk * 60 if gerek_sn is None else gerek_sn):
         raise OturumSiniri()
     a._yeni_kosu = getattr(a, "_yeni_kosu", 0) + 1
     yol = str(Path(a.paketler) / paket) if a.paketler else paket       # boşsa paket adıyla aranır (Kaggle)
     S.kos(mod.model_kur, model_adi=ad, varyant=varyant, config=cfg, paket=yol,
           pencere=pencere, seed=seed, cikti=a.sonuclar, cold_support=COLD.get(ad, "none"),
           sure_butcesi=sure_dk * 60, **kw)
+
+
+def girdileri_birlestir(kaynaklar: list[str], hedef: str) -> Path | None:
+    """Kaggle'da önceki oturum(lar)ın `results` klasörlerini `hedef`e kopyalar (Hücre 3). Her oturumun çıktısı bir
+    öncekini içerdiği için en çok dosyalı kaynak seçilir; öbür kaynakların her dosyası onda aynı içerikle olmalı
+    (Optuna veritabanı hariç: seçilen kaynağınki en yenisidir), yoksa DUR. Dönüş: seçilen kaynak."""
+    import shutil
+    kok = [Path(k) for k in sorted(kaynaklar)]
+    if not kok:
+        return None
+    dosyalar = {k: {f.relative_to(k): f for f in k.rglob("*") if f.is_file()} for k in kok}
+    secilen = max(kok, key=lambda k: (len(dosyalar[k]), str(k)))
+    for k in kok:
+        for r, f in dosyalar[k].items():
+            if r.parts[0] == "optuna":
+                continue
+            g = dosyalar[secilen].get(r)
+            if g is None or g.read_bytes() != f.read_bytes():
+                raise SystemExit(f"DUR: Input'lardaki sonuçlar çelişiyor ({k}/{r} seçilen {secilen} içinde "
+                                 f"{'yok' if g is None else 'farklı'}). Yalnızca son oturumun çıktısını ekleyin.")
+    shutil.copytree(secilen, hedef, dirs_exist_ok=True)
+    print(f"önceki sonuçlar: {secilen} -> {hedef} ({len(dosyalar[secilen])} dosya)", flush=True)
+    return secilen
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -170,7 +259,7 @@ def ayar(a) -> None:
         v = varyant_adi(trial.number)
         print(f"=== {ad} deneme {trial.number} ({v}): {p}", flush=True)
         _kos(a, mod, ad, _yapilandirma(mod, ekstra, p, trial.number), a.paket_tune, "val", v, 42, a.sure_dk)
-        o = _ozet(a.sonuclar, sid(a.paket_tune), ad, "val", v, 42)
+        o = _ozet(a.sonuclar, sid(a.paket_tune, a.paketler), ad, "val", v, 42)
         trial.set_user_attr("recall10", o["recall"])
         trial.set_user_attr("best_epoch", o["best_epoch"])
         trial.set_user_attr("train_seconds", o["train_seconds"])
@@ -180,15 +269,36 @@ def ayar(a) -> None:
         tamam = [t for t in st.trials if t.state == TrialState.COMPLETE]
         if len(tamam) >= a.n_deneme:
             break
-        if _sinir_doldu(a):                               # deneme başlamadan dur: yarım deneme (FAIL) kalmaz
-            print(f"[{ad}] oturum sınırı: bu oturumda {a._yeni_kosu} deneme koşuldu, {len(tamam)}/{a.n_deneme} tamam. "
-                  "Aynı adımı önceki çıktıyı Input olarak ekleyip yeniden çalıştırın.", flush=True)
-            break
+        if _sinir_doldu(a, a.sure_dk * 60):               # deneme başlamadan dur: yarım deneme (FAIL) kalmaz
+            print(f"[{ad}] OTURUM SINIRI: bu oturumda {getattr(a, '_yeni_kosu', 0)} deneme koşuldu, "
+                  f"{len(tamam)}/{a.n_deneme} tamam. Aynı adımı önceki çıktıyı Input olarak ekleyip yeniden "
+                  "çalıştırın.", flush=True)
+            return
         bekleyen = [t for t in st.trials if t.state == TrialState.WAITING]
         if len(tamam) < 2 and not bekleyen:               # deneme 0 ve 1 = baz (K32 eşiği)
             st.enqueue_trial(baz_params(mod))
-        st.sampler = optuna.samplers.TPESampler(seed=42 + len(tamam))
-        st.optimize(hedef, n_trials=1, catch=())
+        # Seed bütün denemelerin (FAIL dahil) sayısından: hata veren deneme aynı parametrelerle sonsuza dek
+        # tekrar gelmez. Kesintisiz oturumda (FAIL yoksa) dizi, tamamlanan sayısına göre kurulanla aynıdır.
+        st.sampler = optuna.samplers.TPESampler(seed=42 + len(st.trials))
+        trial = st.ask()
+        try:
+            deger = hedef(trial)
+        except OturumSiniri:                              # olmamalı (yukarıda denetlendi); yine de FAIL sayılmaz
+            trial.set_user_attr("oturum_siniri", True)
+            st.tell(trial, state=TrialState.FAIL)
+            print(f"[{ad}] OTURUM SINIRI (deneme {trial.number} başlamadan).", flush=True)
+            return
+        except Exception as e:  # noqa: BLE001 -- hata veren deneme FAIL kaydedilir, sonrakine geçilir
+            traceback.print_exc()
+            trial.set_user_attr("hata", f"{type(e).__name__}: {e}"[:500])
+            st.tell(trial, state=TrialState.FAIL)
+            print(f"[{ad}] deneme {trial.number} HATA -> FAIL: {type(e).__name__}: {e}", flush=True)
+            son = [t for t in st.trials if not t.user_attrs.get("oturum_siniri")][-ARDISIK_FAIL:]
+            if len(son) == ARDISIK_FAIL and all(t.state == TrialState.FAIL for t in son):
+                raise SystemExit(f"DUR: {ARDISIK_FAIL} ardışık deneme hata verdi (son hata yukarıda); "
+                                 "kod ya da ortam sorunu. Ekran görüntüsünü Talha'ya atın.") from e
+            continue
+        st.tell(trial, deger)
     tablo_yaz(a, ad, mod)
 
 
@@ -222,13 +332,18 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
                 raise SystemExit(f"DUR (K33, K46): deneme {eksik} için eğitim süresi (train_seconds) yok; "
                                  "en ucuz aday seçilemez")
             en_iyi = min(k33, key=lambda t: (sure[t.number], -t.value, t.number))
+            gpular = sorted({str(_params(a, ad, t).get("gpu")) for t in k33})
+            if len(gpular) > 1:                            # süreler farklı GPU'larda ölçüldü: tabloya yazılır (K46)
+                print(f"UYARI (K33): adayların süreleri farklı GPU'larda ölçüldü: {gpular}", flush=True)
         else:
             en_iyi = k33[0]
     else:
         en_iyi = en_yuksek
     durum = {"esik": esik, "baz": b0.number, "en_iyi": None if en_iyi is None else en_iyi.number, "asti": asti,
              "n": len(tamam), "en_yuksek": None if en_yuksek is None else en_yuksek.number,
-             "k33_adaylar": [t.number for t in k33], "k33_kural": "en kısa train_seconds" if len(k33) > 1 else None}
+             "k33_adaylar": [t.number for t in k33],
+             "k33_kural": (("en kısa train_seconds" + (f" (GPU'lar farklı: {gpular})" if len(gpular) > 1 else ""))
+                           if len(k33) > 1 else None)}
     dogru, secilen = None, None
     if len(tamam) >= a.n_deneme:
         if not asti:
@@ -254,11 +369,16 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
         .select(SUTUNLAR), durum
 
 
+def _params(a, ad: str, t) -> dict:
+    f = Path(a.sonuclar) / sid(a.paket_tune, a.paketler) / ad / "val" / varyant_adi(t.number) / "params_seed42.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
 def _egitim_suresi(a, ad: str, t) -> float | None:
     """Denemenin ayar koşusundaki saf eğitim süresi (sn): Optuna kaydı, yoksa koşunun params dosyası."""
     if t.user_attrs.get("train_seconds") is not None:
         return float(t.user_attrs["train_seconds"])
-    f = Path(a.sonuclar) / sid(a.paket_tune) / ad / "val" / varyant_adi(t.number) / "params_seed42.json"
+    f = Path(a.sonuclar) / sid(a.paket_tune, a.paketler) / ad / "val" / varyant_adi(t.number) / "params_seed42.json"
     if not f.exists():
         return None
     x = json.loads(f.read_text(encoding="utf-8")).get("train_seconds")
@@ -267,7 +387,7 @@ def _egitim_suresi(a, ad: str, t) -> float | None:
 
 def _ort3(a, ad, varyant) -> float | None:
     try:
-        return sum(_ozet(a.sonuclar, sid(a.paket_ana), ad, "val", varyant, s)["ndcg"] for s in SEEDLER) / len(SEEDLER)
+        return sum(_ozet(a.sonuclar, sid(a.paket_ana, a.paketler), ad, "val", varyant, s)["ndcg"] for s in SEEDLER) / len(SEEDLER)
     except FileNotFoundError:
         return None
 
@@ -298,6 +418,18 @@ def dogrula(a) -> None:
     tablo_yaz(a, ad, mod)
 
 
+def graf(a) -> None:
+    """v1.8 madde 4: zamansal - standart graf karşılaştırması. Baz ayar, tune val, 3 seed, iki kip (6 koşu);
+    varyant adları graf_zamansal / graf_standart. Yalnızca BAZ'ında `graf` olan modeller (LightGCN-dikkat, GraphSAGE)."""
+    mod, ad, ekstra = model_yukle(a.model, a.kip)
+    if "graf" not in mod.BAZ:
+        raise SystemExit(f"DUR: {a.model} graf modeli değil")
+    for g in ("zamansal", "standart"):
+        cfg = {**mod.BAZ, **ekstra, "graf": g, "ayar_yontemi": "graf-karsilastirma"}
+        for s in SEEDLER:
+            _kos(a, mod, ad, cfg, a.paket_tune, "val", f"graf_{g}", s, a.sure_dk)
+
+
 def secilen(a, ayar_adi: str, mod) -> tuple[int, dict]:
     f = Path(a.tuning) / f"{ayar_adi}_optuna.csv"
     sec = pl.read_csv(f).filter(pl.col("selected"))
@@ -314,34 +446,66 @@ def ana(a) -> None:
     mod, ad, ekstra = model_yukle(a.model, a.kip)
     n, p = secilen(a, _ayar_adi(a), mod)
     v = varyant_adi(n)
-    for pencere in ("val", "cv1", "cv2"):                  # Aşama 8 (K34)
-        for s in SEEDLER:
+    for pencere, seedler in ANA_KOSULARI:                  # Aşama 8 (K34); val ilk: val/seed 42 = anket ağırlıkları
+        for s in seedler:
             _kos(a, mod, ad, _yapilandirma(mod, ekstra, p, n), a.paket_ana, pencere, v, s, 150)
-    e = []
-    for pencere in ("cv1", "cv2", "val"):
-        for s in SEEDLER:
-            b = _ozet(a.sonuclar, sid(a.paket_ana), ad, pencere, v, s)["best_epoch"]
-            print(f"  {pencere} seed{s}: en iyi epoch {b}")
-            e.append(b)
-    print(f"[{ad}] seçilen {v} {p}; K35 (madde 8): e = {sorted(e)} -> sabit_epoch = {sorted(e)[(len(e) - 1) // 2]} "
-          f"(test öncesi commit edilmeden test koşulmaz)", flush=True)
+    e, epochlu, _ = ana_epochlari(a, ad, v)
+    print(f"[{ad}] seçilen {v} {p}; K35 (madde 8): e = {sorted(e)} -> sabit_epoch = "
+          f"{sabit_epoch_hesapla(e) if epochlu else 'yok (epochsuz model)'} "
+          f"(test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)", flush=True)
+
+
+ANA_KOSULARI = (("val", SEEDLER), ("cv1", CV_SEEDLER), ("cv2", CV_SEEDLER))
+
+
+def sabit_epoch_hesapla(e: list[int]) -> int:
+    """K35 (madde 8): ana koşularının en iyi epoch'larının alt medyanı."""
+    return sorted(e)[(len(e) - 1) // 2]
+
+
+def ana_epochlari(a, ad: str, v: str) -> tuple[list[int], bool, float]:
+    """`ana`'nın bütün koşularını okur (eksikse DUR). Dönüş: en iyi epoch'lar, model epoch'lu mu, en uzun eğitim süresi."""
+    e, durma, sure = [], set(), 0.0
+    for pencere, seedler in ANA_KOSULARI:
+        for s in seedler:
+            f = Path(a.sonuclar) / sid(a.paket_ana, a.paketler) / ad / pencere / v / f"params_seed{s}.json"
+            if not f.exists():
+                raise SystemExit(f"DUR (K35): `ana` bitmemiş, {f} yok. Önce `ana` adımını tamamlayın.")
+            p = json.loads(f.read_text(encoding="utf-8"))
+            print(f"  {pencere} seed{s}: en iyi epoch {p['best_epoch']} ({p.get('stopped_by')})")
+            e.append(int(p["best_epoch"]))
+            durma.add(p.get("stopped_by"))
+            sure = max(sure, float(p.get("train_seconds") or 0.0))
+    return e, durma != {"single_fit"}, sure
 
 
 def test(a) -> None:
+    """Aşama 9: bir kez. Sabit epoch `ana` sonuçlarından yeniden hesaplanır ve verilenle aynı olmalı; aynı modelin
+    başka bir ayarla test sonucu varsa DUR. Kesilen test, aynı ayar ve epoch'la kalan seed'lerden sürer."""
     mod, ad, ekstra = model_yukle(a.model, a.kip)
     n, p = secilen(a, _ayar_adi(a), mod)
+    v = varyant_adi(n)
     if not a.test_onay:
         raise SystemExit("DUR (K6): test için --test-onay gerekir")
-    # epoch'lu modelde --sabit-epoch yoksa şablon durur (K35/K36); değer test öncesi commit edilmiş olmalı (madde 8)
+    e, epochlu, en_uzun = ana_epochlari(a, ad, v)
+    beklenen = sabit_epoch_hesapla(e) if epochlu else None
+    if a.sabit_epoch != beklenen:
+        raise SystemExit(f"DUR (K35, madde 8): verilen sabit epoch {a.sabit_epoch}, `ana` sonuçlarından hesaplanan "
+                         f"{beklenen} (e = {sorted(e)}). Talha'nın commit ettiği değeri yazın.")
+    paket_test = a.paket_test or a.paket_ana
+    kok = Path(a.sonuclar) / sid(paket_test, a.paketler) / ad / "test"
+    baskasi = sorted(d.name for d in kok.glob("*") if d.is_dir() and d.name != v and any(d.glob("params_seed*.json")))
+    if baskasi:
+        raise SystemExit(f"DUR (K6): {kok} altında başka ayarın test sonucu var ({baskasi}); test bir kez koşulur.")
     for s in SEEDLER:
-        _kos(a, mod, ad, _yapilandirma(mod, ekstra, p, n), a.paket_ana, "test", varyant_adi(n), s, 150,
-             test_onay=True, sabit_epoch=a.sabit_epoch)
+        _kos(a, mod, ad, _yapilandirma(mod, ekstra, p, n), paket_test, "test", v, s, 150,
+             gerek_sn=1.25 * en_uzun, test_onay=True, sabit_epoch=a.sabit_epoch)
 
 
 def main(argv=None) -> None:
     ev = Path.home() / "hm_data"
     ap = argparse.ArgumentParser()
-    ap.add_argument("adim", choices=["ayar", "dogrula", "ana", "test", "tablo"])
+    ap.add_argument("adim", choices=["ayar", "dogrula", "ana", "test", "tablo", "graf"])
     ap.add_argument("--model", required=True, help="hm_model altındaki modül: als | lightfm_dikkat | mlp_dikkat | lightgcn_dikkat | "
                     "graphsage_dikkat | sasrec | bert4rec | srgnn | two_tower")
     ap.add_argument("--kip", default=None, help="lightfm_dikkat: hibrit | id; two_tower: featid | feat")
@@ -355,9 +519,17 @@ def main(argv=None) -> None:
     ap.add_argument("--sure-dk", type=int, default=90, help="K24: ayar denemesi başına")
     ap.add_argument("--test-onay", action="store_true")
     ap.add_argument("--sabit-epoch", type=int, default=None)
+    ap.add_argument("--paket-test", default=None,
+                    help="test paketi (varsayılan --paket-ana); 2019 testi: hm-v1-2019. Ayar ve sabit epoch her zaman "
+                    "--paket-ana'nın `ana` sonuçlarından okunur")
     ap.add_argument("--en-fazla-kosu", type=int, default=None,
                     help="bu oturumda en fazla bu kadar yeni koşu (Kaggle'ın 12 saatlik sınırı için); yoksa sınırsız")
+    ap.add_argument("--oturum-saat", type=float, default=None,
+                    help="oturum süresi (saat, Kaggle'da 11,5): yeni koşu bütçesi + 30 dk sığmıyorsa başlatılmaz")
+    ap.add_argument("--oturum-basi", type=float, default=None,
+                    help="oturumun başladığı an (time.time()); yoksa bu betiğin başladığı an")
     a = ap.parse_args(argv)
+    a._baslangic = time.time()
     a.tuning = a.tuning or str(Path(a.sonuclar) / "tuning")
     if a.model in KIPLI and a.kip is None:
         a.kip = KIPLI[a.model]
@@ -366,9 +538,9 @@ def main(argv=None) -> None:
         tablo_yaz(a, ad, mod)
     else:
         try:
-            {"ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test}[a.adim](a)
+            {"ayar": ayar, "dogrula": dogrula, "ana": ana, "test": test, "graf": graf}[a.adim](a)
         except OturumSiniri:
-            print(f"OTURUM SINIRI: bu oturumda {a._yeni_kosu} yeni koşu yapıldı; `{a.adim}` bitmedi. Aynı adımı önceki "
+            print(f"OTURUM SINIRI: bu oturumda {getattr(a, '_yeni_kosu', 0)} yeni koşu yapıldı; `{a.adim}` bitmedi. Aynı adımı önceki "
                   "çıktıyı Input olarak ekleyip yeniden çalıştırın, kaldığı yerden sürer.", flush=True)
 
 

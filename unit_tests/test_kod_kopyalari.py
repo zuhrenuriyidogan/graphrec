@@ -47,6 +47,35 @@ def test_agents_sha_tablosu_guncel():
 
 
 def test_fazla_not_defteri_ve_eski_formul_yok():
-    assert {p.name for p in (KOK / "kaggle_notebooklari").iterdir() if not p.name.startswith(".")} == {f"HM_{ad}.ipynb" for ad in IPYNB}
+    assert {p.name for p in (KOK / "kaggle_notebooklari").glob("*.ipynb")} == {f"HM_{ad}.ipynb" for ad in IPYNB} | {"HM_Aciklama.ipynb", "HM_Tablolar.ipynb"}
     for p in (KOK / "hm_model").glob("*.py"):
         assert not re.search(r"havuz_agirligi|gecmis_havuzu|_zaman\b", p.read_text(encoding="utf-8")), p.name
+
+
+def test_asama5_gomulu_kaynaklar_guncel():
+    """Aşama 5 Kaggle kopyası paketlere hm_pipeline/ kodunu gömer: repodakiyle birebir aynı olmalı."""
+    import ast
+    agac = ast.parse((KOK / "kaggle_pasteable" / "HM_Asama5_kaggle.py").read_text(encoding="utf-8"))
+    n = 0
+    for d in agac.body:
+        if (isinstance(d, ast.Assign) and isinstance(d.targets[0], ast.Subscript)
+                and getattr(d.targets[0].value, "id", None) == "_SOURCES"):
+            yol = ast.literal_eval(d.targets[0].slice)
+            assert ast.literal_eval(d.value) == (KOK / yol).read_text(encoding="utf-8"), f"eski kopya: {yol}"
+            n += 1
+    assert n >= 15
+
+
+def test_aciklama_defteri_guncel_kodu_gomer():
+    metin = (KOK / "kaggle_pasteable" / "HM_Aciklama_kaggle.py").read_text(encoding="utf-8")
+    for f in ["sablon", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]:
+        assert repr((KOK / "hm_model" / f"{f}.py").read_text(encoding="utf-8")) in metin, f
+    nb = json.loads((KOK / "kaggle_notebooklari" / "HM_Aciklama.ipynb").read_text(encoding="utf-8"))
+    kod = "\n\n".join("".join(h["source"]) for h in nb["cells"] if h["cell_type"] == "code")
+    assert "ADIM = " in kod and "secilen_kosu" in kod
+
+
+def test_tablolar_defteri_guncel_kodu_gomer():
+    metin = (KOK / "kaggle_pasteable" / "HM_Tablolar_kaggle.py").read_text(encoding="utf-8")
+    for f in ["sablon", "optuna_ayar", "tablolar"]:
+        assert repr((KOK / "hm_model" / f"{f}.py").read_text(encoding="utf-8")) in metin, f

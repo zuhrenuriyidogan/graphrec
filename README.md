@@ -10,8 +10,8 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
-| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Öğrenilen readout'lu sekiz model hazır (madde 14, kural belgesi v1.7), Optuna koşuları sırada. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | 2020 paketleri Kaggle'da; 2019 paketleri yerelde hazır (30/30), yüklenecek |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; Kaggle koşuları (Faz 2-3) sırada. Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -44,25 +44,30 @@ hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
 hm_model/readout.py          öğrenilen pooled readout (bütün modellerin havuz ağırlıkları; DEGISIKLIKLER_v1.7.md)
+hm_model/funksvd.py, itemknn.py   v1.8 klasik modelleri (CPU)
+hm_model/aciklama.py         atıf, graf silmesiyle sadakat, anket malzemesi, demo verisi (v1.8)
+hm_model/tablolar.py         seed ortalaması, K37 eşlenik bootstrap, Holm (v1.8)
 hm_model/dizi.py             gün sepetleri, son 50 tekil ürün ve yaşları, dizi modellerinin kaybı (K29, K30)
 hm_model/zaman.py            çift tabanlı modellerin ortak kodu: τ örneklemesi, mevsim, havuzun içeriği, puanlama
 hm_model/lightfm_dikkat.py, mlp_dikkat.py, lightgcn_dikkat.py   ana model + öğrenilen readout
 hm_model/graphsage_dikkat.py, two_tower.py                      öbür çift tabanlı modeller (öğrenilen readout)
 hm_model/sasrec.py, bert4rec.py, srgnn.py                       dizi modelleri (öğrenilen readout)
-kaggle_notebooklari/         Kaggle'a Import edilecek .ipynb'ler (sekiz model)
+kaggle_notebooklari/         Kaggle'a Import edilecek .ipynb'ler (sekiz model + HM_Aciklama + HM_Tablolar) ve KILAVUZ.md
 hm_model/optuna_ayar.py      Optuna ile ayar -> K33 -> Aşama 8 -> test (Ekip kararları madde 10)
 hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> olaylar -> pencereler, denge, denetim
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
 requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
 kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
-sonuclar/                    Optuna koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
-eski_dosyalar/               1. bulgu (eski sabit tarama) arşivi: sonuç belgeleri, koşu hücreleri, eski not defterleri; kullanılmaz
+sonuclar/                    v1.8 koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
+eski_dosyalar/               eski koşuların arşivi (1. bulgu ve v1.7 Optuna turu); kullanılmaz
+kullanici_calismasi/         anket protokolü, onam metni ve analiz kodu (v1.8)
+demo/index.html              demo_verisi.json'u yerelde gösteren sayfa (yalnızca sunumda)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
 unit_tests/                  birim testleri (119 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
-`raw/` (ham CSV), `stage1/`, `stage2/{smoke,tune,v1}/`, `packages/` (yayın paketleri).
+`raw/` (ham CSV), `stage1/`, `stage2/{smoke,tune,v1,smoke-2019,v1-2019}/`, `packages/` (yayın paketleri).
 
 ## 2. Yerelde çalıştırma
 
@@ -91,6 +96,11 @@ python -m hm_pipeline.sizinti_denetimi --data-dir ~/hm_data/raw --stage1-dir ~/h
 # Aşama 5: paket (denetim 30/30 değilse durur)
 python -m hm_pipeline.package --stage1-dir ~/hm_data/stage1 --stage2-dir ~/hm_data/stage2 \
     --out-dir ~/hm_data/packages --tier v1
+
+# v1.8: 2019 birincil test paketi (pencereler 364 gün geri; refs adımı yok)
+python -m hm_pipeline.run_stage2 ... --tier v1 --donem 2019
+python -m hm_pipeline.sizinti_denetimi ... --tier v1 --donem 2019
+python -m hm_pipeline.package ... --tier v1 --donem 2019        # -> packages/hm-v1-2019
 ```
 
 ## 3. Kaggle'da çalıştırma
@@ -106,7 +116,7 @@ Aynı not defterinde, sırayla, her dosyanın tamamını bir hücreye yapıştı
 | 4 | `HM_Asama4_kaggle.py` | 15-30 dk (3 paket) | her paket için `SONUÇ: 30 geçti, 0 başarısız, 0 beklemede` |
 | 5 | `HM_Asama5_kaggle.py` | 1-2 dk (+ yükleme) | `SHA256SUMS hatalı satır = 0` (×3), `46 passed`; `PUBLISH = True` ile Dataset'ler oluşur |
 
-Aşama 2-4 smoke, tune ve v1'i birlikte çalıştırır. Not defteri yeniden başlarsa `/kaggle/working`
+Aşama 2-4 smoke, tune ve v1'i (ve 2019 için smoke ile v1'i) birlikte çalıştırır; Aşama 5 2019 paketlerini de üretir. Not defteri yeniden başlarsa `/kaggle/working`
 silinir; 1'den başlayın. Uzun sürdüğü için **Save Version → Save & Run All (Commit)** ile arka planda
 çalıştırmak da mümkündür.
 
@@ -130,6 +140,11 @@ hm-v1/
 | `hm-v1-smoke` | 13.624 | 280.462 | 23 MB | 30/30 |
 | `hm-v1-tune` | 136.872 | 2.842.634 | 156 MB | 30/30 |
 | `hm-v1` | 274.008 | 5.699.733 | 303 MB | 30/30 |
+| `hm-v1-smoke-2019` | 13.624 | (aynı olaylar) | 16 MB | 30/30 (2019 tarihleri) |
+| `hm-v1-2019` | 274.008 | (aynı olaylar) | 191 MB | 30/30 (2019 tarihleri) |
+
+2019 paketlerinde `refs/` yoktur (R1-R4 `HM_Tablolar`'da testle birlikte hesaplanır, W = 14) ve puanlayıcı paketin
+kendi kopyasıdır (yalnızca `WINDOWS` farklı; K18 paketin kendi sha256'sına bakar).
 
 Boyutlar MB (10⁶ bayt) cinsindendir. Puanlayıcı sha256 (üç pakette aynı): `09fc22f7dcd7cb2fd5969633cbae16205aa233797b3284d6e6c55cafd01cf7d3`
 
@@ -249,7 +264,7 @@ batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (
 hibritle aynı girdi ve eğitim (kimlik + 5 özellik gömmesi, id_drop, BPR, batch 8192, Adam, cold S1); tek fark skor:
 `MLP([müşteri ; ürün])` + ürün sapması. Puanlama parça parça (ilk katman ayrık; GPU belleği < 1 GB), dropout
 yalnızca eğitimde; GPU'da deterministik algoritmalar açık (aynı seed iki koşuda birebir aynı). L2 yalnızca
-gömmelere, MLP ağırlıklarını dropout düzenler. Zamansız MLP'nin Optuna koşusu bitti (`sonuclar/MLP.md`); yeni koşular `--model mlp_dikkat` ile.
+gömmelere, MLP ağırlıklarını dropout düzenler. Zamansız MLP'nin v1.7 Optuna koşusu arşivde (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`, v1.8'de geçersiz); yeni koşular `--model mlp_dikkat` ile.
 Smoke (val, baz, seed 42): ilk kayıp 0,694 (K25), en iyi epoch 9, K27 geçer. RTX 4060'ta epoch + doğrulama:
 tune ≈ 12 + 14 sn, v1 ≈ 19 + 14 sn. 1. bulgu (eski sabit tarama, arşiv): test NDCG@10 0,00559
 (`eski_dosyalar/sonuclar/MLP.md`).
@@ -312,4 +327,6 @@ Bu açıklamalar kural belgesine v1.3 olarak işlendi (belgenin başındaki tabl
 [`DEGISIKLIKLER_v1.3.md`](DEGISIKLIKLER_v1.3.md). Puanlayıcıdaki `RULES_VERSION = "1.3"`. v1.4 zaman bilgisi kurallarını
 (K55-K56) ekledi, veriyi ve puanlayıcıyı değiştirmedi ([`DEGISIKLIKLER_v1.4.md`](DEGISIKLIKLER_v1.4.md)). v1.5
 bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.md`](DEGISIKLIKLER_v1.5.md)). v1.6
-dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)).
+dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)). v1.7 readout ağırlıklarını
+öğrenilen yaptı ([`DEGISIKLIKLER_v1.7.md`](DEGISIKLIKLER_v1.7.md)). v1.8 kod hatalarını düzeltti, 2019 birincil testini, zamansal
+grafı, FunkSVD/ItemKNN'i, açıklama ve kullanıcı çalışmasını ekledi ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)).

@@ -1,4 +1,4 @@
-# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.7)
+# H&M Projesi: Donmuş Kurallar ve İş Planı (v1.8)
 
 **Proje:** GraphRec, COMP491 Senior Design Project I
 **Veri seti:** H&M Personalized Fashion Recommendations (Hugging Face kopyası: `einrafh/hnm-fashion-recommendations-data`)
@@ -13,6 +13,8 @@
 | 3 | K13 kapsamı | `item_dyn` ve sıcak havuz paketin kendi örnekleminden hesaplanır. Bölüm 7.2'deki "sıcak havuz ≈ 100 bin" tam veri tahminidir; %20 pakette ≈ 90–93 bin. |
 | 4 | K19 | İçerik hash'i: sabit anahtara göre sıralı, sabit sütun sıralı tablonun `polars.write_csv()` çıktısının sha256'sı; `cust_idx` yerine `customer_id`; float'lar 4 ondalığa yuvarlanır. `protocol_hash` ve `pool_policy_hash` `score_predictions_hm.PROTOCOL` tarifiyle; parmak izi = ilk 12 karakter. |
 | 5 | K38 | R3 ve R4'te müşterinin geçmiş ürünleri R2 popülerliğine göre sıralanır (eşitlikte `tie_key`); maskeden sonra R4 ilk 2 slotu alır. R2'nin W'si `val`'de seçilir (seçilen W = 14). |
+
+**Değişiklik (v1.8, 17 Aralık 2026; ön kayıt, hiçbir ayar ve test koşulmadan önce):** Ayrıntı ve gerekçe `DEGISIKLIKLER_v1.8.md`. Kod hataları (negatif LOO; graf modellerinde gelecek kenarlar; Optuna devam ve test korumaları) düzeltildi; eski koşuların hepsi geçersiz sayılır, bütün modeller baştan koşulur. **Birincil test haftası 2019-09-18 – 24** (`hm-v1-2019`; pencereler 364 gün geri), 2020 testi ikincil. Graf modellerinde **zamansal graf** (eğitim birimi müşteri-ürün-hafta; hafta k yalnızca H_k'den önce ilk kez kurulan kenarlarla). İstatistik: seed ortalaması esas; K37 aralıkları birincil; Holm yalnızca önceden yazılı onaylayıcı ailede. Yeni klasik modeller FunkSVD ve ItemKNN. Açıklama: atıf c_j = a_j·⟨v_j, v_i⟩, birincil sadakat ölçütü graf silmesi; kullanıcı çalışması LightGCN-dikkat ile, fotoğrafsız metin kartları. Bütçe kuralı (N 20/12/8). Veri, puanlayıcı ve 2020 paketleri aynıdır (`RULES_VERSION = "1.3"`). Kurallar danışmana sorularak değişebilir; her değişiklik tarih ve "test görülmüş müydü" bilgisiyle günlüğe yazılır.
 
 **Değişiklik (v1.7, 17 Aralık 2026):** K56 (c), (d), (f), (g) değişti: **pooled readout'un ağırlıkları öğrenilir** (danışmanın geri bildirimi). `exp(−yaş_gün/τ)` formülü kaldırıldı; ağırlık `softmax(qᵀ tanh(W v_j) + b[yaş_kovası_j])`, W, q, b modelle birlikte öğrenilir (d = 64'te 4168, d = 128'de 16520 parametre). Bütün modellerde (ALS hariç) eğitim havuzu yalnızca tahmin edilen alışverişten önceki günlerden kurulur. τ yalnızca çift tabanlı modellerin örneklemesinde (a) kalır; dizi modellerinde τ yoktur. Veri, puanlayıcı ve paketler değişmez (`RULES_VERSION = "1.3"`). Ayrıntı `DEGISIKLIKLER_v1.7.md`.
 

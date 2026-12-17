@@ -324,6 +324,16 @@ def kod_surumu(model) -> dict:
     return out
 
 
+def _gpu_adi(cihaz: str) -> str | None:
+    """K33'ün "en ucuz" karşılaştırması için: koşunun GPU modeli (CPU'da None)."""
+    if not cihaz.startswith("cuda") or "torch" not in sys.modules:
+        return None
+    try:
+        return sys.modules["torch"].cuda.get_device_name(0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _versions() -> dict:
     out = {"python": platform.python_version(), "polars": pl.__version__, "numpy": np.__version__}
     for lib in ("torch", "implicit", "torch_geometric", "scipy"):
@@ -425,7 +435,9 @@ def _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, b
         {p: {**r["manifest"], **kod} for p, r in res.items()}, indent=2, ensure_ascii=False))
     params = {"model": model_adi, "variant": varyant, "seed": seed, "window": pencere, "package": paket,
               "sample_id": sample_id, "best_epoch": best["epoch"], "stopped_by": stopped_by,
-              "train_seconds": round(train_seconds, 1), "device": gercek_cihaz, "library_versions": _versions(),
+              "train_seconds": round(train_seconds, 1),
+              "epoch_seconds": round(train_seconds / max(1, sum(1 for c in curve if c.get("epoch", 0) >= 1)), 2),
+              "gpu": _gpu_adi(gercek_cihaz), "device": gercek_cihaz, "library_versions": _versions(),
               "code": kod,
               "cold_support": cold_support, "config": config,
               "val_sample": None if sample is None else {"n": int(sample.size), "seed": VAL_SAMPLE_SEED}}

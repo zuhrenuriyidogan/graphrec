@@ -114,6 +114,20 @@ WINDOWS = {
     "test": ("2020-09-16", "2020-09-22"),
 }
 
+
+def _kaydir(pencereler: dict, gun: int) -> dict:
+    from datetime import date, timedelta
+    k = lambda s: (date.fromisoformat(s) - timedelta(days=gun)).isoformat()  # noqa: E731
+    return {w: (k(c), k(e)) for w, (c, e) in pencereler.items()}
+
+
+# v1.8: birincil test haftası 2019 (hiç görülmemiş). Dört pencere 364 gün (52 hafta) geri kaydırılır: haftanın günü
+# aynı kalır. Ayar ve `ana` yalnızca 2020 paketleriyle; 2019 paketinden yalnızca test penceresi kullanılır.
+WINDOWS_2019 = _kaydir(WINDOWS, 364)
+DONEMLER = {"2020": WINDOWS, "2019": WINDOWS_2019}
+DONEM_EKI = {"2020": "", "2019": "-2019"}          # stage2 klasörü {tier}{ek}, paket {sample_id}{ek}
+R2_W_2019 = 14                                     # 2019 paketinde W yeniden seçilmez (2020 val'in seçimi)
+
 # K13 "son N gün": day_idx = (cut - date) gün, eğitimde day_idx >= 1.
 # "son 7 gün" = cut-7 .. cut-1 = day_idx 1..7 (<= 7).
 LAST_N_DAYS = (7, 14, 28)
