@@ -345,6 +345,8 @@ elif ADIM == "sadakat":
         t = A.sadakat_testi(df)
         t.write_csv(CIKTI / "sadakat" / f"{{model}}_wilcoxon.csv")
         print(model, df["u"].n_unique(), "müşteri")
+        if df["atif_payi"].null_count() < df.height:                 # betimsel: skorun havuzdan gelen payı
+            print("atıf payı (medyan):", round(float(df["atif_payi"].median()), 3))
         print(t)
 elif ADIM == "demo":
     kosu, m, veri, wd = _yukle("lightgcn_dikkat")

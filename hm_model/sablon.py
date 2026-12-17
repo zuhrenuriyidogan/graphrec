@@ -39,6 +39,11 @@ from typing import Any, Callable, Protocol
 import numpy as np
 import polars as pl
 
+# Deterministik cuBLAS: CUDA bağlamı kurulmadan önce (şablon modellerden önce içe aktarılır). Modeller deterministik
+# algoritmaları `warn_only=True` ile açar: GPU'da deterministik sürümü olmayan bir işlem koşuyu durdurmaz, uyarı verir;
+# aynı seed kontrolü (not defteri Hücre 2b) sonucu ölçer.
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
 K_TOP = 20
 MAX_EPOCHS = 200            # K21
 PATIENCE = 10               # K21
@@ -344,6 +349,28 @@ def _versions() -> dict:
     return out
 
 
+def _senkron() -> None:
+    """GPU'da kuyruktaki işleri bekler (süre ölçümü fit_epoch'un gerçek süresini görsün)."""
+    t = sys.modules.get("torch")
+    if t is not None and t.cuda.is_available() and t.cuda.is_initialized():
+        t.cuda.synchronize()
+
+
+class _FitSaati:
+    """Saf eğitim süresi (K33 "en ucuz"): yalnızca fit_epoch çağrıları; değerlendirme ve kurulum dahil değil."""
+
+    def __init__(self, model):
+        self.model, self.sn = model, 0.0
+
+    def __call__(self, ep: int):
+        _senkron()
+        t = time.perf_counter()
+        kayip = self.model.fit_epoch(ep)
+        _senkron()
+        self.sn += time.perf_counter() - t
+        return kayip
+
+
 def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant: str, config: dict,
         paket: str, pencere: str, seed: int = 42, cikti: str = "/kaggle/working/results",
         cold_support: str = "none", sure_butcesi: int = TIME_BUDGET_SEC, test_onay: bool = False,
@@ -372,17 +399,19 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
     out.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
+    fit = _FitSaati(model)
     curve = []
     if test_kipi:  # K36: değerlendirme yok, sabit epoch, son epoch puanlanır
         n_ep = sabit_epoch if model.epoch_based else 1
         for ep in range(1, n_ep + 1):
-            loss = model.fit_epoch(ep)
+            loss = fit(ep)
             curve.append({"epoch": ep, "loss": loss})
             print(f"  epoch {ep:3d} kayıp={loss}", flush=True)
         best = {"epoch": n_ep, "state": model.get_state()}
         stopped_by = "fixed_epochs" if model.epoch_based else "single_fit"
         return _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by,
-                      time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, None)
+                      time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, None,
+                      fit.sn)
 
     sample = dogrulama_ornegi(veri.wd)
     stopped_by = "single_fit"
@@ -394,7 +423,7 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
         best = {"epoch": 0, "ndcg@10": m0["ndcg@10"], "state": model.get_state()}
         stopped_by = "max_epochs"
         for ep in range(1, MAX_EPOCHS + 1):
-            loss = model.fit_epoch(ep)
+            loss = fit(ep)
             m = ornek_ndcg10(model, veri.wd, tk, re, sample)
             curve.append({"epoch": ep, "loss": loss, **m})
             print(f"  epoch {ep:3d} kayıp={loss} ndcg@10={m['ndcg@10']:.5f}", flush=True)
@@ -408,16 +437,16 @@ def kos(model_kur: Callable[[Veri, dict, int], Any], *, model_adi: str, varyant:
                 break
         model.set_state(best["state"])
     else:
-        model.fit_epoch(1)
+        fit(1)
         m = ornek_ndcg10(model, veri.wd, tk, re, sample)
         curve.append({"epoch": 1, "loss": None, **m})
         best = {"epoch": 1, "ndcg@10": m["ndcg@10"], "state": model.get_state()}
     return _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by,
-                  time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, sample)
+                  time.time() - t0, model_adi, varyant, pencere, paket, device, cold_support, config, sample, fit.sn)
 
 
 def _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, best, stopped_by, train_seconds,
-           model_adi, varyant, pencere, paket, device, cold_support, config, sample) -> dict:
+           model_adi, varyant, pencere, paket, device, cold_support, config, sample, fit_seconds: float) -> dict:
     res = tam_puanla(model, veri.wd, tk, sp, data_version, sample_id)   # tam pencere bir kez (K22)
     sfx = f"_seed{seed}"
     pl.concat([r["summary"] for r in res.values()]).with_columns(pl.lit(seed).alias("seed")) \
@@ -433,10 +462,13 @@ def _bitir(model, veri, tk, sp, re, data_version, sample_id, out, seed, curve, b
     gercek_cihaz = str(getattr(model, "device", "cpu"))   # modelin gerçekten kullandığı cihaz (yoksa CPU)
     (out / f"run_manifest{sfx}.json").write_text(json.dumps(
         {p: {**r["manifest"], **kod} for p, r in res.items()}, indent=2, ensure_ascii=False))
+    n_ep = max(1, sum(1 for c in curve if c.get("epoch", 0) >= 1))
     params = {"model": model_adi, "variant": varyant, "seed": seed, "window": pencere, "package": paket,
               "sample_id": sample_id, "best_epoch": best["epoch"], "stopped_by": stopped_by,
-              "train_seconds": round(train_seconds, 1),
-              "epoch_seconds": round(train_seconds / max(1, sum(1 for c in curve if c.get("epoch", 0) >= 1)), 2),
+              "train_seconds": round(train_seconds, 1),             # duvar saati: eğitim + epoch arası değerlendirme
+              "epoch_seconds": round(train_seconds / n_ep, 2),
+              "fit_seconds": round(fit_seconds, 2),                  # saf eğitim (yalnızca fit_epoch; K33 "en ucuz")
+              "fit_epoch_seconds": round(fit_seconds / n_ep, 3),
               "gpu": _gpu_adi(gercek_cihaz), "device": gercek_cihaz, "library_versions": _versions(),
               "code": kod,
               "cold_support": cold_support, "config": config,

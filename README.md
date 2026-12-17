@@ -10,7 +10,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 2 | Olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`, `targets` | tamam |
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
-| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | 2020 paketleri Kaggle'da; 2019 paketleri yerelde hazır (30/30), yüklenecek |
+| 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | dördü de Kaggle'da (Public; 2019: `hm-v1-2019-paket`), Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı |
 | 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; Kaggle koşuları (Faz 2-3) sırada. Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
@@ -58,12 +58,13 @@ hm_pipeline/onisleme_raporu.py   ONISLEME_RAPORU.md: ham veri -> örneklem -> ol
 ONISLEME_RAPORU.md           ön işleme öncesi/sonrası (%20 paketi)
 requirements-model.txt       model tarafı bağımlılıkları (torch, scipy, implicit)
 kaggle_pasteable/uret_model_defterleri.py   hm_model/*.py değişince model not defterlerini yeniden üretir
+araclar/dogrula_tur.py       smoke doğrulama turu: not defterlerini yerelde, smoke paketlerinde adım adım koşar
 sonuclar/                    v1.8 koşularının model başına sonuç belgeleri (sonuç dosyaları repoda değil)
 eski_dosyalar/               eski koşuların arşivi (1. bulgu ve v1.7 Optuna turu); kullanılmaz
 kullanici_calismasi/         anket protokolü, onam metni ve analiz kodu (v1.8)
 demo/index.html              demo_verisi.json'u yerelde gösteren sayfa (yalnızca sunumda)
 YOL_HARITASI.md              Aşama 6-12: kalan işler, ortak araçların durumu
-unit_tests/                  birim testleri (119 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
+unit_tests/                  birim testleri (258 test; şablon testleri hm-v1-smoke paketi, LightGCN testleri PyTorch ister)
 ```
 
 Veri repoda **değildir** (~3,7 GB ham veri). Yerelde `~/hm_data/` altında tutulur:
@@ -75,7 +76,7 @@ Komutlar repo kökünden çalıştırılır (kökteki Aşama 3 dosyaları adıyl
 
 ```bash
 pip install -r requirements-stage1.txt
-python -m pytest unit_tests/                       # 46 test
+python -m pytest unit_tests/                       # 258 test (Aşama 1-4: 46)
 
 # Aşama 1 (ilk seferde ham veriyi indirir ve doğrular)
 python -m hm_pipeline.run_stage1 --data-dir ~/hm_data/raw --out-dir ~/hm_data/stage1 \

@@ -41,7 +41,7 @@ def _sahte(hata=lambda cfg: False, epoch=lambda cfg, pencere, seed: 3):
         be = sabit_epoch if pencere == "test" else epoch(config, pencere, seed)
         (d / f"params_seed{seed}.json").write_text(json.dumps(
             {"best_epoch": be, "stopped_by": "fixed_epochs" if pencere == "test" else "patience",
-             "train_seconds": 10.0, "config": config}, default=str))
+             "train_seconds": 10.0, "fit_seconds": 8.0, "config": config}, default=str))
     return kos
 
 

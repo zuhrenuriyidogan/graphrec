@@ -81,6 +81,8 @@ kaggle_pasteable/         # hm_pipeline ile MANTIK OLARAK BİREBİR AYNI, ama pa
   HM_Aciklama_kaggle.py, HM_Tablolar_kaggle.py  açıklama/sadakat/anket/demo ve sonuç tabloları not defterleri.
   # Kaggle'da AYNI not defterinde sırayla: Asama1 -> 2 -> 3 -> 4 -> 5 (smoke, tune, v1; 2019: smoke, v1).
 kaggle_notebooklari/KILAVUZ.md  ekibin Kaggle kılavuzu (izinli satırlar, hesaplar, adım sırası).
+araclar/dogrula_tur.py    smoke doğrulama turu (`python3 araclar/dogrula_tur.py <grup>`; her adım ayrı oturum,
+                          önceki çıktı Input; çalışma klasörü ~/hm_dogrula).
   # hm_pipeline/ veya unit_tests/ değişirse HM_Asama5_kaggle.py yeniden üretilir.
   # Kök dizindeki Aşama 3 dosyaları değişirse HM_Asama3_kaggle.py yeniden üretilir.
 
@@ -230,8 +232,15 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **Kod:** hazır; birim testleri ve smoke doğrulama turu `özet.md`'de.
 - **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30); Kaggle'da Public Dataset
   `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
-- **Sırada (Faz 2):** dört hesapta GPU deneme koşusu, ardından bütçe kararı (N 20/12/8; `optuna_ayar.N_DENEME`,
-  `CV_SEEDLER`).
+- **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
+  koşar; turda bulunan hatalar ve düzeltmeleri `özet.md`'de.
+- **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
+  `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
+  2b'de); sadakat çıktısında betimsel atıf payı; sınırlamalar ve Faz 5 tanıları yazıldı. Bu değişikliklerle smoke turu
+  yeniden koşuluyor.
+- **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
+  `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
+  `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
 
 | Hesap | Çekirdek | Ek |
@@ -243,7 +252,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 | Yerel CPU | ALS, FunkSVD, ItemKNN | — |
 
 **Adım sırası** (`OPTUNA_ADIM`, Hücre 1'in başında):
-- `ayar` → (`graf`) → `dogrula` → `ana` → `test_2019` (birincil, `hm-v1-2019`) → `test` (2020, ikincil).
+- `olcum` → `ayar` → (`graf`) → `dogrula` → `ana` → `test_2019` (birincil, `hm-v1-2019`) → `test` (2020, ikincil).
 - Her adım ayrı Commit; önceki oturumun çıktısı Add Input ile eklenir.
 - Hücre 3 girdileri çelişki denetimiyle birleştirir. Oturum süresi (11,5 sa) her koşudan önce denetlenir.
 - `OPTUNA_KOSU_SINIRI` / `--en-fazla-kosu` not defterlerinden kaldırıldı.
@@ -281,25 +290,25 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 
 | Dosya | sha256 |
 |:---|:---|
-| hm_model/sablon.py | `3aaefa8ae5d32703aa39ce5e7a44d2da7ae785b87ee39d65c35c3d9a591fc53f` |
+| hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
-| hm_model/aciklama.py | `3759350bd853bcd0133f2b819ef3a0b074c0d184c903355883aa054358829738` |
+| hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
 | hm_model/tablolar.py | `e4f9bcbfd7b423dbccc374e01864e6c904ff6f0120e76880407de446bc5c5782` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
-| hm_model/funksvd.py | `6347600fe09b759de387d718baaeee01bb6907dd9fcfdcc19fd1597615fff658` |
+| hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
-| hm_model/mlp.py | `bdce5919e50e48f953576f557b5d45bd2a01a7a88f4b173fb041a24e20e1601e` |
-| hm_model/optuna_ayar.py | `ecb65735e10b8de90425e3c012e5e4660379e2f5e256cca55b1e295b54f2c7e0` |
+| hm_model/mlp.py | `1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf` |
+| hm_model/optuna_ayar.py | `429be6400edbb71e24e3395e186ea4d15ee9d95fc564f0974975968ec1975807` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
 | hm_model/dizi.py | `2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432` |
-| hm_model/sasrec.py | `91f49cb4a4aa8ffc50a8574ecea2b580b4d5af7724b7d66627c394d42501a066` |
-| hm_model/bert4rec.py | `818e88e1c00b04c166d82dbb83db51324320694169211bd304d5c93a73891b40` |
-| hm_model/srgnn.py | `b92586f6413c2d35e1eab20a2d6c9e4bdca07c55cded7ac1c18788f4a8fa6ac0` |
-| hm_model/two_tower.py | `da302a6baa1fa8de1b8393679b7bf0096099f52e36748d6ea7eac4598b9eac5c` |
+| hm_model/sasrec.py | `7ec9d825429f38d55edc03dce26efcdde57d86c79c3630680ca6f476fea5f670` |
+| hm_model/bert4rec.py | `0e002fc7e37d9adb0700780b2931903fc9d7cef5558ec065753e4591568791a5` |
+| hm_model/srgnn.py | `adf05d58c879f5f632e5c0c6c3fb23033b2972a947f89f27a624af087429e2ed` |
+| hm_model/two_tower.py | `94157466c8456badbdd1099d3cbec3fd44a43dc1d66ecbff4273ae2c682173b2` |
 | hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
-| hm_model/lightfm_dikkat.py | `efc6166556d5bb0d253ed973d97169fb28b2cb756b3a36a608d85aa4468d047d` |
-| hm_model/mlp_dikkat.py | `2fb1620cdf53cae8d4cb4650163b01ff4c347844d7379c5d728bd6f60957d344` |
+| hm_model/lightfm_dikkat.py | `b4e0e3e12216c102f89e5940dcc365fe05bf38e48fd8e475218a2744a67ed329` |
+| hm_model/mlp_dikkat.py | `92dd683350006b1daa497125e4310f65084b1a332daecf4571ce757d25a1f412` |
 | hm_model/lightgcn_dikkat.py | `a5bbcfa0786a149f8881b6247ff94af164d46e3d6876e0e0517c705f750c9634` |
 | hm_model/graphsage_dikkat.py | `97a17829543d3eaabbfb5f9460ec74c899609a713d25ab048ed93eb262b2e51e` |
 
@@ -409,23 +418,25 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      L2 1e-4, Adam lr 1e-3, batch 8192. `torch_geometric` gerekmez (düz seyrek matris çarpımı; tam veride de aynı kod).
    - **Belirlenimcilik (v1.8):** bütün modeller CPU'da aynı seed'le birebir aynıdır (ölçüldü: her model ve kip, 2 epoch,
      kayıplar ve 500 müşterinin skorları). Dizi modelleri, Two-Tower, MLP-dikkat, LightFM-dikkat ve FunkSVD
-     `torch.use_deterministic_algorithms(True)` ile çalışır. LightGCN-dikkat ve GraphSAGE-dikkat deterministik
-     algoritmaları `warn_only` ile açar ve geri yayılımı satır paralel CSR çarpımıyla yapar (LightGCN'de komşuluk simetrik,
+     deterministik algoritmaları `warn_only=True` ile açar (18 Aralık: deterministik sürümü olmayan bir CUDA işlemi koşuyu
+     düşürmesin diye; CPU'da sonuç değişmez, şablon cuBLAS ayarını CUDA başlamadan yapar). LightGCN-dikkat ve
+     GraphSAGE-dikkat de `warn_only` ile açar ve geri yayılımı satır paralel CSR çarpımıyla yapar (LightGCN'de komşuluk simetrik,
      GraphSAGE'de önceden kurulmuş Aᵀ). v1.8'den önce LightGCN-dikkat (fark 4,5e-8) ve LightFM-dikkat (3,6e-7) birebir
      aynı değildi. GPU'da Hücre 2b farkı ölçer; kalan fark K32'nin baz/baz tekrarı eşiğine girer.
      Karışık hassasiyet kullanılmaz (SR-GNN dahil).
-   - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower deterministik algoritmaları
-     katı açar; CUDA'da bu kipte hiç koşulmadı: birebir aynı çıkmalı, deterministik sürümü olmayan bir işlem varsa koşu
-     hata verir (o zaman `warn_only=True` ve Hücre 2b'nin eşitlik kontrolü korunur). Bellek: SASRec tam softmax
+   - **İlk denemeden önce (zorunlu):** GPU'da Hücre 2b. SASRec, BERT4Rec, SR-GNN ve Two-Tower
+     CUDA'da hiç koşulmadı: Hücre 2b bunlarda ve MLP-dikkat'te birebir aynılığı şart koşar (farklıysa durur);
+     LightFM, LightGCN ve GraphSAGE'de farkı raporlar. Bellek: SASRec tam softmax
      varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 
 13. **K33 "en ucuz" (10 Aralık 2026; ekip onayı bekliyor, PR #6):** eşiği aşan denemelerden en iyinin eşik içinde kalanlar (en iyi dahil) K33
-   adayıdır; birden çok aday varsa ayar koşusunda ölçülen saf eğitim süresi (`train_seconds`, seed 42) en kısa
+   adayıdır; birden çok aday varsa ayar koşusunda ölçülen saf eğitim süresi (`fit_seconds`: yalnızca `fit_epoch` çağrıları, epoch arası değerlendirme hariç; 18 Aralık'a kadar
+   duvar saati `train_seconds` idi; seed 42) en kısa
    olan K33'e gider (eşitlikte yüksek NDCG@10, sonra küçük deneme numarası). Süre kaydı yoksa `optuna_ayar.py`
    durur (K46). Önceki sürüm yalnızca en iyi denemeye bakıyordu; ALS'te beş deneme (7, 10, 11, 12, 13) eşiği
    aşıp birbirinden 0,00088 farklıydı ve deneme 10 seçildi, K33'e göre aday 7 ya da 11 (3 iterasyon) olmalıydı.
    ALS sonucu bu not ile raporlanır; yeniden koşulup koşulmayacağı danışmanla kararlaştırılır. `tuning`
-   tablosuna `train_seconds` ve `k33_aday` sütunları eklendi, `exceeded` artık eşiği aşan her denemede doğru.
+   tablosuna `train_seconds` (v1.8 sonrası ayrıca `fit_seconds`) ve `k33_aday` sütunları eklendi, `exceeded` artık eşiği aşan her denemede doğru.
    Test: `unit_tests/test_model_sablonu.py::test_optuna_k33_esik_icindeki_adaylardan_en_ucuz`.
    v1.8: `params`'a GPU adı ve epoch başına süre yazılır; adayların GPU'ları farklıysa `tablo` uyarır.
 

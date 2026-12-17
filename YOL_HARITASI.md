@@ -99,7 +99,8 @@ ortalamasıdır (v1.8 madde 5).
   sırasıyla koşar (her adım ayrı oturum, önceki çıktı Input olarak). Denetlenenler: K26, K27, Hücre 2b (aynı seed
   birebir aynı), oturum sınırı ve devam, graf karşılaştırması, K33 dalı (dogrula koşularının ana'da yeniden
   kullanılması), 2019 ve 2020 testleri, ikinci kip, CPU modelleri, HM_Aciklama, HM_Tablolar. Kullanım betiğin başında.
-- **Bitti sayılır:** bütün gruplar ve testler geçti. Sayılar yorumlanmaz (MAX_EPOCHS 2).
+- **Bitti sayılır:** bütün gruplar ve testler geçti. Sayılar yorumlanmaz (MAX_EPOCHS 2). 18 Aralık ekiyle
+  (`fit_seconds`, `warn_only`, atıf payı; v1.8 madde 12) tur yeniden koşulur.
 
 ## Faz 2: GPU deneme koşusu ve bütçe kararı
 
@@ -132,10 +133,12 @@ ortalamasıdır (v1.8 madde 5).
   yalnızca önceden yazılı ailede (her model − R4, LightGCN − ALS, GraphSAGE − ALS, zamansal − standart graf). R1-R4
   2019 için burada W = 14 ile hesaplanır. Girdi yalnızca Kaggle çıktıları.
 - **HM_Aciklama:** sadakat ölçümü (graf silmesi; en yüksek c_j / en yüksek a_j / rastgele, eşlenik Wilcoxon) ve
-  demo verisi (`demo/index.html` okur, fotoğrafsız metin kartları).
+  demo verisi (`demo/index.html` okur, fotoğrafsız metin kartları). Sadakat çıktısında betimsel atıf payı
+  (`atif_payi`: skorun havuzdan gelen kısmı).
 - **Anket analizi:** `kullanici_calismasi/analiz.py` (Friedman, Holm düzeltmeli Wilcoxon; N < 18 ise yalnızca
   betimsel, "pilot").
-- **Rapor:** değişiklik günlüğü, sınırlamalar, makaleden tek tek kontrol edilmiş atıflar.
+- **Rapor:** değişiklik günlüğü, sınırlamalar (önceden yazılı liste: `DEGISIKLIKLER_v1.8.md` madde 13), makaleden tek
+  tek kontrol edilmiş atıflar. Graf ile LightFM'nin kontrollü karşılaştırmaları "keşif" olarak verilir.
 
 ## Kapsam dışı (v1.8 madde 10, raporda yazılır)
 

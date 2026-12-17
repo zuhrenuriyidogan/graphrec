@@ -91,7 +91,7 @@ class MLP:
         c = {**BAZ, **config}
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
-        torch.use_deterministic_algorithms(True)
+        torch.use_deterministic_algorithms(True, warn_only=True)
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.n_u, self.n_i = veri.n_customers, veri.n_items

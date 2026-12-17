@@ -17,7 +17,7 @@ Protokol:
   kaldığı yerden sürer. Yarıda kalan deneme FAIL sayılır, yerine yenisi koşulur.
 - Doğrulama (`dogrula`, K33): bazı eşikten fazla geçen denemelerden en iyisinin eşik içinde kalanlar (en iyi
   dahil) adaydır; birden çok aday varsa **en ucuzu**, yani ayar koşusunda ölçülen saf eğitim süresi
-  (`train_seconds`, seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; Ekip kararları madde 13, onay bekliyor).
+  (`fit_seconds`: yalnızca fit_epoch çağrıları, epoch arası değerlendirme hariç; seed 42) en kısa olan seçilir (K33'ün "en ucuz" yargı kararı; Ekip kararları madde 13, onay bekliyor).
   Seçilen aday ve baz `hm-v1` val'de seed 42/43/44 ile koşulur; aday yalnızca ort3(aday) − ort3(baz) > eşik ise
   seçilir, yoksa baz.
 - Aşama 8 (`ana`): seçilen ayar, `hm-v1`, val × 42/43/44 ve cv1/cv2 × CV_SEEDLER (bütçe kararı); sonunda en iyi
@@ -72,7 +72,7 @@ COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit
         "funksvd": "none", "itemknn": "none"}
 # Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
 KIPLI = {"lightfm": "hibrit", "lightfm_dikkat": "hibrit", "two_tower": "featid"}
-SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "train_seconds",
+SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "fit_seconds", "train_seconds",
             "delta_vs_base", "threshold", "exceeded", "k33_aday", "validated_3seed", "selected"]
 
 
@@ -149,7 +149,7 @@ def _ozet(sonuclar, sample_id, ad, pencere, varyant, seed) -> dict:
     r = pl.read_csv(d / f"summary_seed{seed}.csv").filter((pl.col("task") == "next_distinct") & (pl.col("scope") == "T1"))
     p = json.loads((d / f"params_seed{seed}.json").read_text(encoding="utf-8"))
     return {"ndcg": float(r["ndcg@10"][0]), "recall": float(r["recall@10"][0]), "best_epoch": p["best_epoch"],
-            "train_seconds": p.get("train_seconds")}
+            "train_seconds": p.get("train_seconds"), "fit_seconds": p.get("fit_seconds")}
 
 
 class OturumSiniri(Exception):
@@ -268,6 +268,7 @@ def ayar(a, olcum: bool = False) -> None:
         trial.set_user_attr("recall10", o["recall"])
         trial.set_user_attr("best_epoch", o["best_epoch"])
         trial.set_user_attr("train_seconds", o["train_seconds"])
+        trial.set_user_attr("fit_seconds", o["fit_seconds"])
         return o["ndcg"]
 
     if not olcum and BUTCE_KARARI is None and "smoke" not in sid(a.paket_tune, a.paketler):
@@ -401,7 +402,7 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
                 sure[t.number] = _egitim_suresi(a, ad, t)
             eksik = [n for n, x in sure.items() if x is None]
             if eksik:
-                raise SystemExit(f"DUR (K33, K46): deneme {eksik} için eğitim süresi (train_seconds) yok; "
+                raise SystemExit(f"DUR (K33, K46): deneme {eksik} için saf eğitim süresi (fit_seconds) yok; "
                                  "en ucuz aday seçilemez")
             en_iyi = min(k33, key=lambda t: (sure[t.number], -t.value, t.number))
             gpular = sorted({str(_params(a, ad, t).get("gpu")) for t in k33})
@@ -414,7 +415,7 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
     durum = {"esik": esik, "baz": b0.number, "en_iyi": None if en_iyi is None else en_iyi.number, "asti": asti,
              "n": len(tamam), "en_yuksek": None if en_yuksek is None else en_yuksek.number,
              "k33_adaylar": [t.number for t in k33],
-             "k33_kural": (("en kısa train_seconds" + (f" (GPU'lar farklı: {gpular})" if len(gpular) > 1 else ""))
+             "k33_kural": (("en kısa fit_seconds (saf eğitim)" + (f" (GPU'lar farklı: {gpular})" if len(gpular) > 1 else ""))
                            if len(k33) > 1 else None)}
     dogru, secilen = None, None
     if len(tamam) >= a.n_deneme:
@@ -431,13 +432,15 @@ def tablo(a, ad: str, mod) -> tuple[pl.DataFrame, dict]:
     rows = [{"deneme": t.number, "varyant": varyant_adi(t.number), "params": json.dumps(t.params, sort_keys=True),
              "ndcg10_val": t.value, "recall10_val": t.user_attrs.get("recall10"),
              "best_epoch": t.user_attrs.get("best_epoch"),
-             "train_seconds": sure.get(t.number, t.user_attrs.get("train_seconds")),
+             "fit_seconds": sure.get(t.number, t.user_attrs.get("fit_seconds")),
+             "train_seconds": t.user_attrs.get("train_seconds"),
              "delta_vs_base": t.value - b0.value, "threshold": esik,
              "exceeded": t.value - b0.value > esik and t.number not in (b0.number, b1.number),
              "k33_aday": t.number in durum["k33_adaylar"],
              "validated_3seed": dogru if (en_iyi is not None and t.number == en_iyi.number and asti) else None,
              "selected": secilen is not None and t.number == secilen} for t in tamam]
-    return pl.DataFrame(rows, schema_overrides={"validated_3seed": pl.Boolean, "train_seconds": pl.Float64}) \
+    return pl.DataFrame(rows, schema_overrides={"validated_3seed": pl.Boolean, "fit_seconds": pl.Float64,
+                                                "train_seconds": pl.Float64}) \
         .select(SUTUNLAR), durum
 
 
@@ -447,13 +450,14 @@ def _params(a, ad: str, t) -> dict:
 
 
 def _egitim_suresi(a, ad: str, t) -> float | None:
-    """Denemenin ayar koşusundaki saf eğitim süresi (sn): Optuna kaydı, yoksa koşunun params dosyası."""
-    if t.user_attrs.get("train_seconds") is not None:
-        return float(t.user_attrs["train_seconds"])
+    """Denemenin ayar koşusundaki saf eğitim süresi (sn; `fit_seconds`, yalnızca fit_epoch çağrıları): Optuna kaydı,
+    yoksa koşunun params dosyası. Duvar saatine (`train_seconds`) geri düşülmez: tanım karışmasın."""
+    if t.user_attrs.get("fit_seconds") is not None:
+        return float(t.user_attrs["fit_seconds"])
     f = Path(a.sonuclar) / sid(a.paket_tune, a.paketler) / ad / "val" / varyant_adi(t.number) / "params_seed42.json"
     if not f.exists():
         return None
-    x = json.loads(f.read_text(encoding="utf-8")).get("train_seconds")
+    x = json.loads(f.read_text(encoding="utf-8")).get("fit_seconds")
     return None if x is None else float(x)
 
 
