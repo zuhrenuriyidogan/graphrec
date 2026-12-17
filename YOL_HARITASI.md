@@ -1,6 +1,6 @@
 # Yol haritası: Aşama 6-12 (kalan işler)
 
-Kaynak: donmuş belge v1.6 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
+Kaynak: donmuş belge v1.7 (Bölüm 4 aşamaları, Bölüm 5 iş bölümü, Bölüm 6 takvim). Bu dosya belgeyi
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
@@ -24,7 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N` (her seed bir kez) | test sonuçları |
 
 Bitenler: ALS ve MLP (zamansız; `sonuclar/`). Bağımsız doğrulama: `sonuclar/dogrulama/`.
-**Sırada (öğrenilen readout, madde 14; `DEGISIKLIKLER_v1.7.md` onaylanınca `ayar`dan başlar):** öncelik LightGCN-dikkat -> GraphSAGE-dikkat -> LightFM-dikkat hibrit -> id; sonra MLP-dikkat, SASRec, BERT4Rec, SR-GNN, Two-Tower. Kaggle'a `kaggle_notebooklari/HM_*.ipynb` Import edilir. İlk denemeden önce GPU'da Hücre 2b. Her commit `OPTUNA_KOSU_SINIRI` kadar koşu yapıp biter (madde 13).
+**Sırada (öğrenilen readout, madde 14; kural belgesi v1.7; `ayar`dan başlar):** öncelik LightGCN-dikkat -> GraphSAGE-dikkat -> LightFM-dikkat hibrit -> id; sonra MLP-dikkat, SASRec, BERT4Rec, SR-GNN, Two-Tower. Kaggle'a `kaggle_notebooklari/HM_*.ipynb` Import edilir. İlk denemeden önce GPU'da Hücre 2b. Her commit `OPTUNA_KOSU_SINIRI` kadar koşu yapıp biter (madde 13).
 Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonuçları (1. bulgu) `eski_dosyalar/` altında arşivlidir, kullanılmaz ve yeni sonuçlarla aynı tabloya konmaz. Kaggle'da not defterleri main'den baştan yapıştırılır.
 
 ## Model durumu
@@ -32,16 +32,16 @@ Yeni sonuç belgeleri `sonuclar/` altına yazılır. Eski sabit taramanın sonu�
 | # | Model | Sahip | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|
 | 1 | ALS | Kişi 4 | `hm_model/als.py` | `HM_ALS_kaggle.py` | none → S2 (Aşama 10) | **Optuna bitti** (deneme 10, test NDCG@10 0,02129 > R4; `sonuclar/ALS.md`) |
-| 2a | LightFM-dikkat hibrit | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
-| 2b | LightFM-dikkat id | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada (ayar hibritten) |
-| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
-| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
-| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
-| 6 | LightGCN-dikkat | Kişi 1 | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none → S2 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
-| 7 | GraphSAGE-dikkat | Kişi 2 | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
-| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
+| 2b | LightFM-dikkat id | Kişi 4 | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none → S2 | öğrenilen readout (madde 14); ayar sırada (ayar hibritten) |
+| 3 | SASRec | Kişi 3 | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
+| 4 | BERT4Rec | Kişi 3 | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
+| 5 | SR-GNN | Kişi 4 | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
+| 6 | LightGCN-dikkat | Kişi 1 | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none → S2 | öğrenilen readout (madde 14); ayar sırada |
+| 7 | GraphSAGE-dikkat | Kişi 2 | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
+| 8 | Two-Tower | Kişi 2 | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
 | ek | MLP (danışman isteği, Bölüm 3 dışı) | ek görev | `hm_model/mlp.py` | `HM_MLP_kaggle.py` | S1 | **zamansız Optuna bitti** (baz, sabit epoch 20, test NDCG@10 0,00559; `sonuclar/MLP.md`) |
-| ek-d | MLP-dikkat | ek görev | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout (madde 14, onay bekliyor); ayar sırada |
+| ek-d | MLP-dikkat | ek görev | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout (madde 14); ayar sırada |
 
 Ortak kod: `readout.py` (öğrenilen ağırlıklar) -> `dizi.py` (geçmiş) -> `zaman.py` (τ örneklemesi, mevsim, puanlama) -> model.
 Yeni model yazan herkes bunları kullanır, yeniden yazmaz; örnek `graphsage_dikkat.py` (çift tabanlı) ve `sasrec.py` (dizi).
@@ -65,7 +65,7 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 | En az iki basit model (ALS, LightFM) | ALS Optuna: test 0,02129 (> R4); LightFM, LightFM-dikkat olarak koşulacak | ALS bitti, LightFM sırada |
 | İsteğe bağlı MLP | Bölüm 3 dışı ek model; LightFM hibritle aynı girdi, skor MLP'den | zamansız Optuna bitti (test 0,00559); MLP-dikkat sırada |
 | Zaman bilgisi, mevsim | K55-K56: τ ile yakın dönem örneklemesi, ay × ürün özelliği mevsim terimi | kod hazır, testli; Optuna koşuları sırada |
-| Pooled readout ağırlıkları öğrenilsin | madde 14: attention havuzu, d 64'te 4168 öğrenilen ağırlık, ALS dışındaki bütün modeller | kod hazır, testli; v1.7 onayı bekliyor |
+| Pooled readout ağırlıkları öğrenilsin | madde 14: attention havuzu, d 64'te 4168 öğrenilen ağırlık, ALS dışındaki bütün modeller | kod hazır, testli; kural belgesi v1.7'ye işlendi |
 | Veri artırma | - | ertelendi |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir (Bölüm 10 madde 12).

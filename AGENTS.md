@@ -7,7 +7,7 @@ otomatik güncellenir** -- kullanıcı tekrar istemek zorunda değildir.
 ## Bağlayıcı kurallar belgesi
 
 `HM_Donmus_Kurallar_ve_Is_Plani (1).md` bu projenin **dondurulmuş kurallar
-belgesidir** (v1.6; v1.3-v1.6 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
+belgesidir** (v1.7; v1.3-v1.7 açıklamaları belgenin başında). Kurallar K-numaralıdır (K1, K2, ... K56). Hiçbir kod bu
 kuralları değiştirmez; belirsizlik varsa kullanıcıya hangi K-numarasının
 belirsiz olduğu sorulur. Bu AGENTS.md o belgeyle çelişirse **belge geçerlidir**.
 
@@ -210,9 +210,9 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-**Öğrenilen readout bütün modellerde (madde 14, `DEGISIKLIKLER_v1.7.md`; onay bekliyor).** ALS dışındaki sekiz modelin hepsi
+**Öğrenilen readout bütün modellerde (madde 14, `DEGISIKLIKLER_v1.7.md`; onaylandı).** ALS dışındaki sekiz modelin hepsi
 pooled readout ağırlıklarını öğrenir. Formüllü `*_zaman.py` ve `graphsage.py` silindi (git: `c182a75`). Yüklenecek dosyalar
-`kaggle_notebooklari/HM_*.ipynb`. Kod ve testler hazır; Kaggle ayarı (`ayar`) başlamadı, onaydan sonra baştan başlar.
+`kaggle_notebooklari/HM_*.ipynb`. Kod ve testler hazır; Kaggle ayarı (`ayar`) başlamadı, baştan başlar.
 
 Aşama 1-5 tamam; paketler Kaggle'da (`zhrenurydoan/hm-v1-smoke`, `hm-v1-tune`, `hm-v1-ana`; sample_id
 `hm-v1-smoke`, `hm-v1-tune`, `hm-v1`). Aşama 6 (duman testi) LightGCN, ALS, LightFM, MLP için tamam.
@@ -273,15 +273,15 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/optuna_ayar.py | `b3e8f5f922c69bd275f4cf5eac37042980fd9177405f21ceb9b9c457fd37a781` |
 | hm_model/zaman.py | `5a25ddfa309253fd64879dd25bf3f32e32e830c119dd1ac9cc248b644cc6cf75` |
 | hm_model/dizi.py | `91e8a81b9911d3c9fe631a7e42e7d9bfe68bf9b86bc56f1f1bb06a1d8432baf6` |
-| hm_model/sasrec.py | `c531673ba633e2682ecca78193fde1200b3c25387daa473f930f22e0409e92fc` |
-| hm_model/bert4rec.py | `b5b2a7a6cf968a0f23c72889c162898c2f61effbf8cc72360191fc0640bc52eb` |
-| hm_model/srgnn.py | `4938429c6e615fcffe0549d8e07abd6ac790aada035f3e2b833cc0d500b5dce8` |
-| hm_model/two_tower.py | `e479ee7cc152dea05fbba958263b3a25d4b8ae0386215792b1620ba69d054da7` |
-| hm_model/readout.py | `96cd3e3dfe7cb546f1cda68f4734d8cba8ebc75040315a6237868851a18b4e19` |
-| hm_model/lightfm_dikkat.py | `6de0f52a199f6ec83be70fe1358d406b7edd640c28007db267dddb9224ee3404` |
-| hm_model/mlp_dikkat.py | `9b64337b9fe13833f7f1f5ee937b12717d2529b584b9320b62c957d0a65a1ad9` |
-| hm_model/lightgcn_dikkat.py | `570c3bdeb24ea57c5d883fed23e48a557baa49d72a19e79c708fc2a1ffa4803a` |
-| hm_model/graphsage_dikkat.py | `b7095a4d13589256b46c4172803b99176543c164144555871d8997c92e03853b` |
+| hm_model/sasrec.py | `920163b8be3a494cc5da6d05563cad55b31961eb4ef9bef511a4bc9f8ef56e81` |
+| hm_model/bert4rec.py | `ef604bff9095d12c2693cbf32b46350b349675aed263e7e13a13f68f10b39b13` |
+| hm_model/srgnn.py | `d749be48b5c6fa18338db05a9af61f15c9614607b79052fa9c5ca8d2d0c5a903` |
+| hm_model/two_tower.py | `1d9c07dce30095190d33432191fce693ad5f9e8c6a160415b4bc0262f17bb893` |
+| hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
+| hm_model/lightfm_dikkat.py | `e507f0dd49cd3081bb79f80ff87596b34f6a1462cda0356e3f39e97e0fd25294` |
+| hm_model/mlp_dikkat.py | `aa33dfe4d0c80dc437e3f4f1acfb8f071f421a4eebcd2bc3295f08b82c0f13be` |
+| hm_model/lightgcn_dikkat.py | `1b75867c7aca51f9a2b385e87e821f3310abf36887ea3ed16f570cc6b1f7acf1` |
+| hm_model/graphsage_dikkat.py | `ff2350351ecc3d7f751672dd653da696a7f3dc90c515ab092ef123573331b474` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı
@@ -395,7 +395,7 @@ bağımlı olduğu dosyaların sha256'sını `BAGIMLI` sözlüğünde taşır; b
      hata verir (o zaman `warn_only=True` ve Hücre 2b'nin eşitlik kontrolü korunur). Bellek: SASRec tam softmax
      varyantı hm-v1'de en kötü batch'te ≈ 1,7 GB (ölçüldü), T4'e sığar.
 
-14. **Öğrenilen pooled readout (danışmanın geri bildirimi; `DEGISIKLIKLER_v1.7.md`, onay bekliyor).** ALS dışındaki bütün
+14. **Öğrenilen pooled readout (danışmanın geri bildirimi; `DEGISIKLIKLER_v1.7.md`, onaylandı).** ALS dışındaki bütün
    modellerde aynı tanım, tek kod (`hm_model/readout.py`):
    - **Ağırlık:** a_j = softmax(qᵀ tanh(W v_j) + b[yaş kovası_j]), havuz = Σ a_j v_j. W, q, b modelle birlikte öğrenilir: d 64'te
      4096 + 64 + 8 = 4168, d 128'de 16520 ağırlık. b sıfırdan başlar: yakın alımın önemi önceden verilmez. exp(−yaş/τ) yok.

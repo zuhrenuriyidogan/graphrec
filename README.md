@@ -11,7 +11,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20) | Kaggle'da yayınlandı, doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Öğrenilen readout'lu sekiz model hazır (madde 14, onay bekliyor), Optuna koşuları sırada. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`, Kaggle: `HM_Model_Sablonu_kaggle.py`) | hazır. Optuna ile ayar (Ekip kararları madde 10) ALS ve MLP'de bitti ([`sonuclar/`](sonuclar/)); ALS test NDCG@10 0,02129, R4'ün üstünde. Öğrenilen readout'lu sekiz model hazır (madde 14, kural belgesi v1.7), Optuna koşuları sırada. Eski sabit taramanın sonuçları (1. bulgu) [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
 
@@ -43,7 +43,7 @@ hm_model/lightgcn.py         LightGCN (Bölüm 3, model 6), PyTorch
 hm_model/als.py              ALS (Bölüm 3, model 1), implicit (CPU)
 hm_model/lightfm.py          LightFM-tarzı (Bölüm 3, model 2): hibrit ve id kipi, PyTorch
 hm_model/mlp.py              MLP (NCF-tarzı; danışmanın istediği ek model, Bölüm 3 dışı), PyTorch
-hm_model/readout.py          öğrenilen pooled readout (bütün modellerin havuz ağırlıkları; DEGISIKLIKLER_v1.7.md, onay bekliyor)
+hm_model/readout.py          öğrenilen pooled readout (bütün modellerin havuz ağırlıkları; DEGISIKLIKLER_v1.7.md)
 hm_model/dizi.py             gün sepetleri, son 50 tekil ürün ve yaşları, dizi modellerinin kaybı (K29, K30)
 hm_model/zaman.py            çift tabanlı modellerin ortak kodu: τ örneklemesi, mevsim, havuzun içeriği, puanlama
 hm_model/lightfm_dikkat.py, mlp_dikkat.py, lightgcn_dikkat.py   ana model + öğrenilen readout

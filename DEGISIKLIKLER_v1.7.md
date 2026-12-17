@@ -1,7 +1,7 @@
-# Kural belgesi değişikliği önerisi: v1.6 → v1.7 (onay bekliyor)
+# Kural belgesi değişikliği: v1.6 → v1.7 (onaylandı, 17 Aralık 2026)
 
-v1.7, **K56 (c), (d), (f), (g)'deki pooled readout'un ağırlıklarını öğrenilen parametre yapar**. Onaylanana kadar kural belgesi
-v1.6'dır ve ana dosyaya işlenmemiştir. Veri, puanlayıcı ve paketler aynıdır (`RULES_VERSION = "1.3"`).
+v1.7, **K56 (c), (d), (f), (g)'deki pooled readout'un ağırlıklarını öğrenilen parametre yapar**. Danışman onayladı; kural belgesi
+v1.7'dir. Veri, puanlayıcı ve paketler aynıdır (`RULES_VERSION = "1.3"`).
 
 ## Neden
 

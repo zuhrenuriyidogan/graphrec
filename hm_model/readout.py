@@ -1,4 +1,4 @@
-"""Öğrenilen pooled readout (attention): bütün modellerin ortak havuz ağırlıkları (Ekip kararları madde 14, v1.7 önerisi).
+"""Öğrenilen pooled readout (attention): bütün modellerin ortak havuz ağırlıkları (Ekip kararları madde 14, kural belgesi v1.7).
 
     l_j = qᵀ tanh(W v_j) + b[yaş_kovası_j]        a = softmax(l)        havuz = Σ_j a_j v_j
     müşteri temsili = modelin müşteri vektörü + havuz   (Two-Tower: havuz kullanıcı kulesinin girdisi)

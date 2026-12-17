@@ -243,7 +243,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   müşterilerinde birebir aynı). Puanlanan her aday sütunu kendisi çıkarılmış havuzla puanlanır (log ölçeğinde
   yeniden normalize; çıkarıp bölme float32'de taşar). Readout kapalıyken üç model önceki kodla bit bit aynı.
   ALS'ye eklenmedi (kapalı formül havuzu öğrenemez; yakın alımlar zaten güvende ağırlıklı; testi görüldü).
-- **Pooled readout ağırlıkları artık öğreniliyor, bütün modellerde (madde 14; `DEGISIKLIKLER_v1.7.md`, onay bekliyor).**
+- **Pooled readout ağırlıkları artık öğreniliyor, bütün modellerde (madde 14; `DEGISIKLIKLER_v1.7.md`, onaylandı).**
   - **Neden:** danışmanın geri bildirimi: ağırlıklar `exp(−yaş/τ)` formülünden geliyordu, öğrenilen parametre sayısı 0'dı.
   - **Ne:** `readout.py`: softmax(qᵀ tanh(W v) + b[yaş kovası]); d 64'te 4168, d 128'de 16520 ağırlık. ALS dışındaki sekiz
     model aynı kodu kullanır. LightGCN'de katman ağırlıkları da öğrenilir.
@@ -254,7 +254,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   (git: `c182a75`); eski tarama not defterleri, `ayar_tablosu.py`, `calistir.py` de (git: `cbcf12c`). Yukarıdaki maddelerde
   adları geçen bu dosyalar artık yalnızca git'tedir. Ana modeller (`lightfm.py`, `mlp.py`, `lightgcn.py`) kaldı: biten
   sonuçlar onlara ait ve `*_dikkat.py` onların üstüne kurulu.
-- Sırada: v1.7 onayı; sonra her model için `ayar` -> `dogrula` -> `ana` -> sabit epoch commit -> `test` (önce GPU'da
+- **v1.7 onaylandı (17 Aralık 2026):** kural belgesine işlendi (K56 c, d, f, g).
+- Sırada: her model için `ayar` -> `dogrula` -> `ana` -> sabit epoch commit -> `test` (önce GPU'da
   Hücre 2b); sonra bootstrap (K37).
 
 ## 2. Son kararlar
