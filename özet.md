@@ -345,6 +345,10 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     devamına kadar geçti), FunkSVD, ItemKNN, olcum, açıklama (anket geçti) ve tablolar başka bilgisayarda sürdürülür.
   - Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı: GPU'da fark çıkarsa v1.8 madde 12'nin devam kuralı not defteri yeniden
     üretilmeden uygulanır.
+  - 2019 test haftasının görülmemesi: smoke müşterileri hm-v1'in alt kümesi, smoke-2019 da gerçek 2019 test haftası.
+    Smoke turu kod doğrulaması için smoke-2019 test penceresinde 2 epoch'luk koşular yaptı; sayılar okunmadı ve silindi. Tur betiği artık 2019 test
+    oturumlarının (CPU dahil) ve `tablolar_2019`'un stdout'unu ne loga ne ekrana yazar; `tablolar_2019`'da yalnızca
+    hatasız koştuğu ve üç çıktı dosyasını yazdığı denetlenir, dosyalar açılmadan silinir.
 
 ## 2. Son kararlar
 

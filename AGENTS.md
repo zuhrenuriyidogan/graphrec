@@ -235,7 +235,9 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
   koşar. 18 Aralık turu: LightGCN, GraphSAGE, MLP, LightFM (iki kip), SASRec, BERT4Rec ve ALS bütün adımlarıyla geçti;
   SR-GNN, Two-Tower, FunkSVD, ItemKNN, olcum, açıklama ve tablolar disk dolduğu için yarıda kaldı ve başka bilgisayarda
-  sürdürülür (`sonuclar/DUMAN_TURU_v1.8.md`); turda bulunan hatalar ve düzeltmeleri `özet.md`'de.
+  sürdürülür (`sonuclar/DUMAN_TURU_v1.8.md`); turda bulunan hatalar ve düzeltmeleri `özet.md`'de. 2019 test
+  oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir (smoke-2019 gerçek 2019 test haftası); önceki
+  2019 test logları açılmadan silindi.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini

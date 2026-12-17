@@ -62,6 +62,10 @@ Kalan gruplar diski yeterli (en az 15 GB boş) başka bir bilgisayarda, aynı co
 - Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı (SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat'te `True`). GPU'da fark
   çıkarsa v1.8 madde 12'nin devam kuralıyla `False` yapılır; model kodu ve sha256 değişmez. Turun geçen gruplarındaki
   davranış bayrağın varsayılanıyla aynıdır.
+- 2019 test haftası gizli: smoke müşterileri hm-v1'in alt kümesi, smoke-2019 da gerçek 2019 test haftasıdır.
+  Smoke turu kod doğrulaması için smoke-2019 test penceresinde 2 epoch'luk koşular yaptı; sayılar okunmadı ve silindi. Betik artık 2019 test
+  oturumlarının (CPU dahil) ve `tablolar_2019`'un stdout'unu yazmaz; `tablolar_2019`'un çıktı dosyaları yalnızca var
+  olduğu denetlenip açılmadan silinir. Bu düzeltmeden önce `tablolar` grubu başlatılmaz.
 
 ## Turu başka bilgisayarda sürdürmek
 

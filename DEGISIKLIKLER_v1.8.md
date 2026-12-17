@@ -30,7 +30,7 @@ her model aynı kurallarla karşılaştırılır. Eski sonuçlar `eski_dosyalar/
 
 Neden: 2020 test haftası eski koşularda birkaç modelde görüldü. Bu yüzden 2020 testi ikincil sayılır ve tablolarda
 "eski koşularda görüldü" notuyla verilir. 2019 test haftasına ön işlemede yalnızca aylık toplam satış payları olarak
-bakıldı (`ONISLEME_RAPORU.md`); hiçbir model ya da referans skoru görülmedi.
+bakıldı (`ONISLEME_RAPORU.md`); hiçbir model ya da referans skoru görülmedi. Smoke turu kod doğrulaması için smoke-2019 test penceresinde 2 epoch'luk koşular yaptı; sayılar okunmadı ve silindi.
 
 2019 paketinin kuralları:
 - Ayar ve `ana` yalnızca 2020 paketleriyle yapılır. 2019 paketinden yalnızca test penceresi kullanılır: model, 2019-09-18
