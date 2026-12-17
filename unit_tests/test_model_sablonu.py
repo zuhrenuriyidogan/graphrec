@@ -43,6 +43,10 @@ def test_kos_dosyalari_yazar(tmp_path):
               "predictions_top20_full_seed42.parquet", "groups_seed42.csv", "popbias_seed42.csv",
               "curve_seed42.csv", "params_seed42.json", "run_manifest_seed42.json", "best_seed42.pkl"]:
         assert f in names, f
+    import json
+    p = json.loads((r["out"] / "params_seed42.json").read_text())
+    assert 0.0 <= p["fit_seconds"] <= p["train_seconds"]      # K33 saf eğitim süresi duvar saatinin parçası
+    assert "fit_epoch_seconds" in p
     pb = pl.read_csv(r["out"] / "popbias_seed42.csv")
     shares = pb.select([f"bucket{b}_share" for b in range(1, 6)]).sum_horizontal()
     assert ((shares - 1).abs() < 1e-9).all()
@@ -413,7 +417,9 @@ def test_optuna_k33_esik_icindeki_adaylardan_en_ucuz(tmp_path):
                      ({**baz, "factors": 64}, 0.0178, sureler[1]), ({**baz, "alpha": 20.0}, 0.0182, sureler[2]),
                      ({**baz, "alpha": 30.0}, 0.0171, 5.0))        # 0,0171: bazı aşar, en iyiden 0,0014 geride
         for p, v, t in denemeler:
-            attrs = {} if t is None else {"train_seconds": t}
+            # duvar saati (train_seconds) ters sıralı: seçim yalnızca saf eğitim süresine (fit_seconds) bakmalı;
+            # fit_seconds yoksa duvar saatine geri düşülmez
+            attrs = {"train_seconds": 1000.0} if t is None else {"fit_seconds": t, "train_seconds": 1000.0 - t}
             st.add_trial(optuna.trial.create_trial(params=p, distributions=dist, value=v, user_attrs=attrs))
         return a
 
@@ -422,7 +428,7 @@ def test_optuna_k33_esik_icindeki_adaylardan_en_ucuz(tmp_path):
     assert df.filter(pl.col("exceeded"))["deneme"].to_list() == [2, 3, 4, 5]
     assert df.filter(pl.col("k33_aday"))["deneme"].to_list() == [2, 3, 4]
 
-    with pytest.raises(SystemExit, match="train_seconds"):
+    with pytest.raises(SystemExit, match="fit_seconds"):
         O.tablo(kur("suresiz", (200.0, None, 90.0)), "als", A)
 
 
@@ -442,7 +448,8 @@ def test_optuna_oturum_siniri_sonucu_degistirmez(tmp_path, monkeypatch):
         x = 0.01 + 1e-5 * config["factors"] + (0.002 if config.get("tau") else 0.0) + 1e-4 * config["iterations"]
         pl.DataFrame({"task": ["next_distinct", "new_item"], "scope": ["T1", "T1"], "ndcg@10": [x, 0.0],
                       "recall@10": [2 * x, 0.0]}).write_csv(d / f"summary_seed{seed}.csv")
-        (d / f"params_seed{seed}.json").write_text(json.dumps({"best_epoch": 1, "train_seconds": config["factors"]}))
+        (d / f"params_seed{seed}.json").write_text(json.dumps({"best_epoch": 1, "train_seconds": config["factors"],
+                                                                       "fit_seconds": config["factors"] / 2}))
 
     monkeypatch.setattr(O.S, "kos", sahte_kos)
     monkeypatch.setattr(O, "BUTCE_KARARI", "test")                     # tune adıyla: bütçe kararı verilmiş say

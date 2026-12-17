@@ -153,6 +153,8 @@ def test_sadakat_tablosu_ve_wilcoxon():
     df = A.sadakat(m, ciftler, m.warm_items[:300], seed=1)
     assert set(df["kosul"].unique().to_list()) == {"c_en_yuksek", "a_en_yuksek", "rastgele"}
     assert df.height == 3 * len(ciftler)
+    assert ((df["skor"] - df["taban"] - df["atif_toplam"]).abs() < 1e-4).all()   # nokta çarpımı ayrışımı
+    assert ((df["atif_payi"] >= 0) & (df["atif_payi"] <= 1)).all()
     t = A.sadakat_testi(df)
     assert t.height == 2
 

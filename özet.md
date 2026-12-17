@@ -326,6 +326,15 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     `HM_MLP_kaggle.py`); `kaggle_pasteable/`'daki dosya kümesi test ediliyor. `KILAVUZ.md` hesap, paket, adım ve CPU
     komutlarıyla yeniden yazıldı; `YOL_HARITASI.md` model tablosuna koşan hesap eklendi.
 
+- **Ölçüm ve GPU düzeltmeleri (18 Aralık; ayar ve test sonucu görülmeden).** Ayrıntı `DEGISIKLIKLER_v1.8.md` madde 12–13.
+  - Şablon `fit_seconds`'ı (yalnızca `fit_epoch`, GPU senkronlu) ve `fit_epoch_seconds`'ı `params`'a yazar; K33 "en
+    ucuz" bununla seçer, `fit_seconds` yoksa DUR. `train_seconds` (duvar saati) oturum bütçesi için kalır.
+  - Yedi model deterministik algoritmaları `warn_only=True` ile açar; şablon cuBLAS ayarını CUDA başlamadan yapar.
+    Hücre 2b'nin şart koşan eşitlik kontrolleri aynı kaldı.
+  - Sadakat çıktısına betimsel `skor`, `taban`, `atif_toplam`, `atif_payi` sütunları; `HM_Aciklama` medyan payı basar.
+  - Sınırlamalar ve Faz 5 tanıları sonuç görülmeden yazıldı; graf ile LightFM'nin kontrollü karşılaştırmaları keşif
+    olarak verilir, onaylayıcı aile değişmedi.
+
 ## 2. Son kararlar
 
 ### Veri ve ortam

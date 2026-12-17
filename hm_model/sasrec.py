@@ -12,7 +12,7 @@ Girdi: müşterinin eğitimdeki son 50 olayı, gün sepetlerine göre sıralı (
   ürünleri maskeli (K30). Varyant `kayip = "tam"`: sıcak ürünlerin tamamında softmax.
 - Tahmin: son 50 olayın son pozisyonundaki temsil; cold ürün COLD_SKOR (S2 Aşama 10'da; cold_support = "none").
 - K25 (Ekip kararları madde 12): ilk kayıp sıcak havuzun tamamındaki softmax, beklenen ln(sıcak ürün sayısı).
-- Belirlenimcilik: `torch.use_deterministic_algorithms(True)`; dropout yalnızca fit_epoch'ta.
+- Belirlenimcilik: `torch.use_deterministic_algorithms(True, warn_only=True)`; dropout yalnızca fit_epoch'ta.
 
 Baz (Bölüm 3 + dizi modelleri taban yapılandırması): d128, 2 katman, 2 kafa, dropout 0,2, sampled softmax, AdamW
 lr 1e-3, wd 0,01, batch 128, gradyan kırpma 5. Varyantlar: d64; 3 katman; dropout 0,1; tam softmax.
@@ -52,7 +52,7 @@ class SASRec:
             raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
-        torch.use_deterministic_algorithms(True)
+        torch.use_deterministic_algorithms(True, warn_only=True)
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.D = D.Diziler(veri)

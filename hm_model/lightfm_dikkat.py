@@ -26,7 +26,9 @@ class LightFMDikkat(Z.ZamanKarisimi, _A.LightFM):
     def __init__(self, veri, config: dict, seed: int):
         # Aynı seed birebir aynı (MLP-dikkat'teki gibi; kapalıyken CPU'da da skor farkı 3,6e-7 ölçüldü: gömme geri
         # yayılımındaki paralel toplama). cuBLAS ayarı `dizi.py`'de (zaman üzerinden) CUDA başlamadan yapılır.
-        torch.use_deterministic_algorithms(True)
+        # warn_only: deterministik sürümü olmayan bir CUDA işlemi koşuyu düşürmez, uyarı verir; GPU'da birebir
+        # aynılık notebook Hücre 2b'de ölçülür.
+        torch.use_deterministic_algorithms(True, warn_only=True)
         c = {**BAZ, **config}
         Z.ayar_kontrolu(c)
         super().__init__(veri, c, seed)

@@ -201,7 +201,9 @@ class Aciklayici:
 def sadakat(model, ciftler: list[tuple[int, int]], adaylar: np.ndarray, seed: int = 42,
             sira_olc: bool = True) -> pl.DataFrame:
     """Her (u, i) için üç silme: en yüksek c_j, en yüksek a_j, rastgele havuz ürünü (seed'li). Havuzu < 2 ürün olan
-    müşteri atlanır. Dönüş: u, i, kosul, j, delta, sira_once, sira_sonra."""
+    müşteri atlanır. Dönüş: u, i, kosul, j, delta, sira_once, sira_sonra ve betimsel sütunlar skor, taban,
+    atif_toplam, atif_payi = |Σc_j| / (|taban| + |Σc_j|): skorun ne kadarının havuzdan (açıklanan kısımdan) geldiği.
+    Nokta çarpımlı modellerde skor = taban + Σc_j; MLP'de c_j gradyan × girdi olduğu için taban ve pay yazılmaz."""
     A = Aciklayici(model)
     rng = np.random.default_rng(seed)
     satir = []
@@ -213,6 +215,11 @@ def sadakat(model, ciftler: list[tuple[int, int]], adaylar: np.ndarray, seed: in
               "a_en_yuksek": int(at.sort(["a", "item_idx"], descending=[True, False])["item_idx"][0]),
               "rastgele": int(at["item_idx"][int(rng.integers(at.height))])}
         once = A.sira(int(u), int(i), adaylar) if sira_olc else None
+        if A.ad == "MLPDikkat":
+            ay = {"skor": A.skor(int(u), int(i)), "taban": None, "atif_toplam": float(at["c"].sum()), "atif_payi": None}
+        else:
+            ay = A.ayrisim(int(u), int(i))
+            ay["atif_payi"] = abs(ay["atif_toplam"]) / (abs(ay["taban"]) + abs(ay["atif_toplam"]) + 1e-12)
         for kosul, j in js.items():
             d = A.silme(int(u), int(i), j)
             sonra = None
@@ -220,7 +227,7 @@ def sadakat(model, ciftler: list[tuple[int, int]], adaylar: np.ndarray, seed: in
                 tem = A.temsil((int(u), j)) if A.graf else None
                 sonra = A.sira(int(u), int(i), adaylar, cikar={j}, tem=tem)
             satir.append({"u": int(u), "i": int(i), "kosul": kosul, "j": j, "delta": d,
-                          "sira_once": once, "sira_sonra": sonra})
+                          "sira_once": once, "sira_sonra": sonra, **ay})
     return pl.DataFrame(satir)
 
 

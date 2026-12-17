@@ -14,7 +14,7 @@ sorgu anı sonraki sepetin günü; tahminde kesim). τ ve mevsim yok.
 - Tahmin: müşterinin eğitimdeki son 20 olayı (date < cut). Cold ürün COLD_SKOR (S2 Aşama 10'da; cold_support = "none").
 - K25 (Ekip kararları madde 12): ilk kayıp sıcak havuzun tamamında softmax, beklenen ln(sıcak ürün sayısı).
 - Yavaş modeldir (K24 süre bütçesi). Karışık hassasiyet kullanılmaz: aynı seed birebir aynı sonucu versin
-  (`torch.use_deterministic_algorithms(True)`).
+  (`torch.use_deterministic_algorithms(True, warn_only=True)`).
 
 Baz (Bölüm 3; SR-GNN taban yapılandırması): d128, 1 GGNN adımı, son 20 olay, sampled softmax, Adam lr 1e-3, wd 1e-5,
 batch 256, gradyan kırpma 5. Varyantlar: 2 adım; d64; lr 2e-3; son 50 olay.
@@ -80,7 +80,7 @@ class SRGNN:
             raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
-        torch.use_deterministic_algorithms(True)
+        torch.use_deterministic_algorithms(True, warn_only=True)
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.D = D.Diziler(veri)

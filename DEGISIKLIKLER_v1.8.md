@@ -204,3 +204,38 @@ ALS, FunkSVD ve ItemKNN CPU'da koşar. Cold ürünler bu modellerde puanlanamaz 
 - SR-GNN'de karışık hassasiyet kullanılmaz.
 - BERT4Rec'te sepet maskesi uygulanır.
 - K56(b) ile K56(f) arasındaki mevsim çelişkisinde dizi modellerinde mevsim terimi yoktur.
+
+## 12. Ek (18 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+
+Kural değişikliği yoktur; ölçümün ve kodun düzeltilmesidir.
+
+| # | Değişiklik | Neden |
+|---|---|---|
+| 1 | K33'ün "en ucuz" kuralı `fit_seconds` ile uygulanır: yalnızca `fit_epoch` çağrılarının süresi (GPU'da çağrı öncesi ve sonrası senkronize edilerek). `train_seconds` (duvar saati, epoch arası değerlendirme dahil) `params`'ta ve ayar tablosunda kalır; oturum bütçesi hâlâ onunla hesaplanır. `fit_seconds` yoksa DUR; duvar saatine geri düşülmez. | Duvar saati erken durdurma değerlendirmesini de içerir. Bu yüzden "saf eğitim süresi" değildir ve epoch sayısı farklı denemelerde sıralamayı bozabilir. |
+| 2 | SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat, LightFM-dikkat ve FunkSVD deterministik algoritmaları `warn_only=True` ile açar (LightGCN-dikkat ve GraphSAGE-dikkat zaten öyleydi). Şablon cuBLAS ayarını CUDA başlamadan yapar. | Katı kipte, deterministik sürümü olmayan bir CUDA işlemi koşuyu hata ile düşürür. CPU'da sonuç değişmez. GPU'da birebir aynılık Hücre 2b'de ölçülür: SASRec, BERT4Rec, SR-GNN, Two-Tower ve MLP-dikkat'te şarttır, farklıysa durur. |
+| 3 | Sadakat çıktısına betimsel sütunlar eklendi: `skor`, `taban`, `atif_toplam`, `atif_payi` = \|Σc_j\| / (\|taban\| + \|Σc_j\|). | Atıf yalnızca skorun havuzdan gelen kısmını açıklar; bu payın ne kadar olduğu raporda verilir. MLP'de yazılmaz (c_j gradyan × girdidir, toplamsal değildir). |
+
+## 13. Sınırlamalar ve raporda verilecek tanılar
+
+Bunlar sonuç görülmeden yazıldı ve raporda sonuçtan bağımsız olarak verilir.
+
+- **Tasarım geçmişi:** v1.4–v1.7 kararları (zaman terimleri, pooled readout), 2020 test haftasının bazı modellerde
+  görüldüğü dönemde alındı. 2019 testinin birincil olmasının nedeni budur.
+- **2019 testi geriye doğru bir testtir:** Ayar 2020 paketlerinde yapılır. Sabit epoch'un adım sayısına etkisi madde
+  2'de yazılı. Ay (mevsim) terimi, 2019 eğitim geçmişinde test ayı (Eylül) için 2020'dekinden çok daha az veriyle
+  öğrenilir.
+- **Arama gücü:** TPE'nin ilk 10 denemesi rastgeledir (Optuna varsayılanı). N = 8 ya da 12'de arama büyük ölçüde rastgele
+  aramadır; raporda böyle adlandırılır.
+- **K33 doğrulaması bağımsız değildir:** tune müşterileri hm-v1 örneğinin alt kümesidir. `dogrula` 3 seed'le gürültüyü
+  azaltır ama bağımsız bir örnek değildir.
+- **Erken durdurma örneği:** 5.000 müşteri; seçilen epoch bu örneğin gürültüsünü taşır (madde 3).
+- **Metrik:** NDCG@10 (sıcak havuz, örnek müşteriler) Kaggle'ın MAP@12'siyle karşılaştırılamaz; Kaggle puanı verilmez.
+- **ALS ve dikkatli modeller:** ALS'nin zaman ağırlığı elle yazılmış bir formüldür, diğer modellerinki öğrenilir.
+  ALS ile graf modelleri arasındaki fark yalnızca graf etkisi değildir.
+- **Sorgu anı:** Tahmin test haftasının başındaki kesimle yapılır. Haftanın sonraki günlerindeki alımlar 0–6 gün
+  eski geçmişle tahmin edilir; bütün modellerde aynıdır.
+- **Graf ile LightFM'nin kontrollü karşılaştırmaları** (LightGCN-dikkat − LightFM-dikkat id, GraphSAGE-dikkat −
+  LightFM-dikkat hibrit) onaylayıcı aileye girmez; "keşif" olarak verilir. Yapılandırmalar yalnızca grafla değil,
+  ayarlanan parametrelerle de ayrışır (ör. katman, lr, init_std; LightFM id'de mevsim yoktur).
+- **Tanılar (Faz 5):** öğrenilen yaş kovası sapmalarının (b[kova]) eğrisi, dikkat ağırlığının yaş kovalarına dağılımı ve
+  sadakat çıktısındaki atıf payı.

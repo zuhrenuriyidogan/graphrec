@@ -53,7 +53,7 @@ class BERT4Rec:
             raise ValueError("readout 'dikkat' olmalı")
         self.c = c
         self.device = torch.device(c.get("device") or ("cuda" if torch.cuda.is_available() else "cpu"))
-        torch.use_deterministic_algorithms(True)
+        torch.use_deterministic_algorithms(True, warn_only=True)
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.D = D.Diziler(veri)
