@@ -30,7 +30,8 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
 1. Kaggle hesabında telefon doğrulaması yapılmış olmalı (yoksa GPU ve internet seçilemez).
 2. **Not defterini içe aktar:** Kaggle → **Create → New Notebook** → **File → Import Notebook** → repodaki
-   `kaggle_notebooklari/HM_<model>.ipynb` dosyası (git dalı `v1.8`).
+   `kaggle_notebooklari/HM_<model>.ipynb` dosyası (git dalı `main`). Dört hesap da Talha'nın söylediği aynı commit'ten
+   (etiket) alır: koşular kod sürümünü kaydeder ve HM_Tablolar farklı sürümden gelen koşuda DUR der.
 3. Sağdaki **Settings** panelinde: **Accelerator = GPU**. Dört hesap da aynı GPU tipini seçer ve sonra değiştirmez
    (her koşu GPU adını kaydeder; farklı GPU'lar tabloda uyarı olarak görünür).
 4. **Paketleri ekle:** sağdaki **Input → Add Input → Datasets**, arama kutusuna `zhrenurydoan` yaz ve dördünü de ekle.
@@ -58,7 +59,7 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
 1. **Duman testi:** `OPTUNA_ADIM = None`.
    - İlk sefer `SORGU_ANI_TESTI = True`.
-   - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True`: çıktıdaki "kayıplar aynı=..." ve "skor en büyük fark=..."
+   - GPU açıkken bir kez `GPU_AYNI_SEED_KONTROLU = True` (varsayılanı `False`; açılmazsa bu kontrol hiç koşmaz): çıktıdaki "kayıplar aynı=..." ve "skor en büyük fark=..."
      satırını Talha'ya at.
    - Bitince ikisini `False`'a geri al.
 2. **`OPTUNA_ADIM = "olcum"`** (Faz 2): baz ayarla iki koşu ve GPU saati raporu ("FAZ 2 ÖLÇÜM ..." satırı).

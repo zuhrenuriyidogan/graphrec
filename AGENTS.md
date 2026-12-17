@@ -236,7 +236,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   koşar; turda bulunan hatalar ve düzeltmeleri `özet.md`'de.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
-  2b'de); sadakat çıktısında betimsel atıf payı; sınırlamalar ve Faz 5 tanıları yazıldı. Bu değişikliklerle smoke turu
+  2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
+  denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Bu değişikliklerle smoke turu
   yeniden koşuluyor.
 - **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
   `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
@@ -293,7 +294,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
-| hm_model/tablolar.py | `e4f9bcbfd7b423dbccc374e01864e6c904ff6f0120e76880407de446bc5c5782` |
+| hm_model/tablolar.py | `4238cf3226d6ff6ac159c05cf2744ebc05c6d843cca6c08abeb49a842aef75c5` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |

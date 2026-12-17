@@ -149,6 +149,39 @@ def sonuc_tablosu(tablo: dict[str, pl.DataFrame], modeller: list[str], ek: pl.Da
     return pl.concat([on, ke])
 
 
+def kod_tutarliligi(kok: str | Path, modeller: list[str]) -> dict:
+    """Bütün koşular aynı koddan mı? Kökün altındaki her `{model}/{pencere}/{varyant}/params_seed*.json`'un
+    `code` alanı okunur: şablon sha256'sı bütün modellerde tek, model dosyası sha256'sı her modelde tek olmalı;
+    değilse DUR (ör. bir hesap eski not defteri sürümüyle sıfırdan başlamış). Devam korumasındaki sha denetimi
+    yalnızca atlanan koşularda çalıştığı için bu denetim tablolardan önce bir kez yapılır.
+    Dönüş: {"template_sha256": ..., "model_sha256": {model: ...}, "n_kosu": ...}."""
+    sablon: dict[str, list[str]] = {}
+    model: dict[str, dict[str, list[str]]] = {m: {} for m in modeller}
+    n = 0
+    for f in sorted(Path(kok).rglob("params_seed*.json")):
+        m = f.parent.parent.parent.name
+        if m not in model:
+            continue
+        kod = json.loads(f.read_text(encoding="utf-8")).get("code") or {}
+        n += 1
+        sablon.setdefault(str(kod.get("template_sha256")), []).append(str(f))
+        if kod.get("model_sha256"):
+            model[m].setdefault(kod["model_sha256"], []).append(str(f))
+    hatalar = []
+    if len(sablon) > 1:
+        hatalar.append("şablon sha256 birden çok: " + "; ".join(f"{k[:12]} ({len(v)} koşu, ör. {v[0]})"
+                                                              for k, v in sablon.items()))
+    for m, d in model.items():
+        if len(d) > 1:
+            hatalar.append(f"{m} model sha256 birden çok: " + "; ".join(f"{k[:12]} ({len(v)} koşu, ör. {v[0]})"
+                                                                     for k, v in d.items()))
+    if hatalar:
+        raise SystemExit("DUR: koşular farklı kod sürümlerinden geliyor; farklı olanlar yeniden koşulur.\n"
+                         + "\n".join(hatalar))
+    return {"template_sha256": next(iter(sablon), None), "n_kosu": n,
+            "model_sha256": {m: next(iter(d), None) for m, d in model.items()}}
+
+
 def kosu_ozeti(kok: str | Path, sample_id: str, model: str, pencere: str, varyant: str) -> dict:
     """params'tan: seed'ler, sabit/en iyi epoch, süre, GPU (tablo dipnotu için)."""
     ps = sorted(Path(kok).glob(f"**/{sample_id}/{model}/{pencere}/{varyant}/params_seed*.json"))

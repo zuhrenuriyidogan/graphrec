@@ -61,3 +61,28 @@ def test_seed_ortalamasi(tmp_path):
     df, seedler = T.model_kullanici(tmp_path, "hm-v1", "m", "test", "v")
     assert seedler == [42, 43, 44] and df["cust_idx"].to_list() == [1, 3]
     assert df["deger"].to_list() == [1.5, 1.0]
+
+
+def test_kod_tutarliligi(tmp_path):
+    """Bir hesap eski kodla sıfırdan başlarsa (farklı şablon ya da model sha256) DUR; hepsi aynıysa geçer."""
+    import json
+
+    def yaz(hesap, model, pencere, seed, t, m):
+        d = tmp_path / hesap / "results" / "hm-v1" / model / pencere / "v0"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"params_seed{seed}.json").write_text(json.dumps({"code": {"template_sha256": t, "model_sha256": m}}))
+
+    yaz("a", "lightgcn_dikkat", "val", 42, "T1", "M1")
+    yaz("a", "lightgcn_dikkat", "test", 42, "T1", "M1")
+    yaz("b", "als", "val", 42, "T1", "A1")
+    yaz("b", "baska_model", "val", 42, "T9", "X")                  # listede olmayan model sayılmaz
+    r = T.kod_tutarliligi(tmp_path, ["lightgcn_dikkat", "als"])
+    assert r["n_kosu"] == 3 and r["template_sha256"] == "T1" and r["model_sha256"]["als"] == "A1"
+    yaz("c", "als", "test", 43, "T2", "A1")                        # eski şablonla sıfırdan
+    with pytest.raises(SystemExit, match="şablon sha256"):
+        T.kod_tutarliligi(tmp_path, ["lightgcn_dikkat", "als"])
+    import shutil
+    shutil.rmtree(tmp_path / "c")
+    yaz("d", "lightgcn_dikkat", "cv1", 42, "T1", "M2")             # eski model dosyasıyla
+    with pytest.raises(SystemExit, match="lightgcn_dikkat model sha256"):
+        T.kod_tutarliligi(tmp_path, ["lightgcn_dikkat", "als"])

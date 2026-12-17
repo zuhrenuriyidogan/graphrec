@@ -399,6 +399,8 @@ import hm_model.tablolar as T  # noqa: E402
 # %% [Hücre 2: tablolar]
 KOK = "/kaggle/input"
 PAKET, SID = ("hm-v1-2019", "hm-v1-2019") if DONEM == "2019" else ("hm-v1-ana", "hm-v1")
+kod = T.kod_tutarliligi(KOK, MODELLER)          # bütün koşular aynı şablon/model kodundan mı (değilse DUR)
+print("kod tutarlı:", kod["n_kosu"], "koşu, şablon", str(kod["template_sha256"])[:12])
 tablo = dict(T.referans_kullanici(PAKET, "test"))
 ozet = []
 for m in MODELLER:

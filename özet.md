@@ -332,6 +332,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - Yedi model deterministik algoritmaları `warn_only=True` ile açar; şablon cuBLAS ayarını CUDA başlamadan yapar.
     Hücre 2b'nin şart koşan eşitlik kontrolleri aynı kaldı.
   - Sadakat çıktısına betimsel `skor`, `taban`, `atif_toplam`, `atif_payi` sütunları; `HM_Aciklama` medyan payı basar.
+  - `tablolar.kod_tutarliligi`: HM_Tablolar bütün koşuların şablon ve model sha256'sının tek olduğunu denetler (eski
+    sürümle sıfırdan başlayan hesap devam korumasında yakalanmıyordu); kılavuz notebook'ların aynı commit'ten
+    alınmasını ve `GPU_AYNI_SEED_KONTROLU`'nun ilk oturumda açılmasını yazar.
   - Sınırlamalar ve Faz 5 tanıları sonuç görülmeden yazıldı; graf ile LightFM'nin kontrollü karşılaştırmaları keşif
     olarak verilir, onaylayıcı aile değişmedi.
 
