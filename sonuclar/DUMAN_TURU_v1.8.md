@@ -31,7 +31,7 @@ Her grupta adımlar: duman (K27 sorgu anı testi + Hücre 2b aynı seed) → aya
 | olcum | başlamadı | geçti |
 | HM_Aciklama | anket geçti, sadakat disk korumasıyla durdu | geçti (anket, sadakat, demo) |
 | HM_Tablolar | başlamadı | geçti (2019 gizli, 2020) |
-| Birim testleri | — | 259 test geçti (1 sa 10 dk) |
+| Birim testleri | — | son kodda 265 testten 264'ü geçti (`a7949d4`, 1 sa 13 dk); kalan ItemKNN testinin kendi hatası düzeltildi, dosyası 15/15 (§4 madde 6) |
 
 ## 1. Mac turu
 
@@ -101,7 +101,7 @@ sonuçları ve model ağırlıkları hariç; içerik `BENIOKU.md`'de).
 **Yapılanlar ve yapılmayanlar:**
 
 - Yapıldı: bütün grupların bütün adımları; K27 ve Hücre 2b (CPU) her modelde; olcum; HM_Aciklama'nın üç adımı;
-  HM_Tablolar 2019 (gizli) ve 2020; 259 birim testi.
+  HM_Tablolar 2019 (gizli) ve 2020; birim testleri (§4 madde 6).
 - İki ikinci kip 2020 testi (LightFM id, Two-Tower feat) tur betiğine eklenmeden önce koşuldu; aynı oturum tanımıyla,
   turun `oturum()` fonksiyonu çağrılarak ayrı bir betikle çalıştırıldı. Düzeltilmiş betik bunları kendisi koşar.
 - 2020 tablosunun çıktısı ekrana yazıldı ve görüldü (smoke, 2 epoch; yorumlanmaz).
@@ -141,8 +141,8 @@ kullanır. Bütçe kararı bu sürelere değil, Faz 2'de Kaggle GPU'sunda ölç�
 
 ## 4. Turun bulduğu hatalar ve düzeltmeler
 
-Hepsi Windows turunda bulundu ve düzeltildi; Mac turu bu adımlara ulaşmamıştı. Biri dışında hepsi tur betiğinde;
-model kodu ve `hm_model` sha256'ları değişmedi.
+Hepsi Windows turunda bulundu ve düzeltildi; Mac turu bu adımlara ulaşmamıştı. Madde 4 gerçek kod hatası, madde 6
+bir birim testinin kendi hatası, diğerleri tur betiğinde; model kodu ve model sha256'ları değişmedi.
 
 1. *Tur betiği, Windows uyumu (`4914558`):* yol not defterine ters eğik çizgiyle yazılıyordu (`SyntaxError`),
    sembolik bağlantı izni yoktu, varsayılan kodlama UTF-8 değildi. Düzeltme: düz eğik çizgi, dizin junction'ı, UTF-8 ve
@@ -162,9 +162,22 @@ model kodu ve `hm_model` sha256'ları değişmedi.
    tur başında temizlenir. Gizli oturumun stderr'i loga ham yazılmaz: beyaz liste (bilinen zararsız uyarılar)
    dışındaki her satır DUR ve çıktının silinmesi demektir; logda yalnızca dosya/satır ve istisna türü kalır. Bu düzeltmeden önceki bir hatada kalan iki 2019 CSV'si
    açılmadan elle silindi.
+6. *Birim testi (`3e24c20`):* `test_itemknn_skor_gecmis_agirlikli_toplam` beklenen skoru hesaplarken ItemKNN'in
+   105.542 × 105.542'lik seyrek benzerlik matrisini bütünüyle yoğunlaştırıyordu (41,5 GiB); bellek yetmeyince
+   `MemoryError` verdi (ilk turda geçmişti, makinenin o anki belleğine bağlı). Artık yalnızca seçilen 500 sütun
+   yoğunlaştırılır; karşılaştırılan sayılar aynıdır. Model kodu (`itemknn.py`) matrisi yoğunlaştırmaz.
+   Son kod (`a7949d4`) üzerinde tam test turu: 265 testten 264'ü geçti, yalnızca bu test kaldı; düzeltmeden sonra
+   `test_klasik_modeller.py` 15/15 geçti. Tek bir turda 265/265 koşulmadı.
 
 ## 5. Turdan sonra eklenen
 
+- `tablolar.kod_tutarliligi` (`a7949d4`) artık şunlarda da DUR verir: hiç koşu yoksa, koşusu olmayan model varsa,
+  bir koşuda `code`, `template_sha256` ya da `model_sha256` alanı eksikse. HM_Tablolar bu kodla yeniden koşuldu:
+  tur kod denetimi 150 koşuda geçti; `tablolar_2019` hatasız, üç çıktısı açılmadan silindi (logda metrik adı
+  sayımı 0); `tablolar_2020` üç dosya.
+- `.gitattributes` (`c1b2a2c`): `*.py`, `*.ipynb`, `*.md`, `*.json` LF; CPU turunun Windows'ta CRLF yazdığı 45
+  params JSON'u LF'ye çevrildi (yalnızca satır sonu).
+- Bu durum `faz2-baslangic` etiketiyle işaretlendi (`3e24c20`, GitHub'da).
 - Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı (SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat'te `True`). GPU'da fark
   çıkarsa v1.8 madde 12'nin devam kuralıyla `False` yapılır; model kodu ve sha256 değişmez. Turun geçen gruplarındaki
   davranış bayrağın varsayılanıyla aynıdır.

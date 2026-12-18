@@ -237,8 +237,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
 - **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
   koşar. 18 Aralık: Mac turu disk dolduğu için yarıda kaldı; Windows turunda **bütün gruplar** (bütün modeller iki
-  kipiyle, CPU modelleri, olcum, HM_Aciklama, HM_Tablolar 2019 ve 2020) geçti; 259 birim testi geçti
-  (`sonuclar/DUMAN_TURU_v1.8.md`). Turda bulunan hatalar `özet.md`'de; tek gerçek kod hatası HM_Tablolar'ın
+  kipiyle, CPU modelleri, olcum, HM_Aciklama, HM_Tablolar 2019 ve 2020) geçti; son kodda 265 testten 264'ü geçti, kalan ItemKNN testinin kendi bellek
+  hatası (`3e24c20`) düzeltildi ve dosyası 15/15 geçti (`sonuclar/DUMAN_TURU_v1.8.md`). Turda bulunan hatalar `özet.md`'de; tek gerçek kod hatası HM_Tablolar'ın
   `kosular_*.csv` yazımıydı (düzeltildi). 2019 test oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir
   (smoke-2019 gerçek 2019 test haftası); gizli oturum yarıda kalırsa çıktısı açılmadan silinir. Hiçbir 2019 sayısı
   okunmadı.
@@ -250,6 +250,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
   `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
   `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
+- **Etiket:** `faz2-baslangic` = `3e24c20` (dal `v1.8-oyku-gelistirme`, GitHub'da): Faz 2'ye başlanan, testleri
+  geçen kod. Dal henüz `main`'e birleştirilmedi. v1.8 ön kaydı danışmana henüz gönderilmedi.
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
 
 | Hesap | Çekirdek | Ek |
