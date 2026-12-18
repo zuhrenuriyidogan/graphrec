@@ -302,7 +302,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
-| hm_model/tablolar.py | `4238cf3226d6ff6ac159c05cf2744ebc05c6d843cca6c08abeb49a842aef75c5` |
+| hm_model/tablolar.py | `e988de6d94a0b4f0708bb49ab7b6c1894eb51be7162f8c793b3e8427ea2fdfba` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |

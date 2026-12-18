@@ -153,10 +153,14 @@ def kod_tutarliligi(kok: str | Path, modeller: list[str]) -> dict:
     """Bütün koşular aynı koddan mı? Kökün altındaki her `{model}/{pencere}/{varyant}/params_seed*.json`'un
     `code` alanı okunur: şablon sha256'sı bütün modellerde tek, model dosyası sha256'sı her modelde tek olmalı;
     değilse DUR (ör. bir hesap eski not defteri sürümüyle sıfırdan başlamış). Devam korumasındaki sha denetimi
-    yalnızca atlanan koşularda çalıştığı için bu denetim tablolardan önce bir kez yapılır.
+    yalnızca atlanan koşularda çalıştığı için bu denetim tablolardan önce bir kez yapılır. Hiç koşu yoksa,
+    MODELLER'deki bir modelin hiç koşusu yoksa ya da bir koşuda `code`, `template_sha256` veya `model_sha256`
+    eksikse de DUR (eksik sha "tek sürüm" sayılıp denetimi sessizce geçmesin).
     Dönüş: {"template_sha256": ..., "model_sha256": {model: ...}, "n_kosu": ...}."""
     sablon: dict[str, list[str]] = {}
     model: dict[str, dict[str, list[str]]] = {m: {} for m in modeller}
+    kosu_sayisi = {m: 0 for m in modeller}
+    eksik: list[str] = []
     n = 0
     for f in sorted(Path(kok).rglob("params_seed*.json")):
         m = f.parent.parent.parent.name
@@ -164,10 +168,20 @@ def kod_tutarliligi(kok: str | Path, modeller: list[str]) -> dict:
             continue
         kod = json.loads(f.read_text(encoding="utf-8")).get("code") or {}
         n += 1
-        sablon.setdefault(str(kod.get("template_sha256")), []).append(str(f))
-        if kod.get("model_sha256"):
-            model[m].setdefault(kod["model_sha256"], []).append(str(f))
+        kosu_sayisi[m] += 1
+        if not (kod.get("template_sha256") and kod.get("model_sha256")):
+            eksik.append(str(f))
+            continue
+        sablon.setdefault(str(kod["template_sha256"]), []).append(str(f))
+        model[m].setdefault(kod["model_sha256"], []).append(str(f))
+    if n == 0:
+        raise SystemExit(f"DUR: {kok} altında MODELLER'deki modellerin hiç koşusu (params_seed*.json) yok: {modeller}")
     hatalar = []
+    kosusuz = [m for m, k in kosu_sayisi.items() if k == 0]
+    if kosusuz:
+        hatalar.append(f"koşusu olmayan model(ler): {kosusuz} (klasör adı MODELLER'le eşleşmiyor ya da koşu yok)")
+    if eksik:
+        hatalar.append(f"code / template_sha256 / model_sha256 alanı eksik {len(eksik)} koşu, ör. {eksik[0]}")
     if len(sablon) > 1:
         hatalar.append("şablon sha256 birden çok: " + "; ".join(f"{k[:12]} ({len(v)} koşu, ör. {v[0]})"
                                                               for k, v in sablon.items()))
@@ -176,7 +190,7 @@ def kod_tutarliligi(kok: str | Path, modeller: list[str]) -> dict:
             hatalar.append(f"{m} model sha256 birden çok: " + "; ".join(f"{k[:12]} ({len(v)} koşu, ör. {v[0]})"
                                                                      for k, v in d.items()))
     if hatalar:
-        raise SystemExit("DUR: koşular farklı kod sürümlerinden geliyor; farklı olanlar yeniden koşulur.\n"
+        raise SystemExit("DUR: koşular farklı ya da belirsiz kod sürümlerinden geliyor; bunlar yeniden koşulur.\n"
                          + "\n".join(hatalar))
     return {"template_sha256": next(iter(sablon), None), "n_kosu": n,
             "model_sha256": {m: next(iter(d), None) for m, d in model.items()}}
