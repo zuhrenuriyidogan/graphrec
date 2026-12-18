@@ -28,6 +28,7 @@ alt süreçler UTF-8 kipindedir (PYTHONUTF8=1) ve oturum betiği Path.write_text
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -112,6 +113,47 @@ def hucreler(ad):
     return ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
 
 
+GIZLI_YARIM = "GIZLI_YARIM"   # gizli oturum sürerken var; kalmışsa oturum yarıda kesilmiştir
+
+
+def gizli_temizle(K: Path) -> None:
+    """Gizli (2019 test haftası) oturumun çıktısını açmadan siler. kos.py ve log kalır (hata ayıklama için)."""
+    for d in (K / "working", K / "input"):
+        shutil.rmtree(d, ignore_errors=True)
+    (K / GIZLI_YARIM).unlink(missing_ok=True)
+    print(f"[{K.name}] gizli oturum tamamlanmadı: çıktısı açılmadan silindi", flush=True)
+
+
+def surec_yasiyor(pid: int) -> bool:
+    if WINDOWS:                    # os.kill(pid, 0) Windows'ta süreci sonlandırır; OpenProcess ile sorulur
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        kod = ctypes.c_ulong()
+        k.GetExitCodeProcess(h, ctypes.byref(kod))
+        k.CloseHandle(h)
+        return kod.value == 259                         # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def yarim_gizlileri_temizle() -> None:
+    """Tur başında: önceki bir çöküşten kalan gizli oturum çıktıları (GIZLI_YARIM işaretli) açılmadan silinir.
+    İşarette o oturumu koşan turun süreç numarası vardır; paralel bir zincirde hâlâ sürüyorsa dokunulmaz."""
+    for isaret in sorted(SP.glob(f"*/{GIZLI_YARIM}")):
+        pid = isaret.read_text(encoding="utf-8").strip()
+        if pid.isdigit() and surec_yasiyor(int(pid)):
+            continue
+        gizli_temizle(isaret.parent)
+
+
 def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False):
     """Bir not defterini bir 'oturum' olarak koşar. ayar: izinli ayar satırlarının değerleri ('_n': deneme sayısı).
     degisim: (eski, yeni) metin çiftleri; her eski metin not defterinde bulunmalı.
@@ -135,6 +177,7 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False
         baglanti_kaldir(L)
     baglanti_kur(L, K)
     bulunan = {a: False for a, _ in degisim}
+    ayar_bulunan = {k: 0 for k in ayar if not k.startswith("_")}
     kod = []
     for s in hucreler(ad):
         s = s.replace("/kaggle/", f"{L.as_posix()}/")       # Windows: ters eğik çizgi Python string'inde kaçış olur
@@ -145,7 +188,9 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False
                       f'"{ayar.get("_n", 3)}",')
         for k, v in ayar.items():
             if not k.startswith("_"):
-                s = re.sub(rf"^{k} = [^\n#]*", f"{k} = {v!r} ", s, count=1, flags=re.M)
+                # liste birkaç satıra yayılabilir (HM_Tablolar MODELLER): kapanan ]'e kadar hepsi değişir
+                s, n = re.subn(rf"^{k} = (?:\[[^\]]*\]|[^\n#]*)", f"{k} = {v!r} ", s, count=1, flags=re.M)
+                ayar_bulunan[k] += n
         for a, b in degisim:
             if a in s:
                 bulunan[a] = True
@@ -153,14 +198,39 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False
         kod.append(s)
     eksik = [a for a, v in bulunan.items() if not v]
     assert not eksik, f"değişim metni not defterinde yok: {eksik}"
+    tek_degil = {k: n for k, n in ayar_bulunan.items() if n != 1}
+    assert not tek_degil, f"ayar satırı not defterinde tam bir kez bulunmalı (bulunan sayı): {tek_degil}"
+    metin = ((LF_ONSOZ if WINDOWS else "")
+             + "\n\n".join(f"print('=== hücre {n + 1}', flush=True)\n" + c for n, c in enumerate(kod)))
+    try:                                   # koşmadan önce: değiştirilmiş defter ayrıştırılabilmeli (yarım kalan satır yok)
+        ast.parse(metin)
+    except SyntaxError as e:
+        raise SystemExit(f"DUR: {etiket}: değiştirilmiş not defteri ayrıştırılamadı (satır {e.lineno}): {e.msg}")
     betik = K / "kos.py"
-    betik.write_text((LF_ONSOZ if WINDOWS else "")
-                     + "\n\n".join(f"print('=== hücre {n + 1}', flush=True)\n" + c for n, c in enumerate(kod)),
-                     encoding="utf-8")
-    r = subprocess.run([sys.executable, str(betik)], cwd=K, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
-    stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
-    (SP / f"{etiket}.log").write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+    betik.write_text(metin, encoding="utf-8")
+    yarim = K / GIZLI_YARIM
+    if gizli:                     # oturum bitmeden kesilirse (elektrik, süreç öldürme) tur başında temizlenir
+        yarim.write_text(str(os.getpid()), encoding="utf-8")
+    basarili = False
+    try:
+        r = subprocess.run([sys.executable, str(betik)], cwd=K, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace")
+        stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
+        log = SP / f"{etiket}.log"
+        log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+        if gizli:                 # stderr de skor taşımamalı; log açılmadan sayılır
+            n_skor = sum(bool(re.search(r"ndcg|recall", l, re.I)) for l in r.stderr.splitlines())
+            if n_skor:
+                log.write_text(f"{stdout}\n--- STDERR ---\n(stderr'de {n_skor} skor satırı vardı; açılmadan "
+                               "silindi)\n", encoding="utf-8")
+                raise SystemExit(f"DUR: {etiket}: gizli oturumun stderr'inde skor satırı vardı ({n_skor}); "
+                                 "silindi, oturum çıktısı da silinir")
+        basarili = r.returncode == 0
+    finally:
+        if gizli and not basarili:            # hata, DUR ya da Ctrl-C: 2019 çıktısı açılmadan silinir
+            gizli_temizle(K)
+        elif gizli:
+            yarim.unlink(missing_ok=True)
     shutil.rmtree(K / "input", ignore_errors=True)       # disk: girdi kopyası artık gerekmez (çıktı working'de)
     print(f"[{etiket}] {'OK' if r.returncode == 0 else f'HATA rc={r.returncode}'}", flush=True)
     if r.returncode:
@@ -263,8 +333,64 @@ def defter_turu(ad, model, kip=None, ikinci_kip=None, graf=False, k33=False):
         son, _ = oturum(f"{k2}_4_test2019", ad, {"OPTUNA_ADIM": "test_2019", "KIP": ikinci_kip,
                                                  "OPTUNA_SABIT_EPOCH": se2}, [son], gizli=True)
         temizle(onceki)
+        # ikinci kipin 2020 testi (KILAVUZ: "gerekirse"); HM_Tablolar'ın 2020 tablosu onu da ister
+        onceki = son
+        son, _ = oturum(f"{k2}_5_test2020", ad, {"OPTUNA_ADIM": "test", "KIP": ikinci_kip,
+                                                 "OPTUNA_SABIT_EPOCH": se2}, [son])
+        temizle(onceki)
+        assert len(list(son.glob(f"hm-v1-smoke-ana/*_{ikinci_kip}/test/*/params_seed*.json"))) == 3, \
+            f"{k2} 2020 testi: 3 seed"
     (SP / f"{e}_SON").write_text(str(son), encoding="utf-8")
     print(f"[{e}] TAMAM -> {son}", flush=True)
+
+
+SON_GRUP = {"LightGCN_dikkat": "lightgcn", "GraphSAGE_dikkat": "graphsage", "LightFM_dikkat": "lightfm",
+            "MLP_dikkat": "mlp", "TwoTower": "twotower", "SASRec": "SASRec", "BERT4Rec": "BERT4Rec",
+            "SRGNN": "SRGNN", "cpu_als": None, "cpu_funksvd": None, "cpu_itemknn": None}
+
+
+def tur_sha(dosya: str, grup: str | None) -> str:
+    """Depodaki (o anki) hm_model dosyasının, tur betiğinin o gruba yazdığı haliyle sha256'sı. oturum()'daki
+    yer değiştirmelerin aynısı; grup None: CPU turu, dosya değiştirilmeden koşar."""
+    t = (REPO / "hm_model" / dosya).read_bytes().decode("utf-8")
+    if grup is not None:
+        t = (t.replace("/kaggle/", f"{(SP / f'kg_{grup}').as_posix()}/").replace("MAX_EPOCHS = 200", "MAX_EPOCHS = 2")
+             .replace('"hm-v1-ana"', '"hm-v1-smoke-ana"').replace('"hm-v1-2019"', '"hm-v1-smoke-2019"'))
+    return hashlib.sha256(t.encode("utf-8")).hexdigest()
+
+
+def tur_kod_denetimi(modeller: list[str]) -> int:
+    """HM_Tablolar'ın kod denetiminin (T.kod_tutarliligi) smoke turundaki karşılığı. Tur şablonu grup başına
+    değiştirdiği (kg_<grup>/ yolu, MAX_EPOCHS = 2) için şablon sha'sı gruplar arasında farklıdır; bu yüzden her
+    koşu, kendi grubunun izinli sha'sıyla (şablon ve model dosyası, depodaki HEAD'den hesaplanır) koşu başına
+    eşleşmelidir. Tek eşleşmeyen koşu, code alanı eksik koşu ya da hiç koşusu olmayan grup: DUR.
+    Dönüş: denetlenen koşulardan MODELLER'de olanların sayısı (defterdeki n_kosu karşılığı)."""
+    hatalar, n_model = [], 0
+    for son in sorted(SP.glob("*_SON")):
+        ad = son.name[:-len("_SON")]
+        if ad not in SON_GRUP:
+            hatalar.append(f"{ad}: bilinmeyen grup")
+            continue
+        grup = SON_GRUP[ad]
+        izinli_sablon = tur_sha("sablon.py", grup)
+        dosyalar = sorted(Path(son.read_text(encoding="utf-8")).rglob("params_seed*.json"))
+        if not dosyalar:
+            hatalar.append(f"{ad}: hiç params_seed*.json yok")
+        for f in dosyalar:
+            kod = json.loads(f.read_text(encoding="utf-8")).get("code") or {}
+            mf = kod.get("model_file")
+            if not (kod.get("template_sha256") and mf and kod.get("model_sha256")):
+                hatalar.append(f"{f}: code alanı eksik ({kod})")
+                continue
+            if kod["template_sha256"] != izinli_sablon:
+                hatalar.append(f"{f}: şablon sha {kod['template_sha256'][:12]} != izinli {izinli_sablon[:12]}")
+            if kod["model_sha256"] != tur_sha(mf, grup):
+                hatalar.append(f"{f}: {mf} sha {kod['model_sha256'][:12]} != izinli {tur_sha(mf, grup)[:12]}")
+            n_model += f.parent.parent.parent.name in modeller
+    if hatalar:
+        raise SystemExit("DUR: tur kod denetimi: koşular depodaki koddan (tur değişiklikleriyle) gelmiyor:\n"
+                         + "\n".join(hatalar[:20]) + (f"\n... ({len(hatalar)} hata)" if len(hatalar) > 20 else ""))
+    return n_model
 
 
 def cpu_turu(model):
@@ -275,11 +401,25 @@ def cpu_turu(model):
              "--paket-ana", "hm-v1-smoke-ana", "--sonuclar", str(out), "--n-deneme", "3"]
 
     def k(adim, *ek, etiket=None, gizli=False):
-        r = subprocess.run(base + [adim] + ortak + list(ek), cwd=REPO, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
-        log = SP / f"cpu_{model}_{etiket or adim}.log"
-        stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
-        log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+        gizli_kok = out / "hm-v1-smoke-2019"            # gizli testin çıktısı yalnızca bu alt klasöre yazılır
+        basarili = False
+        try:
+            r = subprocess.run(base + [adim] + ortak + list(ek), cwd=REPO, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+            log = SP / f"cpu_{model}_{etiket or adim}.log"
+            stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
+            log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
+            if gizli:                                    # stderr de skor taşımamalı; log açılmadan sayılır
+                n_skor = sum(bool(re.search(r"ndcg|recall", l, re.I)) for l in r.stderr.splitlines())
+                if n_skor:
+                    log.write_text(f"{stdout}\n--- STDERR ---\n(stderr'de {n_skor} skor satırı vardı; açılmadan "
+                                   "silindi)\n", encoding="utf-8")
+                    raise SystemExit(f"DUR: cpu {model}: gizli testin stderr'inde skor satırı vardı ({n_skor})")
+            basarili = r.returncode == 0
+        finally:
+            if gizli and not basarili:                   # hata, DUR ya da Ctrl-C: 2019 çıktısı açılmadan silinir
+                shutil.rmtree(gizli_kok, ignore_errors=True)
+                print(f"[cpu {model}] gizli test tamamlanmadı: 2019 çıktısı açılmadan silindi", flush=True)
         print(f"[cpu {model} {etiket or adim}] rc={r.returncode}", flush=True)
         if r.returncode:
             print(f"stderr: {log}" if gizli else r.stderr[-3000:], flush=True)
@@ -309,6 +449,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     paketleri_kur()
+    yarim_gizlileri_temizle()
     g = a.grup
     if g == "lightgcn":
         defter_turu("LightGCN_dikkat", "lightgcn_dikkat", graf=True, k33=True)
@@ -350,10 +491,18 @@ def main() -> None:
                                    ("mlp_dikkat", "MLP_dikkat"), ("lightgcn_dikkat", "LightGCN_dikkat"),
                                    ("graphsage_dikkat", "GraphSAGE_dikkat")) if (SP / f"{d}_SON").exists()]
         assert len(modeller) == 8, f"tablolar için 8 modelin turu bitmeli: {modeller}"
+        # Defterin kod denetimi smoke'ta grup başına değişen şablon yüzünden her zaman DUR der; onun yerine tur kendi
+        # sıkı denetimini yapar ve yalnızca bu oturumun çalışma kopyasında o satırı sabit bir sonuçla değiştirir.
+        # Depodaki HM_Tablolar defteri değişmez; Kaggle'daki gerçek koşuda denetim aynen çalışır.
+        n_kosu = tur_kod_denetimi(modeller)
+        print(f"[tablolar] tur kod denetimi geçti: {n_kosu} koşu (MODELLER), her biri kendi grubunun sha'sıyla",
+              flush=True)
+        kod_sabit = f'{{"template_sha256": "smoke-atlandi", "model_sha256": {{}}, "n_kosu": {n_kosu}}}'
         for donem in ("2019", "2020"):
             gizli = donem == "2019"           # 2019: R1-R4 eğitimsiz, yani gerçek 2019 test skorları; çıktı açılmaz
             res, out = oturum(f"tablolar_{donem}", "Tablolar", {"DONEM": donem, "MODELLER": modeller}, girdi,
-                              degisim=[('("hm-v1-smoke-ana", "hm-v1")', '("hm-v1-smoke-ana", "hm-v1-smoke-ana")'),
+                              degisim=[("T.kod_tutarliligi(KOK, MODELLER)", kod_sabit),
+                                       ('("hm-v1-smoke-ana", "hm-v1")', '("hm-v1-smoke-ana", "hm-v1-smoke-ana")'),
                                        ("T.graf_karsilastirmasi(KOK)",
                                         "T.graf_karsilastirmasi(KOK, sample_id='hm-v1-smoke')")], gizli=gizli)
             if gizli:
