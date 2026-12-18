@@ -109,8 +109,8 @@ sonuçları ve model ağırlıkları hariç; içerik `BENIOKU.md`'de).
   `HM_Tablolar`'ı sentetik veriyle baştan sona koşan bir birim testi (önerildi, GPU smoke'tan sonraya kaldı); Kaggle'ın
   polars sürümüyle deneme (`tablolar.py`'nin polars çağrıları Faz 5'te Kaggle'da ilk kez görülecek).
 
-**2019 test haftası:** 2019 test oturumlarının ve `tablolar_2019`'un çıktısı okunmadı; bütün loglarda `ndcg`/`recall`
-sayımı 0. Bu turun smoke-2019 test sonuç dosyaları (13 model/kip × 3 seed) bu bilgisayarda repo dışında
+**2019 test haftası:** 2019 test oturumlarının ve `tablolar_2019`'un çıktısı okunmadı; bu oturumların loglarında
+metrik adı sayımı (`ndcg`, `recall`, `mrr`, `hitrate`, `coverage`) 0 (val, ana ve 2020 loglarında elbette sıfırdan büyük). Bu turun smoke-2019 test sonuç dosyaları (13 model/kip × 3 seed) bu bilgisayarda repo dışında
 (`~/hm_dogrula`) açılmadan duruyor; `tablolar_2019`'un iki ara çıktısı ve üç son çıktısı açılmadan silindi.
 
 ## 3. Süreler: iki ortam doğrudan karşılaştırılmaz
