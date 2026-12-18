@@ -150,6 +150,9 @@ varsayılanlarını veya çağrılarını `~/hm_data/...`'a göre ver.
    `hm_model/*.py` sha256'sı (koşuların `template_sha256` / `model_sha256` alanı) ekibinkinden farklı çıkar ve
    koşu "başka kod sürümü" sayılır. Repoda `git config core.autocrlf false` yapılır, dosyalar LF ile açılır;
    not defteri üretici `PYTHONUTF8=1` ile çalıştırılır (üretici UTF-8 ve LF yazar; Linux/Mac çıktısı aynıdır).
+   `.gitattributes` `*.py`, `*.ipynb`, `*.md`, `*.json` için `eol=lf` ister; yeni klonlar ayardan bağımsız LF açılır.
+   Daha önce CRLF ile açılmış bir çalışma kopyası düzelmez: yeniden klonlanır ya da `git rm --cached -r .` ve
+   `git reset --hard` yapılır. Doğrulama: `hm_model/sablon.py`'nin sha256'sı aşağıdaki tabloyla aynı olmalı.
 
 ## Pinlenmiş revision (şu an bilinen)
 
