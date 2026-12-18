@@ -145,7 +145,7 @@ ortalamasıdır (v1.8 madde 5).
 
 - Eski Aşama 10, cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar. Modellerin `cold_support` alanı kalır.
 - Eski Aşama 12, tam veri (%100).
-- K54'ün maliyet ekseni.
+- K54'ün cold-start ekseni.
 
 ## Takvim (teslim 1 Ocak 2027; en geç tarihler)
 

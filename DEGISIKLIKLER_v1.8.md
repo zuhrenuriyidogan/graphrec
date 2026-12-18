@@ -199,7 +199,7 @@ ALS, FunkSVD ve ItemKNN CPU'da koşar. Cold ürünler bu modellerde puanlanamaz 
 - **Kapsam dışı (raporda yazılır):**
   - Aşama 10 cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar.
   - Aşama 12: tam veri.
-  - K54'ün maliyet ekseni.
+  - K54'ün cold-start ekseni.
 
 ## 11. Kayda alınan önceki değişiklikler
 
