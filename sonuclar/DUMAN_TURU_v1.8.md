@@ -42,6 +42,8 @@ yuvarlamadır (`train_seconds` 0,1, `fit_seconds` 0,01 sn'ye yuvarlanır); hiçb
 
 ## Tamamlanmayan gruplar (kod hatası değil)
 
+*Güncelleme: bu grupların hepsi aynı gün Windows turunda tamamlandı (aşağıda "Windows turu").*
+
 Tur, bilgisayarın diski dolduğu için yarıda kaldı (tur her oturumdan önce en az 3 GB boş yer ister). Ardından
 iCloud, masaüstündeki repo dosyalarının yerel kopyalarını boşalttı ve dosyalar okunamaz oldu.
 
@@ -67,6 +69,78 @@ Kalan gruplar diski yeterli (en az 15 GB boş) başka bir bilgisayarda, aynı co
   oturumlarının (CPU dahil) ve `tablolar_2019`'un stdout'unu yazmaz; `tablolar_2019`'un çıktı dosyaları yalnızca var
   olduğu denetlenip açılmadan silinir. Bu düzeltmeden önce `tablolar` grubu başlatılmaz.
 
+## Windows turu (18 Aralık 2026): bütün gruplar tamamlandı
+
+Tur aynı koddan, baştan sona ikinci bir bilgisayarda koşuldu. Mac'te tamamlanmayan gruplar (SR-GNN, Two-Tower,
+FunkSVD, ItemKNN, olcum, HM_Aciklama, HM_Tablolar) dahil **bütün gruplar geçti**. Sayılar yine yorumlanmaz.
+
+**Ortam:** Windows 11, i7-12700H (14 çekirdek), 16 GB RAM, CPU; Python 3.14.3; torch 2.14.1+cpu, polars 2.2.0,
+optuna 5.1.0, implicit 0.7.3, scipy 1.18.1, numpy 2.5.4. Kod: `3aaecab` ve aşağıdaki düzeltmeler (`4914558`,
+`520618a`, `65ee935`). Üç zincir paralel koşuldu (03:13–12:24), ardından `aciklama` ve `tablolar`.
+
+| Grup | Bütün adımlar | K27 | Hücre 2b (CPU) | Sabit epoch (smoke) | Notlar |
+|---|---|---|---|---|---|
+| LightGCN-dikkat | geçti | geçti | kayıplar aynı, skor farkı 0 | 2 | graf adımı ve K33 dalı geçti |
+| GraphSAGE-dikkat | geçti | geçti | aynı, 0 | 1 | |
+| MLP-dikkat | geçti | geçti | aynı, 0 | 2 | |
+| LightFM-dikkat (hibrit + id) | geçti | geçti | aynı, 0 | 2 / 2 | ikinci kip (id): ana, 2019 ve 2020 testi |
+| SASRec | geçti | geçti | aynı, 0 | 1 | |
+| BERT4Rec | geçti | geçti | aynı, 0 | 2 | |
+| SR-GNN | geçti | geçti | aynı, 0 | 1 | |
+| Two-Tower (featid + feat) | geçti | geçti | aynı, 0 | 1 / 2 | ikinci kip (feat): ana, 2019 ve 2020 testi |
+| CPU: ALS, FunkSVD, ItemKNN | geçti | — | — | epoch'suz / 11 / epoch'suz | |
+| olcum | geçti | — | — | — | iki baz denemesi ve rapor; ayar deneme 2'den sürdü |
+| HM_Aciklama | geçti | — | — | — | anket, sadakat, demo |
+| HM_Tablolar | geçti | — | — | — | 2019 çıktıları açılmadan silindi; 2020 üç dosya |
+
+**Saf eğitim süresi (`fit_seconds`):** son sonuç klasörlerindeki 240 koşunun hepsinde yazıldı (cihaz: cpu). Val
+koşularında epoch başına medyan (CPU, smoke; üç zincir aynı anda koştuğu için süreler tek başına koşudan büyüktür,
+Mac sütunuyla doğrudan karşılaştırılmaz):
+
+| Model | `fit_epoch_seconds` | duvar saati `epoch_seconds` |
+|---|---:|---:|
+| LightGCN-dikkat | 24,48 | 42,36 |
+| GraphSAGE-dikkat | 41,71 | 79,18 |
+| MLP-dikkat | 50,90 | 69,96 |
+| LightFM-dikkat (hibrit) | 40,94 | 44,05 |
+| SASRec | 118,31 | 120,90 |
+| BERT4Rec | 118,71 | 122,05 |
+| SR-GNN | 142,61 | 145,64 |
+| Two-Tower (featid) | 645,72 | 652,32 |
+| ALS | 1,60 | 3,12 |
+| FunkSVD | 5,77 | 7,31 |
+| ItemKNN | 6,61 | 8,66 |
+
+Two-Tower diğerlerinden kat kat yavaştır (her adımda ürün kulesi 4096 negatif için yeniden hesaplanır); GPU bütçesini
+en çok o kullanır. Kesin GPU süreleri Faz 2'deki `olcum`'dan gelir.
+
+**Bulunan hatalar ve düzeltmeler** (hepsi tablolar adımında ya da tur betiğinde; model kodu ve `hm_model` sha256'ları
+değişmedi):
+
+1. *Tur betiği, Windows (`4914558`):* yol not defterine ters eğik çizgiyle yazılıyordu (`SyntaxError`), sembolik
+   bağlantı izni yoktu, varsayılan kodlama UTF-8 değildi. Düzeltme: düz eğik çizgi, dizin junction'ı, UTF-8 ve LF satır
+   sonu (gömülü kod dosyalarının sha256'ları Mac/Kaggle'dakiyle aynı kalır; LightGCN'de doğrulandı).
+2. *Tur betiği (`520618a`):* iki satıra yayılan `MODELLER` listesinin yalnızca ilk satırı değiştiriliyordu
+   (`IndentationError`, hiçbir satır koşmadı). Artık liste bütün değişir; koşmadan önce defter `ast.parse` ile
+   ayrıştırılır ve her ayar satırının tam bir kez değiştiği denetlenir. Başka defterde çok satırlı ayar yok.
+3. *Tur betiği (`520618a`):* tur şablonu grup başına değiştirdiği (`kg_<grup>/` yolu, `MAX_EPOCHS = 2`) için
+   `T.kod_tutarliligi` beş şablon sha'sı görüp DUR verdi. Artık her koşu, depodaki koddan hesaplanan kendi grubunun
+   izinli sha'sıyla (şablon ve model dosyası) koşu başına eşleşmeli; ancak o zaman bu satır yalnızca turun çalışma
+   kopyasında atlanır. Depodaki defter değişmez; Kaggle'da denetim aynen çalışır.
+4. *HM_Tablolar (`65ee935`, gerçek hata):* `kosular_*.csv` yazılırken liste sütunları (`seedler`, `epoch`, `gpu`)
+   metne çevrilemiyordu; Faz 5'te de çökerdi. Listeler `"42,43,44"` metnine çevrilir (polars sürümünden bağımsız).
+5. *Tur betiği (`520618a`):* ikinci kipin 2020 testi koşulmuyordu (2020 tablosu onu ister); eklendi. Gizli (2019)
+   oturum hata verirse çıktısı diskte kalıyordu: artık hata, DUR ya da Ctrl-C'de açılmadan silinir, yarıda kalanlar
+   tur başında temizlenir, stderr'de skor satırı varsa DUR. Bu düzeltmeden önceki bir hatada kalan iki 2019 CSV'si
+   açılmadan elle silindi.
+
+**Gizlilik:** 2019 test oturumlarının ve `tablolar_2019`'un çıktısı okunmadı; bütün loglarda `ndcg`/`recall` sayımı 0.
+
+**Birim testleri:** 259 test geçti (Windows, 1 sa 10 dk).
+
+**Kaggle notu:** Kaggle'da bu gizleme yoktur. GPU smoke'ta model defterlerinin `test_2019` adımı ve `HM_Tablolar`
+smoke-2019 paketinde koşturulmaz; tablolar yalnızca 2020 penceresinde. Gerçek `hm-v1-2019` testi Faz 4'e aittir.
+
 ## Turu başka bilgisayarda sürdürmek
 
 Gerekenler: Python 3.12+ ve `pip install -r requirements-stage1.txt -r requirements-model.txt`; en az 15 GB boş disk;
@@ -84,4 +158,5 @@ repo iCloud ya da OneDrive gibi eşitlenen bir klasörde olmamalı.
    - `python3 araclar/dogrula_tur.py SASRec` → `BERT4Rec` → `SRGNN` → `cpu`
    - bunlar bitince `aciklama`, en son `tablolar`.
    Her grup sonunda `[Grup] TAMAM` yazar; her oturumun logu `~/hm_dogrula/<oturum>.log`.
+   Windows'ta (Git Bash): `PYTHONUTF8=1 py araclar/dogrula_tur.py <grup>`; Geliştirici Modu gerekmez.
 6. Sonuçlar bu belgeye aynı tablo biçiminde eklenir.
