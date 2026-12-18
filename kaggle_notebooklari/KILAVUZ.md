@@ -47,6 +47,12 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | [hm-v1-ana](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-ana) | `olcum`, `dogrula`, `ana`, 2020 `test` |
 | [hm-v1-2019-paket](https://www.kaggle.com/datasets/zhrenurydoan/hm-v1-2019-paket) | `olcum`, `test_2019` (birincil test) |
 
+> **2019 test haftası uyarısı.** Smoke-2019 paketi (`hm-v1-smoke-2019`, ekipte zip olarak dolaşır) gerçek 2019 test
+> haftasını içerir: smoke müşterileri hm-v1'in alt kümesidir. Yerel smoke turu bu paketteki çıktıları gizler; **Kaggle'da
+> gizleme yoktur.** Bu yüzden smoke-2019 Kaggle'a yüklenmez ve hiçbir not defterinin `test_2019` adımı ya da
+> `HM_Tablolar` (`DONEM = "2019"`) o pakette koşturulmaz; HM_Tablolar skorları kendisi basar. Gerçek `hm-v1-2019` ile
+> test Faz 4'e aittir ve yalnızca v1.8'de ön kayıtlı sırayla (sabit epoch commit edildikten sonra) yapılır.
+
 ## Ortak şartlar (dört hesap da aynı)
 
 Modeller farklı hesaplarda koşulur ama hepsi Kaggle'ın sunucularında koşar; kişisel bilgisayar sonucu etkilemez.

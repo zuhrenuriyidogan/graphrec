@@ -233,16 +233,17 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30); Kaggle'da Public Dataset
   `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
 - **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
-  koşar. 18 Aralık turu: LightGCN, GraphSAGE, MLP, LightFM (iki kip), SASRec, BERT4Rec ve ALS bütün adımlarıyla geçti;
-  SR-GNN, Two-Tower, FunkSVD, ItemKNN, olcum, açıklama ve tablolar disk dolduğu için yarıda kaldı ve başka bilgisayarda
-  sürdürülür (`sonuclar/DUMAN_TURU_v1.8.md`); turda bulunan hatalar ve düzeltmeleri `özet.md`'de. 2019 test
-  oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir (smoke-2019 gerçek 2019 test haftası); önceki
-  2019 test logları açılmadan silindi.
+  koşar. 18 Aralık: Mac turu disk dolduğu için yarıda kaldı; Windows turunda **bütün gruplar** (bütün modeller iki
+  kipiyle, CPU modelleri, olcum, HM_Aciklama, HM_Tablolar 2019 ve 2020) geçti; 259 birim testi geçti
+  (`sonuclar/DUMAN_TURU_v1.8.md`). Turda bulunan hatalar `özet.md`'de; tek gerçek kod hatası HM_Tablolar'ın
+  `kosular_*.csv` yazımıydı (düzeltildi). 2019 test oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir
+  (smoke-2019 gerçek 2019 test haftası); gizli oturum yarıda kalırsa çıktısı açılmadan silinir. Hiçbir 2019 sayısı
+  okunmadı.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
-  denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Bu değişikliklerle smoke turu
-  yeniden koşuluyor.
+  denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Smoke turu bu değişikliklerle
+  koşuldu ve geçti.
 - **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
   `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
   `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
