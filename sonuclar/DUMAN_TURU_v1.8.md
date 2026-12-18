@@ -157,7 +157,8 @@ model kodu ve `hm_model` sha256'ları değişmedi.
    sürümünden bağımsız). Defterler yeniden üretildi.
 5. *Tur betiği (`520618a`):* ikinci kipin 2020 testi koşulmuyordu (2020 tablosu onu ister); eklendi. Gizli (2019)
    oturum hata verirse çıktısı diskte kalıyordu: artık hata, DUR ya da Ctrl-C'de açılmadan silinir, yarıda kalanlar
-   tur başında temizlenir, stderr'de skor satırı varsa DUR. Bu düzeltmeden önceki bir hatada kalan iki 2019 CSV'si
+   tur başında temizlenir. Gizli oturumun stderr'i loga ham yazılmaz: beyaz liste (bilinen zararsız uyarılar)
+   dışındaki her satır DUR ve çıktının silinmesi demektir; logda yalnızca dosya/satır ve istisna türü kalır. Bu düzeltmeden önceki bir hatada kalan iki 2019 CSV'si
    açılmadan elle silindi.
 
 ## 5. Turdan sonra eklenen

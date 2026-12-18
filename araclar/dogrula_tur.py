@@ -116,6 +116,38 @@ def hucreler(ad):
 GIZLI_YARIM = "GIZLI_YARIM"   # gizli oturum sürerken var; kalmışsa oturum yarıda kesilmiştir
 
 
+# Gizli oturumun stderr'inde izin verilen (bilinen, skor taşımayan) satırlar: beyaz liste. Kara liste (metrik adları)
+# yeni bir metrik adı eklenince delik bırakır; burada izinli olmayan her satır DUR ve çıktının silinmesi demektir.
+GIZLI_IZINLI = (
+    re.compile(r"implicit[\\/]cpu[\\/]als\.py:\d+: RuntimeWarning: OpenBLAS is configured to use \d+ threads\."),
+    re.compile(r"^\s*check_blas_config\(\)\s*$"),
+)
+_IZ_DOSYA = re.compile(r'^\s*File "[^"]+", line \d+(, in [\w<>.]+)?\s*$')     # yığın izi: yalnızca dosya ve satır
+_IZ_ISTISNA = re.compile(r"^([A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt|Warning))\b")
+
+
+def gizli_stderr(stderr: str) -> tuple[str, int]:
+    """Gizli oturumun stderr'inden loga yazılabilecek metni ve izinli olmayan satır sayısını döndürür. Ham stderr
+    hiçbir zaman loga yazılmaz: izinli satırlar aynen, yığın izinin dosya/satır satırları ve istisnanın yalnızca türü
+    (mesajı değil) yazılır; geri kalan satırların yalnızca sayısı yazılır."""
+    yaz, izinsiz = [], 0
+    for satir in stderr.splitlines():
+        if not satir.strip():
+            continue
+        if any(d.search(satir) for d in GIZLI_IZINLI):
+            yaz.append(satir)
+            continue
+        izinsiz += 1
+        if satir.strip() == "Traceback (most recent call last):" or _IZ_DOSYA.match(satir):
+            yaz.append(satir)
+        elif m := _IZ_ISTISNA.match(satir.strip()):
+            yaz.append(f"{m.group(1)}: (mesaj gizli)")
+    gizlenen = izinsiz - sum(1 for l in yaz if not any(d.search(l) for d in GIZLI_IZINLI))
+    if gizlenen:
+        yaz.append(f"({gizlenen} satır gizlendi)")
+    return "\n".join(yaz) + ("\n" if yaz else ""), izinsiz
+
+
 def gizli_temizle(K: Path) -> None:
     """Gizli (2019 test haftası) oturumun çıktısını açmadan siler. kos.py ve log kalır (hata ayıklama için)."""
     for d in (K / "working", K / "input"):
@@ -216,15 +248,12 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False
         r = subprocess.run([sys.executable, str(betik)], cwd=K, capture_output=True, text=True, encoding="utf-8",
                            errors="replace")
         stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
+        hata_metni, izinsiz = gizli_stderr(r.stderr) if gizli else (r.stderr, 0)
         log = SP / f"{etiket}.log"
-        log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
-        if gizli:                 # stderr de skor taşımamalı; log açılmadan sayılır
-            n_skor = sum(bool(re.search(r"ndcg|recall", l, re.I)) for l in r.stderr.splitlines())
-            if n_skor:
-                log.write_text(f"{stdout}\n--- STDERR ---\n(stderr'de {n_skor} skor satırı vardı; açılmadan "
-                               "silindi)\n", encoding="utf-8")
-                raise SystemExit(f"DUR: {etiket}: gizli oturumun stderr'inde skor satırı vardı ({n_skor}); "
-                                 "silindi, oturum çıktısı da silinir")
+        log.write_text(stdout + "\n--- STDERR ---\n" + hata_metni, encoding="utf-8")
+        if gizli and izinsiz and r.returncode == 0:      # beyaz liste: bilinmeyen her stderr satırı DUR
+            raise SystemExit(f"DUR: {etiket}: gizli oturumun stderr'inde izinli olmayan {izinsiz} satır var "
+                             "(içerik loga yazılmadı); oturum çıktısı açılmadan silinir")
         basarili = r.returncode == 0
     finally:
         if gizli and not basarili:            # hata, DUR ya da Ctrl-C: 2019 çıktısı açılmadan silinir
@@ -408,13 +437,11 @@ def cpu_turu(model):
                                encoding="utf-8", errors="replace")
             log = SP / f"cpu_{model}_{etiket or adim}.log"
             stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
-            log.write_text(stdout + "\n--- STDERR ---\n" + r.stderr, encoding="utf-8")
-            if gizli:                                    # stderr de skor taşımamalı; log açılmadan sayılır
-                n_skor = sum(bool(re.search(r"ndcg|recall", l, re.I)) for l in r.stderr.splitlines())
-                if n_skor:
-                    log.write_text(f"{stdout}\n--- STDERR ---\n(stderr'de {n_skor} skor satırı vardı; açılmadan "
-                                   "silindi)\n", encoding="utf-8")
-                    raise SystemExit(f"DUR: cpu {model}: gizli testin stderr'inde skor satırı vardı ({n_skor})")
+            hata_metni, izinsiz = gizli_stderr(r.stderr) if gizli else (r.stderr, 0)
+            log.write_text(stdout + "\n--- STDERR ---\n" + hata_metni, encoding="utf-8")
+            if gizli and izinsiz and r.returncode == 0:  # beyaz liste: bilinmeyen her stderr satırı DUR
+                raise SystemExit(f"DUR: cpu {model}: gizli testin stderr'inde izinli olmayan {izinsiz} satır var "
+                                 "(içerik loga yazılmadı)")
             basarili = r.returncode == 0
         finally:
             if gizli and not basarili:                   # hata, DUR ya da Ctrl-C: 2019 çıktısı açılmadan silinir
@@ -422,7 +449,7 @@ def cpu_turu(model):
                 print(f"[cpu {model}] gizli test tamamlanmadı: 2019 çıktısı açılmadan silindi", flush=True)
         print(f"[cpu {model} {etiket or adim}] rc={r.returncode}", flush=True)
         if r.returncode:
-            print(f"stderr: {log}" if gizli else r.stderr[-3000:], flush=True)
+            print(f"stderr (gizli, ayıklanmış): {log}" if gizli else r.stderr[-3000:], flush=True)
             raise SystemExit(1)
     for adim in ("ayar", "dogrula", "ana"):
         k(adim)

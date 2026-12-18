@@ -361,7 +361,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
       değişmeli); tablolar kod denetimi turda grup başına değişen şablon yüzünden DUR veriyordu (artık her koşu kendi
       grubunun izinli sha'sıyla eşleşmeli, yalnız turun çalışma kopyasında atlanır); ikinci kipin 2020 testi eksikti;
       gizli oturum hata verirse 2019 çıktısı diskte kalıyordu (artık açılmadan silinir, yarıda kalanlar tur başında
-      temizlenir, stderr'de skor satırı varsa DUR). Önceki bir hatada kalan iki 2019 CSV'si açılmadan silindi.
+      temizlenir; gizli oturumun stderr'i ham yazılmaz, beyaz liste dışındaki her satır DUR). Önceki bir hatada kalan iki 2019 CSV'si açılmadan silindi.
   - Kaggle'da gizleme yoktur: GPU smoke'ta `test_2019` ve HM_Tablolar smoke-2019 paketinde koşturulmaz (KILAVUZ).
 
 ## 2. Son kararlar
