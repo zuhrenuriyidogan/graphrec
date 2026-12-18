@@ -421,7 +421,9 @@ ort = pl.DataFrame([{{"ad": k, "n": v.height, "ndcg10_seed_ort": float(v["deger"
 Path("/kaggle/working/tablolar").mkdir(exist_ok=True)
 sonuc.write_csv(f"/kaggle/working/tablolar/karsilastirma_{{DONEM}}.csv")
 ort.write_csv(f"/kaggle/working/tablolar/ortalamalar_{{DONEM}}.csv")
-pl.DataFrame(ozet).with_columns(pl.all().cast(pl.Utf8)).write_csv(f"/kaggle/working/tablolar/kosular_{{DONEM}}.csv")
+# liste sütunları (seedler, epoch, gpu) "42,43,44" metnine: polars listeyi Utf8'e çeviremez (sürümden bağımsız)
+kosular = [{{k: (",".join(map(str, v)) if isinstance(v, list) else v) for k, v in o.items()}} for o in ozet]
+pl.DataFrame(kosular).with_columns(pl.all().cast(pl.Utf8)).write_csv(f"/kaggle/working/tablolar/kosular_{{DONEM}}.csv")
 pl.Config.set_tbl_rows(100)
 print(ort)
 print(sonuc.filter(pl.col("tur") == "onaylayici"))
