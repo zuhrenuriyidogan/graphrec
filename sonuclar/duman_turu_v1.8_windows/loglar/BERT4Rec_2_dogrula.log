@@ -1,0 +1,23 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_BERT4Rec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_BERT4Rec/working/results (32 dosya)
+[bert4rec] hiçbir deneme bazı eşikten (0.00100) fazla geçmedi: baz seçilir (K33 gerekmez)
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 128, "dropout": 0.2, "katman": ┆ 0.005885   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 2, "lr": 0.001, "p_mask": 0.3}       ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 128, "dropout": 0.2, "katman": ┆ 0.005885   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 2, "lr": 0.001, "p_mask": 0.3}       ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 128, "dropout":                ┆ 0.005764   ┆ -0.000122     ┆ false    ┆ false    │
+│        ┆ 0.19688977554412568, "katman": 3,    ┆            ┆               ┆          ┆          │
+│        ┆ "lr": 0.0007694738488292…            ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[bert4rec] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_BERT4Rec\working\results\tuning\bert4rec_optuna.csv
+
+--- STDERR ---

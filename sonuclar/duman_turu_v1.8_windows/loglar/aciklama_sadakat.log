@@ -1,0 +1,28 @@
+=== hücre 1
+=== hücre 2
+lightgcn_dikkat: ~\hm_dogrula\kg_aciklama\input\notebooks\ekip\hm-onceki0\results\hm-v1-smoke-ana\lightgcn_dikkat\val\optuna_002  cihaz=cpu
+lightgcn_dikkat 15 müşteri
+atıf payı (medyan): 0.192
+shape: (2, 5)
+┌───────────────────────────┬─────┬─────────────────┬─────────────┬──────────┐
+│ karsilastirma             ┆ n   ┆ n_sifir_olmayan ┆ medyan_fark ┆ p        │
+│ ---                       ┆ --- ┆ ---             ┆ ---         ┆ ---      │
+│ str                       ┆ i64 ┆ i64             ┆ f64         ┆ f64      │
+╞═══════════════════════════╪═════╪═════════════════╪═════════════╪══════════╡
+│ c_en_yuksek > rastgele    ┆ 15  ┆ 14              ┆ 0.001761    ┆ 0.001526 │
+│ c_en_yuksek > a_en_yuksek ┆ 15  ┆ 13              ┆ 0.001661    ┆ 0.000366 │
+└───────────────────────────┴─────┴─────────────────┴─────────────┴──────────┘
+graphsage_dikkat: ~\hm_dogrula\kg_aciklama\input\notebooks\ekip\hm-onceki1\results\hm-v1-smoke-ana\graphsage_dikkat\val\optuna_000  cihaz=cpu
+graphsage_dikkat 15 müşteri
+atıf payı (medyan): 0.581
+shape: (2, 5)
+┌───────────────────────────┬─────┬─────────────────┬─────────────┬──────────┐
+│ karsilastirma             ┆ n   ┆ n_sifir_olmayan ┆ medyan_fark ┆ p        │
+│ ---                       ┆ --- ┆ ---             ┆ ---         ┆ ---      │
+│ str                       ┆ i64 ┆ i64             ┆ f64         ┆ f64      │
+╞═══════════════════════════╪═════╪═════════════════╪═════════════╪══════════╡
+│ c_en_yuksek > rastgele    ┆ 15  ┆ 14              ┆ 0.33488     ┆ 0.000061 │
+│ c_en_yuksek > a_en_yuksek ┆ 15  ┆ 0               ┆ 0.0         ┆ null     │
+└───────────────────────────┴─────┴─────────────────┴─────────────┴──────────┘
+
+--- STDERR ---

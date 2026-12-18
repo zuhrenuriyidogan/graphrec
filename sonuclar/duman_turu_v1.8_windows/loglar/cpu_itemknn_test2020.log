@@ -1,0 +1,17 @@
+  val seed42: en iyi epoch 1 (single_fit)
+  val seed43: en iyi epoch 1 (single_fit)
+  val seed44: en iyi epoch 1 (single_fit)
+  cv1 seed42: en iyi epoch 1 (single_fit)
+  cv1 seed43: en iyi epoch 1 (single_fit)
+  cv1 seed44: en iyi epoch 1 (single_fit)
+  cv2 seed42: en iyi epoch 1 (single_fit)
+  cv2 seed43: en iyi epoch 1 (single_fit)
+  cv2 seed44: en iyi epoch 1 (single_fit)
+  epoch   1 kayıp=None
+[itemknn/optuna_000/test/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00608 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\test\optuna_000
+  epoch   1 kayıp=None
+[itemknn/optuna_000/test/seed43] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00608 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\test\optuna_000
+  epoch   1 kayıp=None
+[itemknn/optuna_000/test/seed44] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00608 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\test\optuna_000
+
+--- STDERR ---

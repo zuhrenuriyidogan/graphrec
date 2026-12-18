@@ -1,0 +1,9 @@
+model,varyant,seedler,epoch,gpu,sure_sn_ort
+als,optuna_000,"42,43,44",1,None,1.6666666666666667
+funksvd,optuna_000,"42,43,44",11,None,62.23333333333333
+itemknn,optuna_000,"42,43,44",1,None,7.133333333333333
+lightfm_dikkat_hibrit,optuna_000,"42,43,44",2,None,92.36666666666667
+lightfm_dikkat_id,optuna_000,"42,43,44",2,None,16.433333333333334
+mlp_dikkat,optuna_000,"42,43,44",2,None,130.93333333333334
+lightgcn_dikkat,optuna_002,"42,43,44",2,None,49.833333333333336
+graphsage_dikkat,optuna_000,"42,43,44",1,None,45.333333333333336

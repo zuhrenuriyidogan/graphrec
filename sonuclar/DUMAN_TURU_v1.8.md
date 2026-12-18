@@ -95,6 +95,8 @@ ardından `aciklama` ve `tablolar`.
 | HM_Tablolar | geçti | — | — | — | 2019 çıktıları açılmadan silindi; 2020 üç dosya |
 
 `fit_seconds` son sonuç klasörlerindeki 240 koşunun hepsinde yazıldı (cihaz: cpu).
+Loglar, koşu özetleri, 2020 tabloları ve açıklama çıktıları: `sonuclar/duman_turu_v1.8_windows/` (2019 test
+sonuçları ve model ağırlıkları hariç; içerik `BENIOKU.md`'de).
 
 **Yapılanlar ve yapılmayanlar:**
 

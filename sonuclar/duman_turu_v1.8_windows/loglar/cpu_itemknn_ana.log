@@ -1,0 +1,21 @@
+[itemknn/optuna_000/val/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.01312 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\val\optuna_000
+[itemknn/optuna_000/val/seed43] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.01312 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\val\optuna_000
+[itemknn/optuna_000/val/seed44] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.01312 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\val\optuna_000
+[itemknn/optuna_000/cv1/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00939 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv1\optuna_000
+[itemknn/optuna_000/cv1/seed43] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00939 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv1\optuna_000
+[itemknn/optuna_000/cv1/seed44] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00939 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv1\optuna_000
+[itemknn/optuna_000/cv2/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00353 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv2\optuna_000
+[itemknn/optuna_000/cv2/seed43] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00353 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv2\optuna_000
+[itemknn/optuna_000/cv2/seed44] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00353 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke-ana\itemknn\cv2\optuna_000
+  val seed42: en iyi epoch 1 (single_fit)
+  val seed43: en iyi epoch 1 (single_fit)
+  val seed44: en iyi epoch 1 (single_fit)
+  cv1 seed42: en iyi epoch 1 (single_fit)
+  cv1 seed43: en iyi epoch 1 (single_fit)
+  cv1 seed44: en iyi epoch 1 (single_fit)
+  cv2 seed42: en iyi epoch 1 (single_fit)
+  cv2 seed43: en iyi epoch 1 (single_fit)
+  cv2 seed44: en iyi epoch 1 (single_fit)
+[itemknn] seçilen optuna_000 {'k': 100, 'shrink': 10.0, 'tau': 14.0}; K35 (madde 8): e = [1, 1, 1, 1, 1, 1, 1, 1, 1] -> sabit_epoch = yok (epochsuz model) (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

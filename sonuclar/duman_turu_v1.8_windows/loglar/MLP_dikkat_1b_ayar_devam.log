@@ -1,0 +1,30 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_mlp\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_mlp/working/results (22 dosya)
+=== mlp_dikkat deneme 2 (optuna_002): {'d': 32, 'katmanlar': '256-128', 'dropout': 0.20453630493044933, 'lr': 0.002303394545458319, 'l2': 0.00013503426347626654, 'id_drop': 0.5763157351234004, 'tau': 7.0}
+    readout: 1064 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.126  15-28=0.124  29-56=0.118  57-112=0.125  113-224=0.125  225-364=0.128  365+=0.122
+  epoch   1 kayıp=0.509882469068874 ndcg@10=0.00242
+    readout: 1064 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.124  15-28=0.121  29-56=0.120  57-112=0.126  113-224=0.122  225-364=0.130  365+=0.126
+  epoch   2 kayıp=0.2616038588863431 ndcg@10=0.00594
+[mlp_dikkat/optuna_002/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00594 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke\mlp_dikkat\val\optuna_002
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.011641   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.011641   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 32, "dropout":                 ┆ 0.005942   ┆ -0.005699     ┆ false    ┆ false    │
+│        ┆ 0.20453630493044933, "id_drop":      ┆            ┆               ┆          ┆          │
+│        ┆ 0.5763157351234004, "katman…         ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[mlp_dikkat] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_mlp\working\results\tuning\mlp_dikkat_optuna.csv
+
+--- STDERR ---

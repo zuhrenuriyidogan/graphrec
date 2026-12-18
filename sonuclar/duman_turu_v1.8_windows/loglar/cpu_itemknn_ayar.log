@@ -1,0 +1,22 @@
+=== itemknn deneme 0 (optuna_000): {'k': 100, 'shrink': 10.0, 'tau': 14.0}
+[itemknn/optuna_000/val/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.01312 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke\itemknn\val\optuna_000
+=== itemknn deneme 1 (optuna_001): {'k': 100, 'shrink': 10.0, 'tau': 14.0}
+[itemknn/optuna_001/val/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.01312 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke\itemknn\val\optuna_001
+=== itemknn deneme 2 (optuna_002): {'k': 20, 'shrink': 0.0, 'tau': 14.0}
+[itemknn/optuna_002/val/seed42] en iyi epoch=1 durma=single_fit next_distinct T1 NDCG@10=0.00468 -> ~\hm_dogrula\cpu_itemknn\results\hm-v1-smoke\itemknn\val\optuna_002
+shape: (3, 6)
+┌────────┬───────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                            ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                               ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                               ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪═══════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"k": 100, "shrink": 10.0, "tau": ┆ 0.013124   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"k": 100, "shrink": 10.0, "tau": ┆ 0.013124   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"k": 20, "shrink": 0.0, "tau":   ┆ 0.004678   ┆ -0.008446     ┆ false    ┆ false    │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+└────────┴───────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[itemknn] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\cpu_itemknn\results\tuning\itemknn_optuna.csv
+
+--- STDERR ---

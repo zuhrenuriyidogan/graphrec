@@ -1,0 +1,51 @@
+=== hücre 1
+=== hücre 2
+kod tutarlı: 150 koşu, şablon smoke-atland
+shape: (12, 3)
+┌───────────────────────┬─────┬─────────────────┐
+│ ad                    ┆ n   ┆ ndcg10_seed_ort │
+│ ---                   ┆ --- ┆ ---             │
+│ str                   ┆ i64 ┆ f64             │
+╞═══════════════════════╪═════╪═════════════════╡
+│ R1                    ┆ 590 ┆ 0.005206        │
+│ R2                    ┆ 590 ┆ 0.014658        │
+│ R3                    ┆ 590 ┆ 0.017566        │
+│ R4                    ┆ 590 ┆ 0.018771        │
+│ als                   ┆ 590 ┆ 0.018191        │
+│ funksvd               ┆ 590 ┆ 0.011556        │
+│ itemknn               ┆ 590 ┆ 0.006085        │
+│ lightfm_dikkat_hibrit ┆ 590 ┆ 0.009585        │
+│ lightfm_dikkat_id     ┆ 590 ┆ 0.012043        │
+│ mlp_dikkat            ┆ 590 ┆ 0.009254        │
+│ lightgcn_dikkat       ┆ 590 ┆ 0.004366        │
+│ graphsage_dikkat      ┆ 590 ┆ 0.001306        │
+└───────────────────────┴─────┴─────────────────┘
+shape: (11, 12)
+┌───────────────┬──────────────┬──────────┬─────┬───┬───────────┬──────────┬──────────┬────────────┐
+│ karsilastirma ┆ a            ┆ b        ┆ n   ┆ … ┆ ci_ust    ┆ p_boot   ┆ p_holm   ┆ tur        │
+│ ---           ┆ ---          ┆ ---      ┆ --- ┆   ┆ ---       ┆ ---      ┆ ---      ┆ ---        │
+│ str           ┆ str          ┆ str      ┆ i64 ┆   ┆ f64       ┆ f64      ┆ f64      ┆ str        │
+╞═══════════════╪══════════════╪══════════╪═════╪═══╪═══════════╪══════════╪══════════╪════════════╡
+│ als − R4      ┆ als          ┆ R4       ┆ 590 ┆ … ┆ 0.007108  ┆ 0.868566 ┆ 0.868566 ┆ onaylayici │
+│ funksvd − R4  ┆ funksvd      ┆ R4       ┆ 590 ┆ … ┆ 0.000172  ┆ 0.054973 ┆ 0.164918 ┆ onaylayici │
+│ itemknn − R4  ┆ itemknn      ┆ R4       ┆ 590 ┆ … ┆ -0.00408  ┆ 0.004998 ┆ 0.024988 ┆ onaylayici │
+│ lightfm_dikka ┆ lightfm_dikk ┆ R4       ┆ 590 ┆ … ┆ -0.001508 ┆ 0.015992 ┆ 0.063968 ┆ onaylayici │
+│ t_hibrit − R4 ┆ at_hibrit    ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ lightfm_dikka ┆ lightfm_dikk ┆ R4       ┆ 590 ┆ … ┆ 0.000846  ┆ 0.082959 ┆ 0.165917 ┆ onaylayici │
+│ t_id − R4     ┆ at_id        ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ mlp_dikkat −  ┆ mlp_dikkat   ┆ R4       ┆ 590 ┆ … ┆ -0.003466 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
+│ R4            ┆              ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ lightgcn_dikk ┆ lightgcn_dik ┆ R4       ┆ 590 ┆ … ┆ -0.007182 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
+│ at − R4       ┆ kat          ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ graphsage_dik ┆ graphsage_di ┆ R4       ┆ 590 ┆ … ┆ -0.010431 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
+│ kat − R4      ┆ kkat         ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ lightgcn_dikk ┆ lightgcn_dik ┆ als      ┆ 590 ┆ … ┆ -0.00706  ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
+│ at − als      ┆ kat          ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ graphsage_dik ┆ graphsage_di ┆ als      ┆ 590 ┆ … ┆ -0.010089 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
+│ kat − als     ┆ kkat         ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ lightgcn_dikk ┆ zamansal     ┆ standart ┆ 556 ┆ … ┆ -0.001194 ┆ 0.001999 ┆ 0.011994 ┆ onaylayici │
+│ at graf:      ┆              ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+│ zamansal…     ┆              ┆          ┆     ┆   ┆           ┆          ┆          ┆            │
+└───────────────┴──────────────┴──────────┴─────┴───┴───────────┴──────────┴──────────┴────────────┘
+
+--- STDERR ---

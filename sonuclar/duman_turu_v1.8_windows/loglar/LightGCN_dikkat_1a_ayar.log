@@ -1,0 +1,30 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+=== lightgcn_dikkat deneme 0 (optuna_000): {'d': 64, 'katman': 2, 'lr': 0.001, 'l2': 0.0001, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.125  15-28=0.126  29-56=0.124  57-112=0.126  113-224=0.124  225-364=0.124  365+=0.124 | katman ağırlıkları (3): 0.345 0.330 0.325
+  epoch   1 kayıp=0.6913353261493501 ndcg@10=0.00000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.127  15-28=0.127  29-56=0.124  57-112=0.124  113-224=0.123  225-364=0.123  365+=0.125 | katman ağırlıkları (3): 0.365 0.321 0.314
+  epoch   2 kayıp=0.6847086465635965 ndcg@10=0.00268
+[lightgcn_dikkat/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00268 -> ~\hm_dogrula\kg_lightgcn\working\results\hm-v1-smoke\lightgcn_dikkat\val\optuna_000
+=== lightgcn_dikkat deneme 1 (optuna_001): {'d': 64, 'katman': 2, 'lr': 0.001, 'l2': 0.0001, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.125  15-28=0.126  29-56=0.124  57-112=0.126  113-224=0.124  225-364=0.124  365+=0.124 | katman ağırlıkları (3): 0.345 0.330 0.325
+  epoch   1 kayıp=0.6913353261493501 ndcg@10=0.00000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.127  15-28=0.127  29-56=0.124  57-112=0.124  113-224=0.123  225-364=0.123  365+=0.125 | katman ağırlıkları (3): 0.365 0.321 0.314
+  epoch   2 kayıp=0.6847086465635965 ndcg@10=0.00268
+[lightgcn_dikkat/optuna_001/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00268 -> ~\hm_dogrula\kg_lightgcn\working\results\hm-v1-smoke\lightgcn_dikkat\val\optuna_001
+shape: (2, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "katman": 2, "l2": 0.0001, ┆ 0.002684   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ "lr": 0.001, "tau": 14.0}            ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "katman": 2, "l2": 0.0001, ┆ 0.002684   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ "lr": 0.001, "tau": 14.0}            ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[lightgcn_dikkat] {'esik': 0.001, 'baz': 0, 'en_iyi': None, 'asti': False, 'n': 2, 'en_yuksek': None, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_lightgcn\working\results\tuning\lightgcn_dikkat_optuna.csv
+
+--- STDERR ---

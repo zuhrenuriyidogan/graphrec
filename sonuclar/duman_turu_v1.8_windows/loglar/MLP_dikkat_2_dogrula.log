@@ -1,0 +1,25 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_mlp\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_mlp/working/results (32 dosya)
+[mlp_dikkat] hiçbir deneme bazı eşikten (0.00100) fazla geçmedi: baz seçilir (K33 gerekmez)
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.011641   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.011641   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 32, "dropout":                 ┆ 0.005942   ┆ -0.005699     ┆ false    ┆ false    │
+│        ┆ 0.20453630493044933, "id_drop":      ┆            ┆               ┆          ┆          │
+│        ┆ 0.5763157351234004, "katman…         ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[mlp_dikkat] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_mlp\working\results\tuning\mlp_dikkat_optuna.csv
+
+--- STDERR ---

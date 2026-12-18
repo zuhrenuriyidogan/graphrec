@@ -1,0 +1,25 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_SASRec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_SASRec/working/results (152 dosya)
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 1 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 1 (max_epochs)
+  cv1 seed43: en iyi epoch 1 (max_epochs)
+  cv1 seed44: en iyi epoch 1 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 2 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.127  15-28=0.125  29-56=0.127  57-112=0.124  113-224=0.125  225-364=0.122  365+=0.120
+  epoch   1 kayıp=8.93925056238284
+[sasrec/optuna_000/test/seed42] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.00686 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\test\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.127  29-56=0.126  57-112=0.127  113-224=0.123  225-364=0.121  365+=0.122
+  epoch   1 kayıp=8.936135423594507
+[sasrec/optuna_000/test/seed43] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.00817 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\test\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.123  15-28=0.126  29-56=0.129  57-112=0.127  113-224=0.122  225-364=0.123  365+=0.121
+  epoch   1 kayıp=8.943412342290769
+[sasrec/optuna_000/test/seed44] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.00810 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\test\optuna_000
+
+--- STDERR ---

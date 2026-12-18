@@ -1,0 +1,62 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_SASRec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_SASRec/working/results (32 dosya)
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.124  15-28=0.127  29-56=0.124  57-112=0.126  113-224=0.123  225-364=0.122  365+=0.124
+  epoch   1 kayıp=8.935243573682062 ndcg@10=0.00655
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.132  8-14=0.123  15-28=0.131  29-56=0.127  57-112=0.128  113-224=0.125  225-364=0.117  365+=0.118
+  epoch   2 kayıp=8.52997673516986 ndcg@10=0.00789
+[sasrec/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00789 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.124  15-28=0.126  29-56=0.126  57-112=0.124  113-224=0.124  225-364=0.119  365+=0.126
+  epoch   1 kayıp=8.937729638198327 ndcg@10=0.00506
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.139  8-14=0.123  15-28=0.128  29-56=0.131  57-112=0.122  113-224=0.127  225-364=0.112  365+=0.117
+  epoch   2 kayıp=8.542167510109387 ndcg@10=0.00428
+[sasrec/optuna_000/val/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00506 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.128  15-28=0.124  29-56=0.128  57-112=0.124  113-224=0.125  225-364=0.121  365+=0.121
+  epoch   1 kayıp=8.932320331705027 ndcg@10=0.00636
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.134  8-14=0.127  15-28=0.126  29-56=0.132  57-112=0.125  113-224=0.125  225-364=0.114  365+=0.117
+  epoch   2 kayıp=8.540491169896619 ndcg@10=0.00740
+[sasrec/optuna_000/val/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00740 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.125  15-28=0.126  29-56=0.126  57-112=0.124  113-224=0.124  225-364=0.121  365+=0.124
+  epoch   1 kayıp=8.941853119345271 ndcg@10=0.01057
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.137  8-14=0.126  15-28=0.126  29-56=0.130  57-112=0.126  113-224=0.123  225-364=0.115  365+=0.118
+  epoch   2 kayıp=8.525799616645363 ndcg@10=0.00949
+[sasrec/optuna_000/cv1/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01057 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.126  29-56=0.127  57-112=0.122  113-224=0.125  225-364=0.119  365+=0.125
+  epoch   1 kayıp=8.945547754624311 ndcg@10=0.01166
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.125  15-28=0.129  29-56=0.129  57-112=0.121  113-224=0.127  225-364=0.115  365+=0.117
+  epoch   2 kayıp=8.522678386463838 ndcg@10=0.00927
+[sasrec/optuna_000/cv1/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01166 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.126  15-28=0.126  29-56=0.126  57-112=0.125  113-224=0.125  225-364=0.120  365+=0.123
+  epoch   1 kayıp=8.940603974286248 ndcg@10=0.01118
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.135  8-14=0.125  15-28=0.127  29-56=0.131  57-112=0.125  113-224=0.127  225-364=0.114  365+=0.116
+  epoch   2 kayıp=8.534824685489431 ndcg@10=0.01029
+[sasrec/optuna_000/cv1/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01118 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.127  29-56=0.126  57-112=0.124  113-224=0.127  225-364=0.120  365+=0.122
+  epoch   1 kayıp=8.935550412466359 ndcg@10=0.00760
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.137  8-14=0.125  15-28=0.128  29-56=0.129  57-112=0.124  113-224=0.129  225-364=0.112  365+=0.116
+  epoch   2 kayıp=8.535061348316281 ndcg@10=0.00929
+[sasrec/optuna_000/cv2/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00929 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv2\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.124  15-28=0.126  29-56=0.126  57-112=0.124  113-224=0.123  225-364=0.123  365+=0.124
+  epoch   1 kayıp=8.942091232122378 ndcg@10=0.00646
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.122  15-28=0.128  29-56=0.132  57-112=0.123  113-224=0.125  225-364=0.115  365+=0.117
+  epoch   2 kayıp=8.549935440684473 ndcg@10=0.00726
+[sasrec/optuna_000/cv2/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00726 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv2\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.122  15-28=0.128  29-56=0.128  57-112=0.125  113-224=0.126  225-364=0.120  365+=0.123
+  epoch   1 kayıp=8.93451599742091 ndcg@10=0.00761
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.135  8-14=0.123  15-28=0.130  29-56=0.131  57-112=0.125  113-224=0.125  225-364=0.113  365+=0.117
+  epoch   2 kayıp=8.536644968875619 ndcg@10=0.00612
+[sasrec/optuna_000/cv2/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00761 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke-ana\sasrec\cv2\optuna_000
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 1 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 1 (max_epochs)
+  cv1 seed43: en iyi epoch 1 (max_epochs)
+  cv1 seed44: en iyi epoch 1 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 2 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+[sasrec] seçilen optuna_000 {'d': 128, 'dropout': 0.2, 'katman': 2, 'kayip': 'sampled', 'lr': 0.001}; K35 (madde 8): e = [1, 1, 1, 1, 1, 2, 2, 2, 2] -> sabit_epoch = 1 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

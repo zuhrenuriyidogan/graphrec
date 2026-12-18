@@ -1,0 +1,454 @@
+{
+ "model": "LightGCNDikkat",
+ "seed": 2026,
+ "olcut": "geçmiş ≥ 5 ürün; en yüksek atıflı ürünle yol var; gösterilen ürünlerin açıklaması dolu",
+ "bakilan_musteri": 9,
+ "maddeler": [
+  {
+   "cust_idx": 8324,
+   "oneri": {
+    "item_idx": 74600,
+    "kart": "ED Marianne Short (1): Coat, Dark Beige, H&M+, Outdoor; \"Double-breasted, fitted jacket in felted fabric with a high stand-up collar, decorative…\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 60121,
+     "kart": "Samantha Malta Bandeau(1): Bra, Black, Womens Lingerie, Under-, Nightwear; \"Non-wired bandeau bra in microfibre and lace with moulded, padded cups that shape the…\""
+    },
+    {
+     "item_idx": 104093,
+     "kart": "Nikita jrs satin jazz pants: Trousers, Black, Divided Collection, Trousers; \"Trousers in jersey with a sheen. High waist with covered elastication, and flared hems.\""
+    },
+    {
+     "item_idx": 104630,
+     "kart": "Fortune PU: Jacket, Black, Womens Jackets, Outdoor; \"Double-breasted trenchcoat in imitation leather with a collar, rounded notch lapels and…\""
+    },
+    {
+     "item_idx": 104333,
+     "kart": "Sophia boucle blazer.: Blazer, Off White, Womens Tailoring, Dressed; \"Jacket in a sturdy, textured weave with a round neck and metal buttons down the front.…\""
+    },
+    {
+     "item_idx": 104835,
+     "kart": "Susie rib flare leggings: Leggings/Tights, Black, Divided Basics, Jersey Basic; \"Flared leggings in ribbed jersey made from a cotton blend. High waist with covered…\""
+    },
+    {
+     "item_idx": 103595,
+     "kart": "Penelope: Blouse, Beige, Womens Everyday Collection, Blouses; \"Straight-cut blouse in an airy cotton weave with buttons down the front and a large,…\""
+    },
+    {
+     "item_idx": 102230,
+     "kart": "CARLOS JERSEY MIDI SKIRT: Skirt, Dark Beige, Divided Collection, Skirts; \"Fitted, calf-length skirt in soft, ribbed jersey with covered elastication at the waist…\""
+    },
+    {
+     "item_idx": 90364,
+     "kart": "Romana: Sweater, Beige, Womens Everyday Collection, Knitwear; \"Jumper in a soft knit with a ribbed polo neck, dropped shoulders and long sleeves with…\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 90364,
+     "kart": "Romana: Sweater, Beige, Womens Everyday Collection, Knitwear; \"Jumper in a soft knit with a ribbed polo neck, dropped shoulders and long sleeves with…\"",
+     "pay": 0.067
+    },
+    {
+     "item_idx": 86017,
+     "kart": "Pola seamless leggings: Leggings/Tights, Black, Womens Everyday Basics, Jersey Basic; \"High-waisted leggings in microfibre with a wide waist panel. The leggings are designed…\"",
+     "pay": 0.064
+    },
+    {
+     "item_idx": 102340,
+     "kart": "Martini sunglasses: Sunglasses, Black, Womens Small accessories, Accessories; \"Sunglasses with plastic frames and tinted, UV-protective lenses.\"",
+     "pay": 0.06
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"Romana\" ürününe dayanıyor: ikisinin desen aynı.",
+   "dogru_cevap": 90364,
+   "madde": 1
+  },
+  {
+   "cust_idx": 149,
+   "oneri": {
+    "item_idx": 70220,
+    "kart": "Tilda tank: Vest top, White, Divided Basics, Jersey Basic; \"Cropped, fitted top in cotton jersey with narrow shoulder straps.\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 102309,
+     "kart": "Printed CF Sweatshirt 19.99:-: Sweater, Grey, Contemporary Street, Jersey Fancy; \"Top in sweatshirt fabric made from a cotton blend with gently dropped shoulders and…\""
+    },
+    {
+     "item_idx": 59,
+     "kart": "OP Strapless^: Bra, White, Womens Lingerie, Under-, Nightwear; \"Strapless bra in microfibre with underwired, padded cups that lift and shape the bust.…\""
+    },
+    {
+     "item_idx": 7725,
+     "kart": "James basic hip belt: Belt, Black, Womens Big accessories, Accessories; \"Belt in embossed imitation leather with a metal buckle. Width 3 cm.\""
+    },
+    {
+     "item_idx": 15500,
+     "kart": "MAXENCE TEE: T-shirt, Grey, Contemporary Smart, Jersey Fancy; \"Round-necked T-shirt in sturdy cotton piqué.\""
+    },
+    {
+     "item_idx": 46398,
+     "kart": "RICHIE HOOD: Hoodie, Light Pink, Men Underwear, Jersey Basic; \"Hoodie in sweatshirt fabric made from a cotton blend. Relaxed fit with a lined,…\""
+    },
+    {
+     "item_idx": 46406,
+     "kart": "RICHIE HOOD: Hoodie, Light Blue, Men Underwear, Jersey Basic; \"Hoodie in sweatshirt fabric made from a cotton blend. Relaxed fit with a lined,…\""
+    },
+    {
+     "item_idx": 47071,
+     "kart": "Sigge Shorts: Shorts, White, Men Underwear, Jersey Basic; \"Shorts in sweatshirt fabric made from a cotton blend with an elasticated, drawstring…\""
+    },
+    {
+     "item_idx": 70117,
+     "kart": "TILDA belt (H)(1): Belt, Black, Divided Accessories, Accessories; \"Belt with a metal buckle. Width approx. 2.5 cm.\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 59,
+     "kart": "OP Strapless^: Bra, White, Womens Lingerie, Under-, Nightwear; \"Strapless bra in microfibre with underwired, padded cups that lift and shape the bust.…\"",
+     "pay": 0.057
+    },
+    {
+     "item_idx": 81826,
+     "kart": "Therese tee: T-shirt, Beige, Divided Basics, Jersey Basic; \"Wide T-shirt in soft cotton jersey with a ribbed neckline.\"",
+     "pay": 0.046
+    },
+    {
+     "item_idx": 54061,
+     "kart": "Linda L/S: Top, Black, Divided Basics, Jersey Basic; \"Slightly shorter top in soft cotton jersey with long sleeves and overlocked edges at the…\"",
+     "pay": 0.042
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"OP Strapless^\" ürününe dayanıyor: ikisinin renk, desen aynı; daha önce 2 müşteri ikisini de aldı.",
+   "dogru_cevap": 59,
+   "madde": 2
+  },
+  {
+   "cust_idx": 10953,
+   "oneri": {
+    "item_idx": 47295,
+    "kart": "Simple as that Cheeky Tanga: Swimwear bottom, Black, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini bottoms with a mid waist and cutaway coverage at the back.\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 80056,
+     "kart": "Claudine rib t-shirt: T-shirt, White, Womens Everyday Basics, Jersey Basic; \"Fitted T-shirt in stretch, ribbed organic cotton jersey.\""
+    },
+    {
+     "item_idx": 85860,
+     "kart": "Melrose: Dress, Black, Womens Everyday Collection, Dresses Ladies; \"Calf-length dress in a linen and cotton weave with a gentle V-neck and narrow, adjustable…\""
+    },
+    {
+     "item_idx": 67530,
+     "kart": "Pluto RW slacks (1): Trousers, Black, Womens Everyday Collection, Trousers; \"Ankle-length cigarette trousers in a stretch weave with a zip fly, concealed hook-and-eye…\""
+    },
+    {
+     "item_idx": 85194,
+     "kart": "Snoodle HW wide cropepd: Trousers, Beige, Womens Everyday Collection, Trousers; \"Ankle-length trousers in stretch twill with a high waist, zip fly and button, a coin…\""
+    },
+    {
+     "item_idx": 85195,
+     "kart": "Snoodle HW wide cropepd: Trousers, Off White, Womens Everyday Collection, Trousers; \"Ankle-length trousers in stretch twill with a high waist, zip fly and button, a coin…\""
+    },
+    {
+     "item_idx": 9705,
+     "kart": "Lastday: Blouse, Dark Red, Womens Everyday Collection, Blouses; \"Blouse in airy, patterned chiffon with an opening and concealed hook and eye at the back…\""
+    },
+    {
+     "item_idx": 84720,
+     "kart": "Mom fit 80's: Trousers, Blue, Ladies Denim, Trousers Denim; \"Ankle-length jeans in washed cotton denim with an extra-high waist and decorative…\""
+    },
+    {
+     "item_idx": 24837,
+     "kart": "Tilly (1): T-shirt, Black, Womens Everyday Basics, Jersey Basic; \"T-shirt in lightweight jersey with a rounded hem. Slightly longer at the back.\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 24837,
+     "kart": "Tilly (1): T-shirt, Black, Womens Everyday Basics, Jersey Basic; \"T-shirt in lightweight jersey with a rounded hem. Slightly longer at the back.\"",
+     "pay": 0.07
+    },
+    {
+     "item_idx": 80056,
+     "kart": "Claudine rib t-shirt: T-shirt, White, Womens Everyday Basics, Jersey Basic; \"Fitted T-shirt in stretch, ribbed organic cotton jersey.\"",
+     "pay": 0.057
+    },
+    {
+     "item_idx": 10,
+     "kart": "200 den 1p Tights: Underwear Tights, Black, Womens Nightwear, Socks & Tigh, Socks and Tights; \"Opaque matt tights. 200 denier.\"",
+     "pay": 0.053
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"Tilly (1)\" ürününe dayanıyor: ikisinin renk aynı; daha önce 7 müşteri ikisini de aldı.",
+   "dogru_cevap": 24837,
+   "madde": 3
+  },
+  {
+   "cust_idx": 4775,
+   "oneri": {
+    "item_idx": 1713,
+    "kart": "7p Basic Shaftless: Socks, Black, Womens Nightwear, Socks & Tigh, Socks and Tights; \"Fine-knit trainer socks in a soft cotton blend.\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 80697,
+     "kart": "Monzo adj tie tanga: Swimwear bottom, Dark Orange, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini bottoms with a low waist, ties at the sides and cutaway coverage at…\""
+    },
+    {
+     "item_idx": 97924,
+     "kart": "TOPI RACER DRESS: Dress, Greenish Khaki, Divided Collection, Dresses Ladies; \"Short, fitted, sleeveless dress in ribbed jersey with a slight sheen. Narrow cut at the…\""
+    },
+    {
+     "item_idx": 46384,
+     "kart": "RICHIE HOOD: Hoodie, White, Men Underwear, Jersey Basic; \"Hoodie in sweatshirt fabric made from a cotton blend. Relaxed fit with a lined,…\""
+    },
+    {
+     "item_idx": 43421,
+     "kart": "Inez Dress: Dress, Black, Divided Basics, Jersey Basic; \"Short, fitted, sleeveless dress in soft jersey.\""
+    },
+    {
+     "item_idx": 46398,
+     "kart": "RICHIE HOOD: Hoodie, Light Pink, Men Underwear, Jersey Basic; \"Hoodie in sweatshirt fabric made from a cotton blend. Relaxed fit with a lined,…\""
+    },
+    {
+     "item_idx": 57063,
+     "kart": "Becka hoodie: Hoodie, Black, Divided Basics, Jersey Basic; \"Long-sleeved top in soft sweatshirt fabric with a jersey-lined, drawstring hood, kangaroo…\""
+    },
+    {
+     "item_idx": 91875,
+     "kart": "Coco Sweater: Sweater, White, Divided Collection, Knitwear; \"Jumper knitted in soft velour yarn in a relaxed fit with dropped shoulders and ribbing…\""
+    },
+    {
+     "item_idx": 88557,
+     "kart": "Surfs Up Tanga: Swimwear bottom, Dark Blue, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini bottoms with a low waist and cutaway coverage at the back.\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 88557,
+     "kart": "Surfs Up Tanga: Swimwear bottom, Dark Blue, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini bottoms with a low waist and cutaway coverage at the back.\"",
+     "pay": 0.081
+    },
+    {
+     "item_idx": 40411,
+     "kart": "Virgo Hip belt: Belt, Black, Womens Big accessories, Accessories; \"Belt with a metal buckle. Width 2.5 cm.\"",
+     "pay": 0.07
+    },
+    {
+     "item_idx": 46384,
+     "kart": "RICHIE HOOD: Hoodie, White, Men Underwear, Jersey Basic; \"Hoodie in sweatshirt fabric made from a cotton blend. Relaxed fit with a lined,…\"",
+     "pay": 0.065
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"Surfs Up Tanga\" ürününe dayanıyor: ikisinin desen aynı; daha önce 3 müşteri ikisini de aldı.",
+   "dogru_cevap": 88557,
+   "madde": 4
+  },
+  {
+   "cust_idx": 3071,
+   "oneri": {
+    "item_idx": 8344,
+    "kart": "PQ Lottie cashmere headband: Hat/beanie, Grey, Womens Big accessories, Accessories; \"Headband knitted in soft cashmere with a wrapover front.\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 99729,
+     "kart": "Baretta Sweater (Bari): Sweater, Dark Grey, Mama, Knitwear; \"Relaxed-fit jumper in a soft, fine knit containing some wool with dropped shoulders, long…\""
+    },
+    {
+     "item_idx": 102080,
+     "kart": "Hedvig: Sweater, Black, Mama, Knitwear; \"Jumper in a soft, fine knit containing some wool with a round neckline and long sleeves.…\""
+    },
+    {
+     "item_idx": 73891,
+     "kart": "SPORT Mama Namaste tights long: Leggings/Tights, Black, Mama, Jersey Fancy; \"Sports tights in fast-drying functional fabric with a wide, foldover waist panel for best…\""
+    },
+    {
+     "item_idx": 101065,
+     "kart": "Balanca Dress: Dress, Greenish Khaki, Mama, Blouses; \"Straight-cut, calf-length dress in a viscose weave with a collar and concealed buttons…\""
+    },
+    {
+     "item_idx": 3904,
+     "kart": "Skinny denim (1): Trousers, Blue, Mama, Trousers; \"Jeans in washed, stretch denim with fake front pockets, real back pockets and skinny…\""
+    },
+    {
+     "item_idx": 82823,
+     "kart": "Superskinny (D): Trousers, Blue, Mama, Trousers; \"Jeans in washed, stretch denim with fake front pockets, real back pockets and…\""
+    },
+    {
+     "item_idx": 82834,
+     "kart": "Skinny denim (D): Trousers, Dark Blue, Mama, Trousers; \"Jeans in washed, stretch denim with fake front pockets, real back pockets and skinny…\""
+    },
+    {
+     "item_idx": 3592,
+     "kart": "Lazer Razer Push Up: Bikini top, Black, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini top with laser-cut scalloped edges. Underwired, moulded, padded cups…\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 3592,
+     "kart": "Lazer Razer Push Up: Bikini top, Black, Womens Swimwear, beachwear, Swimwear; \"Fully lined bikini top with laser-cut scalloped edges. Underwired, moulded, padded cups…\"",
+     "pay": 0.086
+    },
+    {
+     "item_idx": 67052,
+     "kart": "Chestnut strap top: Vest top, Off White, Womens Tailoring, Jersey Fancy; \"Top in viscose jersey with a V-neck front and back and spaghetti shoulder straps. Jersey…\"",
+     "pay": 0.084
+    },
+    {
+     "item_idx": 82823,
+     "kart": "Superskinny (D): Trousers, Blue, Mama, Trousers; \"Jeans in washed, stretch denim with fake front pockets, real back pockets and…\"",
+     "pay": 0.073
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"Lazer Razer Push Up\" ürününe dayanıyor: ikisinin desen aynı.",
+   "dogru_cevap": 3592,
+   "madde": 5
+  },
+  {
+   "cust_idx": 10476,
+   "oneri": {
+    "item_idx": 53892,
+    "kart": "Jade HW Skinny Denim TRS: Trousers, Black, Divided Collection, Trousers; \"High-waisted jeans in washed superstretch denim with a zip fly and button, fake front…\""
+   },
+   "gecmis": [
+    {
+     "item_idx": 103433,
+     "kart": "Jinny smock dress: Dress, Black, Womens Everyday Collection, Jersey Fancy; \"Short, smocked dress in soft cotton jersey with narrow shoulder straps and overlocked…\""
+    },
+    {
+     "item_idx": 95122,
+     "kart": "Luca: Dress, Black, Womens Everyday Collection, Dresses Ladies; \"Calf-length dress in a viscose weave with a V-neck and short puff sleeves with narrow…\""
+    },
+    {
+     "item_idx": 24323,
+     "kart": "ISAAC TEE: T-shirt, Dark Blue, Men Underwear, Jersey Basic; \"Round-necked T-shirt in sturdy cotton jersey.\""
+    },
+    {
+     "item_idx": 61402,
+     "kart": "Saga body: Bodysuit, White, Womens Everyday Collection, Jersey Fancy; \"Sleeveless, turtleneck body in stretch, ribbed jersey with press-studs at the crotch.\""
+    },
+    {
+     "item_idx": 75706,
+     "kart": "FORTUNA TEE: T-shirt, White, Contemporary Smart, Jersey Fancy; \"T-shirt in soft cotton jersey.\""
+    },
+    {
+     "item_idx": 61401,
+     "kart": "Saga body: Bodysuit, White, Womens Everyday Collection, Jersey Fancy; \"Sleeveless, turtleneck body in stretch, ribbed jersey with press-studs at the crotch.\""
+    },
+    {
+     "item_idx": 88322,
+     "kart": "Thyme top: Top, Black, Womens Everyday Collection, Jersey Fancy; \"Fitted, off-the-shoulder top in smocked cotton jersey with short sleeves. Small,…\""
+    },
+    {
+     "item_idx": 45791,
+     "kart": "Simple as That Triangle Top: Bikini top, Black, Womens Swimwear, beachwear, Swimwear; \"Lined, non-wired, triangle bikini top with a wide hem. Narrow, adjustable shoulder straps…\""
+    }
+   ],
+   "atif": [
+    {
+     "item_idx": 45791,
+     "kart": "Simple as That Triangle Top: Bikini top, Black, Womens Swimwear, beachwear, Swimwear; \"Lined, non-wired, triangle bikini top with a wide hem. Narrow, adjustable shoulder straps…\"",
+     "pay": 0.082
+    },
+    {
+     "item_idx": 93628,
+     "kart": "Lemon HW: Shorts, Light Beige, Womens Everyday Collection, Shorts; \"Shorts in cotton twill. High, frill-trimmed paper bag waist with elastication, and a zip…\"",
+     "pay": 0.064
+    },
+    {
+     "item_idx": 89196,
+     "kart": "CL EMB SMOCK TOP: Dress, White, Womens Casual, Jersey Fancy; \"Top in smocked cotton jersey with elastication over the shoulders and short, elasticated…\"",
+     "pay": 0.06
+    }
+   ],
+   "yol_cumlesi": "Geçmişinizdeki \"Simple as That Triangle Top\" ürününe dayanıyor: ikisinin renk aynı; daha önce 5 müşteri ikisini de aldı.",
+   "dogru_cevap": 45791,
+   "madde": 6
+  }
+ ],
+ "formlar": {
+  "F1": [
+   {
+    "madde": 1,
+    "kosul": "aciklamasiz"
+   },
+   {
+    "madde": 2,
+    "kosul": "atif"
+   },
+   {
+    "madde": 3,
+    "kosul": "atif_yol"
+   },
+   {
+    "madde": 4,
+    "kosul": "aciklamasiz"
+   },
+   {
+    "madde": 5,
+    "kosul": "atif"
+   },
+   {
+    "madde": 6,
+    "kosul": "atif_yol"
+   }
+  ],
+  "F2": [
+   {
+    "madde": 1,
+    "kosul": "atif"
+   },
+   {
+    "madde": 2,
+    "kosul": "atif_yol"
+   },
+   {
+    "madde": 3,
+    "kosul": "aciklamasiz"
+   },
+   {
+    "madde": 4,
+    "kosul": "atif"
+   },
+   {
+    "madde": 5,
+    "kosul": "atif_yol"
+   },
+   {
+    "madde": 6,
+    "kosul": "aciklamasiz"
+   }
+  ],
+  "F3": [
+   {
+    "madde": 1,
+    "kosul": "atif_yol"
+   },
+   {
+    "madde": 2,
+    "kosul": "aciklamasiz"
+   },
+   {
+    "madde": 3,
+    "kosul": "atif"
+   },
+   {
+    "madde": 4,
+    "kosul": "atif_yol"
+   },
+   {
+    "madde": 5,
+    "kosul": "aciklamasiz"
+   },
+   {
+    "madde": 6,
+    "kosul": "atif"
+   }
+  ]
+ }
+}

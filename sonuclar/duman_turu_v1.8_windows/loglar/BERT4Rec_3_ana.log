@@ -1,0 +1,62 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_BERT4Rec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_BERT4Rec/working/results (32 dosya)
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.127  15-28=0.126  29-56=0.128  57-112=0.124  113-224=0.122  225-364=0.125  365+=0.123
+  epoch   1 kayıp=8.904620780319464 ndcg@10=0.00507
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.127  15-28=0.129  29-56=0.131  57-112=0.124  113-224=0.118  225-364=0.122  365+=0.120
+  epoch   2 kayıp=8.611425431048284 ndcg@10=0.00589
+[bert4rec/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00589 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.125  15-28=0.127  29-56=0.124  57-112=0.127  113-224=0.126  225-364=0.122  365+=0.122
+  epoch   1 kayıp=8.911692713127762 ndcg@10=0.00412
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.135  8-14=0.127  15-28=0.125  29-56=0.124  57-112=0.126  113-224=0.126  225-364=0.119  365+=0.118
+  epoch   2 kayıp=8.619668014713975 ndcg@10=0.00369
+[bert4rec/optuna_000/val/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00412 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.123  15-28=0.127  29-56=0.125  57-112=0.128  113-224=0.124  225-364=0.124  365+=0.123
+  epoch   1 kayıp=8.904111338443444 ndcg@10=0.00840
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.132  8-14=0.120  15-28=0.131  29-56=0.124  57-112=0.128  113-224=0.122  225-364=0.121  365+=0.121
+  epoch   2 kayıp=8.598964644260095 ndcg@10=0.00563
+[bert4rec/optuna_000/val/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00840 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\val\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.125  15-28=0.124  29-56=0.127  57-112=0.125  113-224=0.125  225-364=0.123  365+=0.124
+  epoch   1 kayıp=8.907812315570421 ndcg@10=0.01021
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.133  8-14=0.127  15-28=0.127  29-56=0.125  57-112=0.122  113-224=0.123  225-364=0.121  365+=0.123
+  epoch   2 kayıp=8.622524371817093 ndcg@10=0.01104
+[bert4rec/optuna_000/cv1/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01104 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.123  15-28=0.127  29-56=0.126  57-112=0.126  113-224=0.123  225-364=0.123  365+=0.123
+  epoch   1 kayıp=8.905387224244677 ndcg@10=0.00671
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.122  15-28=0.128  29-56=0.124  57-112=0.124  113-224=0.122  225-364=0.122  365+=0.119
+  epoch   2 kayıp=8.616662159438961 ndcg@10=0.00726
+[bert4rec/optuna_000/cv1/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00726 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.125  15-28=0.125  29-56=0.128  57-112=0.128  113-224=0.121  225-364=0.125  365+=0.125
+  epoch   1 kayıp=8.918632625548307 ndcg@10=0.00733
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.127  15-28=0.124  29-56=0.130  57-112=0.127  113-224=0.121  225-364=0.122  365+=0.121
+  epoch   2 kayıp=8.628704622757336 ndcg@10=0.01005
+[bert4rec/optuna_000/cv1/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01005 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv1\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.126  15-28=0.126  29-56=0.125  57-112=0.123  113-224=0.124  225-364=0.128  365+=0.123
+  epoch   1 kayıp=8.909780029422981 ndcg@10=0.00621
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.126  15-28=0.127  29-56=0.128  57-112=0.122  113-224=0.121  225-364=0.127  365+=0.121
+  epoch   2 kayıp=8.640753588400596 ndcg@10=0.00740
+[bert4rec/optuna_000/cv2/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00740 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv2\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.124  15-28=0.128  29-56=0.126  57-112=0.126  113-224=0.123  225-364=0.122  365+=0.124
+  epoch   1 kayıp=8.915955567162884 ndcg@10=0.00615
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.134  29-56=0.126  57-112=0.125  113-224=0.121  225-364=0.120  365+=0.120
+  epoch   2 kayıp=8.625068317760121 ndcg@10=0.00601
+[bert4rec/optuna_000/cv2/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00615 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv2\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.126  15-28=0.126  29-56=0.125  57-112=0.128  113-224=0.123  225-364=0.123  365+=0.123
+  epoch   1 kayıp=8.9116474498402 ndcg@10=0.00801
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.133  8-14=0.124  15-28=0.128  29-56=0.126  57-112=0.126  113-224=0.123  225-364=0.121  365+=0.118
+  epoch   2 kayıp=8.623121316767921 ndcg@10=0.00522
+[bert4rec/optuna_000/cv2/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00801 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\cv2\optuna_000
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 1 (max_epochs)
+  val seed44: en iyi epoch 1 (max_epochs)
+  cv1 seed42: en iyi epoch 2 (max_epochs)
+  cv1 seed43: en iyi epoch 2 (max_epochs)
+  cv1 seed44: en iyi epoch 2 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 1 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+[bert4rec] seçilen optuna_000 {'d': 128, 'dropout': 0.2, 'katman': 2, 'lr': 0.001, 'p_mask': 0.3}; K35 (madde 8): e = [1, 1, 1, 1, 2, 2, 2, 2, 2] -> sabit_epoch = 2 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

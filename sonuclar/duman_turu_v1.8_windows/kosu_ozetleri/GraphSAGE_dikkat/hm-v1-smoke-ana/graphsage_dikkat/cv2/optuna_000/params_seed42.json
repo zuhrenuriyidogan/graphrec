@@ -1,0 +1,49 @@
+{
+  "model": "graphsage_dikkat",
+  "variant": "optuna_000",
+  "seed": 42,
+  "window": "cv2",
+  "package": "hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 1,
+  "stopped_by": "max_epochs",
+  "train_seconds": 119.6,
+  "epoch_seconds": 59.81,
+  "fit_seconds": 62.88,
+  "fit_epoch_seconds": 31.441,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "a5265cea56936553eaa94f37ea6743672bb851735b3f360073c8c4eb80737de4",
+    "model_file": "graphsage_dikkat.py",
+    "model_sha256": "97a17829543d3eaabbfb5f9460ec74c899609a713d25ab048ed93eb262b2e51e"
+  },
+  "cold_support": "S1",
+  "config": {
+    "d": 64,
+    "katman": 2,
+    "id_drop": 0.2,
+    "l2": 0.0001,
+    "lr": 0.001,
+    "batch": 8192,
+    "init_std": 0.1,
+    "tau": 14.0,
+    "mevsim": "ay",
+    "readout": "dikkat",
+    "graf": "zamansal",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": {
+    "n": 606,
+    "seed": 22
+  }
+}

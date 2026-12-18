@@ -1,0 +1,30 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+=== two_tower_featid deneme 0 (optuna_000): {'d': 64, 'sicaklik': 0.1, 'id_drop': 0.2, 'lr': 0.001, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.110  15-28=0.120  29-56=0.120  57-112=0.142  113-224=0.143  225-364=0.137  365+=0.103
+  epoch   1 kayıp=8.204097140919078 ndcg@10=0.01248
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.110  8-14=0.107  15-28=0.115  29-56=0.120  57-112=0.145  113-224=0.146  225-364=0.145  365+=0.112
+  epoch   2 kayıp=7.17754965839964 ndcg@10=0.00922
+[two_tower_featid/optuna_000/val/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01248 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke\two_tower_featid\val\optuna_000
+=== two_tower_featid deneme 1 (optuna_001): {'d': 64, 'sicaklik': 0.1, 'id_drop': 0.2, 'lr': 0.001, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.110  15-28=0.120  29-56=0.120  57-112=0.142  113-224=0.143  225-364=0.137  365+=0.103
+  epoch   1 kayıp=8.204097140919078 ndcg@10=0.01248
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.110  8-14=0.107  15-28=0.115  29-56=0.120  57-112=0.145  113-224=0.146  225-364=0.145  365+=0.112
+  epoch   2 kayıp=7.17754965839964 ndcg@10=0.00922
+[two_tower_featid/optuna_001/val/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01248 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke\two_tower_featid\val\optuna_001
+shape: (2, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "id_drop": 0.2, "lr":      ┆ 0.012482   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 0.001, "sicaklik": 0.1, "tau": 14.0} ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "id_drop": 0.2, "lr":      ┆ 0.012482   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.001, "sicaklik": 0.1, "tau": 14.0} ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[two_tower_featid] {'esik': 0.001, 'baz': 0, 'en_iyi': None, 'asti': False, 'n': 2, 'en_yuksek': None, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_twotower\working\results\tuning\two_tower_featid_optuna.csv
+
+--- STDERR ---

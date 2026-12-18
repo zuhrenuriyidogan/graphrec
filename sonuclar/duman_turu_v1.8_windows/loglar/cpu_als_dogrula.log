@@ -1,0 +1,20 @@
+[als] hiçbir deneme bazı eşikten (0.00100) fazla geçmedi: baz seçilir (K33 gerekmez)
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"alpha": 10.0, "factors": 128,      ┆ 0.016863   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ "iterations": 3, "reg": 0.1, "tau":  ┆            ┆               ┆          ┆          │
+│        ┆ 28.0}                                ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"alpha": 10.0, "factors": 128,      ┆ 0.016863   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ "iterations": 3, "reg": 0.1, "tau":  ┆            ┆               ┆          ┆          │
+│        ┆ 28.0}                                ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"alpha": 5.231445142449929,         ┆ 0.014585   ┆ -0.002278     ┆ false    ┆ false    │
+│        ┆ "factors": 64, "iterations": 3,      ┆            ┆               ┆          ┆          │
+│        ┆ "reg": 0.0526019292…                 ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[als] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\cpu_als\results\tuning\als_optuna.csv
+
+--- STDERR ---
