@@ -270,7 +270,7 @@ def test_optuna_kaydi():
 
 
 @pytest.mark.skipif(not (SMOKE / "SHA256SUMS").exists(), reason="smoke paketi yok")
-@pytest.mark.parametrize("ad,cfg", CIFT + [(a, {}) for a, _ in DIZI])
+@pytest.mark.parametrize("ad,cfg", CIFT + [(a, {"graf": "standart"}) for a in GRAFLI] + [(a, {}) for a, _ in DIZI])
 def test_k27_sorgu_ani(ad, cfg):
     from hm_model import sablon as S
     M = importlib.import_module(f"hm_model.{ad}")

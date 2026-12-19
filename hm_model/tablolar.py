@@ -14,6 +14,7 @@ Ana metrik: next_distinct, T1 (sıcak havuz), NDCG@10.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -41,9 +42,19 @@ def secilen_varyant(kok: str | Path, model: str) -> str:
     raise SystemExit(f"DUR: {model} için seçilen varyant bulunamadı")
 
 
+def _smoke_2019_koruma(ad: str, pencere: str) -> None:
+    """smoke-2019 gerçek 2019 test haftasıdır: test sonucu ya da referansı yalnızca gizli doğrulama turunda
+    (HM_GIZLI_2019=1, çıktı açılmadan silinir) okunur; başka her yerde DUR."""
+    ad = Path(str(ad)).name
+    if pencere == "test" and "smoke" in ad and "2019" in ad and os.environ.get("HM_GIZLI_2019") != "1":
+        raise SystemExit(f"DUR (v1.8 madde 2): {ad} gerçek 2019 test haftasıdır; tablosu yalnızca gizli doğrulama "
+                         "turunda koşulur.")
+
+
 def model_kullanici(kok: str | Path, sample_id: str, model: str, pencere: str, varyant: str,
                     gorev: str = GOREV, kapsam: str = KAPSAM, metrik: str = METRIK) -> tuple[pl.DataFrame, list[int]]:
     """Müşteri başına seed ortalaması: (cust_idx, deger), seed listesi. Seed'lerin müşteri kümeleri aynı olmalı."""
+    _smoke_2019_koruma(sample_id, pencere)
     dosyalar = sorted(Path(kok).glob(f"**/{sample_id}/{model}/{pencere}/{varyant}/per_user_metrics_seed*.parquet"))
     if not dosyalar:
         raise SystemExit(f"DUR: {sample_id}/{model}/{pencere}/{varyant} koşusu yok")
@@ -70,6 +81,7 @@ def referans_kullanici(paket: str, pencere: str, gorev: str = GOREV, kapsam: str
     """R1–R4'ün müşteri başı metriği, paketin kendi puanlayıcısıyla (sıcak havuz)."""
     from hm_model import sablon as S
     pkg = S.paket_bul(paket)
+    _smoke_2019_koruma(pkg.name, pencere)
     _re, _tk, sp, cfg = S.puanlayici_yukle(pkg)
     from hm_pipeline import refs
     w = int(cfg["refs"]["R2_W"])

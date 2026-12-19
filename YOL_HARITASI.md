@@ -155,7 +155,7 @@ ortalamasıdır (v1.8 madde 5).
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
 | 21 Aralık | Faz 2: dört hesapta deneme koşusu; N ve kapsam kararı |
 | 21-23 Aralık | Çekirdek `ayar`; ALS, FunkSVD, ItemKNN yerel CPU'da |
-| 23 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi |
+| 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana; LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi |
 | 24 Aralık | Anket yayında (etik onay geldiyse) |
 | 23-26 Aralık | Çekirdek `dogrula` → `ana`; graf karşılaştırması; sadakat ölçümü |
 | 27 Aralık | Sabit epoch'lar commit |

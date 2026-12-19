@@ -246,7 +246,7 @@ def oturum(etiket, ad, ayar: dict, girdiler: list[Path], degisim=(), gizli=False
     basarili = False
     try:
         r = subprocess.run([sys.executable, str(betik)], cwd=K, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
+                           errors="replace", env={**os.environ, "HM_GIZLI_2019": "1" if gizli else "0"})
         stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
         hata_metni, izinsiz = gizli_stderr(r.stderr) if gizli else (r.stderr, 0)
         log = SP / f"{etiket}.log"
@@ -434,7 +434,8 @@ def cpu_turu(model):
         basarili = False
         try:
             r = subprocess.run(base + [adim] + ortak + list(ek), cwd=REPO, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace")
+                               encoding="utf-8", errors="replace",
+                               env={**os.environ, "HM_GIZLI_2019": "1" if gizli else "0"})
             log = SP / f"cpu_{model}_{etiket or adim}.log"
             stdout = "(gizli: 2019 test haftası, stdout yazılmadı)\n" if gizli else r.stdout
             hata_metni, izinsiz = gizli_stderr(r.stderr) if gizli else (r.stderr, 0)

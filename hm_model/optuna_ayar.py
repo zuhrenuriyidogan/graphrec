@@ -47,6 +47,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 import time
 import traceback
 from pathlib import Path
@@ -555,6 +556,14 @@ def ana_epochlari(a, ad: str, v: str) -> tuple[list[int], bool, float]:
     return e, durma != {"single_fit"}, sure
 
 
+def smoke_2019_koruma(sample_id: str) -> None:
+    """smoke-2019 paketi gerçek 2019 test haftasını içerir (smoke müşterileri hm-v1'in alt kümesi): testi yalnızca
+    çıktıyı gizleyen doğrulama turu (`araclar/dogrula_tur.py`, HM_GIZLI_2019=1) koşabilir; başka her yerde DUR."""
+    if "smoke" in sample_id and sample_id.endswith("-2019") and os.environ.get("HM_GIZLI_2019") != "1":
+        raise SystemExit(f"DUR (v1.8 madde 2): {sample_id} gerçek 2019 test haftasıdır; testi yalnızca gizli "
+                         "doğrulama turu koşar (sonuç görülmez). Birincil test hm-v1-2019 ile koşulur.")
+
+
 def test(a) -> None:
     """Aşama 9: bir kez. Sabit epoch `ana` sonuçlarından yeniden hesaplanır ve verilenle aynı olmalı; aynı modelin
     başka bir ayarla test sonucu varsa DUR. Kesilen test, aynı ayar ve epoch'la kalan seed'lerden sürer."""
@@ -569,6 +578,7 @@ def test(a) -> None:
         raise SystemExit(f"DUR (K35, madde 8): verilen sabit epoch {a.sabit_epoch}, `ana` sonuçlarından hesaplanan "
                          f"{beklenen} (e = {sorted(e)}). Talha'nın commit ettiği değeri yazın.")
     paket_test = a.paket_test or a.paket_ana
+    smoke_2019_koruma(sid(paket_test, a.paketler))
     kok = Path(a.sonuclar) / sid(paket_test, a.paketler) / ad / "test"
     baskasi = sorted(d.name for d in kok.glob("*") if d.is_dir() and d.name != v and any(d.glob("params_seed*.json")))
     if baskasi:

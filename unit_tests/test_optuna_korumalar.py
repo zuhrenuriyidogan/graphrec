@@ -188,3 +188,14 @@ def test_olcum_yalniz_iki_baz_denemesi_ve_butce(tmp_path, monkeypatch):
     st = O.calisma(O.argparse.Namespace(sonuclar=str(tmp_path)), "als")
     assert len([t for t in st.trials if t.state == TrialState.COMPLETE]) == 4
     assert (tmp_path / "tuning" / "als_optuna.csv").exists()
+
+
+def test_smoke_2019_testi_yalnizca_gizli_turda(monkeypatch):
+    """smoke-2019 gerçek 2019 test haftası: test adımı gizli tur dışında DUR."""
+    monkeypatch.delenv("HM_GIZLI_2019", raising=False)
+    with pytest.raises(SystemExit, match="2019 test haftası"):
+        O.smoke_2019_koruma("hm-v1-smoke-2019")
+    O.smoke_2019_koruma("hm-v1-2019")            # birincil test paketi
+    O.smoke_2019_koruma("hm-v1-smoke")
+    monkeypatch.setenv("HM_GIZLI_2019", "1")
+    O.smoke_2019_koruma("hm-v1-smoke-2019")

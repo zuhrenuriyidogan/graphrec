@@ -378,6 +378,23 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **v1.8 onaylandı ve dal birleştirildi (19 Aralık).** Ön kayıt (`DEGISIKLIKLER_v1.8.md`) danışmana gönderildi ve
   onaylandı; hiçbir ayar ya da test sonucu görülmemişti. Kurallar dondu; bundan sonraki her değişiklik yeni sürümdür.
   `v1.8-oyku-gelistirme` `main`'e birleştirildi (PR #11). Sırada Faz 2 (Kaggle GPU duman testi, `olcum`, bütçe kararı).
+- **Bağımsız kod denetimi (20 Aralık; hiçbir ayar ya da test sonucu görülmeden).** Kritik bulgu yok. Bulgular:
+  - smoke-2019 koruması yalnızca belgedeydi: `optuna_ayar.smoke_2019_koruma` (test adımı) ve `tablolar`
+    (`model_kullanici`, `referans_kullanici`) smoke-2019'un test penceresinde DUR verir; tur betiği gizli oturumlarda
+    `HM_GIZLI_2019=1` koyar. Testleri eklendi. Model ve şablon dosyaları değişmedi (`faz2-baslangic` geçerli).
+  - K27 graf modellerinde yalnızca zamansal kipte sınanıyordu; test standart kipi de kapsar. Smoke'ta iki model ×
+    iki kip 4/4 geçti.
+  - "Renormalizasyon/derece kayması logu" v1.8'de istenmiyor; kod değişmedi (istenirse Faz 5'te veriden betimsel).
+  - Latin kare 13–14 maddede dengesiz olurdu, ama madde sayısı sabit 15 (5-5-5). Süre sınırı kesilmesi zaten
+    `stopped_by="time_budget"` ile kayıtlı.
+  - TPE seed'i: kod `42 + bütün denemeler (FAIL dahil)` kullanır (docstring'de yazılı); v1.8 §3 "tamamlanan deneme"
+    der. Kod değişmedi; ifade farkı danışmana bildirilir.
+  - Açık (danışmana): anket maddesinde önerilen ürün müşterinin gösterilen geçmişinde olabilir (`next_distinct`
+    yalnızca son sepeti maskeler); "nesnel kavrama" sorusu modelin atfını anlamayı ölçer. Uygunluk ölçütüne
+    "öneri geçmişte yok" eklemek ön kayıtlı ölçütü değiştirir: anket malzemesi üretilmeden (en geç 23 Aralık) tarihli
+    ekle ve danışman onayıyla.
+  - Açık (Faz 5): HM_Tablolar `graf_karsilastirmasi` bulunamazsa uyarıp `graf=None` ile sürer; onaylayıcı aile
+    sessizce küçülmesin diye Faz 5'ten önce DUR'a çevrilecek.
 
 ## 2. Son kararlar
 

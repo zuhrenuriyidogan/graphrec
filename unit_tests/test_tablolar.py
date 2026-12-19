@@ -114,3 +114,13 @@ def test_kod_tutarliligi_eksik_sha(tmp_path, code):
     (d / "params_seed42.json").write_text(json.dumps({} if code is None else {"code": code}))
     with pytest.raises(SystemExit, match="alanı eksik 1 koşu"):
         T.kod_tutarliligi(tmp_path, ["als"])
+
+
+def test_smoke_2019_tablosu_yalnizca_gizli_turda(monkeypatch, tmp_path):
+    monkeypatch.delenv("HM_GIZLI_2019", raising=False)
+    with pytest.raises(SystemExit, match="2019 test haftası"):
+        T.model_kullanici(tmp_path, "hm-v1-smoke-2019", "als", "test", "baz")
+    with pytest.raises(SystemExit, match="koşusu yok"):          # val ve birincil paket korumaya takılmaz
+        T.model_kullanici(tmp_path, "hm-v1-smoke-2019", "als", "val", "baz")
+    with pytest.raises(SystemExit, match="koşusu yok"):
+        T.model_kullanici(tmp_path, "hm-v1-2019", "als", "test", "baz")

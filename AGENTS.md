@@ -241,7 +241,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   hatası (`3e24c20`) düzeltildi ve dosyası 15/15 geçti (`sonuclar/DUMAN_TURU_v1.8.md`). Turda bulunan hatalar `özet.md`'de; tek gerçek kod hatası HM_Tablolar'ın
   `kosular_*.csv` yazımıydı (düzeltildi). 2019 test oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir
   (smoke-2019 gerçek 2019 test haftası); gizli oturum yarıda kalırsa çıktısı açılmadan silinir. Hiçbir 2019 sayısı
-  okunmadı.
+  okunmadı. 20 Aralık'tan beri kod da korur: `optuna_ayar test` ve `tablolar` smoke-2019'un test penceresinde
+  `HM_GIZLI_2019=1` (yalnızca tur betiği koyar) yoksa DUR verir; model ve şablon sha256'ları değişmedi.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
@@ -305,13 +306,13 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
-| hm_model/tablolar.py | `e988de6d94a0b4f0708bb49ab7b6c1894eb51be7162f8c793b3e8427ea2fdfba` |
+| hm_model/tablolar.py | `83ae083072d3f6a38d3ff3e5e8fd01216ab5446a993c4c39a23317dd0d61dea4` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf` |
-| hm_model/optuna_ayar.py | `429be6400edbb71e24e3395e186ea4d15ee9d95fc564f0974975968ec1975807` |
+| hm_model/optuna_ayar.py | `8bde7268d78c9ae8495b9264a1329fa34d8517b1dc8d74e08061f14c3b97ebdb` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
 | hm_model/dizi.py | `2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432` |
 | hm_model/sasrec.py | `7ec9d825429f38d55edc03dce26efcdde57d86c79c3630680ca6f476fea5f670` |
