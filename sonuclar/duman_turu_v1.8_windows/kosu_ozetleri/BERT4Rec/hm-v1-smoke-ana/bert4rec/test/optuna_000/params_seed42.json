@@ -1,0 +1,48 @@
+{
+  "model": "bert4rec",
+  "variant": "optuna_000",
+  "seed": 42,
+  "window": "test",
+  "package": "hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 2,
+  "stopped_by": "fixed_epochs",
+  "train_seconds": 398.3,
+  "epoch_seconds": 199.15,
+  "fit_seconds": 398.28,
+  "fit_epoch_seconds": 199.142,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "5140a202bcf16df09875c951baf516d5b461e834a2ae0921e854deebafa60c15",
+    "model_file": "bert4rec.py",
+    "model_sha256": "0e002fc7e37d9adb0700780b2931903fc9d7cef5558ec065753e4591568791a5"
+  },
+  "cold_support": "none",
+  "config": {
+    "d": 128,
+    "katman": 2,
+    "kafa": 2,
+    "p_mask": 0.3,
+    "p_last": 0.5,
+    "dropout": 0.2,
+    "lr": 0.001,
+    "wd": 0.01,
+    "batch": 128,
+    "kirpma": 5.0,
+    "L": 50,
+    "init_std": 0.02,
+    "readout": "dikkat",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": null
+}

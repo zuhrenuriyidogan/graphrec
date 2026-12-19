@@ -1,0 +1,23 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+=== mlp_dikkat deneme 0 (optuna_000): {'d': 64, 'katmanlar': '128-64', 'dropout': 0.2, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.127  15-28=0.128  29-56=0.122  57-112=0.121  113-224=0.128  225-364=0.127  365+=0.118
+  epoch   1 kayıp=0.5369507354317289 ndcg@10=0.00184
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.129  15-28=0.127  29-56=0.125  57-112=0.121  113-224=0.128  225-364=0.125  365+=0.120
+  epoch   2 kayıp=0.19858274586272961 ndcg@10=0.01164
+[mlp_dikkat/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01164 -> ~\hm_dogrula\kg_olcum\working\results\hm-v1-smoke\mlp_dikkat\val\optuna_000
+=== mlp_dikkat deneme 1 (optuna_001): {'d': 64, 'katmanlar': '128-64', 'dropout': 0.2, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.127  15-28=0.128  29-56=0.122  57-112=0.121  113-224=0.128  225-364=0.127  365+=0.118
+  epoch   1 kayıp=0.5369507354317289 ndcg@10=0.00184
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.129  15-28=0.127  29-56=0.125  57-112=0.121  113-224=0.128  225-364=0.125  365+=0.120
+  epoch   2 kayıp=0.19858274586272961 ndcg@10=0.01164
+[mlp_dikkat/optuna_001/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01164 -> ~\hm_dogrula\kg_olcum\working\results\hm-v1-smoke\mlp_dikkat\val\optuna_001
+[mlp_dikkat] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 1.9 dk, GPU None; hm-v1/tune = 1.00, 2019/tune = 0.54
+  N = 20, cv1/cv2 seed 3: 1.3 GPU saati
+  N = 12, cv1/cv2 seed 3: 1.0 GPU saati
+  N =  8, cv1/cv2 seed 1: 0.8 GPU saati
+  -> ~\hm_dogrula\kg_olcum\working\results\tuning\olcum_mlp_dikkat.json. Bu çıktıyı Talha'ya gönderin; karar (N_DENEME, CV_SEEDLER) bütün hesaplardan sonra bir kez verilir. Karar commit edilmeden `ayar` başlatılmaz.
+
+--- STDERR ---

@@ -1,0 +1,47 @@
+  val seed42: en iyi epoch 9 (patience)
+  val seed43: en iyi epoch 14 (patience)
+  val seed44: en iyi epoch 11 (patience)
+  cv1 seed42: en iyi epoch 17 (patience)
+  cv1 seed43: en iyi epoch 17 (patience)
+  cv1 seed44: en iyi epoch 1 (patience)
+  cv2 seed42: en iyi epoch 4 (patience)
+  cv2 seed43: en iyi epoch 25 (patience)
+  cv2 seed44: en iyi epoch 1 (patience)
+  epoch   1 kayıp=0.13878165653245086
+  epoch   2 kayıp=0.06654520986962986
+  epoch   3 kayıp=0.02236202259396202
+  epoch   4 kayıp=0.013516866089116746
+  epoch   5 kayıp=0.010466695322583193
+  epoch   6 kayıp=0.008728008023906487
+  epoch   7 kayıp=0.007725595909001339
+  epoch   8 kayıp=0.006935060483744814
+  epoch   9 kayıp=0.006402033982661525
+  epoch  10 kayıp=0.006036615632368385
+  epoch  11 kayıp=0.005578102795044403
+[funksvd/optuna_000/test/seed42] en iyi epoch=11 durma=fixed_epochs next_distinct T1 NDCG@10=0.01164 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\test\optuna_000
+  epoch   1 kayıp=0.13887944030783386
+  epoch   2 kayıp=0.0666794001873172
+  epoch   3 kayıp=0.022498722064556314
+  epoch   4 kayıp=0.013489595763616675
+  epoch   5 kayıp=0.010392367464936127
+  epoch   6 kayıp=0.008822369870671748
+  epoch   7 kayıp=0.007694987251540623
+  epoch   8 kayıp=0.007037212752238941
+  epoch   9 kayıp=0.0064257658268558285
+  epoch  10 kayıp=0.0059080747789306
+  epoch  11 kayıp=0.005608685256004144
+[funksvd/optuna_000/test/seed43] en iyi epoch=11 durma=fixed_epochs next_distinct T1 NDCG@10=0.01043 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\test\optuna_000
+  epoch   1 kayıp=0.1388675549859051
+  epoch   2 kayıp=0.06678299541072555
+  epoch   3 kayıp=0.022401778671964263
+  epoch   4 kayıp=0.013438413893094867
+  epoch   5 kayıp=0.010433831842778593
+  epoch   6 kayıp=0.008763199985739135
+  epoch   7 kayıp=0.007632962288337939
+  epoch   8 kayıp=0.006929188816469414
+  epoch   9 kayıp=0.0064240554911570965
+  epoch  10 kayıp=0.005987530733167972
+  epoch  11 kayıp=0.005656407197674661
+[funksvd/optuna_000/test/seed44] en iyi epoch=11 durma=fixed_epochs next_distinct T1 NDCG@10=0.01261 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\test\optuna_000
+
+--- STDERR ---

@@ -1,0 +1,44 @@
+{
+  "model": "als",
+  "variant": "optuna_000",
+  "seed": 43,
+  "window": "cv1",
+  "package": "~\\hm_dogrula\\paketler\\hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 1,
+  "stopped_by": "single_fit",
+  "train_seconds": 3.0,
+  "epoch_seconds": 3.01,
+  "fit_seconds": 1.57,
+  "fit_epoch_seconds": 1.567,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "als.py",
+    "model_sha256": "856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc"
+  },
+  "cold_support": "none",
+  "config": {
+    "factors": 128,
+    "reg": 0.1,
+    "alpha": 10.0,
+    "iterations": 3,
+    "tau": 28.0,
+    "num_threads": 0,
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": {
+    "n": 679,
+    "seed": 22
+  }
+}

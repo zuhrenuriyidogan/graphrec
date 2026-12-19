@@ -1,0 +1,77 @@
+=== funksvd deneme 0 (optuna_000): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'neg_oran': 4, 'tau': 14.0}
+  epoch   1 kayıp=0.13921102321510254 ndcg@10=0.00976
+  epoch   2 kayıp=0.06756723708240597 ndcg@10=0.01054
+  epoch   3 kayıp=0.023156994082652562 ndcg@10=0.01101
+  epoch   4 kayıp=0.013971023027645052 ndcg@10=0.01134
+  epoch   5 kayıp=0.010776984773090862 ndcg@10=0.01294
+  epoch   6 kayıp=0.009166560669222765 ndcg@10=0.01189
+  epoch   7 kayıp=0.008033311665761872 ndcg@10=0.01197
+  epoch   8 kayıp=0.007271137345671567 ndcg@10=0.01355
+  epoch   9 kayıp=0.006655533901907704 ndcg@10=0.01440
+  epoch  10 kayıp=0.00622281650445325 ndcg@10=0.01303
+  epoch  11 kayıp=0.005864226703750153 ndcg@10=0.01407
+  epoch  12 kayıp=0.005595892717843917 ndcg@10=0.01366
+  epoch  13 kayıp=0.005375666380200159 ndcg@10=0.01270
+  epoch  14 kayıp=0.005132031269379629 ndcg@10=0.01338
+  epoch  15 kayıp=0.005020012713081866 ndcg@10=0.01267
+  epoch  16 kayıp=0.0049871237841172 ndcg@10=0.01251
+  epoch  17 kayıp=0.00478651939450767 ndcg@10=0.01257
+  epoch  18 kayıp=0.004662663503519543 ndcg@10=0.01333
+  epoch  19 kayıp=0.0045980932151541915 ndcg@10=0.01140
+[funksvd/optuna_000/val/seed42] en iyi epoch=9 durma=patience next_distinct T1 NDCG@10=0.01440 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke\funksvd\val\optuna_000
+=== funksvd deneme 1 (optuna_001): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'neg_oran': 4, 'tau': 14.0}
+  epoch   1 kayıp=0.13921102321510254 ndcg@10=0.00976
+  epoch   2 kayıp=0.06756723708240597 ndcg@10=0.01054
+  epoch   3 kayıp=0.023156994082652562 ndcg@10=0.01101
+  epoch   4 kayıp=0.013971023027645052 ndcg@10=0.01134
+  epoch   5 kayıp=0.010776984773090862 ndcg@10=0.01294
+  epoch   6 kayıp=0.009166560669222765 ndcg@10=0.01189
+  epoch   7 kayıp=0.008033311665761872 ndcg@10=0.01197
+  epoch   8 kayıp=0.007271137345671567 ndcg@10=0.01355
+  epoch   9 kayıp=0.006655533901907704 ndcg@10=0.01440
+  epoch  10 kayıp=0.00622281650445325 ndcg@10=0.01303
+  epoch  11 kayıp=0.005864226703750153 ndcg@10=0.01407
+  epoch  12 kayıp=0.005595892717843917 ndcg@10=0.01366
+  epoch  13 kayıp=0.005375666380200159 ndcg@10=0.01270
+  epoch  14 kayıp=0.005132031269379629 ndcg@10=0.01338
+  epoch  15 kayıp=0.005020012713081866 ndcg@10=0.01267
+  epoch  16 kayıp=0.0049871237841172 ndcg@10=0.01251
+  epoch  17 kayıp=0.00478651939450767 ndcg@10=0.01257
+  epoch  18 kayıp=0.004662663503519543 ndcg@10=0.01333
+  epoch  19 kayıp=0.0045980932151541915 ndcg@10=0.01140
+[funksvd/optuna_001/val/seed42] en iyi epoch=9 durma=patience next_distinct T1 NDCG@10=0.01440 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke\funksvd\val\optuna_001
+=== funksvd deneme 2 (optuna_002): {'d': 32, 'lr': 0.001472286757261372, 'l2': 1.1965545799559082e-05, 'neg_oran': 1, 'tau': 14.0}
+  epoch   1 kayıp=0.2357551629879943 ndcg@10=0.00904
+  epoch   2 kayıp=0.18697032416868684 ndcg@10=0.01148
+  epoch   3 kayıp=0.11983824384525747 ndcg@10=0.01031
+  epoch   4 kayıp=0.0727995942829668 ndcg@10=0.00926
+  epoch   5 kayıp=0.04758776110103212 ndcg@10=0.01082
+  epoch   6 kayıp=0.03370622965376612 ndcg@10=0.01197
+  epoch   7 kayıp=0.025507717879412826 ndcg@10=0.00992
+  epoch   8 kayıp=0.020690451013670907 ndcg@10=0.01112
+  epoch   9 kayıp=0.017673547616281243 ndcg@10=0.01110
+  epoch  10 kayıp=0.01582648096185247 ndcg@10=0.01094
+  epoch  11 kayıp=0.014404902236477952 ndcg@10=0.01066
+  epoch  12 kayıp=0.013364394799643551 ndcg@10=0.01095
+  epoch  13 kayıp=0.012351306264493303 ndcg@10=0.00941
+  epoch  14 kayıp=0.011608010834612116 ndcg@10=0.00991
+  epoch  15 kayıp=0.011174704005716643 ndcg@10=0.01049
+  epoch  16 kayıp=0.010531937766646063 ndcg@10=0.01039
+[funksvd/optuna_002/val/seed42] en iyi epoch=6 durma=patience next_distinct T1 NDCG@10=0.01197 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke\funksvd\val\optuna_002
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "l2": 0.0001, "lr": 0.002, ┆ 0.014399   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ "neg_oran": 4, "tau": 14.0}          ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "l2": 0.0001, "lr": 0.002, ┆ 0.014399   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ "neg_oran": 4, "tau": 14.0}          ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 32, "l2":                      ┆ 0.011968   ┆ -0.002431     ┆ false    ┆ false    │
+│        ┆ 1.1965545799559082e-05, "lr":        ┆            ┆               ┆          ┆          │
+│        ┆ 0.001472286757261372, "neg_oran": …  ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[funksvd] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\cpu_funksvd\results\tuning\funksvd_optuna.csv
+
+--- STDERR ---

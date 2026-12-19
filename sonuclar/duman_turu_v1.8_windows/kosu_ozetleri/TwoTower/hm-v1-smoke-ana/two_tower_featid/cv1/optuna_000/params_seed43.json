@@ -1,0 +1,49 @@
+{
+  "model": "two_tower_featid",
+  "variant": "optuna_000",
+  "seed": 43,
+  "window": "cv1",
+  "package": "hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 1,
+  "stopped_by": "max_epochs",
+  "train_seconds": 997.2,
+  "epoch_seconds": 498.59,
+  "fit_seconds": 987.52,
+  "fit_epoch_seconds": 493.76,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "1b2130c30e85332997950a86f7e1acdc01113d7c110bf233779c830020c86532",
+    "model_file": "two_tower.py",
+    "model_sha256": "94157466c8456badbdd1099d3cbec3fd44a43dc1d66ecbff4273ae2c682173b2"
+  },
+  "cold_support": "S1",
+  "config": {
+    "kip": "featid",
+    "d": 64,
+    "sicaklik": 0.1,
+    "id_drop": 0.2,
+    "lr": 0.001,
+    "wd": 0.01,
+    "batch": 2048,
+    "init_std": 0.05,
+    "tau": 14.0,
+    "mevsim": "ay",
+    "readout": "dikkat",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": {
+    "n": 679,
+    "seed": 22
+  }
+}

@@ -1,0 +1,62 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_mlp\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_mlp/working/results (32 dosya)
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.127  15-28=0.128  29-56=0.122  57-112=0.121  113-224=0.128  225-364=0.127  365+=0.118
+  epoch   1 kayıp=0.5369507354317289 ndcg@10=0.00184
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.129  15-28=0.127  29-56=0.125  57-112=0.121  113-224=0.128  225-364=0.125  365+=0.120
+  epoch   2 kayıp=0.19858274586272961 ndcg@10=0.01164
+[mlp_dikkat/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01164 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.127  15-28=0.127  29-56=0.124  57-112=0.123  113-224=0.128  225-364=0.125  365+=0.118
+  epoch   1 kayıp=0.5269644522305691 ndcg@10=0.00165
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.127  15-28=0.126  29-56=0.124  57-112=0.122  113-224=0.131  225-364=0.126  365+=0.118
+  epoch   2 kayıp=0.19665477898987857 ndcg@10=0.00818
+[mlp_dikkat/optuna_000/val/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00818 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.128  15-28=0.127  29-56=0.123  57-112=0.120  113-224=0.127  225-364=0.129  365+=0.119
+  epoch   1 kayıp=0.5362489711154591 ndcg@10=0.00224
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.128  15-28=0.125  29-56=0.123  57-112=0.121  113-224=0.128  225-364=0.128  365+=0.120
+  epoch   2 kayıp=0.20023521735812677 ndcg@10=0.01107
+[mlp_dikkat/optuna_000/val/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01107 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.124  15-28=0.126  29-56=0.127  57-112=0.128  113-224=0.129  225-364=0.119  365+=0.119
+  epoch   1 kayıp=0.5388010207450751 ndcg@10=0.00392
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.122  15-28=0.123  29-56=0.127  57-112=0.126  113-224=0.138  225-364=0.117  365+=0.121
+  epoch   2 kayıp=0.20797363194552335 ndcg@10=0.01171
+[mlp_dikkat/optuna_000/cv1/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01171 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.123  15-28=0.126  29-56=0.128  57-112=0.127  113-224=0.129  225-364=0.120  365+=0.118
+  epoch   1 kayıp=0.5346200899644331 ndcg@10=0.00111
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.121  15-28=0.124  29-56=0.128  57-112=0.128  113-224=0.136  225-364=0.118  365+=0.118
+  epoch   2 kayıp=0.20979950509288095 ndcg@10=0.00848
+[mlp_dikkat/optuna_000/cv1/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00848 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.122  15-28=0.126  29-56=0.128  57-112=0.127  113-224=0.127  225-364=0.123  365+=0.118
+  epoch   1 kayıp=0.544619622555646 ndcg@10=0.00184
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.120  15-28=0.126  29-56=0.129  57-112=0.127  113-224=0.133  225-364=0.121  365+=0.118
+  epoch   2 kayıp=0.21905013557636377 ndcg@10=0.00858
+[mlp_dikkat/optuna_000/cv1/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00858 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.123  15-28=0.126  29-56=0.129  57-112=0.125  113-224=0.128  225-364=0.122  365+=0.120
+  epoch   1 kayıp=0.5428173659425793 ndcg@10=0.00423
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.122  15-28=0.122  29-56=0.130  57-112=0.125  113-224=0.133  225-364=0.121  365+=0.121
+  epoch   2 kayıp=0.20499576537898093 ndcg@10=0.01249
+[mlp_dikkat/optuna_000/cv2/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01249 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.124  15-28=0.127  29-56=0.126  57-112=0.125  113-224=0.130  225-364=0.120  365+=0.119
+  epoch   1 kayıp=0.5342433859001506 ndcg@10=0.00343
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.122  15-28=0.125  29-56=0.125  57-112=0.123  113-224=0.135  225-364=0.122  365+=0.120
+  epoch   2 kayıp=0.20389511413646466 ndcg@10=0.00910
+[mlp_dikkat/optuna_000/cv2/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00910 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.123  15-28=0.128  29-56=0.128  57-112=0.123  113-224=0.127  225-364=0.124  365+=0.119
+  epoch   1 kayıp=0.5439946633396726 ndcg@10=0.00191
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.120  15-28=0.126  29-56=0.128  57-112=0.123  113-224=0.133  225-364=0.126  365+=0.119
+  epoch   2 kayıp=0.20445831661874597 ndcg@10=0.00720
+[mlp_dikkat/optuna_000/cv2/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00720 -> ~\hm_dogrula\kg_mlp\working\results\hm-v1-smoke-ana\mlp_dikkat\cv2\optuna_000
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 2 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 2 (max_epochs)
+  cv1 seed43: en iyi epoch 2 (max_epochs)
+  cv1 seed44: en iyi epoch 2 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 2 (max_epochs)
+  cv2 seed44: en iyi epoch 2 (max_epochs)
+[mlp_dikkat] seçilen optuna_000 {'d': 64, 'dropout': 0.2, 'id_drop': 0.2, 'katmanlar': '128-64', 'l2': 0.0001, 'lr': 0.002, 'tau': 14.0}; K35 (madde 8): e = [2, 2, 2, 2, 2, 2, 2, 2, 2] -> sabit_epoch = 2 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

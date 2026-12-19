@@ -1,0 +1,31 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_lightfm\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_lightfm/working/results (152 dosya)
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 2 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 2 (max_epochs)
+  cv1 seed43: en iyi epoch 2 (max_epochs)
+  cv1 seed44: en iyi epoch 2 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 1 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.128  15-28=0.130  29-56=0.128  57-112=0.115  113-224=0.128  225-364=0.126  365+=0.115
+  epoch   1 kayıp=0.48672671616077423
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.137  8-14=0.135  15-28=0.137  29-56=0.136  57-112=0.106  113-224=0.128  225-364=0.116  365+=0.104
+  epoch   2 kayıp=0.24420134109609268
+[lightfm_dikkat_hibrit/optuna_000/test/seed42] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01169 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\test\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.129  15-28=0.130  29-56=0.126  57-112=0.115  113-224=0.128  225-364=0.125  365+=0.115
+  epoch   1 kayıp=0.4843749140991884
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.139  8-14=0.136  15-28=0.136  29-56=0.134  57-112=0.107  113-224=0.129  225-364=0.114  365+=0.105
+  epoch   2 kayıp=0.24470477901837406
+[lightfm_dikkat_hibrit/optuna_000/test/seed43] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00729 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\test\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.128  15-28=0.129  29-56=0.129  57-112=0.118  113-224=0.128  225-364=0.122  365+=0.115
+  epoch   1 kayıp=0.4849751819582546
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.134  15-28=0.135  29-56=0.136  57-112=0.111  113-224=0.129  225-364=0.112  365+=0.105
+  epoch   2 kayıp=0.24448186685057247
+[lightfm_dikkat_hibrit/optuna_000/test/seed44] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00978 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\test\optuna_000
+
+--- STDERR ---

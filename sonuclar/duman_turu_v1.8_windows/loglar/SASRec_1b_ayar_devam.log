@@ -1,0 +1,28 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_SASRec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_SASRec/working/results (22 dosya)
+=== sasrec deneme 2 (optuna_002): {'d': 64, 'katman': 1, 'dropout': 0.30461919030907586, 'kayip': 'tam', 'lr': 0.0009705628508871024}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.128  15-28=0.129  29-56=0.124  57-112=0.126  113-224=0.123  225-364=0.118  365+=0.122
+  epoch   1 kayıp=10.532831520869815 ndcg@10=0.00804
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.137  8-14=0.130  15-28=0.131  29-56=0.123  57-112=0.126  113-224=0.123  225-364=0.112  365+=0.119
+  epoch   2 kayıp=10.152661783941861 ndcg@10=0.00623
+[sasrec/optuna_002/val/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00804 -> ~\hm_dogrula\kg_SASRec\working\results\hm-v1-smoke\sasrec\val\optuna_002
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 128, "dropout": 0.2, "katman": ┆ 0.007893   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 2, "kayip": "sampled", "lr": 0.001}  ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 128, "dropout": 0.2, "katman": ┆ 0.007893   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 2, "kayip": "sampled", "lr": 0.001}  ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 64, "dropout":                 ┆ 0.008037   ┆ 0.000144      ┆ false    ┆ false    │
+│        ┆ 0.30461919030907586, "katman": 1,    ┆            ┆               ┆          ┆          │
+│        ┆ "kayip": "tam", "lr": 0.0…           ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[sasrec] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_SASRec\working\results\tuning\sasrec_optuna.csv
+
+--- STDERR ---

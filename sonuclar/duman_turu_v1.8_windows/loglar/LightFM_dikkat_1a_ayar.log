@@ -1,0 +1,30 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+=== lightfm_dikkat_hibrit deneme 0 (optuna_000): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.129  15-28=0.130  29-56=0.124  57-112=0.117  113-224=0.128  225-364=0.125  365+=0.115
+  epoch   1 kayıp=0.49636126557985943 ndcg@10=0.00385
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.137  15-28=0.135  29-56=0.127  57-112=0.110  113-224=0.131  225-364=0.115  365+=0.105
+  epoch   2 kayıp=0.24906961439233838 ndcg@10=0.00690
+[lightfm_dikkat_hibrit/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00690 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke\lightfm_dikkat_hibrit\val\optuna_000
+=== lightfm_dikkat_hibrit deneme 1 (optuna_001): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.129  15-28=0.130  29-56=0.124  57-112=0.117  113-224=0.128  225-364=0.125  365+=0.115
+  epoch   1 kayıp=0.49636126557985943 ndcg@10=0.00385
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.137  15-28=0.135  29-56=0.127  57-112=0.110  113-224=0.131  225-364=0.115  365+=0.105
+  epoch   2 kayıp=0.24906961439233838 ndcg@10=0.00690
+[lightfm_dikkat_hibrit/optuna_001/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00690 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke\lightfm_dikkat_hibrit\val\optuna_001
+shape: (2, 6)
+┌────────┬───────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                            ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                               ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                               ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪═══════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "id_drop": 0.2, "l2":   ┆ 0.006899   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 0.0001, "lr": 0.002, "tau": 14.0} ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "id_drop": 0.2, "l2":   ┆ 0.006899   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.0001, "lr": 0.002, "tau": 14.0} ┆            ┆               ┆          ┆          │
+└────────┴───────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[lightfm_dikkat_hibrit] {'esik': 0.001, 'baz': 0, 'en_iyi': None, 'asti': False, 'n': 2, 'en_yuksek': None, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_lightfm\working\results\tuning\lightfm_dikkat_hibrit_optuna.csv
+
+--- STDERR ---

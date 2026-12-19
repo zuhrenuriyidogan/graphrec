@@ -1,0 +1,38 @@
+{
+  "model": "itemknn",
+  "variant": "optuna_000",
+  "seed": 43,
+  "window": "test",
+  "package": "~\\hm_dogrula\\paketler\\hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 1,
+  "stopped_by": "single_fit",
+  "train_seconds": 7.3,
+  "epoch_seconds": 7.31,
+  "fit_seconds": 7.28,
+  "fit_epoch_seconds": 7.277,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "itemknn.py",
+    "model_sha256": "50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32"
+  },
+  "cold_support": "none",
+  "config": {
+    "k": 100,
+    "shrink": 10.0,
+    "tau": 14.0,
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": null
+}

@@ -86,3 +86,31 @@ def test_kod_tutarliligi(tmp_path):
     yaz("d", "lightgcn_dikkat", "cv1", 42, "T1", "M2")             # eski model dosyasıyla
     with pytest.raises(SystemExit, match="lightgcn_dikkat model sha256"):
         T.kod_tutarliligi(tmp_path, ["lightgcn_dikkat", "als"])
+
+
+def test_kod_tutarliligi_hic_kosu_yok(tmp_path):
+    """Kökte MODELLER'den hiç koşu yoksa DUR (boş denetim geçmez)."""
+    (tmp_path / "bos").mkdir()
+    with pytest.raises(SystemExit, match="hiç koşusu"):
+        T.kod_tutarliligi(tmp_path, ["als"])
+
+
+def test_kod_tutarliligi_kosusuz_model(tmp_path):
+    """MODELLER'deki bir modelin hiç koşusu yoksa (ör. klasör adı eşleşmiyor) DUR."""
+    import json
+    d = tmp_path / "a" / "results" / "hm-v1" / "als" / "val" / "v0"
+    d.mkdir(parents=True)
+    (d / "params_seed42.json").write_text(json.dumps({"code": {"template_sha256": "T1", "model_sha256": "A1"}}))
+    with pytest.raises(SystemExit, match=r"koşusu olmayan model\(ler\): \['lightgcn_dikkat'\]"):
+        T.kod_tutarliligi(tmp_path, ["als", "lightgcn_dikkat"])
+
+
+@pytest.mark.parametrize("code", [None, {}, {"model_sha256": "A1"}, {"template_sha256": "T1"}])
+def test_kod_tutarliligi_eksik_sha(tmp_path, code):
+    """code alanı ya da sha'lardan biri eksikse DUR; bütün koşularda eksik olsa bile 'tek sürüm' sayılmaz."""
+    import json
+    d = tmp_path / "a" / "results" / "hm-v1" / "als" / "val" / "v0"
+    d.mkdir(parents=True)
+    (d / "params_seed42.json").write_text(json.dumps({} if code is None else {"code": code}))
+    with pytest.raises(SystemExit, match="alanı eksik 1 koşu"):
+        T.kod_tutarliligi(tmp_path, ["als"])

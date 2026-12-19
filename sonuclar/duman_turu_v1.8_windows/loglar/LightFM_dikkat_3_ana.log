@@ -1,0 +1,62 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_lightfm\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_lightfm/working/results (32 dosya)
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.129  15-28=0.130  29-56=0.124  57-112=0.117  113-224=0.128  225-364=0.125  365+=0.115
+  epoch   1 kayıp=0.49636126557985943 ndcg@10=0.00385
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.137  15-28=0.135  29-56=0.127  57-112=0.110  113-224=0.131  225-364=0.115  365+=0.105
+  epoch   2 kayıp=0.24906961439233838 ndcg@10=0.00690
+[lightfm_dikkat_hibrit/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00690 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.129  15-28=0.129  29-56=0.124  57-112=0.118  113-224=0.128  225-364=0.126  365+=0.115
+  epoch   1 kayıp=0.4945910428509568 ndcg@10=0.00398
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.139  8-14=0.137  15-28=0.134  29-56=0.128  57-112=0.111  113-224=0.130  225-364=0.115  365+=0.105
+  epoch   2 kayıp=0.25176616645220556 ndcg@10=0.00592
+[lightfm_dikkat_hibrit/optuna_000/val/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00592 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.129  15-28=0.128  29-56=0.127  57-112=0.124  113-224=0.128  225-364=0.120  365+=0.114
+  epoch   1 kayıp=0.496256383079471 ndcg@10=0.00535
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.137  15-28=0.131  29-56=0.131  57-112=0.118  113-224=0.132  225-364=0.109  365+=0.104
+  epoch   2 kayıp=0.24840325342886377 ndcg@10=0.00716
+[lightfm_dikkat_hibrit/optuna_000/val/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00716 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.126  15-28=0.128  29-56=0.129  57-112=0.129  113-224=0.126  225-364=0.115  365+=0.116
+  epoch   1 kayıp=0.4965217745665348 ndcg@10=0.00265
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.139  8-14=0.132  15-28=0.133  29-56=0.135  57-112=0.129  113-224=0.121  225-364=0.105  365+=0.105
+  epoch   2 kayıp=0.2564094459468668 ndcg@10=0.00279
+[lightfm_dikkat_hibrit/optuna_000/cv1/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00279 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.127  15-28=0.129  29-56=0.130  57-112=0.129  113-224=0.121  225-364=0.117  365+=0.117
+  epoch   1 kayıp=0.4974932173887889 ndcg@10=0.00146
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.131  15-28=0.134  29-56=0.136  57-112=0.129  113-224=0.116  225-364=0.107  365+=0.106
+  epoch   2 kayıp=0.25722845756646356 ndcg@10=0.00152
+[lightfm_dikkat_hibrit/optuna_000/cv1/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00152 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.128  29-56=0.130  57-112=0.129  113-224=0.125  225-364=0.116  365+=0.116
+  epoch   1 kayıp=0.4966322716438409 ndcg@10=0.00108
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.139  8-14=0.130  15-28=0.133  29-56=0.135  57-112=0.130  113-224=0.120  225-364=0.106  365+=0.106
+  epoch   2 kayıp=0.2594444530479836 ndcg@10=0.00225
+[lightfm_dikkat_hibrit/optuna_000/cv1/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00225 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.125  15-28=0.129  29-56=0.130  57-112=0.126  113-224=0.129  225-364=0.116  365+=0.116
+  epoch   1 kayıp=0.4988695166327737 ndcg@10=0.00734
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.130  15-28=0.136  29-56=0.134  57-112=0.124  113-224=0.128  225-364=0.105  365+=0.105
+  epoch   2 kayıp=0.2549808932976289 ndcg@10=0.01012
+[lightfm_dikkat_hibrit/optuna_000/cv2/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01012 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.126  15-28=0.129  29-56=0.129  57-112=0.126  113-224=0.128  225-364=0.116  365+=0.116
+  epoch   1 kayıp=0.4967949823899703 ndcg@10=0.00676
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.132  15-28=0.136  29-56=0.133  57-112=0.123  113-224=0.127  225-364=0.105  365+=0.105
+  epoch   2 kayıp=0.25449744589401013 ndcg@10=0.00558
+[lightfm_dikkat_hibrit/optuna_000/cv2/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00676 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.124  15-28=0.130  29-56=0.129  57-112=0.127  113-224=0.128  225-364=0.116  365+=0.116
+  epoch   1 kayıp=0.4985803347645384 ndcg@10=0.00753
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.127  15-28=0.136  29-56=0.133  57-112=0.131  113-224=0.126  225-364=0.105  365+=0.105
+  epoch   2 kayıp=0.2550699778578498 ndcg@10=0.00639
+[lightfm_dikkat_hibrit/optuna_000/cv2/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00753 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke-ana\lightfm_dikkat_hibrit\cv2\optuna_000
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 2 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 2 (max_epochs)
+  cv1 seed43: en iyi epoch 2 (max_epochs)
+  cv1 seed44: en iyi epoch 2 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 1 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+[lightfm_dikkat_hibrit] seçilen optuna_000 {'d': 64, 'id_drop': 0.2, 'l2': 0.0001, 'lr': 0.002, 'tau': 14.0}; K35 (madde 8): e = [1, 1, 2, 2, 2, 2, 2, 2, 2] -> sabit_epoch = 2 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

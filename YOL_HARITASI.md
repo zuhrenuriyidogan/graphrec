@@ -99,8 +99,9 @@ ortalamasıdır (v1.8 madde 5).
   sırasıyla koşar (her adım ayrı oturum, önceki çıktı Input olarak). Denetlenenler: K26, K27, Hücre 2b (aynı seed
   birebir aynı), oturum sınırı ve devam, graf karşılaştırması, K33 dalı (dogrula koşularının ana'da yeniden
   kullanılması), 2019 ve 2020 testleri, ikinci kip, CPU modelleri, HM_Aciklama, HM_Tablolar. Kullanım betiğin başında.
-- **Bitti sayılır:** bütün gruplar ve testler geçti. Sayılar yorumlanmaz (MAX_EPOCHS 2). 18 Aralık ekiyle
-  (`fit_seconds`, `warn_only`, atıf payı; v1.8 madde 12) tur yeniden koşulur.
+- **Bitti sayılır:** bütün gruplar ve testler geçti. Sayılar yorumlanmaz (MAX_EPOCHS 2). **Durum (18 Aralık):
+  bitti.** 18 Aralık ekiyle (`fit_seconds`, `warn_only`, atıf payı; v1.8 madde 12) Windows'ta bütün gruplar geçti; son kodda 265
+  testten 264'ü geçti, kalan testin kendi hatası düzeltildi (`sonuclar/DUMAN_TURU_v1.8.md`). Etiket: `faz2-baslangic`.
 
 ## Faz 2: GPU deneme koşusu ve bütçe kararı
 
@@ -144,7 +145,7 @@ ortalamasıdır (v1.8 madde 5).
 
 - Eski Aşama 10, cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar. Modellerin `cold_support` alanı kalır.
 - Eski Aşama 12, tam veri (%100).
-- K54'ün maliyet ekseni.
+- K54'ün cold-start ekseni.
 
 ## Takvim (teslim 1 Ocak 2027; en geç tarihler)
 
@@ -184,6 +185,6 @@ ortalamasıdır (v1.8 madde 5).
 | Açıklama, sadakat, anket malzemesi, demo verisi (`hm_model/aciklama.py`, `HM_Aciklama`) | hazır, testli |
 | Tablolar, bootstrap, Holm (`hm_model/tablolar.py`, `HM_Tablolar`) | hazır, testli |
 | Anket analizi (`kullanici_calismasi/analiz.py`) | hazır, testli |
-| Smoke doğrulama turu (`araclar/dogrula_tur.py`) | hazır |
+| Smoke doğrulama turu (`araclar/dogrula_tur.py`) | hazır; 18 Aralık turu bütün gruplarla geçti |
 | Ön işleme raporu (`hm_pipeline/onisleme_raporu.py`) | hazır |
 | Gömülü kopya / sha256 tablosu testi (`unit_tests/test_kod_kopyalari.py`) | hazır |

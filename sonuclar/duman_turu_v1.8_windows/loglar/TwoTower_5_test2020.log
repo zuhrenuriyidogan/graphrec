@@ -1,0 +1,25 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_twotower\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_twotower/working/results (152 dosya)
+  val seed42: en iyi epoch 1 (max_epochs)
+  val seed43: en iyi epoch 1 (max_epochs)
+  val seed44: en iyi epoch 1 (max_epochs)
+  cv1 seed42: en iyi epoch 1 (max_epochs)
+  cv1 seed43: en iyi epoch 1 (max_epochs)
+  cv1 seed44: en iyi epoch 1 (max_epochs)
+  cv2 seed42: en iyi epoch 1 (max_epochs)
+  cv2 seed43: en iyi epoch 1 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.119  8-14=0.114  15-28=0.130  29-56=0.119  57-112=0.135  113-224=0.140  225-364=0.134  365+=0.109
+  epoch   1 kayıp=8.159507120462289
+[two_tower_featid/optuna_000/test/seed42] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.01647 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_featid\test\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.117  15-28=0.131  29-56=0.126  57-112=0.135  113-224=0.136  225-364=0.126  365+=0.106
+  epoch   1 kayıp=8.138681795364036
+[two_tower_featid/optuna_000/test/seed43] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.00705 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_featid\test\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.113  15-28=0.125  29-56=0.120  57-112=0.134  113-224=0.137  225-364=0.132  365+=0.107
+  epoch   1 kayıp=8.195991028520398
+[two_tower_featid/optuna_000/test/seed44] en iyi epoch=1 durma=fixed_epochs next_distinct T1 NDCG@10=0.01320 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_featid\test\optuna_000
+
+--- STDERR ---

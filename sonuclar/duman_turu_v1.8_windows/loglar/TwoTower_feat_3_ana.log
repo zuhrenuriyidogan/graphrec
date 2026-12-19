@@ -1,0 +1,62 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_twotower\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_twotower/working/results (182 dosya)
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.142  8-14=0.118  15-28=0.138  29-56=0.114  57-112=0.125  113-224=0.126  225-364=0.138  365+=0.099
+  epoch   1 kayıp=8.567107894203879 ndcg@10=0.00467
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.161  8-14=0.110  15-28=0.152  29-56=0.111  57-112=0.139  113-224=0.118  225-364=0.127  365+=0.081
+  epoch   2 kayıp=8.245084842046102 ndcg@10=0.00825
+[two_tower_feat/optuna_000/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00825 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.141  8-14=0.125  15-28=0.133  29-56=0.123  57-112=0.129  113-224=0.120  225-364=0.132  365+=0.098
+  epoch   1 kayıp=8.5577223517678 ndcg@10=0.00848
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.162  8-14=0.139  15-28=0.138  29-56=0.104  57-112=0.135  113-224=0.126  225-364=0.115  365+=0.081
+  epoch   2 kayıp=8.212878592086561 ndcg@10=0.00918
+[two_tower_feat/optuna_000/val/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00918 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.145  8-14=0.116  15-28=0.134  29-56=0.115  57-112=0.133  113-224=0.133  225-364=0.125  365+=0.099
+  epoch   1 kayıp=8.556653362331968 ndcg@10=0.00856
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.171  8-14=0.127  15-28=0.149  29-56=0.105  57-112=0.146  113-224=0.119  225-364=0.101  365+=0.081
+  epoch   2 kayıp=8.230591250188423 ndcg@10=0.01075
+[two_tower_feat/optuna_000/val/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01075 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\val\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.145  8-14=0.126  15-28=0.135  29-56=0.122  57-112=0.140  113-224=0.117  225-364=0.111  365+=0.105
+  epoch   1 kayıp=8.62437036220844 ndcg@10=0.00992
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.166  8-14=0.130  15-28=0.145  29-56=0.121  57-112=0.137  113-224=0.121  225-364=0.094  365+=0.086
+  epoch   2 kayıp=8.307975006103515 ndcg@10=0.00876
+[two_tower_feat/optuna_000/cv1/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00992 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.141  8-14=0.129  15-28=0.130  29-56=0.129  57-112=0.137  113-224=0.120  225-364=0.113  365+=0.102
+  epoch   1 kayıp=8.614907660851111 ndcg@10=0.01226
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.155  8-14=0.134  15-28=0.137  29-56=0.137  57-112=0.135  113-224=0.123  225-364=0.094  365+=0.085
+  epoch   2 kayıp=8.315555007641132 ndcg@10=0.01217
+[two_tower_feat/optuna_000/cv1/seed43] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.01226 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.142  8-14=0.127  15-28=0.125  29-56=0.125  57-112=0.141  113-224=0.124  225-364=0.115  365+=0.101
+  epoch   1 kayıp=8.633664277883677 ndcg@10=0.00946
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.159  8-14=0.129  15-28=0.139  29-56=0.133  57-112=0.141  113-224=0.129  225-364=0.091  365+=0.079
+  epoch   2 kayıp=8.36104657466595 ndcg@10=0.00791
+[two_tower_feat/optuna_000/cv1/seed44] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00946 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv1\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.120  15-28=0.138  29-56=0.124  57-112=0.138  113-224=0.118  225-364=0.122  365+=0.099
+  epoch   1 kayıp=8.609165126130781 ndcg@10=0.00886
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.159  8-14=0.130  15-28=0.151  29-56=0.119  57-112=0.139  113-224=0.113  225-364=0.106  365+=0.082
+  epoch   2 kayıp=8.28106940975626 ndcg@10=0.00951
+[two_tower_feat/optuna_000/cv2/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00951 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.141  8-14=0.121  15-28=0.140  29-56=0.132  57-112=0.132  113-224=0.111  225-364=0.124  365+=0.099
+  epoch   1 kayıp=8.610052734840917 ndcg@10=0.00878
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.160  8-14=0.135  15-28=0.153  29-56=0.119  57-112=0.130  113-224=0.114  225-364=0.108  365+=0.081
+  epoch   2 kayıp=8.271663993369533 ndcg@10=0.01114
+[two_tower_feat/optuna_000/cv2/seed43] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.01114 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv2\optuna_000
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.140  8-14=0.111  15-28=0.136  29-56=0.128  57-112=0.132  113-224=0.126  225-364=0.129  365+=0.098
+  epoch   1 kayıp=8.610907314387896 ndcg@10=0.00644
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.162  8-14=0.111  15-28=0.149  29-56=0.131  57-112=0.130  113-224=0.110  225-364=0.127  365+=0.079
+  epoch   2 kayıp=8.314131296317996 ndcg@10=0.00987
+[two_tower_feat/optuna_000/cv2/seed44] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00987 -> ~\hm_dogrula\kg_twotower\working\results\hm-v1-smoke-ana\two_tower_feat\cv2\optuna_000
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 2 (max_epochs)
+  val seed44: en iyi epoch 2 (max_epochs)
+  cv1 seed42: en iyi epoch 1 (max_epochs)
+  cv1 seed43: en iyi epoch 1 (max_epochs)
+  cv1 seed44: en iyi epoch 1 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 2 (max_epochs)
+  cv2 seed44: en iyi epoch 2 (max_epochs)
+[two_tower_feat] seçilen optuna_000 {'d': 64, 'id_drop': 0.2, 'lr': 0.001, 'sicaklik': 0.1, 'tau': 14.0}; K35 (madde 8): e = [1, 1, 1, 2, 2, 2, 2, 2, 2] -> sabit_epoch = 2 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

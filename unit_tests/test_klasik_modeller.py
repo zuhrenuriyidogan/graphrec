@@ -70,7 +70,7 @@ def test_itemknn_skor_gecmis_agirlikli_toplam():
     cu = np.unique(v.train["cust_idx"].to_numpy())[:30]
     it = m.warm_items[:500]
     s = m.score_batch(cu, it)
-    beklenen = (m.H[cu].toarray() @ m.ST.toarray()[:, it])
+    beklenen = (m.H[cu].toarray() @ m.ST[:, it].toarray())
     assert np.allclose(s, beklenen, atol=1e-5)
     cold = np.flatnonzero(m.is_cold)[:3]
     assert np.all(m.score_batch(cu[:2], cold) == K.COLD_SKOR)

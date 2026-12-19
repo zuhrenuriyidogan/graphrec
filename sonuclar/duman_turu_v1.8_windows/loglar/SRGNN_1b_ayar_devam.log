@@ -1,0 +1,27 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_SRGNN\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_SRGNN/working/results (22 dosya)
+=== srgnn deneme 2 (optuna_002): {'adim': 1, 'd': 64, 'lr': 0.0020333324187810507, 'S': 50}
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.117  15-28=0.134  29-56=0.133  57-112=0.133  113-224=0.123  225-364=0.112  365+=0.122
+  epoch   1 kayıp=8.780983129040948 ndcg@10=0.00597
+    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.134  8-14=0.105  15-28=0.142  29-56=0.141  57-112=0.147  113-224=0.143  225-364=0.094  365+=0.095
+  epoch   2 kayıp=8.284943557607717 ndcg@10=0.00664
+[srgnn/optuna_002/val/seed42] en iyi epoch=2 durma=max_epochs next_distinct T1 NDCG@10=0.00664 -> ~\hm_dogrula\kg_SRGNN\working\results\hm-v1-smoke\srgnn\val\optuna_002
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"S": 20, "adim": 1, "d": 128, "lr": ┆ 0.005092   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.001}                               ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"S": 20, "adim": 1, "d": 128, "lr": ┆ 0.005092   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.001}                               ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"S": 50, "adim": 1, "d": 64, "lr":  ┆ 0.006637   ┆ 0.001546      ┆ true     ┆ false    │
+│        ┆ 0.0020333324187810507}               ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[srgnn] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': True, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [2], 'k33_kural': None, 'secilen': None}  -> ~\hm_dogrula\kg_SRGNN\working\results\tuning\srgnn_optuna.csv
+
+--- STDERR ---

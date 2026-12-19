@@ -1,0 +1,50 @@
+{
+  "model": "sasrec",
+  "variant": "optuna_002",
+  "seed": 42,
+  "window": "val",
+  "package": "hm-v1-smoke",
+  "sample_id": "hm-v1-smoke",
+  "best_epoch": 1,
+  "stopped_by": "max_epochs",
+  "train_seconds": 241.8,
+  "epoch_seconds": 120.9,
+  "fit_seconds": 236.62,
+  "fit_epoch_seconds": 118.31,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "66e5b06f6d9e1954d6aa0ee757d79ba212f12286724bb7aed8f01fde09ebf733",
+    "model_file": "sasrec.py",
+    "model_sha256": "7ec9d825429f38d55edc03dce26efcdde57d86c79c3630680ca6f476fea5f670"
+  },
+  "cold_support": "none",
+  "config": {
+    "d": 64,
+    "katman": 1,
+    "kafa": 2,
+    "dropout": 0.30461919030907586,
+    "kayip": "tam",
+    "lr": 0.0009705628508871024,
+    "wd": 0.01,
+    "batch": 128,
+    "kirpma": 5.0,
+    "L": 50,
+    "init_std": 0.02,
+    "readout": "dikkat",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 2
+  },
+  "val_sample": {
+    "n": 556,
+    "seed": 22
+  }
+}

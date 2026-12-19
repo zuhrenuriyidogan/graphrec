@@ -1,0 +1,31 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_BERT4Rec\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_BERT4Rec/working/results (152 dosya)
+  val seed42: en iyi epoch 2 (max_epochs)
+  val seed43: en iyi epoch 1 (max_epochs)
+  val seed44: en iyi epoch 1 (max_epochs)
+  cv1 seed42: en iyi epoch 2 (max_epochs)
+  cv1 seed43: en iyi epoch 2 (max_epochs)
+  cv1 seed44: en iyi epoch 2 (max_epochs)
+  cv2 seed42: en iyi epoch 2 (max_epochs)
+  cv2 seed43: en iyi epoch 1 (max_epochs)
+  cv2 seed44: en iyi epoch 1 (max_epochs)
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.126  15-28=0.125  29-56=0.126  57-112=0.126  113-224=0.123  225-364=0.127  365+=0.123
+  epoch   1 kayıp=8.912171022678779
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.126  15-28=0.128  29-56=0.123  57-112=0.124  113-224=0.124  225-364=0.124  365+=0.122
+  epoch   2 kayıp=8.627611230059367
+[bert4rec/optuna_000/test/seed42] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00850 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\test\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.125  15-28=0.126  29-56=0.124  57-112=0.123  113-224=0.127  225-364=0.124  365+=0.123
+  epoch   1 kayıp=8.907409365584211
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.137  8-14=0.124  15-28=0.130  29-56=0.127  57-112=0.118  113-224=0.127  225-364=0.117  365+=0.120
+  epoch   2 kayıp=8.615835391409028
+[bert4rec/optuna_000/test/seed43] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00508 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\test\optuna_000
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.124  15-28=0.122  29-56=0.128  57-112=0.125  113-224=0.124  225-364=0.125  365+=0.124
+  epoch   1 kayıp=8.916752854013831
+    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.133  8-14=0.122  15-28=0.122  29-56=0.130  57-112=0.127  113-224=0.125  225-364=0.121  365+=0.119
+  epoch   2 kayıp=8.62636577016939
+[bert4rec/optuna_000/test/seed44] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00563 -> ~\hm_dogrula\kg_BERT4Rec\working\results\hm-v1-smoke-ana\bert4rec\test\optuna_000
+
+--- STDERR ---

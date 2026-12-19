@@ -1,0 +1,49 @@
+{
+  "model": "mlp_dikkat",
+  "variant": "optuna_000",
+  "seed": 42,
+  "window": "test",
+  "package": "hm-v1-smoke-ana",
+  "sample_id": "hm-v1-smoke-ana",
+  "best_epoch": 2,
+  "stopped_by": "fixed_epochs",
+  "train_seconds": 125.8,
+  "epoch_seconds": 62.91,
+  "fit_seconds": 125.82,
+  "fit_epoch_seconds": 62.908,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "e06f2d8fc385149034d2180b2030528a5e22f6e94ca6816e54f1f3e0ee01bb5a",
+    "model_file": "mlp_dikkat.py",
+    "model_sha256": "92dd683350006b1daa497125e4310f65084b1a332daecf4571ce757d25a1f412"
+  },
+  "cold_support": "S1",
+  "config": {
+    "d": 64,
+    "katmanlar": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "lr": 0.002,
+    "l2": 0.0001,
+    "id_drop": 0.2,
+    "batch": 8192,
+    "init_std": 0.01,
+    "tau": 14.0,
+    "mevsim": "ay",
+    "readout": "dikkat",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": null
+}

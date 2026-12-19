@@ -349,6 +349,32 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     Smoke turu kod doğrulaması için smoke-2019 test penceresinde 2 epoch'luk koşular yaptı; sayılar okunmadı ve silindi. Tur betiği artık 2019 test
     oturumlarının (CPU dahil) ve `tablolar_2019`'un stdout'unu ne loga ne ekrana yazar; `tablolar_2019`'da yalnızca
     hatasız koştuğu ve üç çıktı dosyasını yazdığı denetlenir, dosyalar açılmadan silinir.
+- **Duman turu, Windows (18 Aralık): bütün gruplar geçti.** Ayrıntı ve süreler `sonuclar/DUMAN_TURU_v1.8.md`.
+  - Mac'te kalanlar dahil hepsi: SR-GNN, Two-Tower (featid + feat), FunkSVD, ItemKNN, olcum, HM_Aciklama, HM_Tablolar
+    (2019 ve 2020). Hepsinde K27 geçti; CPU'da aynı seed kayıp ve skorları birebir aynı. İlk test turunda 259 birim
+    testi geçti (son test sayısı aşağıda).
+  - Two-Tower CPU'da epoch başına ~646 sn (LightGCN ~24 sn); GPU bütçesini en çok o kullanır.
+  - Bulunan hatalar (hiçbiri model kodunda değil; `hm_model` sha256'ları değişmedi):
+    - HM_Tablolar: `kosular_*.csv` yazılırken liste sütunları (`seedler`, `epoch`, `gpu`) `pl.Utf8`'e çevrilemiyordu;
+      Faz 5'te de çökerdi. Listeler `"42,43,44"` metnine çevrilir (`uret_model_defterleri.py`, defterler yeniden üretildi).
+    - Tur betiği: Windows uyumu (düz eğik çizgili yol, junction, UTF-8, LF; sha256'lar Mac/Kaggle'dakiyle aynı); iki
+      satırlık `MODELLER` listesi (artık defter koşmadan `ast.parse` ile ayrıştırılır, her ayar tam bir kez
+      değişmeli); tablolar kod denetimi turda grup başına değişen şablon yüzünden DUR veriyordu (artık her koşu kendi
+      grubunun izinli sha'sıyla eşleşmeli, yalnız turun çalışma kopyasında atlanır); ikinci kipin 2020 testi eksikti;
+      gizli oturum hata verirse 2019 çıktısı diskte kalıyordu (artık açılmadan silinir, yarıda kalanlar tur başında
+      temizlenir; gizli oturumun stderr'i ham yazılmaz, beyaz liste dışındaki her satır DUR). Önceki bir hatada kalan iki 2019 CSV'si açılmadan silindi.
+  - Kaggle'da gizleme yoktur: GPU smoke'ta `test_2019` ve HM_Tablolar smoke-2019 paketinde koşturulmaz (KILAVUZ).
+- **İnceleme düzeltmeleri ve son testler (18 Aralık).**
+  - K54'ün kapsam dışı ekseni "maliyet" değil "cold-start" olarak düzeltildi (kural belgesinde K54: doğruluk,
+    cold-start, açıklanabilirlik); duman turu belgesinde metrik sayımı 0 olanın yalnızca 2019 test logları olduğu
+    düzeltildi.
+  - `.gitattributes`: `*.py`, `*.ipynb`, `*.md`, `*.json` LF (Windows'ta CRLF yazılan 45 params JSON'u düzeldi).
+  - `tablolar.kod_tutarliligi`: hiç koşu yoksa, koşusu olmayan model varsa ya da sha alanı eksikse DUR (testleri
+    eklendi). HM_Tablolar turda yeniden koşuldu: 150 koşuda kod denetimi geçti; 2019 çıktısı açılmadan silindi.
+  - Tam test turu `a7949d4` üzerinde: 265 testten 264'ü geçti. Kalan `test_itemknn_skor_gecmis_agirlikli_toplam`
+    testin kendi hatasıydı (benzerlik matrisini bütünüyle yoğunlaştırıp 41,5 GiB istiyordu); yalnızca seçilen
+    sütunlar yoğunlaştırılacak şekilde düzeltildi (`3e24c20`), dosyası 15/15 geçti. Model kodu değişmedi.
+  - `faz2-baslangic` etiketi `3e24c20`'ye kondu ve dal GitHub'a gönderildi (birleştirilmedi).
 
 ## 2. Son kararlar
 

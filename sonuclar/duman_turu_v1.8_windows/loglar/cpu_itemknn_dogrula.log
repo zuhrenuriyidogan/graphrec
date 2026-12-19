@@ -1,0 +1,17 @@
+[itemknn] hiçbir deneme bazı eşikten (0.00100) fazla geçmedi: baz seçilir (K33 gerekmez)
+shape: (3, 6)
+┌────────┬───────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                            ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                               ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                               ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪═══════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"k": 100, "shrink": 10.0, "tau": ┆ 0.013124   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"k": 100, "shrink": 10.0, "tau": ┆ 0.013124   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"k": 20, "shrink": 0.0, "tau":   ┆ 0.004678   ┆ -0.008446     ┆ false    ┆ false    │
+│        ┆ 14.0}                             ┆            ┆               ┆          ┆          │
+└────────┴───────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[itemknn] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\cpu_itemknn\results\tuning\itemknn_optuna.csv
+
+--- STDERR ---

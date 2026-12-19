@@ -1,0 +1,5 @@
+# Kod sha256 ham dosya baytlarından hesaplanır (sablon.py, optuna_ayar.py): satır sonu her ortamda LF kalmalı.
+*.py text eol=lf
+*.ipynb text eol=lf
+*.md text eol=lf
+*.json text eol=lf

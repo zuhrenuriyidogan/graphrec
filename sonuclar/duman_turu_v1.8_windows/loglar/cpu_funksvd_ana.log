@@ -1,0 +1,210 @@
+  epoch   1 kayıp=0.13921102321510254 ndcg@10=0.00976
+  epoch   2 kayıp=0.06756723708240597 ndcg@10=0.01054
+  epoch   3 kayıp=0.023156994082652562 ndcg@10=0.01101
+  epoch   4 kayıp=0.013971023027645052 ndcg@10=0.01134
+  epoch   5 kayıp=0.010776984773090862 ndcg@10=0.01294
+  epoch   6 kayıp=0.009166560669222765 ndcg@10=0.01189
+  epoch   7 kayıp=0.008033311665761872 ndcg@10=0.01197
+  epoch   8 kayıp=0.007271137345671567 ndcg@10=0.01355
+  epoch   9 kayıp=0.006655533901907704 ndcg@10=0.01440
+  epoch  10 kayıp=0.00622281650445325 ndcg@10=0.01303
+  epoch  11 kayıp=0.005864226703750153 ndcg@10=0.01407
+  epoch  12 kayıp=0.005595892717843917 ndcg@10=0.01366
+  epoch  13 kayıp=0.005375666380200159 ndcg@10=0.01270
+  epoch  14 kayıp=0.005132031269379629 ndcg@10=0.01338
+  epoch  15 kayıp=0.005020012713081866 ndcg@10=0.01267
+  epoch  16 kayıp=0.0049871237841172 ndcg@10=0.01251
+  epoch  17 kayıp=0.00478651939450767 ndcg@10=0.01257
+  epoch  18 kayıp=0.004662663503519543 ndcg@10=0.01333
+  epoch  19 kayıp=0.0045980932151541915 ndcg@10=0.01140
+[funksvd/optuna_000/val/seed42] en iyi epoch=9 durma=patience next_distinct T1 NDCG@10=0.01440 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\val\optuna_000
+  epoch   1 kayıp=0.13926101004811747 ndcg@10=0.00753
+  epoch   2 kayıp=0.06768874104522019 ndcg@10=0.01008
+  epoch   3 kayıp=0.02298941188729843 ndcg@10=0.01154
+  epoch   4 kayıp=0.014042242755402907 ndcg@10=0.01136
+  epoch   5 kayıp=0.010783682344086625 ndcg@10=0.01251
+  epoch   6 kayıp=0.009159221884777165 ndcg@10=0.01105
+  epoch   7 kayıp=0.008058530857507297 ndcg@10=0.01194
+  epoch   8 kayıp=0.007313933529340491 ndcg@10=0.01193
+  epoch   9 kayıp=0.0066835650385642315 ndcg@10=0.01068
+  epoch  10 kayıp=0.006220105256850104 ndcg@10=0.00981
+  epoch  11 kayıp=0.005841238323245427 ndcg@10=0.00988
+  epoch  12 kayıp=0.005577988085104886 ndcg@10=0.01130
+  epoch  13 kayıp=0.0053838210221678635 ndcg@10=0.01067
+  epoch  14 kayıp=0.005204840552523736 ndcg@10=0.01347
+  epoch  15 kayıp=0.004967935809847098 ndcg@10=0.01196
+  epoch  16 kayıp=0.004832822969893829 ndcg@10=0.01214
+  epoch  17 kayıp=0.004748074724443833 ndcg@10=0.01122
+  epoch  18 kayıp=0.0046203136915504775 ndcg@10=0.01226
+  epoch  19 kayıp=0.004573153775658113 ndcg@10=0.01189
+  epoch  20 kayıp=0.004469832706114706 ndcg@10=0.01227
+  epoch  21 kayıp=0.00444216514265647 ndcg@10=0.01237
+  epoch  22 kayıp=0.004368914153560415 ndcg@10=0.01242
+  epoch  23 kayıp=0.004303662636226864 ndcg@10=0.01226
+  epoch  24 kayıp=0.004254051701378435 ndcg@10=0.01315
+[funksvd/optuna_000/val/seed43] en iyi epoch=14 durma=patience next_distinct T1 NDCG@10=0.01347 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\val\optuna_000
+  epoch   1 kayıp=0.1392437469373895 ndcg@10=0.00918
+  epoch   2 kayıp=0.06767312493594803 ndcg@10=0.01064
+  epoch   3 kayıp=0.02307158276857346 ndcg@10=0.01328
+  epoch   4 kayıp=0.013919615035176955 ndcg@10=0.01388
+  epoch   5 kayıp=0.010729845383173618 ndcg@10=0.01415
+  epoch   6 kayıp=0.009111196039748425 ndcg@10=0.01403
+  epoch   7 kayıp=0.007998442847293423 ndcg@10=0.01402
+  epoch   8 kayıp=0.007277591745501087 ndcg@10=0.01306
+  epoch   9 kayıp=0.006660311060379509 ndcg@10=0.01298
+  epoch  10 kayıp=0.006276889140953392 ndcg@10=0.01380
+  epoch  11 kayıp=0.005835248824577985 ndcg@10=0.01536
+  epoch  12 kayıp=0.005581973948587904 ndcg@10=0.01392
+  epoch  13 kayıp=0.0053593455361584455 ndcg@10=0.01472
+  epoch  14 kayıp=0.005128008808911778 ndcg@10=0.01169
+  epoch  15 kayıp=0.005000065172848545 ndcg@10=0.01148
+  epoch  16 kayıp=0.004853097572164837 ndcg@10=0.01370
+  epoch  17 kayıp=0.004793907928472932 ndcg@10=0.01305
+  epoch  18 kayıp=0.004633350955418472 ndcg@10=0.01237
+  epoch  19 kayıp=0.004574774566552423 ndcg@10=0.01337
+  epoch  20 kayıp=0.004455029988807118 ndcg@10=0.01304
+  epoch  21 kayıp=0.004423433294613162 ndcg@10=0.01339
+[funksvd/optuna_000/val/seed44] en iyi epoch=11 durma=patience next_distinct T1 NDCG@10=0.01536 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\val\optuna_000
+  epoch   1 kayıp=0.14003310156083568 ndcg@10=0.00693
+  epoch   2 kayıp=0.07098712555699681 ndcg@10=0.00658
+  epoch   3 kayıp=0.02499031165398739 ndcg@10=0.00688
+  epoch   4 kayıp=0.01489732453400514 ndcg@10=0.00546
+  epoch   5 kayıp=0.011558421394165862 ndcg@10=0.00738
+  epoch   6 kayıp=0.009797390717658942 ndcg@10=0.00904
+  epoch   7 kayıp=0.008690582004334554 ndcg@10=0.00806
+  epoch   8 kayıp=0.007807523231942452 ndcg@10=0.00966
+  epoch   9 kayıp=0.007187295444263234 ndcg@10=0.00949
+  epoch  10 kayıp=0.006667961540437966 ndcg@10=0.00926
+  epoch  11 kayıp=0.006244352627777123 ndcg@10=0.01042
+  epoch  12 kayıp=0.006012301831493802 ndcg@10=0.01049
+  epoch  13 kayıp=0.0056638879726663436 ndcg@10=0.01082
+  epoch  14 kayıp=0.005415890956841328 ndcg@10=0.00897
+  epoch  15 kayıp=0.005236244202783727 ndcg@10=0.01118
+  epoch  16 kayıp=0.005082183176478159 ndcg@10=0.01011
+  epoch  17 kayıp=0.0049612535589368505 ndcg@10=0.01161
+  epoch  18 kayıp=0.004787599376508263 ndcg@10=0.01043
+  epoch  19 kayıp=0.004718256191785398 ndcg@10=0.01062
+  epoch  20 kayıp=0.004638834830834014 ndcg@10=0.01048
+  epoch  21 kayıp=0.004537099025143304 ndcg@10=0.01144
+  epoch  22 kayıp=0.0045030968305015805 ndcg@10=0.01077
+  epoch  23 kayıp=0.00444132735912777 ndcg@10=0.01134
+  epoch  24 kayıp=0.00440393725572324 ndcg@10=0.01125
+  epoch  25 kayıp=0.004339495657644746 ndcg@10=0.01119
+  epoch  26 kayıp=0.004281195120838292 ndcg@10=0.01062
+  epoch  27 kayıp=0.004265030182659258 ndcg@10=0.00917
+[funksvd/optuna_000/cv1/seed42] en iyi epoch=17 durma=patience next_distinct T1 NDCG@10=0.01161 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv1\optuna_000
+  epoch   1 kayıp=0.14005434702686742 ndcg@10=0.00413
+  epoch   2 kayıp=0.07092308338758223 ndcg@10=0.00589
+  epoch   3 kayıp=0.02491919817791385 ndcg@10=0.00499
+  epoch   4 kayıp=0.01504787100801489 ndcg@10=0.00526
+  epoch   5 kayıp=0.011542856737694219 ndcg@10=0.00600
+  epoch   6 kayıp=0.009812403138883697 ndcg@10=0.00692
+  epoch   7 kayıp=0.008614061235696443 ndcg@10=0.00771
+  epoch   8 kayıp=0.007860302762378642 ndcg@10=0.00736
+  epoch   9 kayıp=0.007180120753037849 ndcg@10=0.00762
+  epoch  10 kayıp=0.0066979441904312775 ndcg@10=0.00671
+  epoch  11 kayıp=0.006342091891050364 ndcg@10=0.00903
+  epoch  12 kayıp=0.0059313486871723315 ndcg@10=0.00965
+  epoch  13 kayıp=0.0056990832592864445 ndcg@10=0.00993
+  epoch  14 kayıp=0.005448281782795214 ndcg@10=0.00922
+  epoch  15 kayıp=0.0052489556922668545 ndcg@10=0.00850
+  epoch  16 kayıp=0.005069539298097256 ndcg@10=0.01045
+  epoch  17 kayıp=0.004950064516246232 ndcg@10=0.01123
+  epoch  18 kayıp=0.004846828920579444 ndcg@10=0.00988
+  epoch  19 kayıp=0.004732199361412691 ndcg@10=0.00868
+  epoch  20 kayıp=0.0046346919563334775 ndcg@10=0.00862
+  epoch  21 kayıp=0.004519244928453197 ndcg@10=0.00832
+  epoch  22 kayıp=0.004522826558824144 ndcg@10=0.00894
+  epoch  23 kayıp=0.004476568416400967 ndcg@10=0.00907
+  epoch  24 kayıp=0.004398821325417662 ndcg@10=0.00909
+  epoch  25 kayıp=0.004338633148017898 ndcg@10=0.01014
+  epoch  26 kayıp=0.004304918971919483 ndcg@10=0.00913
+  epoch  27 kayıp=0.0042379622104060845 ndcg@10=0.00848
+[funksvd/optuna_000/cv1/seed43] en iyi epoch=17 durma=patience next_distinct T1 NDCG@10=0.01123 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv1\optuna_000
+  epoch   1 kayıp=0.1400436587677004 ndcg@10=0.00930
+  epoch   2 kayıp=0.07075439300133116 ndcg@10=0.00852
+  epoch   3 kayıp=0.025001134546945823 ndcg@10=0.00799
+  epoch   4 kayıp=0.014926611847959003 ndcg@10=0.00871
+  epoch   5 kayıp=0.011600900258276585 ndcg@10=0.00786
+  epoch   6 kayıp=0.009915861302508386 ndcg@10=0.00712
+  epoch   7 kayıp=0.008787002210604886 ndcg@10=0.00719
+  epoch   8 kayıp=0.007766248163304472 ndcg@10=0.00910
+  epoch   9 kayıp=0.0071881384697900265 ndcg@10=0.00906
+  epoch  10 kayıp=0.006748269152908262 ndcg@10=0.00702
+  epoch  11 kayıp=0.006266477094511763 ndcg@10=0.00737
+[funksvd/optuna_000/cv1/seed44] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.00930 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv1\optuna_000
+  epoch   1 kayıp=0.13963359718312507 ndcg@10=0.00501
+  epoch   2 kayıp=0.07008725429586303 ndcg@10=0.00475
+  epoch   3 kayıp=0.0242241099983787 ndcg@10=0.00671
+  epoch   4 kayıp=0.014387288146141262 ndcg@10=0.00698
+  epoch   5 kayıp=0.011114196917353079 ndcg@10=0.00546
+  epoch   6 kayıp=0.00946259298833012 ndcg@10=0.00571
+  epoch   7 kayıp=0.008303278628542089 ndcg@10=0.00600
+  epoch   8 kayıp=0.0074906696400416604 ndcg@10=0.00578
+  epoch   9 kayıp=0.006969386354918772 ndcg@10=0.00404
+  epoch  10 kayıp=0.006492454347102229 ndcg@10=0.00389
+  epoch  11 kayıp=0.0061099448368210725 ndcg@10=0.00491
+  epoch  12 kayıp=0.005770541190008929 ndcg@10=0.00457
+  epoch  13 kayıp=0.005533299896673968 ndcg@10=0.00487
+  epoch  14 kayıp=0.0052823554116482 ndcg@10=0.00469
+[funksvd/optuna_000/cv2/seed42] en iyi epoch=4 durma=patience next_distinct T1 NDCG@10=0.00698 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv2\optuna_000
+  epoch   1 kayıp=0.13964577616279855 ndcg@10=0.00630
+  epoch   2 kayıp=0.07025146104868876 ndcg@10=0.00799
+  epoch   3 kayıp=0.024214215984145644 ndcg@10=0.00665
+  epoch   4 kayıp=0.014434629399716369 ndcg@10=0.00720
+  epoch   5 kayıp=0.01116841437494649 ndcg@10=0.00684
+  epoch   6 kayıp=0.009423581331713698 ndcg@10=0.00661
+  epoch   7 kayıp=0.008307051358555664 ndcg@10=0.00865
+  epoch   8 kayıp=0.007575401232378315 ndcg@10=0.00867
+  epoch   9 kayıp=0.006930570258873884 ndcg@10=0.00690
+  epoch  10 kayıp=0.006443087132164716 ndcg@10=0.00740
+  epoch  11 kayıp=0.006068438399206773 ndcg@10=0.00747
+  epoch  12 kayıp=0.0058193086745127395 ndcg@10=0.00721
+  epoch  13 kayıp=0.005594372426032223 ndcg@10=0.00731
+  epoch  14 kayıp=0.005377836055905924 ndcg@10=0.00815
+  epoch  15 kayıp=0.005161847458844483 ndcg@10=0.00701
+  epoch  16 kayıp=0.004934551651449089 ndcg@10=0.00808
+  epoch  17 kayıp=0.004830081049415591 ndcg@10=0.00945
+  epoch  18 kayıp=0.004743423342367488 ndcg@10=0.00795
+  epoch  19 kayıp=0.004674126345318052 ndcg@10=0.00819
+  epoch  20 kayıp=0.004548140677720208 ndcg@10=0.00866
+  epoch  21 kayıp=0.004562068483585644 ndcg@10=0.00843
+  epoch  22 kayıp=0.0044505150727540245 ndcg@10=0.00811
+  epoch  23 kayıp=0.004405859838265599 ndcg@10=0.00847
+  epoch  24 kayıp=0.004361547250961899 ndcg@10=0.00856
+  epoch  25 kayıp=0.004308273581529846 ndcg@10=0.01070
+  epoch  26 kayıp=0.004229217922207474 ndcg@10=0.00964
+  epoch  27 kayıp=0.004172854010368447 ndcg@10=0.00896
+  epoch  28 kayıp=0.0041716172920001965 ndcg@10=0.00978
+  epoch  29 kayıp=0.004107338004396237 ndcg@10=0.00941
+  epoch  30 kayıp=0.004161767686550606 ndcg@10=0.00973
+  epoch  31 kayıp=0.004098867955494363 ndcg@10=0.00966
+  epoch  32 kayıp=0.004034958669319303 ndcg@10=0.00943
+  epoch  33 kayıp=0.004045813052341161 ndcg@10=0.00865
+  epoch  34 kayıp=0.003982101699723974 ndcg@10=0.00948
+  epoch  35 kayıp=0.003993830007415957 ndcg@10=0.00915
+[funksvd/optuna_000/cv2/seed43] en iyi epoch=25 durma=patience next_distinct T1 NDCG@10=0.01070 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv2\optuna_000
+  epoch   1 kayıp=0.1397132504484582 ndcg@10=0.00520
+  epoch   2 kayıp=0.07023792041826839 ndcg@10=0.00350
+  epoch   3 kayıp=0.02422793544782984 ndcg@10=0.00456
+  epoch   4 kayıp=0.014432851963758766 ndcg@10=0.00409
+  epoch   5 kayıp=0.011242245589303018 ndcg@10=0.00413
+  epoch   6 kayıp=0.009464824829291322 ndcg@10=0.00422
+  epoch   7 kayıp=0.008353148508145357 ndcg@10=0.00457
+  epoch   8 kayıp=0.0075922384311185 ndcg@10=0.00431
+  epoch   9 kayıp=0.006851878723724417 ndcg@10=0.00475
+  epoch  10 kayıp=0.006483531647481278 ndcg@10=0.00443
+  epoch  11 kayıp=0.006029573929535682 ndcg@10=0.00488
+[funksvd/optuna_000/cv2/seed44] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.00520 -> ~\hm_dogrula\cpu_funksvd\results\hm-v1-smoke-ana\funksvd\cv2\optuna_000
+  val seed42: en iyi epoch 9 (patience)
+  val seed43: en iyi epoch 14 (patience)
+  val seed44: en iyi epoch 11 (patience)
+  cv1 seed42: en iyi epoch 17 (patience)
+  cv1 seed43: en iyi epoch 17 (patience)
+  cv1 seed44: en iyi epoch 1 (patience)
+  cv2 seed42: en iyi epoch 4 (patience)
+  cv2 seed43: en iyi epoch 25 (patience)
+  cv2 seed44: en iyi epoch 1 (patience)
+[funksvd] seçilen optuna_000 {'d': 64, 'l2': 0.0001, 'lr': 0.002, 'neg_oran': 4, 'tau': 14.0}; K35 (madde 8): e = [1, 1, 4, 9, 11, 14, 17, 17, 25] -> sabit_epoch = 11 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+
+--- STDERR ---

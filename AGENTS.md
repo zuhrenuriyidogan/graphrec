@@ -150,6 +150,9 @@ varsayılanlarını veya çağrılarını `~/hm_data/...`'a göre ver.
    `hm_model/*.py` sha256'sı (koşuların `template_sha256` / `model_sha256` alanı) ekibinkinden farklı çıkar ve
    koşu "başka kod sürümü" sayılır. Repoda `git config core.autocrlf false` yapılır, dosyalar LF ile açılır;
    not defteri üretici `PYTHONUTF8=1` ile çalıştırılır (üretici UTF-8 ve LF yazar; Linux/Mac çıktısı aynıdır).
+   `.gitattributes` `*.py`, `*.ipynb`, `*.md`, `*.json` için `eol=lf` ister; yeni klonlar ayardan bağımsız LF açılır.
+   Daha önce CRLF ile açılmış bir çalışma kopyası düzelmez: yeniden klonlanır ya da `git rm --cached -r .` ve
+   `git reset --hard` yapılır. Doğrulama: `hm_model/sablon.py`'nin sha256'sı aşağıdaki tabloyla aynı olmalı.
 
 ## Pinlenmiş revision (şu an bilinen)
 
@@ -233,19 +236,22 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **2019 paketleri** `~/hm_data/packages/hm-v1-smoke-2019`, `hm-v1-2019` (denetim 30/30); Kaggle'da Public Dataset
   `zhrenurydoan/hm-v1-2019-paket` (içindeki paket klasörü ve sample_id `hm-v1-2019`; dört paketin hepsi Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı).
 - **Smoke doğrulama turu** (`araclar/dogrula_tur.py`): bütün not defterlerini bütün adımlarıyla smoke paketlerinde
-  koşar. 18 Aralık turu: LightGCN, GraphSAGE, MLP, LightFM (iki kip), SASRec, BERT4Rec ve ALS bütün adımlarıyla geçti;
-  SR-GNN, Two-Tower, FunkSVD, ItemKNN, olcum, açıklama ve tablolar disk dolduğu için yarıda kaldı ve başka bilgisayarda
-  sürdürülür (`sonuclar/DUMAN_TURU_v1.8.md`); turda bulunan hatalar ve düzeltmeleri `özet.md`'de. 2019 test
-  oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir (smoke-2019 gerçek 2019 test haftası); önceki
-  2019 test logları açılmadan silindi.
+  koşar. 18 Aralık: Mac turu disk dolduğu için yarıda kaldı; Windows turunda **bütün gruplar** (bütün modeller iki
+  kipiyle, CPU modelleri, olcum, HM_Aciklama, HM_Tablolar 2019 ve 2020) geçti; son kodda 265 testten 264'ü geçti, kalan ItemKNN testinin kendi bellek
+  hatası (`3e24c20`) düzeltildi ve dosyası 15/15 geçti (`sonuclar/DUMAN_TURU_v1.8.md`). Turda bulunan hatalar `özet.md`'de; tek gerçek kod hatası HM_Tablolar'ın
+  `kosular_*.csv` yazımıydı (düzeltildi). 2019 test oturumlarının ve `tablolar_2019`'un çıktısı tur betiğinde gizlidir
+  (smoke-2019 gerçek 2019 test haftası); gizli oturum yarıda kalırsa çıktısı açılmadan silinir. Hiçbir 2019 sayısı
+  okunmadı.
 - **18 Aralık ek (`DEGISIKLIKLER_v1.8.md` madde 12–13, sonuç görülmeden):** K33 "en ucuz" `fit_seconds` (saf
   `fit_epoch` süresi) ile seçer; yedi model deterministik algoritmaları `warn_only=True` ile açar (GPU eşitliği Hücre
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
-  denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Bu değişikliklerle smoke turu
-  yeniden koşuluyor.
+  denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Smoke turu bu değişikliklerle
+  koşuldu ve geçti.
 - **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
   `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
   `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
+- **Etiket:** `faz2-baslangic` = `3e24c20` (dal `v1.8-oyku-gelistirme`, GitHub'da): Faz 2'ye başlanan, testleri
+  geçen kod. Dal henüz `main`'e birleştirilmedi. v1.8 ön kaydı danışmana henüz gönderilmedi.
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
 
 | Hesap | Çekirdek | Ek |
@@ -298,7 +304,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
-| hm_model/tablolar.py | `4238cf3226d6ff6ac159c05cf2744ebc05c6d843cca6c08abeb49a842aef75c5` |
+| hm_model/tablolar.py | `e988de6d94a0b4f0708bb49ab7b6c1894eb51be7162f8c793b3e8427ea2fdfba` |
 | hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
 | hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
 | hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |

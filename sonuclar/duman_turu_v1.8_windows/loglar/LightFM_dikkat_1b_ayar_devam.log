@@ -1,0 +1,28 @@
+=== hücre 1
+=== hücre 2
+=== hücre 3
+=== hücre 4
+önceki sonuçlar: ~\hm_dogrula\kg_lightfm\input\notebooks\ekip\hm-onceki0\results -> ~/hm_dogrula/kg_lightfm/working/results (22 dosya)
+=== lightfm_dikkat_hibrit deneme 2 (optuna_002): {'d': 32, 'lr': 0.001472286757261372, 'l2': 1.1965545799559082e-05, 'id_drop': 0.36554302837089103, 'tau': 56.0}
+    readout: 1064 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.129  15-28=0.129  29-56=0.130  57-112=0.129  113-224=0.118  225-364=0.117  365+=0.117
+  epoch   1 kayıp=0.5848161000193972 ndcg@10=0.00568
+    readout: 1064 öğrenilen ağırlık | yaş (gün): 1-7=0.135  8-14=0.131  15-28=0.131  29-56=0.132  57-112=0.131  113-224=0.116  225-364=0.112  365+=0.111
+  epoch   2 kayıp=0.4469222101298245 ndcg@10=0.00061
+[lightfm_dikkat_hibrit/optuna_002/val/seed42] en iyi epoch=1 durma=max_epochs next_distinct T1 NDCG@10=0.00568 -> ~\hm_dogrula\kg_lightfm\working\results\hm-v1-smoke\lightfm_dikkat_hibrit\val\optuna_002
+shape: (3, 6)
+┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+│ 0      ┆ {"d": 64, "id_drop": 0.2, "l2":      ┆ 0.006899   ┆ 0.0           ┆ false    ┆ true     │
+│        ┆ 0.0001, "lr": 0.002, "tau": 14.0}    ┆            ┆               ┆          ┆          │
+│ 1      ┆ {"d": 64, "id_drop": 0.2, "l2":      ┆ 0.006899   ┆ 0.0           ┆ false    ┆ false    │
+│        ┆ 0.0001, "lr": 0.002, "tau": 14.0}    ┆            ┆               ┆          ┆          │
+│ 2      ┆ {"d": 32, "id_drop":                 ┆ 0.005685   ┆ -0.001214     ┆ false    ┆ false    │
+│        ┆ 0.36554302837089103, "l2":           ┆            ┆               ┆          ┆          │
+│        ┆ 1.1965545799559082e-05, "lr": 0.…    ┆            ┆               ┆          ┆          │
+└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+[lightfm_dikkat_hibrit] {'esik': 0.001, 'baz': 0, 'en_iyi': 2, 'asti': False, 'n': 3, 'en_yuksek': 2, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> ~\hm_dogrula\kg_lightfm\working\results\tuning\lightfm_dikkat_hibrit_optuna.csv
+
+--- STDERR ---
