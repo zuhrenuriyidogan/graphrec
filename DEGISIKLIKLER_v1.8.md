@@ -1,7 +1,7 @@
 # Kural belgesi değişikliği: v1.7 → v1.8 (ön kayıt, 17 Aralık 2026)
 
 Bu belge, **hiçbir model ayarlanmadan ve hiçbir test koşulmadan önce** yazıldı ve hiçbir `ayar` başlamadan danışmana tarihli olarak gönderilir.
-Gönderim: ……………… (tarih ve saat, gönderilince yazılır). Gönderimden sonra kurallar donar: danışmana sorularak
+Gönderim: danışmana gönderildi ve 19 Aralık 2026'da onaylandı (hiçbir ayar ya da test sonucu görülmeden). Gönderimden sonra kurallar donar: danışmana sorularak
 değişebilir, ama her değişiklik yeni bir sürümdür; günlüğe tarihi, nedeni ve "o sırada test
 sonucu görülmüş müydü" bilgisi yazılır. 2019 testi koşulduktan sonra yapılan bir değişiklik, sonuç tablolarına yalnızca
 "test sonrası" etiketiyle girer.

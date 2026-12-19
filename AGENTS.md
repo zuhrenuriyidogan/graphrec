@@ -221,7 +221,7 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-**v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt):** Kod taramasında eski koşuları geçersiz
+**v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt, 19 Aralık'ta onaylandı):** Kod taramasında eski koşuları geçersiz
 kılan hatalar bulundu ve düzeltildi:
 - negatif ürün havuzdaysa havuzdan çıkarılmadan puanlanıyordu (4 yerde);
 - graf modelleri eğitimde gelecek kenarları görüyordu (artık zamansal graf);
@@ -251,7 +251,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
   `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
 - **Etiket:** `faz2-baslangic` = `3e24c20` (dal `v1.8-oyku-gelistirme`, GitHub'da): Faz 2'ye başlanan, testleri
-  geçen kod. Dal henüz `main`'e birleştirilmedi. v1.8 ön kaydı danışmana henüz gönderilmedi.
+  geçen kod. Dal 19 Aralık'ta `main`'e birleştirildi (PR #11). v1.8 ön kaydı danışmana gönderildi ve 19 Aralık
+  2026'da onaylandı (hiçbir ayar ya da test sonucu görülmeden); kurallar dondu.
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
 
 | Hesap | Çekirdek | Ek |

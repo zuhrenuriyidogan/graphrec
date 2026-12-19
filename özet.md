@@ -374,7 +374,10 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - Tam test turu `a7949d4` üzerinde: 265 testten 264'ü geçti. Kalan `test_itemknn_skor_gecmis_agirlikli_toplam`
     testin kendi hatasıydı (benzerlik matrisini bütünüyle yoğunlaştırıp 41,5 GiB istiyordu); yalnızca seçilen
     sütunlar yoğunlaştırılacak şekilde düzeltildi (`3e24c20`), dosyası 15/15 geçti. Model kodu değişmedi.
-  - `faz2-baslangic` etiketi `3e24c20`'ye kondu ve dal GitHub'a gönderildi (birleştirilmedi).
+  - `faz2-baslangic` etiketi `3e24c20`'ye kondu ve dal GitHub'a gönderildi.
+- **v1.8 onaylandı ve dal birleştirildi (19 Aralık).** Ön kayıt (`DEGISIKLIKLER_v1.8.md`) danışmana gönderildi ve
+  onaylandı; hiçbir ayar ya da test sonucu görülmemişti. Kurallar dondu; bundan sonraki her değişiklik yeni sürümdür.
+  `v1.8-oyku-gelistirme` `main`'e birleştirildi (PR #11). Sırada Faz 2 (Kaggle GPU duman testi, `olcum`, bütçe kararı).
 
 ## 2. Son kararlar
 

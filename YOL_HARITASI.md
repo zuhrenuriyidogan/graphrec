@@ -151,7 +151,7 @@ ortalamasıdır (v1.8 madde 5).
 
 | En geç | İş |
 |:---|:---|
-| 17 Aralık | v1.8 ön kaydı danışmana; etik onay sorulur |
+| 17 Aralık | v1.8 ön kaydı danışmana; etik onay sorulur (ön kayıt 19 Aralık'ta onaylandı) |
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
 | 21 Aralık | Faz 2: dört hesapta deneme koşusu; N ve kapsam kararı |
 | 21-23 Aralık | Çekirdek `ayar`; ALS, FunkSVD, ItemKNN yerel CPU'da |
