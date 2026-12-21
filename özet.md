@@ -395,6 +395,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     ekle ve danışman onayıyla.
   - Açık (Faz 5): HM_Tablolar `graf_karsilastirmasi` bulunamazsa uyarıp `graf=None` ile sürer; onaylayıcı aile
     sessizce küçülmesin diye Faz 5'ten önce DUR'a çevrilecek.
+- **Teslim tarihi (21 Aralık).** Sunum 28 Aralık 2026 (Pazartesi), en geç yükleme 29 Aralık 2026 (Salı); ekip içi
+  hedef 27 Aralık. `YOL_HARITASI.md` takvimi buna göre sıkıştırıldı (`ayar` 22-24, `ana` 24-25, sabit epoch 25,
+  2019 testi 26, tablolar ve rapor 27 Aralık). Kurallar değişmedi.
 
 ## 2. Son kararlar
 
