@@ -51,16 +51,17 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 | 1c | ItemKNN (v1.8) | — | yerel CPU | `hm_model/itemknn.py` | yerel CPU | S2 | kod ve testler hazır; ayar sırada |
 | 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
 | 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
-| 3 | SASRec | Kişi 3 | B (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 5 | SR-GNN | Kişi 4 | D (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; ayar sırada |
 | 7 | GraphSAGE-dikkat | Kişi 2 | B | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
 | ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 
-*Sahip:* kural belgesindeki kod sahibi. *Koşan hesap:* `kaggle_notebooklari/KILAVUZ.md`'deki Kaggle hesabı (A–D) ya da yerel CPU.
+*Sahip:* kural belgesindeki kod sahibi. *Koşan hesap:* `kaggle_notebooklari/KILAVUZ.md`'deki Kaggle hesabı (A Öykü, B Zührenur, C Tunay, D Aysun) ya da
+yerel CPU (Öykü).
 
 Ortak kod: `readout.py` (öğrenilen ağırlıklar) -> `dizi.py` (geçmiş) -> `zaman.py` (τ örneklemesi, mevsim, puanlama) -> model.
 Yeni model yazan herkes bunları kullanır, yeniden yazmaz; örnek `graphsage_dikkat.py` (çift tabanlı) ve `sasrec.py` (dizi).
@@ -101,7 +102,8 @@ ortalamasıdır (v1.8 madde 5).
   kullanılması), 2019 ve 2020 testleri, ikinci kip, CPU modelleri, HM_Aciklama, HM_Tablolar. Kullanım betiğin başında.
 - **Bitti sayılır:** bütün gruplar ve testler geçti. Sayılar yorumlanmaz (MAX_EPOCHS 2). **Durum (18 Aralık):
   bitti.** 18 Aralık ekiyle (`fit_seconds`, `warn_only`, atıf payı; v1.8 madde 12) Windows'ta bütün gruplar geçti; son kodda 265
-  testten 264'ü geçti, kalan testin kendi hatası düzeltildi (`sonuclar/DUMAN_TURU_v1.8.md`). Etiket: `faz2-baslangic`.
+  testten 264'ü geçti, kalan testin kendi hatası düzeltildi (`sonuclar/DUMAN_TURU_v1.8.md`). Etiket: `faz2-baslangic`. S2 birleştikten sonraki Faz 2 kodu: `faz2-s2`
+  (`8407eae`, 21 Aralık, tam test 292/292).
 
 ## Faz 2: GPU deneme koşusu ve bütçe kararı
 

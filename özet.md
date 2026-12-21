@@ -403,6 +403,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Birleştirme (21 Aralık):** ekip kararıyla 21 Aralık'ta `main`'e birleştirildi, danışmana bildirildi. Windows'ta smoke paketiyle tam test takımı 292/292 geçti (1 sa 50 dk);
     smoke val'de ALS ve FunkSVD'nin T1 önerileri main ile birebir aynı. Not defterleri yeniden içe aktarılır, duman
     testi yeniden koşulur; `ayar` bu kodla başlar.
+- **Hesap dağılımı ve etiket (21 Aralık).** A Öykü (LightGCN-dikkat + `graf`, Two-Tower; ALS, FunkSVD, ItemKNN yerel
+  CPU'da), B Zührenur (GraphSAGE-dikkat, SR-GNN), C Tunay (LightFM-dikkat, BERT4Rec), D Aysun (MLP-dikkat, SASRec).
+  SASRec ile SR-GNN'in hesapları yükü dengelemek için yer değiştirdi. Faz 2 kodu `faz2-s2` (`8407eae`) etiketinde.
   - **Neden:** ID'ye bağlı 8 model yeni (eğitimde hiç satılmamış) ürünü hiç öneremiyordu (−1e9). T3'te cold
     hedeflerden yapısal olarak 0 alıyorlardı.
   - **S2** (`hm_model/cold_s2.py`, K40): en yakın 20 sıcak ürün (11 kategorik `item_static` sütunu, kosinüs; 0 eşleşmez;
