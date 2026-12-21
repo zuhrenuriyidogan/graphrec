@@ -1,0 +1,58 @@
+# Kaggle, D hesabı, HM_SASRec, GPU T4, 22 Aralık 2026
+# OPTUNA_ADIM = "olcum"; Output: results (gömülü hm_model dosyaları main 292397e ile aynı)
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve epoch arası readout satırları çıkarıldı
+# (her denemenin ilk ve son readout satırı bırakıldı). Deneme 0'ın başındaki torch uyarısı (iki kez basıldı) bir kez bırakıldı.
+18.7s	=== sasrec deneme 0 (optuna_000): {'d': 128, 'katman': 2, 'dropout': 0.2, 'kayip': 'sampled', 'lr': 0.001}
+46.3s	/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+105.9s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.101  15-28=0.103  29-56=0.139  57-112=0.193  113-224=0.204  225-364=0.071  365+=0.060
+114.5s	  epoch   1 kayıp=8.38679932391671 ndcg@10=0.00455
+182.8s	  epoch   2 kayıp=7.860615087161163 ndcg@10=0.00453
+251.2s	  epoch   3 kayıp=7.686889930905701 ndcg@10=0.00723
+319.8s	  epoch   4 kayıp=7.546750701877867 ndcg@10=0.00846
+388.6s	  epoch   5 kayıp=7.432810256442627 ndcg@10=0.01043
+457.6s	  epoch   6 kayıp=7.330450728638893 ndcg@10=0.00900
+526.5s	  epoch   7 kayıp=7.229625951335281 ndcg@10=0.00969
+595.4s	  epoch   8 kayıp=7.135053696863646 ndcg@10=0.01064
+664.5s	  epoch   9 kayıp=7.045793047127493 ndcg@10=0.00950
+733.1s	  epoch  10 kayıp=6.9635179015285145 ndcg@10=0.01136
+801.7s	  epoch  11 kayıp=6.886802850088952 ndcg@10=0.01002
+870.2s	  epoch  12 kayıp=6.813484857594444 ndcg@10=0.01112
+938.7s	  epoch  13 kayıp=6.745355908920253 ndcg@10=0.01069
+1007.3s	  epoch  14 kayıp=6.682876044553091 ndcg@10=0.00869
+1076.1s	  epoch  15 kayıp=6.62186712921354 ndcg@10=0.01016
+1145.3s	  epoch  16 kayıp=6.56252926546762 ndcg@10=0.01002
+1214.1s	  epoch  17 kayıp=6.508575118441505 ndcg@10=0.00993
+1282.7s	  epoch  18 kayıp=6.459527112595204 ndcg@10=0.01090
+1351.1s	  epoch  19 kayıp=6.408902070263517 ndcg@10=0.01011
+1411.2s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.020  8-14=0.005  15-28=0.015  29-56=0.237  57-112=0.721  113-224=0.000  225-364=0.000  365+=0.003
+1419.6s	  epoch  20 kayıp=6.365689452746174 ndcg@10=0.01041
+1529.7s	[sasrec/optuna_000/val/seed42] en iyi epoch=10 durma=patience next_distinct T1 NDCG@10=0.01086 -> /kaggle/working/results/hm-v1-tune/sasrec/val/optuna_000
+1529.8s	=== sasrec deneme 1 (optuna_001): {'d': 128, 'katman': 2, 'dropout': 0.2, 'kayip': 'sampled', 'lr': 0.001}
+1598.8s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.101  15-28=0.103  29-56=0.139  57-112=0.193  113-224=0.204  225-364=0.071  365+=0.060
+1607.2s	  epoch   1 kayıp=8.38679932391671 ndcg@10=0.00455
+1675.6s	  epoch   2 kayıp=7.860615087161163 ndcg@10=0.00453
+1744.0s	  epoch   3 kayıp=7.686889930905701 ndcg@10=0.00723
+1812.7s	  epoch   4 kayıp=7.546750701877867 ndcg@10=0.00846
+1881.2s	  epoch   5 kayıp=7.432810256442627 ndcg@10=0.01043
+1949.8s	  epoch   6 kayıp=7.330450728638893 ndcg@10=0.00900
+2018.6s	  epoch   7 kayıp=7.229625951335281 ndcg@10=0.00969
+2087.2s	  epoch   8 kayıp=7.135053696863646 ndcg@10=0.01064
+2155.6s	  epoch   9 kayıp=7.045793047127493 ndcg@10=0.00950
+2224.1s	  epoch  10 kayıp=6.9635179015285145 ndcg@10=0.01136
+2292.9s	  epoch  11 kayıp=6.886802850088952 ndcg@10=0.01002
+2361.4s	  epoch  12 kayıp=6.813484857594444 ndcg@10=0.01112
+2430.0s	  epoch  13 kayıp=6.745355908920253 ndcg@10=0.01069
+2498.7s	  epoch  14 kayıp=6.682876044553091 ndcg@10=0.00869
+2567.4s	  epoch  15 kayıp=6.62186712921354 ndcg@10=0.01016
+2636.3s	  epoch  16 kayıp=6.56252926546762 ndcg@10=0.01002
+2705.0s	  epoch  17 kayıp=6.508575118441505 ndcg@10=0.00993
+2773.9s	  epoch  18 kayıp=6.459527112595204 ndcg@10=0.01090
+2842.7s	  epoch  19 kayıp=6.408902070263517 ndcg@10=0.01011
+2902.9s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.020  8-14=0.005  15-28=0.015  29-56=0.237  57-112=0.721  113-224=0.000  225-364=0.000  365+=0.003
+2911.3s	  epoch  20 kayıp=6.365689452746174 ndcg@10=0.01041
+2960.5s	[sasrec/optuna_001/val/seed42] en iyi epoch=10 durma=patience next_distinct T1 NDCG@10=0.01086 -> /kaggle/working/results/hm-v1-tune/sasrec/val/optuna_001
+2961.0s	[sasrec] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 24.5 dk, GPU Tesla T4; hm-v1/tune = 2.01, 2019/tune = 1.07
+2961.0s	  N = 20, cv1/cv2 seed 3: 24.2 GPU saati
+2961.0s	  N = 12, cv1/cv2 seed 3: 21.0 GPU saati
+2961.0s	  N =  8, cv1/cv2 seed 1: 16.1 GPU saati
+2961.0s	  -> /kaggle/working/results/tuning/olcum_sasrec.json

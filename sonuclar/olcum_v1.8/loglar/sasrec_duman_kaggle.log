@@ -1,0 +1,39 @@
+# Kaggle, D hesabı, HM_SASRec, GPU T4, 22 Aralık 2026
+# OPTUNA_ADIM = None (duman: smoke'ta tek koşu, K27, Hücre 2b); Output: results (gömülü hm_model dosyaları main 292397e ile aynı)
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve readout satırları çıkarıldı (eğitimin
+# yalnızca ilk ve son readout satırı bırakıldı). Torch uyarısı (iki kez basıldı) bir kez bırakıldı.
+16.3s	paket=/kaggle/input/datasets/zhrenurydoan/hm-v1-smoke  pencere=val  eğitim olayı=276,045  müşteri=13,624  sıcak havuz=50,197  -> K26 kontrolleri geçti
+29.8s	/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+35.7s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.124  15-28=0.128  29-56=0.124  57-112=0.126  113-224=0.124  225-364=0.123  365+=0.124
+36.3s	  epoch   1 kayıp=8.937144169862243 ndcg@10=0.00593
+42.7s	  epoch   2 kayıp=8.516494005575947 ndcg@10=0.00624
+49.1s	  epoch   3 kayıp=8.2370289331195 ndcg@10=0.00549
+55.5s	  epoch   4 kayıp=7.97541016545789 ndcg@10=0.00353
+62.0s	  epoch   5 kayıp=7.698297703403166 ndcg@10=0.00645
+68.4s	  epoch   6 kayıp=7.3891211268545565 ndcg@10=0.00384
+74.8s	  epoch   7 kayıp=7.076399567483485 ndcg@10=0.00736
+81.2s	  epoch   8 kayıp=6.741481167146529 ndcg@10=0.00547
+87.7s	  epoch   9 kayıp=6.432181774884805 ndcg@10=0.00522
+94.1s	  epoch  10 kayıp=6.1174239454598265 ndcg@10=0.00468
+100.6s	  epoch  11 kayıp=5.828811777049098 ndcg@10=0.00392
+107.0s	  epoch  12 kayıp=5.580599686195111 ndcg@10=0.00400
+113.6s	  epoch  13 kayıp=5.33111895089862 ndcg@10=0.00347
+120.1s	  epoch  14 kayıp=5.1239627202351885 ndcg@10=0.00427
+126.7s	  epoch  15 kayıp=4.929612266606298 ndcg@10=0.00389
+133.3s	  epoch  16 kayıp=4.764561614770999 ndcg@10=0.00506
+139.2s	    readout: 16520 öğrenilen ağırlık | yaş (gün): 1-7=0.268  8-14=0.177  15-28=0.210  29-56=0.157  57-112=0.086  113-224=0.041  225-364=0.029  365+=0.031
+139.8s	  epoch  17 kayıp=4.613195589219017 ndcg@10=0.00663
+239.3s	[sasrec/baz/val/seed42] en iyi epoch=7 durma=patience next_distinct T1 NDCG@10=0.00736 -> /kaggle/working/results/hm-v1-smoke/sasrec/val/baz
+239.5s	shape: (4, 13)
+239.5s	┌───────────────┬───────┬─────┬──────────┬───┬────────────┬──────────┬───────┬──────┐
+239.5s	│ task          ┆ scope ┆ n   ┆ recall@5 ┆ … ┆ hitrate@10 ┆ mrr@10   ┆ alarm ┆ seed │
+239.5s	│ ---           ┆ ---   ┆ --- ┆ ---      ┆   ┆ ---        ┆ ---      ┆ ---   ┆ ---  │
+239.5s	│ str           ┆ str   ┆ i64 ┆ f64      ┆   ┆ f64        ┆ f64      ┆ bool  ┆ i64  │
+239.5s	╞═══════════════╪═══════╪═════╪══════════╪═══╪════════════╪══════════╪═══════╪══════╡
+239.5s	│ next_distinct ┆ T1    ┆ 556 ┆ 0.007329 ┆ … ┆ 0.019784   ┆ 0.00913  ┆ false ┆ 42   │
+239.5s	│ new_item      ┆ T1    ┆ 546 ┆ 0.003953 ┆ … ┆ 0.016484   ┆ 0.007008 ┆ false ┆ 42   │
+239.5s	│ next_distinct ┆ T3    ┆ 628 ┆ 0.006316 ┆ … ┆ 0.017516   ┆ 0.008055 ┆ false ┆ 42   │
+239.5s	│ new_item      ┆ T3    ┆ 620 ┆ 0.003253 ┆ … ┆ 0.014516   ┆ 0.006142 ┆ false ┆ 42   │
+239.5s	└───────────────┴───────┴─────┴──────────┴───┴────────────┴──────────┴───────┴──────┘
+377.1s	[K27] sorgu anı değişmezliği: GEÇTİ (60 müşteri)
+401.6s	cihaz=cuda  kayıplar aynı=True  skor en büyük fark=0

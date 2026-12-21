@@ -1,0 +1,35 @@
+21.5s  === srgnn deneme 0 (optuna_000): {'adim': 1, 'd': 128, 'lr': 0.001, 'S': 20}
+167.2s  epoch   1 kayıp=8.177518884151056 ndcg@10=0.00493
+279.0s  epoch   2 kayıp=7.642727904921912 ndcg@10=0.00963
+390.3s  epoch   3 kayıp=7.40635124977945 ndcg@10=0.01095
+501.3s  epoch   4 kayıp=7.189541804342953 ndcg@10=0.01029
+612.4s  epoch   5 kayıp=6.96458871551748 ndcg@10=0.00894
+723.5s  epoch   6 kayıp=6.724328210166697 ndcg@10=0.00874
+834.3s  epoch   7 kayıp=6.475141146890946 ndcg@10=0.00879
+945.3s  epoch   8 kayıp=6.236652208432402 ndcg@10=0.00810
+1056.3s  epoch   9 kayıp=6.028149412923298 ndcg@10=0.00888
+1166.9s  epoch  10 kayıp=5.847284840561017 ndcg@10=0.00846
+1277.3s  epoch  11 kayıp=5.700295173430199 ndcg@10=0.00723
+1387.7s  epoch  12 kayıp=5.583521106869695 ndcg@10=0.00779
+1498.1s  epoch  13 kayıp=5.486821492621516 ndcg@10=0.00745
+1607.9s  [srgnn/optuna_000/val/seed42] en iyi epoch=3 durma=patience next_distinct T1 NDCG@10=0.01075 -> /kaggle/working/results/hm-v1-tune/srgnn/val/optuna_000
+1608.0s  === srgnn deneme 1 (optuna_001): {'adim': 1, 'd': 128, 'lr': 0.001, 'S': 20}
+1727.9s  epoch   1 kayıp=8.177518884151056 ndcg@10=0.00493
+1838.4s  epoch   2 kayıp=7.642727904921912 ndcg@10=0.00963
+1948.9s  epoch   3 kayıp=7.40635124977945 ndcg@10=0.01095
+2059.5s  epoch   4 kayıp=7.189541804342953 ndcg@10=0.01029
+2170.1s  epoch   5 kayıp=6.96458871551748 ndcg@10=0.00894
+2280.7s  epoch   6 kayıp=6.724328210166697 ndcg@10=0.00874
+2391.4s  epoch   7 kayıp=6.475141146890946 ndcg@10=0.00879
+2502.1s  epoch   8 kayıp=6.236652208432402 ndcg@10=0.00810
+2612.5s  epoch   9 kayıp=6.028149412923298 ndcg@10=0.00888
+2722.7s  epoch  10 kayıp=5.847284840561017 ndcg@10=0.00846
+2832.8s  epoch  11 kayıp=5.700295173430199 ndcg@10=0.00723
+2942.9s  epoch  12 kayıp=5.583521106869695 ndcg@10=0.00779
+3052.8s  epoch  13 kayıp=5.486821492621516 ndcg@10=0.00745
+3101.3s  [srgnn/optuna_001/val/seed42] en iyi epoch=3 durma=patience next_distinct T1 NDCG@10=0.01075 -> /kaggle/working/results/hm-v1-tune/srgnn/val/optuna_001
+3101.6s  [srgnn] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 25.7 dk, GPU Tesla T4; hm-v1/tune = 2.01, 2019/tune = 1.07
+3101.6s  N = 20, cv1/cv2 seed 3: 25.4 GPU saati
+3101.6s  N = 12, cv1/cv2 seed 3: 21.9 GPU saati
+3101.6s  N =  8, cv1/cv2 seed 1: 16.8 GPU saati
+3101.6s  -> /kaggle/working/results/tuning/olcum_srgnn.json. Bu çıktıyı Talha'ya gönderin; karar (N_DENEME, CV_SEEDLER) bütün hesaplardan sonra bir kez verilir. Karar commit edilmeden `ayar` başlatılmaz.
