@@ -40,7 +40,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 4. Faz 4: sabit epoch commit; 2019 testi, sonra 2020.
 5. Faz 5: tablolar, anket analizi, rapor.
 
-Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Teslim: 1 Ocak 2027.
+Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Sunum: 28 Aralık 2026 (Pazartesi); en geç yükleme: 29 Aralık 2026 (Salı).
 
 ## Model durumu
 
@@ -147,22 +147,25 @@ ortalamasıdır (v1.8 madde 5).
 - Eski Aşama 12, tam veri (%100).
 - K54'ün cold-start ekseni.
 
-## Takvim (teslim 1 Ocak 2027; en geç tarihler)
+## Takvim (sunum 28 Aralık 2026 Pazartesi, en geç yükleme 29 Aralık 2026 Salı; en geç tarihler)
+
+Ekip içi hedef: işler 27 Aralık'ta biter.
 
 | En geç | İş |
 |:---|:---|
 | 17 Aralık | v1.8 ön kaydı danışmana; etik onay sorulur (ön kayıt 19 Aralık'ta onaylandı) |
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
-| 21 Aralık | Faz 2: dört hesapta deneme koşusu; N ve kapsam kararı |
-| 21-23 Aralık | Çekirdek `ayar`; ALS, FunkSVD, ItemKNN yerel CPU'da |
-| 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana; LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi |
-| 24 Aralık | Anket yayında (etik onay geldiyse) |
-| 23-26 Aralık | Çekirdek `dogrula` → `ana`; graf karşılaştırması; sadakat ölçümü |
-| 27 Aralık | Sabit epoch'lar commit |
-| 27-28 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) |
-| 29 Aralık | Anket kapanır; 2020 testleri (zaman kalırsa) |
-| 29-30 Aralık | HM_Tablolar, anket analizi, demo verisi |
-| 30 Aralık - 1 Ocak | Rapor, sunum, demo |
+| 21 Aralık | Faz 2: dört hesapta duman testi |
+| 22 Aralık | `olcum`; N ve kapsam kararı (`BUTCE_KARARI`) |
+| 22-24 Aralık | Çekirdek `ayar` ve `graf`; ALS, FunkSVD, ItemKNN yerel CPU'da |
+| 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana |
+| 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |
+| 24-25 Aralık | Çekirdek `dogrula` → `ana`; sadakat ölçümü |
+| 25 Aralık | Sabit epoch'lar commit |
+| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse); 2020 testleri (zaman kalırsa); anket kapanır |
+| 27 Aralık | HM_Tablolar, anket analizi, demo verisi, rapor, sunum |
+| 28 Aralık (Pazartesi) | Sunum |
+| 29 Aralık (Salı) | En geç yükleme (rapor, kod, demo) |
 
 ## Gecikme olursa
 
