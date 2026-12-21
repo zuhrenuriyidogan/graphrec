@@ -9,6 +9,13 @@ dönemindeki tekil çiftler, `veri.train`, date < cut) ve ürün-özellik (`item
   h_f' = σ(W_f h_f + W_fi ort_{i∈N(f)} h_i);  son katmanda σ yok (ReLU ara katmanlarda).
 - Başlangıç: müşteri kimlik gömmesi; ürün kimlik gömmesi × keep (eğitimde id_drop ile düşer, K39; cold üründe 0);
   özellik düğümü gömmesi. Cold ürünün müşteri kenarı yoktur, temsili özellik kenarlarından gelir: cold desteği S1.
+- Zamansal grafta eğitimin görmediği ürünler (21 Aralık 2026 düzeltmesi, `DEGISIKLIKLER_v1.8.md` §15): ilk satışı
+  kesimden önceki son 7 günde (H_1 içinde) olan ürün hiçbir haftada pozitif ya da negatif olamaz (`zaman.py`:
+  birim i > 7·hafta, negatif ilk satış > 7h, hafta ≥ 1); kimlik gömmesi hiç güncellenmez. Tahminde bu ürünler
+  cold gibi puanlanır: kimlik 0 (`id_egitilmedi`), müşteri kenarları tahmin grafından çıkarılır, temsil yalnızca
+  özellik kenarlarından (S1). Bu ürünler hiçbir haftalık grafta, havuzda ya da negatifte yoktur; eğitimdeki tek
+  etki: özellik düğümlerinin ortalamasına eğitilmemiş rastgele kimlik yerine 0 girer (cold ürünlerde olduğu gibi).
+  Standart grafta hiçbir şey değişmez.
 - Skor = <h_c, h_i>; kayıp BPR + L2 (batch'teki başlangıç gömmeleri), mini-batch, her epoch karıştırma, her adımda
   yeni negatif (K20); her adımda graf baştan yayılır (LightGCN gibi). K25: ilk kayıp ln 2.
 - Tam veri (K51/K52) için de aynı kod: yayılım seyrek matris çarpımıdır, bellek düğüm sayısıyla doğrusal.
@@ -49,6 +56,18 @@ VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "id_drop0.5": {"id_drop": 0.5}, "l2_1
 # Optuna arama alanı (Ekip kararları madde 10): baz, Bölüm 3'teki 4 varyant ve zaman seçenekleri (K56 f) alanın içinde.
 ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "katman": ("kat", [1, 2, 3]), "id_drop": ("float", 0.0, 0.6),
                "l2": ("log", 1e-5, 1e-2), "lr": ("log", 3e-4, 1e-2), "tau": ("kat", Z.TAU_ALANI)}
+
+
+SON_HAFTA_GUN = 7           # H_1 başlangıcı: ilk satışı bundan yakın ürün zamansal eğitimde hiç geçmez
+
+
+def son_hafta_urunleri(hg) -> np.ndarray:
+    """Zamansal grafta hiçbir haftada pozitif ya da negatif olamayan ürünler (ilk satış ≤ 7 gün). Yalnızca eğitim
+    verisinden (K27). Eğitim birimlerinde görünürse DUR (`zaman.py` kuralı değişmiş demektir)."""
+    s = np.sort(hg.urun_sira[hg.urun_ilk <= SON_HAFTA_GUN])
+    if np.isin(s, hg.i).any() or np.isin(s, hg.kenarlar(1)[1]).any():
+        raise AssertionError("DUR: son haftanın ürünleri zamansal eğitimde görünüyor; son_hafta_urunleri güncellenmeli")
+    return s
 
 
 class _SpMM(torch.autograd.Function):
@@ -159,6 +178,14 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
             self.hg = Z.HaftalikGraf(veri, S)
             self.u, self.i, self.ay, yas = self.hg.u, self.hg.i, self.hg.ay, self.hg.yas
             self.gecmis = Z.Gecmis(veri, self.u[:0], yas[:0], S)               # yalnızca tahmin havuzları
+        # eğitimin görmediği ürünler (zamansal): kimlik 0, tahmin grafında müşteri kenarı yok (§15)
+        self.id_egitilmedi = self.is_cold.copy()
+        self._kenarsiz = np.zeros(self.n_i, dtype=bool)
+        if self.hg is not None:
+            son = son_hafta_urunleri(self.hg)
+            self.id_egitilmedi[son] = self._kenarsiz[son] = True
+            if son.size:
+                self.A_ci, self.A_ic = self._ci_kur(pu, pi)
         self.w = Z.ornekleme_agirligi(yas, c["tau"])
         self.hedef_ay = Z.hedef_ayi(veri.cut)
         mods += Z.mevsim_kur(self, lambda n, dim: emb(n, dim, 0.01))            # küçük başlangıç (K25)
@@ -170,7 +197,7 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
 
     # ---- yayılım ----
     def _keep(self, train: bool) -> torch.Tensor:
-        keep = ~self.is_cold
+        keep = ~self.id_egitilmedi
         if train and self.c["id_drop"] > 0:
             keep = keep & (self.rng.random(self.n_i) >= self.c["id_drop"])
         return torch.as_tensor(keep.astype(np.float32), device=self.device)
@@ -194,7 +221,10 @@ class GraphSAGEDikkat(Z.AgirlikliSira):
         return neg
 
     def _ci_kur(self, u: np.ndarray, i: np.ndarray) -> tuple:
-        """Verilen müşteri-ürün kenarlarının ortalama matrisleri (A_ci, A_ic)."""
+        """Verilen müşteri-ürün kenarlarının ortalama matrisleri (A_ci, A_ic). Eğitimin görmediği ürünlerin kenarları
+        çıkarılır (tahmin grafı ve `aciklama.py` kenar silmesi aynı grafı görür; haftalık graflarda bu kenarlar yoktur)."""
+        k = ~self._kenarsiz[i]
+        u, i = u[k], i[k]
         return (_ort_matris(u, i, self.n_u, self.n_i, self.device), _ort_matris(i, u, self.n_i, self.n_u, self.device))
 
     def _parcalar(self, order: np.ndarray):

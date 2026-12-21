@@ -551,6 +551,24 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Her pencerede R4 ≥ R3 > R2 > R1: müşterinin kendi geçmişi ve yakın dönem popülerliği en güçlü
   eğitimsiz sinyaller. Tüm görev × kapsam satırları `refs/refs_{pencere}.csv`'de.
 
+### 21 Aralık: Faz 2 ölçümleri ve zamansal graf düzeltmesi (madde 15)
+
+- B hesabı (GraphSAGE-dikkat + SR-GNN) duman testi ve `olcum`'u koştu. Kod kopyaları `main` ile aynı, cihaz cuda (T4),
+  K25/K26/K27 geçti. SR-GNN: hm-v1-tune val NDCG@10 0,01075 (iki deneme birebir aynı), top-10'da 1.711 farklı ürün;
+  ihtiyaç N 20/12/8 için 25,4 / 21,9 / 16,8 GPU saati. GraphSAGE-dikkat: 0,00116 (R1 0,0049), top-10'da 29 farklı ürün;
+  ihtiyaç 29,0 / 25,1 / 19,2.
+- Tanı (yerelde, Kaggle ağırlıklarıyla, dosya değiştirmeden):
+  - smoke'ta standart graf öneriyi çeşitlendiriyor (424 ürün, zamansal 27), ama öneriler yine son haftaların en çok
+    satanları (τ = 14 ağırlığının tasarım sonucu);
+  - tahmin grafı hafta-0 eğitim grafıyla aynı (264.256 kenar);
+  - tune'da top-10'un %90'ı ilk satışı son 7 günde olan, eğitimin hiç görmediği ürünler. Bunlar cold gibi puanlanınca
+    NDCG 0,0012 → 0,0045.
+- Düzeltme yalnızca `graphsage_dikkat.py` ve `lightgcn_dikkat.py`'de (`zaman.py`'ye yazılsaydı `BAGIMLI` yüzünden
+  LightFM, MLP ve Two-Tower'ın sha'sı da değişir, onlar da yeniden koşardı). `aciklama.py` aynı tabloyu kullanır.
+  Standart grafta kayıplar ve skorlar birebir aynı; LightGCN zamansal eğitimi birebir aynı. Yeni testler
+  `unit_tests/test_son_hafta.py`.
+- Açık: düzeltmeden sonra da GraphSAGE-dikkat top-10'unda 32 farklı ürün; sınırlama olarak raporlanır.
+
 ## 4. Öğrenilen dersler
 
 - polars join'de `null == null` eşleşmez; nullable sütunda önce sentinel ile doldurulur

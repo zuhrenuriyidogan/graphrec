@@ -151,7 +151,10 @@ def _model(ad, cfg, v):
 def test_s2_modelleri_cold_puanlar_sicaklari_degistirmez(ad, cfg):
     v = _veri()
     m = _model(ad, cfg, v)
-    is_cold = np.asarray(m.is_cold if hasattr(m, "is_cold") else m.D.is_cold)
+    # S2'nin doldurduğu ürünler: hiç satılmamışlar; LightGCN-dikkat zamansalda eğitimin görmediği son haftanın
+    # ürünleri de (DEGISIKLIKLER_v1.8 §15)
+    is_cold = np.asarray(getattr(m, "id_egitilmedi", None) if hasattr(m, "id_egitilmedi")
+                         else m.is_cold if hasattr(m, "is_cold") else m.D.is_cold)
     cold, warm = np.flatnonzero(is_cold), np.flatnonzero(~is_cold)
     assert cold.size >= 30                                           # son 30 ürün hiç satılmadı
     cu = np.arange(40)

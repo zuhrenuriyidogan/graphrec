@@ -8,6 +8,12 @@ Graf `lightgcn.py`'nin grafıdır (kenarlar eşit). BPR'a giren çiftler exp(-ya
 ayarda LightGCN'in alanına τ eklenir. Ürün özelliği olmadığı için mevsim yoktur.
 3. Cold ürün (tahmin grafında izole düğüm): S2 (K40, `cold_s2.py`): yayılımdan çıkan ürün vektörü en yakın 20 sıcak
    ürünün yayılım vektörlerinden doldurulur. Yalnızca puanlanan ürünlerde cold varsa (tam havuz); eğitimi etkilemez.
+4. Zamansal grafta eğitimin görmediği ürünler (21 Aralık 2026 düzeltmesi, `DEGISIKLIKLER_v1.8.md` §15): ilk satışı
+   kesimden önceki son 7 günde olan ürün hiçbir haftada pozitif ya da negatif olamaz, kimlik gömmesi hiç
+   güncellenmez. Tahminde cold gibi: müşteri kenarları tahmin grafından çıkarılır, vektörü S2 ile doldurulur (S2
+   komşu havuzuna da girmez). Bu ürünler müşteri geçmişinde (readout havuzu) de bulunabildiği için, varsa dolgu
+   bütün puanlamalarda (T1 dahil) kullanılır. Eğitim değişmez (haftalık graflarda bu ürünlerin kenarı yoktur);
+   standart grafta hiçbir şey değişmez.
 """
 
 from __future__ import annotations
@@ -28,6 +34,18 @@ R.surum_kontrolu(BAGIMLI)
 BAZ = {**_A.BAZ, "tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"], "graf": "zamansal"}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}}
 ARAMA_ALANI = {**_A.ARAMA_ALANI, "tau": ("kat", Z.TAU_ALANI)}
+
+
+SON_HAFTA_GUN = 7           # H_1 başlangıcı: ilk satışı bundan yakın ürün zamansal eğitimde hiç geçmez
+
+
+def son_hafta_urunleri(hg) -> np.ndarray:
+    """Zamansal grafta hiçbir haftada pozitif ya da negatif olamayan ürünler (ilk satış ≤ 7 gün). Yalnızca eğitim
+    verisinden (K27). Eğitim birimlerinde görünürse DUR (`zaman.py` kuralı değişmiş demektir)."""
+    s = np.sort(hg.urun_sira[hg.urun_ilk <= SON_HAFTA_GUN])
+    if np.isin(s, hg.i).any() or np.isin(s, hg.kenarlar(1)[1]).any():
+        raise AssertionError("DUR: son haftanın ürünleri zamansal eğitimde görünüyor; son_hafta_urunleri güncellenmeli")
+    return s
 
 
 class _SimSpMM(torch.autograd.Function):
@@ -55,6 +73,7 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
         if c["graf"] not in Z.GRAF_KIPLERI:
             raise ValueError(f"graf {Z.GRAF_KIPLERI} içinden olmalı")
         super().__init__(veri, c, seed)                                 # self.adj: bütün eğitim kenarları (tahmin grafı)
+        self._kenarsiz = np.zeros(self.n_i, dtype=bool)                  # tahmin grafında kenarı olmayan ürünler (§15)
         if c["graf"] == "standart":
             self.hg = None
             self.u, self.i, yas = Z.cift_birimleri(veri)               # ana modelin çiftleri, aynı sırada
@@ -64,16 +83,26 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
             self.hg = Z.HaftalikGraf(veri, S)
             self.u, self.i, yas = self.hg.u, self.hg.i, self.hg.yas
             self.gecmis = Z.Gecmis(veri, self.u[:0], yas[:0], S)       # yalnızca tahmin havuzları
+        # eğitimin görmediği ürünler (zamansal): tahminde cold gibi, S2 ile (§15)
+        self.id_egitilmedi = self.is_cold.copy()
+        if self.hg is not None:
+            son = son_hafta_urunleri(self.hg)
+            self.id_egitilmedi[son] = self._kenarsiz[son] = True
+            if son.size:
+                self.adj = self._adj_kur(*np.divmod(self.pos_keys, self.n_i))
         self.w = Z.ornekleme_agirligi(yas, c["tau"])
         self.dikkat = R.DikkatHavuz(c["d"]).to(self.device)
         self.katman_s = torch.nn.Parameter(torch.zeros(c["katman"] + 1, device=self.device))
         self.modules = torch.nn.ModuleDict({"emb": self.emb, "dikkat": self.dikkat,
                                             "katman": torch.nn.ParameterList([self.katman_s])})
         self.opt = torch.optim.Adam(self.modules.parameters(), lr=c["lr"])
-        self.s2, self._s2 = S2.S2(veri.item_static, self.is_cold), S2.Onbellek()   # K40 komşu havuzu: eğitim sıcakları
+        self.s2, self._s2 = S2.S2(veri.item_static, self.id_egitilmedi), S2.Onbellek()   # K40 komşu havuzu: eğitilmiş sıcaklar
 
     def _adj_kur(self, u: np.ndarray, i: np.ndarray) -> torch.Tensor:
-        """Verilen kenarların normalize komşuluğu (`lightgcn._norm_adj`'ın formülü)."""
+        """Verilen kenarların normalize komşuluğu (`lightgcn._norm_adj`'ın formülü). Eğitimin görmediği ürünlerin
+        kenarları çıkarılır (tahmin grafı ve `aciklama.py` kenar silmesi aynı grafı görür; haftalık graflarda yoktur)."""
+        k = ~self._kenarsiz[i]
+        u, i = u[k], i[k]
         n = self.n_u + self.n_i
         r = np.concatenate([u, self.n_u + i])
         col = np.concatenate([self.n_u + i, u])
@@ -147,12 +176,23 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
         print(f"{self.dikkat.ozet()} | katman ağırlıkları ({self.katman_s.numel()}): {alfa}", flush=True)
         return tot / max(nb, 1)
 
+    def tahmin_tablosu(self, f: torch.Tensor) -> torch.Tensor:
+        """Yayılım tablosu (müşteri + ürün satırları); eğitimin görmediği ürün varsa (§15) ürün satırları S2 ile
+        doldurulmuş kopya. `aciklama.py` kenar silmesinde de aynısı kullanılır."""
+        if not self._kenarsiz.any():
+            return f
+        return torch.cat([f[:self.n_u], self.s2.doldur(f[self.n_u:])])
+
     def score_batch(self, cust_idx, item_idx):
         f = self._final_emb()
         it = np.asarray(item_idx, dtype=np.int64)
-        hi = f[self.n_u:]
-        if self.is_cold[it].any():                                   # S2: cold satırlar doldurulmuş kopya
-            hi = self._s2.al((f,), lambda: self.s2.doldur(f[self.n_u:]))
+        if self._kenarsiz.any():                                     # §15: geçmişte de olabilirler, dolgu hep
+            f = self._s2.al((f,), lambda: self.tahmin_tablosu(f))
+            hi = f[self.n_u:]
+        else:
+            hi = f[self.n_u:]
+            if self.is_cold[it].any():                               # S2: cold satırlar doldurulmuş kopya
+                hi = self._s2.al((f,), lambda: self.s2.doldur(f[self.n_u:]))
         with torch.no_grad():
             s = Z.graf_puanla(self.dikkat, self.gecmis, f[:self.n_u], hi, None,
                               np.asarray(cust_idx, dtype=np.int64), it).float().cpu().numpy()
