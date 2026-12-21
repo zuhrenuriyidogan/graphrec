@@ -72,8 +72,9 @@ def test_itemknn_skor_gecmis_agirlikli_toplam():
     s = m.score_batch(cu, it)
     beklenen = (m.H[cu].toarray() @ m.ST[:, it].toarray())
     assert np.allclose(s, beklenen, atol=1e-5)
-    cold = np.flatnonzero(m.is_cold)[:3]
-    assert np.all(m.score_batch(cu[:2], cold) == K.COLD_SKOR)
+    cold = np.flatnonzero(m.is_cold)[:3]                                       # S2 (K40): komşu sütunlarından
+    sc = m.score_batch(cu[:2], np.concatenate([it[:5], cold]))
+    assert np.all(np.isfinite(sc)) and np.allclose(sc[:, :5], s[:2, :5], atol=1e-6)   # sıcakların skoru değişmez
 
 
 @paketli
@@ -127,4 +128,4 @@ def test_arama_alani_bazi_ve_varyantlari_icerir(mod):
             spec = mod.ARAMA_ALANI[k]
             assert (x in spec[1]) if spec[0] == "kat" else (spec[1] <= x <= spec[2]), (v, k, x)
     assert {"baz", "baz_tekrar"} <= set(mod.VARYANTLAR)
-    assert O.COLD[mod.__name__.split(".")[-1]] == "none"
+    assert O.COLD[mod.__name__.split(".")[-1]] == "S2"                         # K40

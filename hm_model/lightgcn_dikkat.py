@@ -6,6 +6,8 @@
    yani ilk değer LightGCN'in sabit 1 / (katman + 1) ortalamasıdır.
 Graf `lightgcn.py`'nin grafıdır (kenarlar eşit). BPR'a giren çiftler exp(-yaş_gün/τ) ile örneklenir (`zaman.py`, K56 a);
 ayarda LightGCN'in alanına τ eklenir. Ürün özelliği olmadığı için mevsim yoktur.
+3. Cold ürün (tahmin grafında izole düğüm): S2 (K40, `cold_s2.py`): yayılımdan çıkan ürün vektörü en yakın 20 sıcak
+   ürünün yayılım vektörlerinden doldurulur. Yalnızca puanlanan ürünlerde cold varsa (tam havuz); eğitimi etkilemez.
 """
 
 from __future__ import annotations
@@ -15,11 +17,12 @@ import copy
 import numpy as np
 import torch
 
+from hm_model import cold_s2 as S2
 from hm_model import lightgcn as _A
 from hm_model import readout as R
 from hm_model import zaman as Z
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "lightgcn.py": "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"}
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0", "readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "lightgcn.py": "7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {**_A.BAZ, "tau": Z.BAZ_ZAMAN["tau"], "readout": Z.BAZ_ZAMAN["readout"], "graf": "zamansal"}
@@ -67,6 +70,7 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
         self.modules = torch.nn.ModuleDict({"emb": self.emb, "dikkat": self.dikkat,
                                             "katman": torch.nn.ParameterList([self.katman_s])})
         self.opt = torch.optim.Adam(self.modules.parameters(), lr=c["lr"])
+        self.s2, self._s2 = S2.S2(veri.item_static, self.is_cold), S2.Onbellek()   # K40 komşu havuzu: eğitim sıcakları
 
     def _adj_kur(self, u: np.ndarray, i: np.ndarray) -> torch.Tensor:
         """Verilen kenarların normalize komşuluğu (`lightgcn._norm_adj`'ın formülü)."""
@@ -146,12 +150,12 @@ class LightGCNDikkat(Z.AgirlikliSira, _A.LightGCN):
     def score_batch(self, cust_idx, item_idx):
         f = self._final_emb()
         it = np.asarray(item_idx, dtype=np.int64)
+        hi = f[self.n_u:]
+        if self.is_cold[it].any():                                   # S2: cold satırlar doldurulmuş kopya
+            hi = self._s2.al((f,), lambda: self.s2.doldur(f[self.n_u:]))
         with torch.no_grad():
-            s = Z.graf_puanla(self.dikkat, self.gecmis, f[:self.n_u], f[self.n_u:], None,
-                         np.asarray(cust_idx, dtype=np.int64), it).float().cpu().numpy()
-        cold = self.is_cold[it]
-        if cold.any():
-            s[:, cold] = _A.COLD_SKOR
+            s = Z.graf_puanla(self.dikkat, self.gecmis, f[:self.n_u], hi, None,
+                              np.asarray(cust_idx, dtype=np.int64), it).float().cpu().numpy()
         return s
 
     def get_state(self):

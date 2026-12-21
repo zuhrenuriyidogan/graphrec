@@ -11,7 +11,8 @@ sorgu anı sonraki sepetin günü; tahminde kesim). τ ve mevsim yok.
 - Eğitim örneği: her gün sonu pozisyonu (sonraki alışveriş günü olan); girdi o pozisyonda biten son 20 olay, hedef
   sonraki günün sepetinden rastgele ürün (her adımda yeniden), sampled softmax + logQ, 4096 negatif (K29); hedef
   sepetinin öbür ürünleri maskeli (K30). Her epoch örnekler karıştırılır (K20).
-- Tahmin: müşterinin eğitimdeki son 20 olayı (date < cut). Cold ürün COLD_SKOR (S2 Aşama 10'da; cold_support = "none").
+- Tahmin: müşterinin eğitimdeki son 20 olayı (date < cut). Cold ürün: S2 (K40, `cold_s2.py`): ürün gömmesi en yakın 20 sıcak ürünün
+  gömmelerinden doldurulur (yalnızca puanlanan ürünlerde cold varsa; eğitimi etkilemez).
 - K25 (Ekip kararları madde 12): ilk kayıp sıcak havuzun tamamında softmax, beklenen ln(sıcak ürün sayısı).
 - Yavaş modeldir (K24 süre bütçesi). Karışık hassasiyet kullanılmaz: aynı seed birebir aynı sonucu versin
   (`torch.use_deterministic_algorithms(True, warn_only=True)`).
@@ -27,10 +28,11 @@ import copy
 import numpy as np
 import torch
 
+from hm_model import cold_s2 as S2
 from hm_model import dizi as D
 from hm_model import readout as R
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432"}
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0", "readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "adim": 1, "S": 20, "lr": 1e-3, "wd": 1e-5, "batch": 256, "kirpma": 5.0, "init_std": 0.02,
@@ -84,6 +86,7 @@ class SRGNN:
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.D = D.Diziler(veri)
+        self.s2, self._s2 = S2.S2(veri.item_static, self.D.is_cold), S2.Onbellek()   # K40: eğitim sıcakları
         self.n_i, self.S = veri.n_items, c["S"]
         self.PAD = self.n_i
         self.ag = _Ag(self.n_i + 1, c["d"], c["adim"], self.PAD, c["init_std"])
@@ -173,10 +176,14 @@ class SRGNN:
             e = self.D.cofs[cu + 1]
             b = np.maximum(self.D.cofs[cu], e - self.S)
             h = self._temsil(b, e) * torch.as_tensor(e > b, dtype=torch.float32, device=self.device)[:, None]
-            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.ag.emb.weight,
+            it = np.asarray(item_idx, dtype=np.int64)
+            W = self.ag.emb.weight
+            if self.D.is_cold[it].any():                                 # S2: cold satırlar doldurulmuş kopya
+                W = self._s2.al((W,), lambda: self.s2.doldur(self.ag.emb.weight))
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), W,
                                    np.asarray(item_idx, dtype=np.int64))
             s = s.float().cpu().numpy()
-        return self.D.cold_maskele(s, item_idx)
+        return s
 
     def get_state(self):
         return copy.deepcopy(self.ag.state_dict())   # gerçek kopya (K28)

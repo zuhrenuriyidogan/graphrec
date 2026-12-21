@@ -13,6 +13,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 from hm_model import dizi as D  # noqa: E402
+from hm_model.cold_s2 import OZELLIKLER as S2_OZELLIK  # noqa: E402
 from hm_model import readout as R  # noqa: E402
 from hm_model import zaman as Z  # noqa: E402
 
@@ -34,6 +35,8 @@ def _veri(n_u=300, n_i=400, n_ev=9000, seed=0, cut=date(2020, 9, 9)):
     t = t.with_columns(pl.Series("date", [cut - timedelta(days=int(g)) for g in t["day_idx"]]),
                        pl.Series("ord_key", r.permutation(t.height).astype(np.uint32)))
     st = pl.DataFrame({"item_idx": np.arange(n_i), **{f: r.integers(0, 30, n_i) for f in OZELLIK}})
+    r2 = np.random.default_rng(seed + 1000)                     # K12'nin öbür kategorik sütunları (S2 bütün 11'ini ister)
+    st = st.with_columns(*[pl.Series(f, r2.integers(0, 10, n_i)) for f in S2_OZELLIK if f not in st.columns])
     dyn = pl.DataFrame({"item_idx": np.arange(n_i), "price_mean": r.random(n_i) + 0.1, "rel_price": r.random(n_i) + 0.5})
     return SimpleNamespace(train=t, item_static=st, item_dyn=dyn, cut=cut, n_items=n_i, n_customers=n_u)
 

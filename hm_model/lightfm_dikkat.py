@@ -3,6 +3,9 @@
 Müşteri = kimlik gömmesi + son 50 tekil ürünün ÖĞRENİLEN ağırlıklı ortalaması (`readout.py`); zaman kodu `zaman.py`'den.
 Ürün temsili, BPR ve negatif örnekleme `lightfm.py` ile aynıdır. kip: "hibrit" | "id"; id kipi hibritin seçtiği ayarı
 kullanır (madde 6), ürün özelliği olmadığı için mevsim terimi yoktur. Ayarda LightFM'in alanına τ eklenir.
+Cold ürün: hibrit kipte S1 (özelliklerle, `lightfm.py`); id kipinde S2 (K40, `cold_s2.py`): ürün tarafı [v_i ; b_i]
+en yakın 20 sıcak ürünün vektörlerinden doldurulur. Cold ürün kimsenin geçmişinde olmadığından havuzdan çıkarma
+(LOO) onu hiç etkilemez.
 """
 
 from __future__ import annotations
@@ -11,10 +14,11 @@ import numpy as np
 import torch
 
 from hm_model import lightfm as _A
+from hm_model import cold_s2 as S2
 from hm_model import readout as R
 from hm_model import zaman as Z
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "lightfm.py": "f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b"}
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0", "readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "lightfm.py": "f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {**_A.BAZ, **Z.BAZ_ZAMAN}
@@ -33,6 +37,7 @@ class LightFMDikkat(Z.ZamanKarisimi, _A.LightFM):
         Z.ayar_kontrolu(c)
         super().__init__(veri, c, seed)
         self._zaman_kur(veri, mevsim=self.hibrit)
+        self.s2 = None if self.hibrit else S2.S2(veri.item_static, self.is_cold)   # K40 komşu havuzu: eğitim sıcakları
 
     def _cift(self, eu, v):
         return (eu * v).sum(1)
@@ -46,20 +51,23 @@ class LightFMDikkat(Z.ZamanKarisimi, _A.LightFM):
                 self._item_cache = (v, self._hedef_sapma(b, ti))
         return self._item_cache
 
-    def score_batch(self, cust_idx, item_idx):
+    def _all_items_s2(self):
+        """id kipi: cold satırları S2 ile doldurulmuş (v, b); `_item_cache` ile aynı anda geçersizleşir."""
         v, b = self._all_items()
+        if getattr(self, "_s2_cache", (None,))[0] is not self._item_cache:
+            self._s2_cache = (self._item_cache, self.s2.doldur_sapmali(v, b))
+        return self._s2_cache[1]
+
+    def score_batch(self, cust_idx, item_idx):
         it = np.asarray(item_idx, dtype=np.int64)
         cu = np.asarray(cust_idx, dtype=np.int64)
+        v, b = self._all_items_s2() if self.s2 is not None and self.is_cold[it].any() else self._all_items()
         with torch.no_grad():
             e_id = self.user(torch.as_tensor(cu, device=self.device))
             ti = torch.as_tensor(it, device=self.device)
             s = (e_id + self._havuz(*self.gecmis.tahmin(cu))) @ v[ti].T + b[ti][None, :]
             self._loo_duzelt(s, e_id, cu, it, lambda e, th: (e * v[th]).sum(1) + b[th])
             s = s.float().cpu().numpy()
-        if not self.hibrit:
-            cold = self.is_cold[it]
-            if cold.any():
-                s[:, cold] = _A.COLD_SKOR
         return s
 
 

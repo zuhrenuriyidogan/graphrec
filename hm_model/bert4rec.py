@@ -15,7 +15,8 @@ Sepet maskesi (Ekip kararları madde 12; K29 ve K30'un BERT4Rec'teki uygulaması
 - Tahmin: son 49 olayın sonuna bir MASK jetonu eklenir (sonraki sepet); skor o jetonun temsilinden. Bu, eğitimde
   maskelenen son sepetle aynı biçimdir.
 - Kayıp: sampled softmax + logQ, 4096 negatif (K29). K25 (madde 12): sıcak havuzun tamamında softmax, ln(sıcak).
-- Cold ürün COLD_SKOR (S2 Aşama 10'da; cold_support = "none").
+- Cold ürün: S2 (K40, `cold_s2.py`): ürün gömmesi en yakın 20 sıcak ürünün
+  gömmelerinden doldurulur (yalnızca puanlanan ürünlerde cold varsa; eğitimi etkilemez).
 
 Baz (Bölüm 3 + dizi taban yapılandırması): d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout 0,2, sampled
 softmax, AdamW lr 1e-3, wd 0,01, batch 128, gradyan kırpma 5. Varyantlar: p_mask 0,2; d64; 3 katman; dropout 0,1.
@@ -28,10 +29,11 @@ import copy
 import numpy as np
 import torch
 
+from hm_model import cold_s2 as S2
 from hm_model import dizi as D
 from hm_model import readout as R
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432"}
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0", "readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {"d": 128, "katman": 2, "kafa": 2, "p_mask": 0.3, "p_last": 0.5, "dropout": 0.2, "lr": 1e-3, "wd": 0.01,
@@ -57,6 +59,7 @@ class BERT4Rec:
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.D = D.Diziler(veri)
+        self.s2, self._s2 = S2.S2(veri.item_static, self.D.is_cold), S2.Onbellek()   # K40: eğitim sıcakları
         self.n_i, self.L, d = veri.n_items, c["L"], c["d"]
         self.PAD, self.MASK = self.n_i, self.n_i + 1
         self.emb = torch.nn.Embedding(self.n_i + 2, d, padding_idx=self.PAD)
@@ -162,10 +165,14 @@ class BERT4Rec:
             ok[np.arange(cu.size), n] = True
             H = self._kodla(tok, ok)
             h = H[torch.arange(cu.size, device=self.device), torch.as_tensor(n, device=self.device)]
-            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), self.emb.weight,
+            it = np.asarray(item_idx, dtype=np.int64)
+            W = self.emb.weight
+            if self.D.is_cold[it].any():                                 # S2: cold satırlar doldurulmuş kopya
+                W = self._s2.al((W,), lambda: self.s2.doldur(self.emb.weight))
+            s = self.D.havuz_logit(self.dikkat, h, *self.D.havuz_tahmin(cu), W,
                                    np.asarray(item_idx, dtype=np.int64))
             s = s.float().cpu().numpy()
-        return self.D.cold_maskele(s, item_idx)
+        return s
 
     def get_state(self):
         return copy.deepcopy(self.modules.state_dict())   # gerçek kopya (K28)
