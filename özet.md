@@ -569,6 +569,24 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   `unit_tests/test_son_hafta.py`.
 - Açık: düzeltmeden sonra da GraphSAGE-dikkat top-10'unda 32 farklı ürün; sınırlama olarak raporlanır.
 
+### 22 Aralık: A hesabı ve yerel modellerin `olcum`'u (`sonuclar/OLCUM_v1.8.md`)
+
+- **Paketler:** dört Kaggle dataset'i indirildi; yerel `hm-v1-smoke`, `hm-v1-tune`, `hm-v1` byte byte Kaggle'dakiyle
+  aynı (`SHA256SUMS` aynı, zip'teki her dosya doğrulandı). `hm-v1-2019` içi açılmadan yerleştirildi (57/57 doğrulandı).
+- **LightGCN-dikkat (Kaggle T4, §15'ten sonra yeni not defteri):** duman testi geçti (K25, K26, K27, Hücre 2b). Tune
+  val NDCG@10 0,01091 (iki deneme; T4 farkı skor ≤ 6,7e-6), en iyi epoch 6, koşu 26,0 dk; ihtiyaç N 20/12/8 için
+  28,3 / 24,9 / 19,6 saat (graf dahil). Son 7 günün ürünleri top-10'un %0,02'si.
+- **ALS (yerel CPU):** 0,01626 (birebir aynı), 1,1 dk; ihtiyaç 1,1 / 1,0 / 0,75 saat.
+- **FunkSVD:** ilk ölçüm CPU'da (49,3 dk/koşu, 2019 paketi yokken). Sonra yerel GPU'ya geçildi (`venv_gpu`, §16):
+  aynı seed birebir aynı, K27 geçti; 0,01139, en iyi epoch 84, 25,0 dk; ihtiyaç 24,7 / 21,4 / 16,4 saat. Bütçede
+  yalnızca GPU ölçümü kullanılır.
+- **ItemKNN koşulmaz** (§16; proposal dışı, zaman). Yarım kalan ölçüm sonuç üretmedi.
+- **Gözlem:** LightGCN-dikkat'in baz ayarında en sık ürün müşterilerin %95'inin top-10'unda, 1. sıradaki ürün %81'inde
+  aynı (ALS'de %9 ve %2); kayıp hızla düşüyor, NDCG 6. epoch'ta tepe, katman ağırlıkları 0. katmana kayıyor (0,89).
+  `ayar`'dan sonra aynı sütunlarla yeniden bakılır.
+- **Bütçe:** A'da LightGCN N = 12'de 24 saati (30 saatin %80'i) az farkla aşıyor; B'de GraphSAGE de öyle (eski ölçüm).
+  Karar B'nin yeni GraphSAGE ölçümü ve C, D raporlarıyla verilir.
+
 ## 4. Öğrenilen dersler
 
 - polars join'de `null == null` eşleşmez; nullable sütunda önce sentinel ile doldurulur

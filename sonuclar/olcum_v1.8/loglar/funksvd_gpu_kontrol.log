@@ -1,0 +1,9 @@
+# FunkSVD, yerel GPU (NVIDIA GeForce RTX 4060 Laptop GPU), ~/hm_data/venv_gpu (torch 2.14.1+cu130), main eb795b2, 22 Aralık 2026
+# 1) hm-v1-smoke val, baz ayar, seed 42, iki koşu (sablon.kos): aynı seed birebir aynı mı
+[funksvd/gpu_a/val/seed42] en iyi epoch=13 durma=patience next_distinct T1 NDCG@10=0.01487
+[funksvd/gpu_b/val/seed42] en iyi epoch=13 durma=patience next_distinct T1 NDCG@10=0.01487
+device: cuda / cuda; best_epoch: 13 / 13
+ayni liste (top-20 full): True  skor max fark: 0.0  egri (curve) ayni: True
+# 2) K27 sorgu anı testi (sablon.sorgu_ani_testi, hm-v1-smoke val, baz ayar), olcum bittikten sonra
+cihaz NVIDIA GeForce RTX 4060 Laptop GPU
+[K27] sorgu anı değişmezliği: GEÇTİ (60 müşteri)

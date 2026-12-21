@@ -46,15 +46,15 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 
 | # | Model | Sahip | Koşan hesap | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | v1.8'de baştan (eski Optuna sonucu geçersiz, `eski_dosyalar/sonuclar/optuna_v1.7/ALS.md`) |
-| 1b | FunkSVD (v1.8) | — | yerel CPU | `hm_model/funksvd.py` | yerel CPU | S2 | kod ve testler hazır; ayar sırada |
-| 1c | ItemKNN (v1.8) | — | yerel CPU | `hm_model/itemknn.py` | yerel CPU | S2 | kod ve testler hazır; ayar sırada |
+| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `olcum` tamam (22 Aralık, 0,01626; `sonuclar/OLCUM_v1.8.md`); ayar bütçe kararını bekliyor |
+| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `olcum` tamam (22 Aralık, GPU, 0,01139); ayar bütçe kararını bekliyor |
+| 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
 | 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
 | 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
 | 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; ayar sırada |
+| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); ayar bütçe kararını bekliyor |
 | 7 | GraphSAGE-dikkat | Kişi 2 | B | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
@@ -175,7 +175,7 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
 | 21 Aralık | Faz 2: dört hesapta duman testi |
 | 22 Aralık | `olcum` (A ve B: LightGCN-dikkat ve GraphSAGE-dikkat §15 düzeltmesinden sonra yeniden); N ve kapsam kararı (`BUTCE_KARARI`) |
-| 22-24 Aralık | Çekirdek `ayar` ve `graf`; ALS, FunkSVD, ItemKNN yerel CPU'da |
+| 22-24 Aralık | Çekirdek `ayar` ve `graf`; ALS yerel CPU'da, FunkSVD yerel GPU'da (ItemKNN koşulmaz, §16) |
 | 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana |
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |
 | 24-25 Aralık | Çekirdek `dogrula` → `ana`; sadakat ölçümü |

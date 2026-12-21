@@ -1,0 +1,28 @@
+# Kaggle, A hesabı, HM_LightGCN_dikkat (main eb795b2, §15 düzeltmesiyle), GPU T4, 22 Aralık 2026
+# OPTUNA_ADIM = None, SORGU_ANI_TESTI = True, GPU_AYNI_SEED_KONTROLU = True, AYNI_SEED_SARTI = False
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve epoch arası readout satırları çıkarıldı
+# (yalnızca ilk ve son readout satırı bırakıldı).
+16.7s	paket=/kaggle/input/datasets/zhrenurydoan/hm-v1-smoke  pencere=val  eğitim olayı=276,045  müşteri=13,624  sıcak havuz=50,197  -> K26 kontrolleri geçti
+139.5s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.124  15-28=0.124  29-56=0.125  57-112=0.125  113-224=0.126  225-364=0.126  365+=0.124 | katman ağırlıkları (3): 0.339 0.333 0.328
+140.0s	  epoch   1 kayıp=0.6917646030584971 ndcg@10=0.00057
+143.7s	  epoch   2 kayıp=0.6866467068361681 ndcg@10=0.00184
+147.0s	  epoch   3 kayıp=0.6760478854179383 ndcg@10=0.00330
+150.5s	  epoch   4 kayıp=0.6621784723940349 ndcg@10=0.00689
+154.0s	  epoch   5 kayıp=0.6386681824195676 ndcg@10=0.00559
+157.5s	  epoch   6 kayıp=0.5920665349279132 ndcg@10=0.00357
+160.9s	  epoch   7 kayıp=0.5160794585216336 ndcg@10=0.00384
+164.3s	  epoch   8 kayıp=0.43547603115439415 ndcg@10=0.00472
+167.7s	  epoch   9 kayıp=0.3907459036606114 ndcg@10=0.00496
+171.2s	  epoch  10 kayıp=0.32374499120363376 ndcg@10=0.00533
+174.6s	  epoch  11 kayıp=0.28169577641458043 ndcg@10=0.00436
+178.1s	  epoch  12 kayıp=0.24993622533622242 ndcg@10=0.00536
+181.7s	  epoch  13 kayıp=0.22780206693070276 ndcg@10=0.00566
+184.7s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.151  8-14=0.133  15-28=0.134  29-56=0.126  57-112=0.115  113-224=0.118  225-364=0.117  365+=0.106 | katman ağırlıkları (3): 0.665 0.168 0.166
+185.3s	  epoch  14 kayıp=0.19768264641364416 ndcg@10=0.00623
+189.4s	[lightgcn_dikkat/baz/val/seed42] en iyi epoch=4 durma=patience next_distinct T1 NDCG@10=0.00689 -> /kaggle/working/results/hm-v1-smoke/lightgcn_dikkat/val/baz
+189.6s	│ next_distinct ┆ T1    ┆ 556 ┆ 0.006205 ┆ … ┆ 0.021583   ┆ 0.009682 ┆ false ┆ 42   │
+189.6s	│ new_item      ┆ T1    ┆ 546 ┆ 0.003175 ┆ … ┆ 0.010989   ┆ 0.002676 ┆ false ┆ 42   │
+189.6s	│ next_distinct ┆ T3    ┆ 628 ┆ 0.005228 ┆ … ┆ 0.017516   ┆ 0.008413 ┆ false ┆ 42   │
+189.6s	│ new_item      ┆ T3    ┆ 620 ┆ 0.002704 ┆ … ┆ 0.01129    ┆ 0.0025   ┆ false ┆ 42   │
+220.2s	[K27] sorgu anı değişmezliği: GEÇTİ (60 müşteri)
+244.6s	cihaz=cuda  kayıplar aynı=True  skor en büyük fark=4.47e-08
