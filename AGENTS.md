@@ -285,6 +285,11 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   16,4 saat. ItemKNN koşulmaz (§16). Yerel paketler Kaggle dataset'leriyle byte byte aynı; `hm-v1-2019` yerelde
   (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı B (GraphSAGE yeni ölçüm), C ve D
   raporlarını bekliyor.
+- **22 Aralık, B ve D `olcum` (aynı rapor):** GraphSAGE-dikkat (§15'ten sonra) duman geçti; tune aynı seed'le farklı
+  (0,00709 / 0,00560, K32 eşiği ≈ 0,0015); ihtiyaç 47,9 / 41,4 / 31,7 saat, yani N = 12 B'ye tek başına sığmıyor.
+  SR-GNN 0,01075 (25,4 / 21,9 / 16,8), MLP-dikkat 0,01086 (12,1 / 10,5 / 8,0), SASRec 0,01086 (24,2 / 21,0 / 16,1);
+  üçü aynı seed'le birebir aynı. B ve D'nin duman testleri geçti (K27; Hücre 2b GraphSAGE dışında birebir). C hesabı
+  ve Two-Tower bekleniyor.
 
 | Hesap | Çekirdek | Ek |
 |---|---|---|

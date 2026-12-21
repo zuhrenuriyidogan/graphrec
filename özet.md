@@ -587,6 +587,21 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Bütçe:** A'da LightGCN N = 12'de 24 saati (30 saatin %80'i) az farkla aşıyor; B'de GraphSAGE de öyle (eski ölçüm).
   Karar B'nin yeni GraphSAGE ölçümü ve C, D raporlarıyla verilir.
 
+### 22 Aralık: B ve D hesaplarının `olcum`'u (`sonuclar/OLCUM_v1.8.md`)
+
+- **GraphSAGE-dikkat (B, §15'ten sonra):** duman geçti (K26, K27; Hücre 2b kayıplar aynı değil, skor farkı 0,0037).
+  Tune: aynı seed'le iki deneme farklı, 0,00709 / 0,00560, en iyi epoch 13 / 8, top-10 örtüşmesi %37; K32 eşiği
+  ≈ 0,0015. Son 7 günün ürünleri top-10'da %0. Top-10'da 109 / 75 farklı ürün: sorun hafifledi, çözülmedi. Koşu
+  48,5 dk; ihtiyaç 47,9 / 41,4 / 31,7 saat.
+- **SR-GNN (B, ek):** duman geçti (K27, Hücre 2b birebir). 0,01075, birebir aynı, en iyi epoch 3; 25,4 / 21,9 / 16,8.
+- **MLP-dikkat (D):** 0,01086, birebir aynı, en iyi epoch 1, 12,2 dk; 12,1 / 10,5 / 8,0 saat.
+- **SASRec (D, ek):** 0,01086, birebir aynı (torch'un deterministik olmayan attention uyarısına rağmen), en iyi epoch
+  10; 24,2 / 21,0 / 16,1 saat. MLP ve SASRec'in duman testi geçti (K26, K25, K27; Hücre 2b birebir aynı).
+- **Bütçe:** GraphSAGE tek başına N = 12'de B'nin sınırını aşıyor (41,4 > ≈ 32); N = 8'de 31,7. D'de MLP + SASRec
+  N = 8'de 24,1. Karar C hesabı, Two-Tower ve kalan kotalar gelince.
+- **Gözlem:** MLP-dikkat ve GraphSAGE-dikkat da LightGCN gibi ortak liste öneriyor; SASRec ve SR-GNN çeşitli. Dizi
+  modellerinin readout ağırlıkları 57–112 gün kovasında toplanıyor.
+
 ## 4. Öğrenilen dersler
 
 - polars join'de `null == null` eşleşmez; nullable sütunda önce sentinel ile doldurulur

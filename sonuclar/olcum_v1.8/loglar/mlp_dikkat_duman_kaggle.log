@@ -1,0 +1,34 @@
+# Kaggle, D hesabı, HM_MLP_dikkat, GPU T4, 22 Aralık 2026
+# OPTUNA_ADIM = None (duman: smoke'ta tek koşu, K27, Hücre 2b); Output: results (gömülü hm_model dosyaları main 292397e ile aynı)
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve readout satırları çıkarıldı (eğitimin
+# yalnızca ilk ve son readout satırı bırakıldı).
+14.2s	paket=/kaggle/input/datasets/zhrenurydoan/hm-v1-smoke  pencere=val  eğitim olayı=276,045  müşteri=13,624  sıcak havuz=50,197  -> K26 kontrolleri geçti
+31.1s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.126  15-28=0.127  29-56=0.124  57-112=0.121  113-224=0.129  225-364=0.124  365+=0.119
+32.3s	  epoch   1 kayıp=0.536188132835157 ndcg@10=0.00175
+37.0s	  epoch   2 kayıp=0.20169264755465768 ndcg@10=0.01042
+41.7s	  epoch   3 kayıp=0.1360880554173932 ndcg@10=0.01250
+46.4s	  epoch   4 kayıp=0.11507051460670703 ndcg@10=0.00999
+51.0s	  epoch   5 kayıp=0.09486069530248642 ndcg@10=0.00737
+55.7s	  epoch   6 kayıp=0.08574514294212515 ndcg@10=0.00731
+60.4s	  epoch   7 kayıp=0.07767850928234332 ndcg@10=0.00704
+65.1s	  epoch   8 kayıp=0.07098751549016345 ndcg@10=0.00905
+69.7s	  epoch   9 kayıp=0.06524136470574321 ndcg@10=0.00821
+74.4s	  epoch  10 kayıp=0.05935741611050837 ndcg@10=0.01068
+79.1s	  epoch  11 kayıp=0.05660403644045194 ndcg@10=0.00850
+83.7s	  epoch  12 kayıp=0.052103825929490005 ndcg@10=0.00853
+87.2s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.110  8-14=0.111  15-28=0.118  29-56=0.150  57-112=0.118  113-224=0.150  225-364=0.126  365+=0.116
+88.4s	  epoch  13 kayıp=0.05099730137171167 ndcg@10=0.00748
+96.5s	[mlp_dikkat/baz/val/seed42] en iyi epoch=3 durma=patience next_distinct T1 NDCG@10=0.01250 -> /kaggle/working/results/hm-v1-smoke/mlp_dikkat/val/baz
+96.7s	shape: (4, 13)
+96.7s	┌───────────────┬───────┬─────┬──────────┬───┬────────────┬──────────┬───────┬──────┐
+96.7s	│ task          ┆ scope ┆ n   ┆ recall@5 ┆ … ┆ hitrate@10 ┆ mrr@10   ┆ alarm ┆ seed │
+96.7s	│ ---           ┆ ---   ┆ --- ┆ ---      ┆   ┆ ---        ┆ ---      ┆ ---   ┆ ---  │
+96.7s	│ str           ┆ str   ┆ i64 ┆ f64      ┆   ┆ f64        ┆ f64      ┆ bool  ┆ i64  │
+96.7s	╞═══════════════╪═══════╪═════╪══════════╪═══╪════════════╪══════════╪═══════╪══════╡
+96.7s	│ next_distinct ┆ T1    ┆ 556 ┆ 0.012435 ┆ … ┆ 0.035971   ┆ 0.016294 ┆ false ┆ 42   │
+96.7s	│ new_item      ┆ T1    ┆ 546 ┆ 0.012815 ┆ … ┆ 0.03663    ┆ 0.016593 ┆ false ┆ 42   │
+96.7s	│ next_distinct ┆ T3    ┆ 628 ┆ 0.009586 ┆ … ┆ 0.031847   ┆ 0.014426 ┆ false ┆ 42   │
+96.7s	│ new_item      ┆ T3    ┆ 620 ┆ 0.00979  ┆ … ┆ 0.032258   ┆ 0.014612 ┆ false ┆ 42   │
+96.7s	└───────────────┴───────┴─────┴──────────┴───┴────────────┴──────────┴───────┴──────┘
+182.8s	[K27] sorgu anı değişmezliği: GEÇTİ (60 müşteri)
+200.8s	cihaz=cuda  kayıplar aynı=True  skor en büyük fark=0

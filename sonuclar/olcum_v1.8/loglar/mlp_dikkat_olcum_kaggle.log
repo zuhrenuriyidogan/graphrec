@@ -1,0 +1,39 @@
+# Kaggle, D hesabı, HM_MLP_dikkat, GPU T4, 22 Aralık 2026
+# OPTUNA_ADIM = "olcum"; Output: results (gömülü hm_model dosyaları main 292397e ile aynı)
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve epoch arası readout satırları çıkarıldı
+# (her denemenin ilk ve son readout satırı bırakıldı).
+33.0s	=== mlp_dikkat deneme 0 (optuna_000): {'d': 64, 'katmanlar': '128-64', 'dropout': 0.2, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+125.9s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.107  15-28=0.102  29-56=0.132  57-112=0.133  113-224=0.147  225-364=0.152  365+=0.102
+142.4s	  epoch   1 kayıp=0.17215259518184348 ndcg@10=0.01068
+195.8s	  epoch   2 kayıp=0.07747668351331156 ndcg@10=0.01010
+249.8s	  epoch   3 kayıp=0.05929045072438831 ndcg@10=0.00950
+303.7s	  epoch   4 kayıp=0.04932753910159993 ndcg@10=0.00948
+357.4s	  epoch   5 kayıp=0.04308501238416055 ndcg@10=0.00871
+411.5s	  epoch   6 kayıp=0.038323827405755746 ndcg@10=0.00736
+465.4s	  epoch   7 kayıp=0.03496687691435664 ndcg@10=0.00650
+519.4s	  epoch   8 kayıp=0.03225911222398281 ndcg@10=0.00831
+573.5s	  epoch   9 kayıp=0.0299209015343539 ndcg@10=0.00800
+627.5s	  epoch  10 kayıp=0.028298450628306694 ndcg@10=0.00746
+664.5s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.084  8-14=0.050  15-28=0.048  29-56=0.142  57-112=0.188  113-224=0.198  225-364=0.172  365+=0.117
+681.6s	  epoch  11 kayıp=0.02702841096317875 ndcg@10=0.00885
+781.3s	[mlp_dikkat/optuna_000/val/seed42] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.01086 -> /kaggle/working/results/hm-v1-tune/mlp_dikkat/val/optuna_000
+781.5s	=== mlp_dikkat deneme 1 (optuna_001): {'d': 64, 'katmanlar': '128-64', 'dropout': 0.2, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+846.6s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.107  15-28=0.102  29-56=0.132  57-112=0.133  113-224=0.147  225-364=0.152  365+=0.102
+863.7s	  epoch   1 kayıp=0.17215259518184348 ndcg@10=0.01068
+917.6s	  epoch   2 kayıp=0.07747668351331156 ndcg@10=0.01010
+971.5s	  epoch   3 kayıp=0.05929045072438831 ndcg@10=0.00950
+1025.7s	  epoch   4 kayıp=0.04932753910159993 ndcg@10=0.00948
+1079.4s	  epoch   5 kayıp=0.04308501238416055 ndcg@10=0.00871
+1133.2s	  epoch   6 kayıp=0.038323827405755746 ndcg@10=0.00736
+1186.8s	  epoch   7 kayıp=0.03496687691435664 ndcg@10=0.00650
+1240.7s	  epoch   8 kayıp=0.03225911222398281 ndcg@10=0.00831
+1294.7s	  epoch   9 kayıp=0.0299209015343539 ndcg@10=0.00800
+1348.5s	  epoch  10 kayıp=0.028298450628306694 ndcg@10=0.00746
+1385.2s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.084  8-14=0.050  15-28=0.048  29-56=0.142  57-112=0.188  113-224=0.198  225-364=0.172  365+=0.117
+1402.2s	  epoch  11 kayıp=0.02702841096317875 ndcg@10=0.00885
+1501.2s	[mlp_dikkat/optuna_001/val/seed42] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.01086 -> /kaggle/working/results/hm-v1-tune/mlp_dikkat/val/optuna_001
+1501.7s	[mlp_dikkat] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 12.2 dk, GPU Tesla T4; hm-v1/tune = 2.01, 2019/tune = 1.07
+1501.7s	  N = 20, cv1/cv2 seed 3: 12.1 GPU saati
+1501.7s	  N = 12, cv1/cv2 seed 3: 10.5 GPU saati
+1501.7s	  N =  8, cv1/cv2 seed 1: 8.0 GPU saati
+1501.7s	  -> /kaggle/working/results/tuning/olcum_mlp_dikkat.json
