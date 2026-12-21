@@ -240,16 +240,16 @@ os.makedirs(f"{R}/kaggle_notebooklari", exist_ok=True)
 _CIFT = ["readout", "dizi", "zaman"]
 
 defter("LightFM_dikkat", "KIP ile hibrit / id seçin; ayar hibrit kipte, id kipi hibritin seçimini kullanır (madde 6).\nBaz: d64, "
-       "lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.", "lightfm_dikkat", "M", _CIFT + ["lightfm"],
+       "lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.", "lightfm_dikkat", "M", _CIFT + ["cold_s2", "lightfm"],
        'KIP = "hibrit"               # "hibrit" | "id"\nMODEL_ADI = f"lightfm_dikkat_{KIP}"\n'
-       'COLD_SUPPORT = "S1" if KIP == "hibrit" else "none"', '{"kip": KIP, "d": 8, "batch": 65536, "device": "cpu"}', False,
+       'COLD_SUPPORT = "S1" if KIP == "hibrit" else "S2"', '{"kip": KIP, "d": 8, "batch": 65536, "device": "cpu"}', False,
        tau=True, kip=True)
 defter("MLP_dikkat", "Baz: d64, katmanlar [128, 64], dropout 0,2, lr 2e-3, L2 1e-4, id_drop 0,2, BPR, batch 8192.", "mlp_dikkat", "M",
        _CIFT + ["mlp"], 'MODEL_ADI = "mlp_dikkat"\nCOLD_SUPPORT = "S1"',
        '{"d": 8, "katmanlar": [16, 8], "batch": 65536, "device": "cpu"}', True, tau=True)
 defter("LightGCN_dikkat", "Katman birleştirme ağırlıkları da öğrenilir (katman + 1 parametre; başlangıç 1 / (katman + 1)).\n"
-       "Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.", "lightgcn_dikkat", "M", _CIFT + ["lightgcn"],
-       'MODEL_ADI = "lightgcn_dikkat"\nCOLD_SUPPORT = "none"', '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu"}', False, tau=True)
+       "Baz: d64, 2 katman, BPR, lr 1e-3, L2 1e-4, batch 8192.", "lightgcn_dikkat", "M", _CIFT + ["cold_s2", "lightgcn"],
+       'MODEL_ADI = "lightgcn_dikkat"\nCOLD_SUPPORT = "S2"', '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu"}', False, tau=True)
 defter("GraphSAGE_dikkat", "Heterojen graf: müşteri-ürün (yalnızca eğitim dönemi) + ürün-özellik kenarları, BPR.\nBaz: d64, 2 katman, "
        "id_drop 0,2, L2 1e-4, Adam lr 1e-3, batch 8192. Cold ürün özellik kenarlarıyla puanlanır (S1).", "graphsage_dikkat", "M",
        _CIFT, 'MODEL_ADI = "graphsage_dikkat"\nCOLD_SUPPORT = "S1"', '{"d": 8, "katman": 1, "batch": 65536, "device": "cpu"}',
@@ -258,20 +258,21 @@ defter("TwoTower", "KIP: \"featid\" (ayar bütçesi) | \"feat\" (kimliksiz, abla
        "0,1, id_drop 0,2, sampled softmax + logQ, AdamW lr 1e-3, wd 0,01, batch 2048.", "two_tower", "M", _CIFT,
        'KIP = "featid"               # "featid" | "feat"\nMODEL_ADI = f"two_tower_{KIP}"\nCOLD_SUPPORT = "S1"',
        '{"kip": KIP, "d": 16, "batch": 8192, "device": "cpu"}', True, tau=True, kip=True)
-_DIZI = "\nSonraki alışveriş gününün sepeti tahmin edilir; sampled softmax + logQ, 4096 negatif (K29, K30). Cold ürünler -1e9."
+_DIZI = ("\nSonraki alışveriş gününün sepeti tahmin edilir; sampled softmax + logQ, 4096 negatif (K29, K30).\n"
+         "Cold ürünler S2 ile puanlanır (K40, hm_model/cold_s2.py: en yakın 20 sıcak ürünün gömmelerinden).")
 defter("SASRec", "Baz: d128, 2 katman, 2 kafa, dropout 0,2, AdamW lr 1e-3, wd 0,01, batch 128; son 50 olay." + _DIZI, "sasrec", "M",
-       ["readout", "dizi"], 'MODEL_ADI = "sasrec"\nCOLD_SUPPORT = "none"', '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
+       ["cold_s2", "readout", "dizi"], 'MODEL_ADI = "sasrec"\nCOLD_SUPPORT = "S2"', '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
 defter("BERT4Rec", "Baz: d128, 2 katman, 2 kafa, p_mask 0,3, p_last 0,5, dropout 0,2, AdamW lr 1e-3, wd 0,01, batch 128; son 50 olay.\n"
-       "Sepet maskesi (madde 12)." + _DIZI, "bert4rec", "M", ["readout", "dizi"], 'MODEL_ADI = "bert4rec"\nCOLD_SUPPORT = "none"',
+       "Sepet maskesi (madde 12)." + _DIZI, "bert4rec", "M", ["cold_s2", "readout", "dizi"], 'MODEL_ADI = "bert4rec"\nCOLD_SUPPORT = "S2"',
        '{"d": 16, "katman": 1, "batch": 512, "device": "cpu"}', True)
 defter("SRGNN", "Baz: d128, 1 GGNN adımı, son 20 olayın grafı, Adam lr 1e-3, wd 1e-5, batch 256." + _DIZI, "srgnn", "M",
-       ["readout", "dizi"], 'MODEL_ADI = "srgnn"\nCOLD_SUPPORT = "none"', '{"d": 16, "batch": 1024, "device": "cpu"}', True,
+       ["cold_s2", "readout", "dizi"], 'MODEL_ADI = "srgnn"\nCOLD_SUPPORT = "S2"', '{"d": 16, "batch": 1024, "device": "cpu"}', True,
        hiz="GPU (T4) gerekli; yavaş model.")
 
 
 # ---------------- HM_Aciklama (v1.8 C-4: sadakat, anket malzemesi, demo) ----------------
 def aciklama_defteri():
-    dosyalar = ["sablon", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]
+    dosyalar = ["sablon", "cold_s2", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]
     gom = ""
     for f in dosyalar:
         with open(f"{R}/hm_model/{f}.py", encoding="utf-8") as h:

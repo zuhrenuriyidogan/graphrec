@@ -395,6 +395,28 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     ekle ve danışman onayıyla.
   - Açık (Faz 5): HM_Tablolar `graf_karsilastirmasi` bulunamazsa uyarıp `graf=None` ile sürer; onaylayıcı aile
     sessizce küçülmesin diye Faz 5'ten önce DUR'a çevrilecek.
+- **21 Aralık 2026, S2 cold desteği + T2 ek analizi (dal `cold-s2-t2`; `DEGISIKLIKLER_v1.8.md` madde 14, danışman
+  onayı bekliyor; hiçbir ayar ya da test sonucu görülmeden):**
+  - **Neden:** ID'ye bağlı 8 model yeni (eğitimde hiç satılmamış) ürünü hiç öneremiyordu (−1e9). T3'te cold
+    hedeflerden yapısal olarak 0 alıyorlardı.
+  - **S2** (`hm_model/cold_s2.py`, K40): en yakın 20 sıcak ürün (11 kategorik `item_static` sütunu, kosinüs; 0 eşleşmez;
+    eşitlikte K17 tie_key), softmax(sim/0,1), norm komşu ortalamasına. Bağlanan modeller: ALS, FunkSVD, ItemKNN
+    (benzerlik sütunu), LightFM-dikkat id ([v;b]), LightGCN-dikkat (yayılım vektörü), SASRec, BERT4Rec, SR-GNN (gömme).
+    Yalnızca puanlanan ürünlerde cold varken kurulur: eğitim, erken durdurma ve T1 birebir aynı. Taban
+    `lightfm.py`/`lightgcn.py` değişmedi.
+  - **T2** (`hm_model/cold_t2.py`): puanlayıcı değişmez; `predictions_top20_full` dosyalarını paketin kendi puanlayıcı
+    dosyalarıyla, ilgili küme yalnızca cold hedeflerle sınırlanarak ölçer (K10 alt sınır, K42 üçlüsü, cold payı, seed
+    ortalaması). Üst sınır hesaplanmaz (hedef penceresi bilgisi ister). 2019'da DUR. `n_cold_targets` < 300 için R5
+    havuzu.
+  - **Süre** (Mac CPU, gerçek boyutlu sentetik): komşu araması hm-v1'de ≈ 23 sn, smoke'ta ≈ 57 sn (önce 42 / 95 sn;
+    özellik başına one-hot tablosuyla hızlandı), pencere başına bir kez, oturum içinde önbellekte. `fit_seconds`'a
+    girmez.
+  - **Testler:** yeni `unit_tests/test_cold.py` 23 test. Bütün test takımı: 200 geçti, 92 atlandı (bu makinede smoke
+    paketi yok: K27 dahil paketli testler koşulmadı; smoke'lu makinede koşulmalı). `test_dikkat.py`'nin sentetik
+    `item_static`'ine K12'nin öbür 5 sütunu eklendi; beklentisi −1e9 olan iki test S2'ye göre güncellendi.
+  - Bütün not defterleri yeniden üretildi (`COLD_SUPPORT = "S2"`, `cold_s2.py` gömülü).
+  - **Ders:** temiz çalışma ağacında `git stash` bir şey kaydetmez. Ardından gelen `stash pop` depodaki eski bir stash'i
+    uygular. Bu yüzden temel çizgi testi için stash kullanılmaz, `git worktree` kullanılır.
 
 ## 2. Son kararlar
 
@@ -533,6 +555,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 ## 5. Açık işler
 
 - Dataset'lerin ekiple paylaşılması (Settings -> Sharing, Can edit) ve duyurusu (Aşama 5 madde 4).
-- Puanlayıcı sert kuralları ve S2 komşu havuzu için birim testleri (Aşama 7+ ile birlikte).
+- Puanlayıcı sert kuralları için birim testleri (Aşama 7+ ile birlikte). S2 komşu havuzu testleri yazıldı
+  (`unit_tests/test_cold.py`, dal `cold-s2-t2`).
 - Paket kararları: paket başına `cust_static` örnekleme süzülmüş ve `cust_idx`'li; birim testleri
   repoda ve pakette `unit_tests/` (testler `hm_pipeline/` ve kökteki Aşama 3 dosyalarına bağlı); denetim kodu `sizinti_denetimi_hm.py` + `hm_pipeline/`.

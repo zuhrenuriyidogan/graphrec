@@ -260,7 +260,7 @@ tanımlamıyor, ekip kararı). Epoch yok; iterasyon sayısı ayar parametresi (K
 **LightFM** (zamansız sürüm, kayıt; yeni koşular LightFM-dikkat ile): not defteri kaldırıldı (git geçmişinde), model `hm_model/lightfm.py` (`KIP = "hibrit"` ya da
 `"id"`, ikisi de koşulur). Hibrit ürün vektörü = kimlik + ürün tipi + departman + bölüm + renk grubu + desen
 gömmeleri (`item_static` `*_idx`); eğitimde kimlik kısmı `id_drop` olasılığıyla düşer, cold ürün yalnızca
-özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (S2 Aşama 10'da). BPR, batch 8192, Adam (belge
+özelliklerle puanlanır (S1, K39). id kipi cold ürüne −1e9 verir (taban model, değişmez; LightFM-dikkat id S2 kullanır). BPR, batch 8192, Adam (belge
 batch/optimizer tanımlamıyor, ekip kararı). Smoke: ilk kayıp 0,695 / 0,693 (K25), K27 iki kipte geçer.
 
 **MLP (ek model, danışman isteği):** `hm_model/mlp.py` (zamansız sürüm; not defteri kaldırıldı, MLP-dikkat'in taban sınıfı). LightFM
@@ -292,8 +292,20 @@ sampled softmax + logQ, 4096 negatif (K29), hedef sepetinin öbür ürünleri ma
 Softmax modellerinde K25 referansı ln(sıcak ürün sayısı)'dır. Not defterleri `kaggle_notebooklari/HM_*.ipynb`; koşu
 `python -m hm_model.optuna_ayar <adım> --model lightfm_dikkat|mlp_dikkat|lightgcn_dikkat|graphsage_dikkat|two_tower|sasrec|bert4rec|srgnn`. Ayar henüz koşulmadı.
 
-**Cold ürünler:** ID'ye bağlı modeller (LightGCN, ALS, LightFM id, SASRec, BERT4Rec, SR-GNN) eğitimde hiç satılmamış ürünlere `−1e9` skor verir
-(puanlayamaz, K42); T1'i etkilemez, T3'te rastgele gürültüyü önler. S2 gelince (Aşama 10) kaldırılır.
+**Cold ürünler (eğitimde hiç satılmamış):** S1'li modeller (LightFM-dikkat hibrit, MLP-dikkat, GraphSAGE-dikkat,
+Two-Tower) ürünü özellikleriyle puanlar. ID'ye bağlı modeller (ALS, FunkSVD, ItemKNN, LightFM-dikkat id, LightGCN-dikkat,
+SASRec, BERT4Rec, SR-GNN) **S2** kullanır (K40, `hm_model/cold_s2.py`; v1.8 madde 14, danışman onayı bekliyor).
+- Cold ürünün vektörü, özellik uzayında ona en yakın 20 sıcak ürünün vektörlerinin ağırlıklı ortalamasıdır.
+  Benzerlik `item_static`'in 11 kategorik sütununun kosinüsüdür. Ağırlık softmax(sim/0,1), norm komşuların ortalamasına
+  eşitlenir.
+- S2 yalnızca tam havuz (T3) puanlanırken kurulur. Eğitimi ve T1'i değiştirmez.
+- Taban modeller `lightgcn.py` ve `lightfm.py` (id) cold ürüne hâlâ −1e9 verir; bu dosyalar koşulmaz.
+
+**T2 ek analizi:** `python3 -m hm_model.cold_t2 --paket <paket> --sonuclar <sonuçlar> --pencere test --modeller <m> …`
+- Modellerin yalnızca cold hedeflerdeki başarısını ölçer: K10'un alt sınırı (tam havuz), K42 üçlüsü, önerilerin cold payı.
+- Puanlayıcı değişmez; betik koşuların `predictions_top20_full` dosyalarını paketin kendi puanlayıcı dosyalarıyla okur.
+- Çıktı `{sonuclar}/cold/t2_{sample_id}_{pencere}.csv`. 2019 paketinde DUR. Cold hedef 300'den azsa satır `az_hedef`
+  olarak işaretlenir; birden çok pencere verilirse havuzlanır.
 
 **LightGCN batch:** belge tanımlamıyor; varsayılan 8192. Smoke/CPU'da 1 epoch: 2048 ≈ 18 sn, 8192 ≈ 4,7 sn,
 32768 ≈ 1,4 sn. Karar tune'da (GPU) aynı sürede ulaşılan NDCG@10'a göre verilir; lr değişmez.

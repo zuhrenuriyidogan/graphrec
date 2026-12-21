@@ -249,3 +249,46 @@ Bunlar sonuç görülmeden yazıldı ve raporda sonuçtan bağımsız olarak ver
   ayarlanan parametrelerle de ayrışır (ör. katman, lr, init_std; LightFM id'de mevsim yoktur).
 - **Tanılar (Faz 5):** öğrenilen yaş kovası sapmalarının (b[kova]) eğrisi, dikkat ağırlığının yaş kovalarına dağılımı ve
   sadakat çıktısındaki atıf payı.
+
+## 14. Ek: S2 cold desteği ve T2 ek analizi (21 Aralık 2026; danışman onayı bekliyor)
+
+Hiçbir ayar ya da test sonucu görülmeden yazıldı (Kaggle'da v1.8 koşusu yok). Kod `cold-s2-t2` dalındadır; onay
+gelmezse dal birleştirilmez ve madde 10'daki "kapsam dışı" aynen geçerlidir. Kural değişikliği yoktur: K40'ın kendisi
+uygulanır, puanlayıcı (K18) ve T1 ana tablosu değişmez. Madde 10'dan sapma, Aşama 10'un iki parçasının geri alınmasıdır.
+
+**Neden:** ID'ye bağlı sekiz model (ALS, FunkSVD, ItemKNN, LightFM-dikkat id, LightGCN-dikkat, SASRec, BERT4Rec, SR-GNN)
+eğitimde hiç satılmamış ürüne −1e9 veriyordu: yeni ürünü hiç öneremiyordu ve T3'te cold hedeflerden yapısal olarak 0
+alıyordu. S1'li modeller (LightFM-dikkat hibrit, MLP-dikkat, GraphSAGE-dikkat, Two-Tower) bu ürünleri zaten
+özelliklerle puanlıyor. T3 kıyası bu yüzden model kalitesinden çok cold desteğini ölçüyordu.
+
+**S2 (K40), `hm_model/cold_s2.py`:**
+- Cold ürün c: özellik uzayında en yakın k = 20 sıcak ürün, w = softmax(sim / 0,1), v_c = Σ w_j v_j, sonra ‖v_c‖ komşuların
+  ortalama normuna eşitlenir. Komşu havuzu yalnızca modelin kendi `veri.train`'indeki sıcak ürünlerdir.
+- Belgenin açık bıraktığı ve burada sabitlenen seçimler:
+  - **Özellik uzayı:** `item_static`'in 11 kategorik `*_idx` sütununun (K12) one-hot vektörü, kosinüs benzerliği.
+    0 ("bilinmiyor") eşleşme sayılmaz. Davranışsal hiçbir sütun kullanılmaz (K14).
+  - **Eşitlik:** K17'nin `tie_key`'i (küçük önce). Seçim tam sayı işlemleriyle yapılır, her makinede aynıdır.
+  - **"Ürün vektörü":** skora doğrusal giren ürün tarafının tamamı. Sapmalı modellerde [v_i ; b_i] birlikte doldurulur
+    (FunkSVD, LightFM-dikkat id). ItemKNN'de benzerlik matrisinin i sütunu doldurulur. LightGCN-dikkat'te yayılımdan
+    çıkan vektör, dizi modellerinde ürün gömmesi doldurulur.
+- S2 yalnızca puanlanan ürünlerde cold varken (tam havuz T3, K27 testi) kurulur. Eğitim, erken durdurma örneği (sıcak
+  havuz) ve sıcak ürünlerin skoru değişmez; T1 sayıları birebir aynıdır.
+- Taban modeller (`lightfm.py`, `lightgcn.py`) koşulmaz ve değişmez; S2 onların "-dikkat" sürümlerindedir.
+- `cold_support`: bu sekiz modelde "S2" (`optuna_ayar.COLD`, not defterlerinde `COLD_SUPPORT`).
+- Süre: komşular pencere başına bir kez hesaplanır ve oturum içinde önbellekte tutulur (Mac CPU: hm-v1 boyutunda ≈ 23 sn,
+  smoke boyutunda ≈ 57 sn). Eğitim süresine (`fit_seconds`, K33) girmez.
+
+**T2 ek analizi (K10 alt sınır, K42), `hm_model/cold_t2.py`:**
+- Puanlayıcı değişmez. Betik koşu yapmaz; koşuların yazdığı `predictions_top20_full_seed*.parquet` dosyalarını okur.
+- Hedefler ve metrikler paketin kendi puanlayıcı dosyalarından gelir (`sablon.puanlayici_yukle`, sha256 denetimli).
+  Tek fark ilgili kümedir: T3 ilgili kümesi yalnızca `is_cold` hedeflerle sınırlanır.
+- Çıktı: K42 üçlüsü (`coverage_served`, `served_only`, `all_queries`), `n_cold_targets` ve önerilerin cold payı. Değerler
+  seed ortalamasıdır.
+- Yalnızca alt sınır hesaplanır. K10'un üst sınırı (sıcak havuz + pencerede satılan cold ürünler) hedef penceresinin
+  bilgisini kullanan ayrı bir havuzla yeni tahmin ister.
+- `n_cold_targets` < 300 ise satır `az_hedef` olarak işaretlenir. Birden çok pencere verilirse R5'teki gibi havuzlanır.
+- 2019 paketinde DUR (madde 2: 2019'un cold sonuçları raporlanmaz).
+- T2 ana tabloya ve onaylayıcı aileye girmez; raporda "ek analiz (keşif)" olarak verilir.
+
+**Testler:** `unit_tests/test_cold.py` (komşu seçimi kaba kuvvetle, doldurma formülü, sekiz modelde sıcak skorların
+değişmemesi ve aynı seed eşitliği, T2'nin elle hesapla karşılaştırması, 2019 DUR).

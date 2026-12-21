@@ -46,15 +46,15 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 
 | # | Model | Sahip | Koşan hesap | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | none | v1.8'de baştan (eski Optuna sonucu geçersiz, `eski_dosyalar/sonuclar/optuna_v1.7/ALS.md`) |
-| 1b | FunkSVD (v1.8) | — | yerel CPU | `hm_model/funksvd.py` | yerel CPU | none | kod ve testler hazır; ayar sırada |
-| 1c | ItemKNN (v1.8) | — | yerel CPU | `hm_model/itemknn.py` | yerel CPU | none | kod ve testler hazır; ayar sırada |
+| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | v1.8'de baştan (eski Optuna sonucu geçersiz, `eski_dosyalar/sonuclar/optuna_v1.7/ALS.md`) |
+| 1b | FunkSVD (v1.8) | — | yerel CPU | `hm_model/funksvd.py` | yerel CPU | S2 | kod ve testler hazır; ayar sırada |
+| 1c | ItemKNN (v1.8) | — | yerel CPU | `hm_model/itemknn.py` | yerel CPU | S2 | kod ve testler hazır; ayar sırada |
 | 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
-| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | none | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
-| 3 | SASRec | Kişi 3 | B (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | none | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | none | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 5 | SR-GNN | Kişi 4 | D (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | none | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | none | zamansal graf (v1.8) + öğrenilen readout; anket modeli; ayar sırada |
+| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
+| 3 | SASRec | Kişi 3 | B (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 5 | SR-GNN | Kişi 4 | D (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; ayar sırada |
 | 7 | GraphSAGE-dikkat | Kişi 2 | B | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
@@ -141,9 +141,19 @@ ortalamasıdır (v1.8 madde 5).
 - **Rapor:** değişiklik günlüğü, sınırlamalar (önceden yazılı liste: `DEGISIKLIKLER_v1.8.md` madde 13), makaleden tek
   tek kontrol edilmiş atıflar. Graf ile LightFM'nin kontrollü karşılaştırmaları "keşif" olarak verilir.
 
+## Cold-start: S2 ve T2 ek analizi (v1.8 madde 14, dal `cold-s2-t2`, danışman onayı bekliyor)
+
+- ID'ye bağlı 8 model cold ürünü S2 ile puanlar (`hm_model/cold_s2.py`, K40). Yukarıdaki tabloda "Cold desteği" S2.
+  Eğitim ve T1 değişmez.
+- T2 alt sınırı ek analizdir: puanlayıcı değişmez. Testler bitince yerelde koşulur:
+  `python3 -m hm_model.cold_t2 --paket ~/hm_data/packages/hm-v1-ana --sonuclar <sonuçlar> --pencere test --modeller …`
+  `n_cold_targets` < 300 ise `--pencere cv1 cv2 val test` ile pencereler havuzlanır (R5). 2019 paketinde DUR.
+- Onay gelmezse dal birleştirilmez; aşağıdaki "kapsam dışı" maddesi geçerli kalır.
+
 ## Kapsam dışı (v1.8 madde 10, raporda yazılır)
 
-- Eski Aşama 10, cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar. Modellerin `cold_support` alanı kalır.
+- Eski Aşama 10, cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar. (Madde 14 onaylanırsa: S2 ve T2 alt sınırı
+  ek analiz olarak var; T2 üst sınırı, yapay cold deneyi (K43) ve S3 yine kapsam dışı.)
 - Eski Aşama 12, tam veri (%100).
 - K54'ün cold-start ekseni.
 

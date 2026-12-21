@@ -14,7 +14,8 @@ Optimizasyon: proposal Surprise'ı anıyor; Surprise açık puan bekler (hepsi 1
 ile tam katalog top-20 üretemez ve kurulu değil. Bu yüzden aynı model PyTorch'ta, örnek-başı SGD yerine diğer
 modellerle aynı mini-batch Adam (batch 8192) ile eğitilir (v1.8'de yazılı sapma).
 Epoch'lu: erken durdurma ve K35 sabit epoch geçerli. K25: kayıp karesel olduğu için ln2 referansı yok
-(loss_type "none"); eğitimsiz recall kontrolü çalışır. Cold ürünler puanlanamaz: COLD_SKOR (K42), cold desteği yok.
+(loss_type "none"); eğitimsiz recall kontrolü çalışır. Cold ürünler: S2 (K40, `cold_s2.py`); ürün tarafı [q_i ; b_i]
+tek vektör olarak doldurulur (yalnızca puanlanan ürünlerde cold varsa, eğitimi etkilemez).
 Aynı seed birebir aynı sonuç: sabit çift sırası, seed'li üreteçler, deterministik algoritmalar.
 
 Baz: d64, lr 2e-3, L2 1e-4, neg_oran 4, τ 14, batch 8192, init_std 0,01.
@@ -31,12 +32,16 @@ import numpy as np  # noqa: E402
 import polars as pl  # noqa: E402
 import torch  # noqa: E402
 
-BAZ = {"d": 64, "lr": 2e-3, "l2": 1e-4, "neg_oran": 4, "tau": 14.0, "batch": 8192, "init_std": 0.01}
+from hm_model import cold_s2 as S2  # noqa: E402
+
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0"}
+S2.surum_kontrolu(BAGIMLI)
+
+BAZ ={"d": 64, "lr": 2e-3, "l2": 1e-4, "neg_oran": 4, "tau": 14.0, "batch": 8192, "init_std": 0.01}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "d128": {"d": 128}, "lr5e-3": {"lr": 5e-3}, "neg8": {"neg_oran": 8},
               "tau_yok": {"tau": None}}
 ARAMA_ALANI = {"d": ("kat", [32, 64, 128]), "lr": ("log", 5e-4, 1e-2), "l2": ("log", 1e-6, 1e-3),
                "neg_oran": ("kat", [1, 2, 4, 8]), "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None])}
-COLD_SKOR = -1e9
 PARCA = 1 << 24            # puanlamada bir parçadaki (müşteri × ürün) eleman sayısı üst sınırı
 
 
@@ -65,6 +70,7 @@ class FunkSVD:
         self.warm_items = np.unique(self.i)
         self.is_cold = np.ones(self.n_i, dtype=bool)
         self.is_cold[self.warm_items] = False
+        self.s2, self._s2 = S2.S2(veri.item_static, self.is_cold), S2.Onbellek()   # K40 komşu havuzu: eğitim sıcakları
         self.mu = 1.0 / (1.0 + c["neg_oran"])
         d, std = c["d"], c["init_std"]
 
@@ -133,15 +139,16 @@ class FunkSVD:
         u = torch.as_tensor(np.asarray(cust_idx, dtype=np.int64), device=self.device)
         it_np = np.asarray(item_idx, dtype=np.int64)
         pu, bu = self.P(u), self.bu(u).squeeze(-1)
+        Q, bi = self.Q.weight, self.bi.weight.squeeze(-1)
+        if self.is_cold[it_np].any():                                # S2: [q ; b] cold satırları doldurulmuş kopya
+            Q, bi = self._s2.al((self.Q.weight, self.bi.weight),
+                                lambda: self.s2.doldur_sapmali(self.Q.weight, self.bi.weight.squeeze(-1)))
         out = np.empty((u.numel(), it_np.size), dtype=np.float32)
         adim = max(1, PARCA // max(u.numel(), 1))
         for s in range(0, it_np.size, adim):
             it = torch.as_tensor(it_np[s:s + adim], device=self.device)
-            sk = self.mu + bu[:, None] + self.bi(it).squeeze(-1)[None, :] + pu @ self.Q(it).T
+            sk = self.mu + bu[:, None] + bi[it][None, :] + pu @ Q[it].T
             out[:, s:s + adim] = sk.cpu().numpy()
-        cold = self.is_cold[it_np]
-        if cold.any():
-            out[:, cold] = COLD_SKOR
         return out
 
     def get_state(self):

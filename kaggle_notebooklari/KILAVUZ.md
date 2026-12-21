@@ -3,6 +3,10 @@
 Bu klasördeki `.ipynb` dosyaları Kaggle'a yüklenecek not defterleridir. Başka hiçbir dosya Kaggle'a yapıştırılmaz.
 Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle değiştirilmez.
 
+**21 Aralık (dal `cold-s2-t2`, onay bekliyor):** LightFM-dikkat (id kipi), LightGCN-dikkat, SASRec, BERT4Rec ve SR-GNN
+yeni ürünleri (cold) S2 ile puanlıyor. Dal `main`'e birleşirse bütün not defterleri yeniden içe aktarılır. Ayar
+satırları ve adımlar değişmedi.
+
 ## Kurallar
 
 - Notebook'taki koda dokunulmaz. Yalnızca aşağıda adı geçen ayar satırları değişir: `KIP`, `SORGU_ANI_TESTI`,

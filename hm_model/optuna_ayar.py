@@ -66,11 +66,13 @@ SEEDLER = (42, 43, 44)
 CV_SEEDLER = (42, 43, 44)
 BUTCE_KARARI = None         # Faz 2 bütçe kararının tarihi ("2026-12-21" gibi); None iken `ayar` tune'da başlamaz
 ARDISIK_FAIL = 3            # bu kadar ardışık hata veren deneme -> DUR
-COLD = {"als": "none", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
-        "lightfm_dikkat_id": "none", "lightfm_dikkat_hibrit": "S1", "mlp_dikkat": "S1", "lightgcn_dikkat": "none",
-        "graphsage_dikkat": "S1", "sasrec": "none", "bert4rec": "none", "srgnn": "none", "two_tower_featid": "S1",
+# Cold desteği (K39-K40): S1 özelliklerle, S2 en yakın 20 sıcak ürünün vektörlerinden (`cold_s2.py`). lightgcn ve
+# lightfm_id taban modellerdir (koşulmaz, kodları değişmez): "none" kalır.
+COLD = {"als": "S2", "lightgcn": "none", "lightfm_id": "none", "lightfm_hibrit": "S1", "mlp": "S1",
+        "lightfm_dikkat_id": "S2", "lightfm_dikkat_hibrit": "S1", "mlp_dikkat": "S1", "lightgcn_dikkat": "S2",
+        "graphsage_dikkat": "S1", "sasrec": "S2", "bert4rec": "S2", "srgnn": "S2", "two_tower_featid": "S1",
         "two_tower_feat": "S1",
-        "funksvd": "none", "itemknn": "none"}
+        "funksvd": "S2", "itemknn": "S2"}
 # Kipli modeller: ayar ilk kipte yapılır, öbür kip onun seçtiği ayarı kullanır (madde 6; Two-Tower feat = ablation A2)
 KIPLI = {"lightfm": "hibrit", "lightfm_dikkat": "hibrit", "two_tower": "featid"}
 SUTUNLAR = ["deneme", "varyant", "params", "ndcg10_val", "recall10_val", "best_epoch", "fit_seconds", "train_seconds",

@@ -22,7 +22,8 @@ Mevsim ve τ yoktur.
 - K25 (Ekip kararları madde 12): `ilk_kayip` eğitimsiz modelin sıcak havuzun tamamı üzerindeki tam softmax kaybıdır,
   beklenen ln(sıcak ürün sayısı). Sampled softmax + logQ'nun sıfır skordaki değeri pakete göre değişir (smoke ≈ 9,0,
   hm-v1 ≈ 9,4; ne ln(4096 + B) ne ln(havuz) ±%10 içinde); K25'in metni "softmax için ln(havuz)" der.
-- Cold ürün (eğitimde hiç satılmamış) puanlanamaz: COLD_SKOR (S2 Aşama 10'da, K40); cold_support = "none".
+- Cold ürün (eğitimde hiç satılmamış): dizi modelleri S2 ile puanlar (K40, `cold_s2.py`; her model kendi `score_batch`'inde
+  ürün gömme tablosunun cold satırlarını doldurur). `is_cold` buradan gelir: komşu havuzu eğitim sıcakları.
 """
 
 from __future__ import annotations
@@ -39,7 +40,6 @@ from hm_model import readout as R  # noqa: E402
 
 N_NEG = 4096          # K29
 POP_US = 0.75         # K29
-COLD_SKOR = -1e9      # eğitimde satılmamış ürün: ID'ye bağlı model puanlayamaz (K42); S2 gelince kaldırılır
 
 
 class Diziler:
@@ -240,12 +240,6 @@ class Diziler:
                   havuz) -> torch.Tensor:
         """K25 (madde 12): sıcak havuzun tamamında softmax kaybı (eğitimsiz modelde ≈ ln(sıcak ürün sayısı))."""
         return self.kayip(h, sepet, hedef, W, None, havuz, tam=True)
-
-    def cold_maskele(self, s: np.ndarray, item_idx: np.ndarray) -> np.ndarray:
-        cold = self.is_cold[np.asarray(item_idx, dtype=np.int64)]
-        if cold.any():
-            s[:, cold] = COLD_SKOR
-        return s
 
 
 def nedensel_maske(L: int, device) -> torch.Tensor:

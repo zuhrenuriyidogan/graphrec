@@ -14,7 +14,7 @@ from hm_model import mlp as _A
 from hm_model import readout as R
 from hm_model import zaman as Z
 
-BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "mlp.py": "1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf"}
+BAGIMLI = {"readout.py": "42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee", "dizi.py": "6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a", "zaman.py": "95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f", "mlp.py": "1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf"}
 R.surum_kontrolu(BAGIMLI)
 
 BAZ = {**_A.BAZ, **Z.BAZ_ZAMAN}

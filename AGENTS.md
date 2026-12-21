@@ -61,6 +61,10 @@ hm_model/optuna_ayar.py   Optuna ile ayar -> K33 doğrulaması -> Aşama 8 -> te
 hm_model/funksvd.py, itemknn.py  v1.8 klasik modelleri (CPU): sapmalı MF + karesel hata; büzmeli kosinüs ItemKNN.
 hm_model/aciklama.py      açıklama (atıf c_j, MLP'de gradyan × girdi), graf silmesi ile sadakat, anket malzemesi, demo verisi.
 hm_model/tablolar.py      sonuç tabloları: seed ortalaması, K37 eşlenik bootstrap, Holm (önceden yazılı aile), R1-R4.
+hm_model/cold_s2.py       S2 cold desteği (K40; v1.8 madde 14, onay bekliyor): en yakın 20 sıcak ürün (item_static'in
+                          11 kategorik sütunu, kosinüs), softmax(sim/0,1), norm eşitleme. ID'ye bağlı 8 model kullanır.
+hm_model/cold_t2.py       T2 ek analizi (K10 alt sınır, K42): koşu yapmaz, predictions_top20_full'u paketin kendi
+                          puanlayıcı dosyalarıyla cold hedeflerde ölçer. Puanlayıcı değişmez.
 kullanici_calismasi/      PROTOKOL.md (anket ön kaydı, onam metni) ve analiz.py (Friedman + Holm'lu Wilcoxon).
 demo/index.html           demo_verisi.json'u yerelde gösteren sayfa (yalnızca sunumda; yayınlanmaz).
 hm_pipeline/onisleme_raporu.py  ön işleme öncesi/sonrası + örneklem dengesi + denetim özeti -> ONISLEME_RAPORU.md
@@ -255,6 +259,14 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   geçen kod. Dal 19 Aralık'ta `main`'e birleştirildi (PR #11). v1.8 ön kaydı danışmana gönderildi ve 19 Aralık
   2026'da onaylandı (hiçbir ayar ya da test sonucu görülmeden); kurallar dondu.
 - **Kaggle kılavuzu:** `kaggle_notebooklari/KILAVUZ.md`.
+- **S2 + T2 (21 Aralık, dal `cold-s2-t2`, danışman onayı bekliyor; `DEGISIKLIKLER_v1.8.md` madde 14):**
+  - ID'ye bağlı 8 model (ALS, FunkSVD, ItemKNN, LightFM-dikkat id, LightGCN-dikkat, SASRec, BERT4Rec, SR-GNN) cold ürünü
+    artık −1e9 ile dışlamıyor, S2 ile puanlıyor (`cold_support = "S2"`).
+  - T1 ve eğitim değişmez. T3'te ID'ye bağlı modeller cold hedeflerden de puan alabilir.
+  - T2 yalnızca ek analizdir: `python3 -m hm_model.cold_t2 --paket … --sonuclar … --pencere test --modeller …`
+    (çıktı `{sonuclar}/cold/t2_*.csv`).
+  - Not defterleri yeniden üretildi. Dal birleşirse dört hesap yeni kopyayı içe aktarır; eski kopyalarla v1.8 koşusu
+    yapılmamıştı.
 
 | Hesap | Çekirdek | Ek |
 |---|---|---|
@@ -307,23 +319,25 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
 | hm_model/tablolar.py | `83ae083072d3f6a38d3ff3e5e8fd01216ab5446a993c4c39a23317dd0d61dea4` |
-| hm_model/als.py | `856bd374cc57adee49c46f14ebd83a6ba294d75b304553512746195f9d751cbc` |
-| hm_model/funksvd.py | `b4755372d0f31024b322c1e36e547b22220cff6ec2b9f73838f482999b43e8a6` |
-| hm_model/itemknn.py | `50d5f1ef3850812de0fc1c34b69cee5b0b2baeee987db1eedcfb9b316659eb32` |
+| hm_model/als.py | `cee59f1e4dcbfbf3b4c49a6e6132ca76bcf75cdc99bdc384d29fa2cad6ba0d54` |
+| hm_model/funksvd.py | `9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751` |
+| hm_model/itemknn.py | `85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf` |
-| hm_model/optuna_ayar.py | `8bde7268d78c9ae8495b9264a1329fa34d8517b1dc8d74e08061f14c3b97ebdb` |
+| hm_model/optuna_ayar.py | `3599a33fd1de2132db4489f030f7ba80d4580c6672570a4cb9d76db25cda5048` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
-| hm_model/dizi.py | `2448823675bca7b7e433aa3b8d5ee46e19c96c5b99b773bb2fda635d47aef432` |
-| hm_model/sasrec.py | `7ec9d825429f38d55edc03dce26efcdde57d86c79c3630680ca6f476fea5f670` |
-| hm_model/bert4rec.py | `0e002fc7e37d9adb0700780b2931903fc9d7cef5558ec065753e4591568791a5` |
-| hm_model/srgnn.py | `adf05d58c879f5f632e5c0c6c3fb23033b2972a947f89f27a624af087429e2ed` |
-| hm_model/two_tower.py | `94157466c8456badbdd1099d3cbec3fd44a43dc1d66ecbff4273ae2c682173b2` |
+| hm_model/dizi.py | `6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a` |
+| hm_model/sasrec.py | `88eba9c82e8029c5bb3174023f52fa21909480b6630169435fc064f45833e194` |
+| hm_model/bert4rec.py | `7c104f58a48e76c6e9f4edc5debb16fc97ca7065e13315a92d5a023bde36b2dc` |
+| hm_model/srgnn.py | `8c99f3d13c2dbb2dec21d2db490298348fe7546eaaf3ab3913fda55316b3c2cd` |
+| hm_model/two_tower.py | `9f8d38ce09b79ee25a6cab59a1c36d7a4744b998fcef1ba9883650b71939a46a` |
 | hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
-| hm_model/lightfm_dikkat.py | `b4e0e3e12216c102f89e5940dcc365fe05bf38e48fd8e475218a2744a67ed329` |
-| hm_model/mlp_dikkat.py | `92dd683350006b1daa497125e4310f65084b1a332daecf4571ce757d25a1f412` |
-| hm_model/lightgcn_dikkat.py | `a5bbcfa0786a149f8881b6247ff94af164d46e3d6876e0e0517c705f750c9634` |
-| hm_model/graphsage_dikkat.py | `97a17829543d3eaabbfb5f9460ec74c899609a713d25ab048ed93eb262b2e51e` |
+| hm_model/lightfm_dikkat.py | `d951d4c5390e0b578dc79f87269098adff2f5318fee5e7473016d9436da6753a` |
+| hm_model/mlp_dikkat.py | `53ccca4413b545bf66c674c01a05dc776a452add5b28fde1eed6cec68b7ee58c` |
+| hm_model/lightgcn_dikkat.py | `f6367294bb02b8a650f23b91d421f9b4425f19540110e210bb16e060e0680ea9` |
+| hm_model/cold_s2.py | `2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0` |
+| hm_model/cold_t2.py | `23d5f7c56eda32a92d4e737589cf9e8be6c9908c4e4e5acdc5e785409fff01f1` |
+| hm_model/graphsage_dikkat.py | `9e5b0c20962549ddcb38329a96e12250a695d9f63ce71d1ace67c8179e421913` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı

@@ -7,7 +7,10 @@ alımı R3/R4 referansları zaten ölçer). Her hedef ürün i için en benzer k
 item_idx önce (deterministik, K27).
 Skor: s(u, i) = Σ_{j ∈ geçmiş(u)} w_uj · sim_k(i, j); w_uj = exp(−yaş_uj/τ) (yaş = çiftin en son alımından kesime
 gün, ALS ile aynı), τ None ise 1. Yalnızca `veri.train` (date < cut).
-Epoch yok (ALS gibi): şablon fit_epoch'u bir kez çağırır, benzerlik orada hesaplanır. Cold ürünler: COLD_SKOR (K42).
+Epoch yok (ALS gibi): şablon fit_epoch'u bir kez çağırır, benzerlik orada hesaplanır.
+Cold ürünler: S2 (K40, `cold_s2.py`). ItemKNN'de ürün i'nin vektörü, skora doğrusal giren benzerlik sütunu ST[:, i]'dir:
+cold sütun = en yakın 20 sıcak ürünün sütunlarının softmax ağırlıklı toplamı, normu komşu sütunların ortalama normuna
+eşitlenir. Yalnızca puanlanan ürünlerde cold varsa (tam havuz) kurulur; eğitimi ve sıcak ürünlerin skorunu değiştirmez.
 
 Baz: k 100, shrink 10, τ 14.
 """
@@ -18,12 +21,16 @@ import numpy as np
 import polars as pl
 import scipy.sparse as sp
 
+from hm_model import cold_s2 as S2
+
+BAGIMLI = {"cold_s2.py": "2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0"}
+S2.surum_kontrolu(BAGIMLI)
+
 BAZ = {"k": 100, "shrink": 10.0, "tau": 14.0}
 VARYANTLAR = {"baz": {}, "baz_tekrar": {}, "k50": {"k": 50}, "k200": {"k": 200}, "shrink0": {"shrink": 0.0},
               "tau_yok": {"tau": None}}
 ARAMA_ALANI = {"k": ("kat", [20, 50, 100, 200, 400]), "shrink": ("kat", [0.0, 10.0, 50.0, 100.0]),
                "tau": ("kat", [7.0, 14.0, 28.0, 56.0, None])}
-COLD_SKOR = -1e9
 PARCA = 2048               # benzerlik hesabında bir parçadaki hedef ürün sayısı
 
 
@@ -95,6 +102,7 @@ class ItemKNN:
         self.warm_items = np.unique(i)
         self.is_cold = np.ones(self.n_i, dtype=bool)
         self.is_cold[self.warm_items] = False
+        self.s2, self._s2 = S2.S2(veri.item_static, self.is_cold), S2.Onbellek()   # K40 komşu havuzu: eğitim sıcakları
         self.ST = None                     # ST[j, i] = sim_k(i, j)
         self._onbellek = (None, None)
 
@@ -110,10 +118,27 @@ class ItemKNN:
         self._onbellek = (None, None)
         return None
 
+    def _st_s2(self) -> sp.csr_matrix:
+        """ST + cold sütunlar (S2). Cold sütunlar ST'de boştur (benzerlik yalnızca sıcak hedeflerde hesaplanır)."""
+        cold, komsu, w = self.s2.komsu_agirlik()
+        if cold.size == 0:
+            return self.ST
+        k = komsu.shape[1]
+        M = sp.csr_matrix((w.ravel(), (komsu.ravel(), np.repeat(np.arange(cold.size), k))), shape=(self.n_i, cold.size))
+        C = (self.ST.astype(np.float64) @ M).tocsc()                         # Σ_j w_j ST[:, j]
+        norm = np.sqrt(np.asarray(self.ST.multiply(self.ST).sum(axis=0), dtype=np.float64).ravel())
+        hedef = norm[komsu].mean(1)
+        simdi = np.sqrt(np.asarray(C.multiply(C).sum(axis=0)).ravel())
+        olcek = np.divide(hedef, simdi, out=np.zeros_like(simdi), where=simdi > 0)
+        P = sp.csr_matrix((olcek, (np.arange(cold.size), cold)), shape=(cold.size, self.n_i))
+        return (self.ST + (C @ P).astype(np.float32)).tocsr()
+
     def _sutunlar(self, it: np.ndarray) -> sp.csr_matrix:
-        anahtar = (it.size, hash(it.tobytes()))
+        cold = bool(self.is_cold[it].any())
+        anahtar = (it.size, hash(it.tobytes()), cold)
         if self._onbellek[0] != anahtar:
-            self._onbellek = (anahtar, self.ST.tocsc()[:, it].tocsr())
+            ST = self._s2.al((self.ST,), self._st_s2) if cold else self.ST
+            self._onbellek = (anahtar, ST.tocsc()[:, it].tocsr())
         return self._onbellek[1]
 
     def score_batch(self, cust_idx, item_idx):
@@ -123,9 +148,6 @@ class ItemKNN:
             s = np.zeros((cu.size, it.size), dtype=np.float32)
         else:
             s = (self.H[cu] @ self._sutunlar(it)).toarray().astype(np.float32)
-        cold = self.is_cold[it]
-        if cold.any():
-            s[:, cold] = COLD_SKOR
         return s
 
     def get_state(self):
