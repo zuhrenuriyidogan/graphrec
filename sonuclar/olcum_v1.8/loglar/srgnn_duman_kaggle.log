@@ -1,0 +1,28 @@
+14.7s  paket=/kaggle/input/datasets/zhrenurydoan/hm-v1-smoke  pencere=val  eğitim olayı=276,045  müşteri=13,624  sıcak havuz=50,197  -> K26 kontrolleri geçti
+37.4s  epoch   1 kayıp=8.796393831844988 ndcg@10=0.00509
+48.3s  epoch   2 kayıp=8.31231972595741 ndcg@10=0.00479
+59.2s  epoch   3 kayıp=7.957675404384219 ndcg@10=0.00514
+70.1s  epoch   4 kayıp=7.643285991405619 ndcg@10=0.00273
+81.0s  epoch   5 kayıp=7.3231574190074 ndcg@10=0.00349
+91.9s  epoch   6 kayıp=6.996009168953731 ndcg@10=0.00331
+102.9s  epoch   7 kayıp=6.616892949466048 ndcg@10=0.00290
+113.8s  epoch   8 kayıp=6.207020682302015 ndcg@10=0.00292
+124.7s  epoch   9 kayıp=5.79403737660112 ndcg@10=0.00112
+135.5s  epoch  10 kayıp=5.412225197101462 ndcg@10=0.00258
+146.4s  epoch  11 kayıp=5.040703202938212 ndcg@10=0.00270
+157.2s  epoch  12 kayıp=4.738651038860453 ndcg@10=0.00260
+168.1s  epoch  13 kayıp=4.426643130697053 ndcg@10=0.00455
+270.1s  [srgnn/baz/val/seed42] en iyi epoch=3 durma=patience next_distinct T1 NDCG@10=0.00514 -> /kaggle/working/results/hm-v1-smoke/srgnn/val/baz
+270.3s  shape: (4, 13)
+270.3s  ┌───────────────┬───────┬─────┬──────────┬───┬────────────┬──────────┬───────┬──────┐
+270.3s  │ task          ┆ scope ┆ n   ┆ recall@5 ┆ … ┆ hitrate@10 ┆ mrr@10   ┆ alarm ┆ seed │
+270.3s  │ ---           ┆ ---   ┆ --- ┆ ---      ┆   ┆ ---        ┆ ---      ┆ ---   ┆ ---  │
+270.3s  │ str           ┆ str   ┆ i64 ┆ f64      ┆   ┆ f64        ┆ f64      ┆ bool  ┆ i64  │
+270.3s  ╞═══════════════╪═══════╪═════╪══════════╪═══╪════════════╪══════════╪═══════╪══════╡
+270.3s  │ next_distinct ┆ T1    ┆ 556 ┆ 0.005845 ┆ … ┆ 0.016187   ┆ 0.005411 ┆ false ┆ 42   │
+270.3s  │ new_item      ┆ T1    ┆ 546 ┆ 0.005952 ┆ … ┆ 0.016484   ┆ 0.00551  ┆ false ┆ 42   │
+270.3s  │ next_distinct ┆ T3    ┆ 628 ┆ 0.005175 ┆ … ┆ 0.014331   ┆ 0.00479  ┆ false ┆ 42   │
+270.3s  │ new_item      ┆ T3    ┆ 620 ┆ 0.005242 ┆ … ┆ 0.014516   ┆ 0.004852 ┆ false ┆ 42   │
+270.3s  └───────────────┴───────┴─────┴──────────┴───┴────────────┴──────────┴───────┴──────┘
+334.0s  [K27] sorgu anı değişmezliği: GEÇTİ (60 müşteri)
+375.7s  cihaz=cuda  kayıplar aynı=True  skor en büyük fark=0

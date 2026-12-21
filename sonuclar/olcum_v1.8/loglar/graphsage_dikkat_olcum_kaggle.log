@@ -1,0 +1,50 @@
+21.1s  === graphsage_dikkat deneme 0 (optuna_000): {'d': 64, 'katman': 2, 'id_drop': 0.2, 'l2': 0.0001, 'lr': 0.001, 'tau': 14.0}
+402.0s  epoch   1 kayıp=0.1732618186017015 ndcg@10=0.00178
+525.4s  epoch   2 kayıp=0.10871814177242659 ndcg@10=0.00455
+652.5s  epoch   3 kayıp=0.09848894836613908 ndcg@10=0.00239
+790.8s  epoch   4 kayıp=0.11512868347926997 ndcg@10=0.00178
+911.8s  epoch   5 kayıp=0.09373350523516431 ndcg@10=0.00377
+1039.0s  epoch   6 kayıp=0.07898105656696033 ndcg@10=0.00356
+1169.3s  epoch   7 kayıp=0.08372278240264416 ndcg@10=0.00443
+1296.0s  epoch   8 kayıp=0.0845068232956527 ndcg@10=0.00594
+1424.8s  epoch   9 kayıp=0.08048763324000638 ndcg@10=0.00233
+1546.9s  epoch  10 kayıp=0.07087479550682474 ndcg@10=0.00320
+1674.7s  epoch  11 kayıp=0.07084988244276008 ndcg@10=0.00373
+1802.7s  epoch  12 kayıp=0.07205125920316074 ndcg@10=0.00514
+1925.5s  epoch  13 kayıp=0.09463358132447723 ndcg@10=0.00692
+2052.3s  epoch  14 kayıp=0.06555370848656512 ndcg@10=0.00489
+2179.7s  epoch  15 kayıp=0.06094313174719802 ndcg@10=0.00578
+2308.6s  epoch  16 kayıp=0.0654202516307123 ndcg@10=0.00495
+2435.2s  epoch  17 kayıp=0.06739053185122344 ndcg@10=0.00521
+2559.1s  epoch  18 kayıp=0.06975173754220919 ndcg@10=0.00421
+2683.7s  epoch  19 kayıp=0.0596765333005654 ndcg@10=0.00412
+2815.4s  epoch  20 kayıp=0.051567209875266314 ndcg@10=0.00470
+2942.6s  epoch  21 kayıp=0.049063620557440575 ndcg@10=0.00518
+3068.2s  epoch  22 kayıp=0.04832082570264302 ndcg@10=0.00530
+3197.4s  epoch  23 kayıp=0.059487087734782236 ndcg@10=0.00510
+3246.5s  [graphsage_dikkat/optuna_000/val/seed42] en iyi epoch=13 durma=patience next_distinct T1 NDCG@10=0.00709 -> /kaggle/working/results/hm-v1-tune/graphsage_dikkat/val/optuna_000
+3246.7s  === graphsage_dikkat deneme 1 (optuna_001): {'d': 64, 'katman': 2, 'id_drop': 0.2, 'l2': 0.0001, 'lr': 0.001, 'tau': 14.0}
+3597.3s  epoch   1 kayıp=0.17326765728850163 ndcg@10=0.00175
+3724.4s  epoch   2 kayıp=0.10870655844065402 ndcg@10=0.00454
+3853.4s  epoch   3 kayıp=0.09847674474844502 ndcg@10=0.00237
+3992.0s  epoch   4 kayıp=0.11524830087269848 ndcg@10=0.00181
+4114.0s  epoch   5 kayıp=0.09371309281958566 ndcg@10=0.00372
+4244.3s  epoch   6 kayıp=0.07905374386123028 ndcg@10=0.00355
+4375.9s  epoch   7 kayıp=0.08372880521659001 ndcg@10=0.00449
+4506.0s  epoch   8 kayıp=0.08449165127339578 ndcg@10=0.00581
+4637.4s  epoch   9 kayıp=0.08063640810265674 ndcg@10=0.00189
+4761.6s  epoch  10 kayıp=0.07087779269972493 ndcg@10=0.00308
+4890.7s  epoch  11 kayıp=0.07082091698175709 ndcg@10=0.00359
+5021.0s  epoch  12 kayıp=0.07185553615555465 ndcg@10=0.00480
+5145.5s  epoch  13 kayıp=0.09442409410267964 ndcg@10=0.00580
+5273.3s  epoch  14 kayıp=0.06579006142885292 ndcg@10=0.00451
+5401.8s  epoch  15 kayıp=0.06083393172208441 ndcg@10=0.00559
+5531.3s  epoch  16 kayıp=0.06512326055801371 ndcg@10=0.00485
+5659.2s  epoch  17 kayıp=0.0673878296170675 ndcg@10=0.00513
+5785.4s  epoch  18 kayıp=0.06953896455746822 ndcg@10=0.00414
+5835.1s  [graphsage_dikkat/optuna_001/val/seed42] en iyi epoch=8 durma=patience next_distinct T1 NDCG@10=0.00560 -> /kaggle/working/results/hm-v1-tune/graphsage_dikkat/val/optuna_001
+5835.5s  [graphsage_dikkat] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 48.5 dk, GPU Tesla T4; hm-v1/tune = 2.01, 2019/tune = 1.07
+5835.5s  N = 20, cv1/cv2 seed 3: 47.9 GPU saati
+5835.5s  N = 12, cv1/cv2 seed 3: 41.4 GPU saati
+5835.5s  N =  8, cv1/cv2 seed 1: 31.7 GPU saati
+5835.5s  -> /kaggle/working/results/tuning/olcum_graphsage_dikkat.json. Bu çıktıyı Talha'ya gönderin; karar (N_DENEME, CV_SEEDLER) bütün hesaplardan sonra bir kez verilir. Karar commit edilmeden `ayar` başlatılmaz.
