@@ -123,14 +123,14 @@ def test_bert4rec_sepet_maskesi_ve_tekrarlar():
 
 
 # ---------------- cold ve geçmişten çıkarma ----------------
-def test_cold_dizi_modelleri_puanlamaz_ozellikliler_puanlar():
+def test_cold_dizi_modelleri_s2_ozellikliler_s1_ile_puanlar():
     from hm_model import dizi as D
     v = _veri()
     cold = np.flatnonzero(D.Diziler(v).is_cold)[:200]
     cs = np.arange(5)
-    for ad in ("sasrec", "srgnn"):
+    for ad in ("sasrec", "srgnn"):                                             # S2 (K40): komşu gömmelerinden
         s = importlib.import_module(f"hm_model.{ad}").model_kur(v, {**KUCUK[ad], "device": "cpu"}, 42).score_batch(cs, cold)
-        assert np.all(s == D.COLD_SKOR)
+        assert np.all(np.isfinite(s)) and np.all(s > -1e8) and np.unique(s[0]).size > 1
     for ad in ("graphsage_dikkat", "two_tower"):
         s = importlib.import_module(f"hm_model.{ad}").model_kur(v, {**KUCUK[ad], "device": "cpu"}, 42).score_batch(cs, cold)
         assert np.all(np.isfinite(s)) and np.all(s > -1e8) and np.unique(s[0]).size > 1   # S1: özelliklerden

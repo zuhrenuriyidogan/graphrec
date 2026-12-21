@@ -10,10 +10,11 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 _ORTAK = ["sablon.py", "optuna_ayar.py", "readout.py", "dizi.py"]
-IPYNB = {"LightFM_dikkat": ["zaman.py", "lightfm.py", "lightfm_dikkat.py"], "MLP_dikkat": ["zaman.py", "mlp.py", "mlp_dikkat.py"],
-         "LightGCN_dikkat": ["zaman.py", "lightgcn.py", "lightgcn_dikkat.py"],
+IPYNB = {"LightFM_dikkat": ["zaman.py", "cold_s2.py", "lightfm.py", "lightfm_dikkat.py"],
+         "MLP_dikkat": ["zaman.py", "mlp.py", "mlp_dikkat.py"],
+         "LightGCN_dikkat": ["zaman.py", "cold_s2.py", "lightgcn.py", "lightgcn_dikkat.py"],
          "GraphSAGE_dikkat": ["zaman.py", "graphsage_dikkat.py"], "TwoTower": ["zaman.py", "two_tower.py"],
-         "SASRec": ["sasrec.py"], "BERT4Rec": ["bert4rec.py"], "SRGNN": ["srgnn.py"]}
+         "SASRec": ["cold_s2.py", "sasrec.py"], "BERT4Rec": ["cold_s2.py", "bert4rec.py"], "SRGNN": ["cold_s2.py", "srgnn.py"]}
 DEFTERLER = {f"HM_{ad}_kaggle.py": _ORTAK + d for ad, d in IPYNB.items()}
 
 
@@ -71,7 +72,7 @@ def test_asama5_gomulu_kaynaklar_guncel():
 
 def test_aciklama_defteri_guncel_kodu_gomer():
     metin = (KOK / "kaggle_pasteable" / "HM_Aciklama_kaggle.py").read_text(encoding="utf-8")
-    for f in ["sablon", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]:
+    for f in ["sablon", "cold_s2", "readout", "dizi", "zaman", "lightgcn", "lightgcn_dikkat", "graphsage_dikkat", "aciklama"]:
         assert repr((KOK / "hm_model" / f"{f}.py").read_text(encoding="utf-8")) in metin, f
     nb = json.loads((KOK / "kaggle_notebooklari" / "HM_Aciklama.ipynb").read_text(encoding="utf-8"))
     kod = "\n\n".join("".join(h["source"]) for h in nb["cells"] if h["cell_type"] == "code")
