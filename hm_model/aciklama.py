@@ -77,6 +77,8 @@ class Aciklayici:
                 u, i = self._ciftler()
                 keep = ~((u == silinen[0]) & (i == silinen[1]))
                 f = m._propagate(m._adj_kur(u[keep], i[keep]))
+            if hasattr(m, "tahmin_tablosu"):        # §15: eğitimin görmediği ürünler S2 ile, puanlamadaki gibi
+                f = m.tahmin_tablosu(f)
             return f[:m.n_u], f[m.n_u:], None
         if self.ad == "GraphSAGEDikkat":
             if silinen is None:

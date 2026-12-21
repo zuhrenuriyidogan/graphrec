@@ -270,13 +270,22 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
     (çıktı `{sonuclar}/cold/t2_*.csv`).
   - Not defterleri yeniden üretildi. Dal birleşirse dört hesap yeni kopyayı içe aktarır; eski kopyalarla v1.8 koşusu
     yapılmamıştı.
+- **§15 düzeltmesi (21 Aralık, dal `zamansal-son-hafta-soguk`; `DEGISIKLIKLER_v1.8.md` madde 15):** GraphSAGE-dikkat tune
+  `olcum`'u (val NDCG@10 0,0012, R1'in altında) incelenirken bulundu: zamansal grafta ilk satışı son 7 günde olan ürünler
+  eğitimde hiç geçmiyor, tahminde ise sıcak havuzda kenarlarıyla puanlanıyordu (tune top-10'unun %90'ı). Artık
+  GraphSAGE-dikkat ve LightGCN-dikkat bu ürünleri tahminde cold gibi puanlar (kenar yok; GraphSAGE S1, LightGCN S2).
+  Yalnızca bu iki modelin dosyası ve `aciklama.py` değişti; standart grafta her şey birebir aynı.
+  - **Yeniden koşacaklar:** A (LightGCN-dikkat) ve B (GraphSAGE-dikkat): duman testi + `olcum`, yeni not defteriyle,
+    yeni oturumda, eski çıktı Input olarak eklenmeden. Öbür modeller ve hesaplar hiçbir şeyi yeniden koşmaz.
+  - **Açık sorun:** düzeltmeden sonra da GraphSAGE-dikkat tune top-10'unda 32 farklı ürün var (NDCG 0,0045 < R1 0,0049);
+    kod değiştirilmez, sınırlama olarak raporlanır.
 
 | Hesap | Çekirdek | Ek |
 |---|---|---|
 | A | LightGCN-dikkat (+ `graf` adımı) | Two-Tower |
-| B | GraphSAGE-dikkat | SASRec |
+| B | GraphSAGE-dikkat | SR-GNN |
 | C | LightFM-dikkat hibrit + id | BERT4Rec |
-| D | MLP-dikkat | SR-GNN |
+| D | MLP-dikkat | SASRec |
 | Yerel CPU | ALS, FunkSVD, ItemKNN | — |
 
 **Adım sırası** (`OPTUNA_ADIM`, Hücre 1'in başında):
@@ -320,7 +329,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 |:---|:---|
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
-| hm_model/aciklama.py | `9fd6fdf91416b8b5a5701ea5af392af2d2c3b2366dfc5b98812f8293b0f00bfc` |
+| hm_model/aciklama.py | `115c6e6d6619b359c512a259c87452dd0b5aa6af22ad1da8a6c11f3bf68cdc18` |
 | hm_model/tablolar.py | `83ae083072d3f6a38d3ff3e5e8fd01216ab5446a993c4c39a23317dd0d61dea4` |
 | hm_model/als.py | `cee59f1e4dcbfbf3b4c49a6e6132ca76bcf75cdc99bdc384d29fa2cad6ba0d54` |
 | hm_model/funksvd.py | `9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751` |
@@ -337,10 +346,10 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/readout.py | `42bd683ffa3537c78027ecc9b1fb342907e98879734f3162ec5080185fc960ee` |
 | hm_model/lightfm_dikkat.py | `d951d4c5390e0b578dc79f87269098adff2f5318fee5e7473016d9436da6753a` |
 | hm_model/mlp_dikkat.py | `53ccca4413b545bf66c674c01a05dc776a452add5b28fde1eed6cec68b7ee58c` |
-| hm_model/lightgcn_dikkat.py | `f6367294bb02b8a650f23b91d421f9b4425f19540110e210bb16e060e0680ea9` |
+| hm_model/lightgcn_dikkat.py | `ba4edf301377e5367df628466ef5935d0db61f415b715ec904d47c3db90f46a0` |
 | hm_model/cold_s2.py | `2a303057110eb7b80956ef252b51842bdfb7b4269424cf2fd0e3c0c325359de0` |
 | hm_model/cold_t2.py | `23d5f7c56eda32a92d4e737589cf9e8be6c9908c4e4e5acdc5e785409fff01f1` |
-| hm_model/graphsage_dikkat.py | `9e5b0c20962549ddcb38329a96e12250a695d9f63ce71d1ace67c8179e421913` |
+| hm_model/graphsage_dikkat.py | `df54947c5d3b5655e05f49b6a062f20eb4d10fb49884fd576e21e8f830210dba` |
 
 1. bulgunun (eski_dosyalar/) model sha256'ları (yalnızca `ARAMA_ALANI` eklenmeden önceki sürüm; model mantığı aynı): lightgcn
 `432a53b8…`, als `bf84f965…`, lightfm `50e6109f…`, mlp `e0257239…`. Optuna koşuları yukarıdaki değerleri taşır. ALS ve MLP Optuna koşuları `optuna_ayar.py` `abe1639d…` ile yapıldı

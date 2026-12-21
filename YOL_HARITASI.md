@@ -151,6 +151,13 @@ ortalamasıdır (v1.8 madde 5).
   `python3 -m hm_model.cold_t2 --paket ~/hm_data/packages/hm-v1-ana --sonuclar <sonuçlar> --pencere test --modeller …`
   `n_cold_targets` < 300 ise `--pencere cv1 cv2 val test` ile pencereler havuzlanır (R5). 2019 paketinde DUR.
 
+## Zamansal graf düzeltmesi (v1.8 madde 15, 21 Aralık; baz `olcum` görüldükten sonra, ayar ve test görülmeden)
+
+- Zamansal grafta ilk satışı son 7 günde olan ürünler eğitimde hiç geçmiyordu, tahminde kenarlarıyla puanlanıyordu.
+  GraphSAGE-dikkat ve LightGCN-dikkat artık bunları tahminde cold gibi puanlar (GraphSAGE S1, LightGCN S2).
+- Yalnızca A (LightGCN-dikkat) ve B (GraphSAGE-dikkat) duman testi + `olcum`'u yeniden koşar; bütçe kararı bu iki
+  ölçümün yeni sonucuyla verilir. Öbür modeller etkilenmez.
+
 ## Kapsam dışı (v1.8 madde 10, raporda yazılır)
 
 - Eski Aşama 10, cold-start: puanlayıcıda T2 yok; eklemek K18'i bozar. (Madde 14 ile S2 ve T2 alt sınırı
@@ -167,7 +174,7 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 17 Aralık | v1.8 ön kaydı danışmana; etik onay sorulur (ön kayıt 19 Aralık'ta onaylandı) |
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
 | 21 Aralık | Faz 2: dört hesapta duman testi |
-| 22 Aralık | `olcum`; N ve kapsam kararı (`BUTCE_KARARI`) |
+| 22 Aralık | `olcum` (A ve B: LightGCN-dikkat ve GraphSAGE-dikkat §15 düzeltmesinden sonra yeniden); N ve kapsam kararı (`BUTCE_KARARI`) |
 | 22-24 Aralık | Çekirdek `ayar` ve `graf`; ALS, FunkSVD, ItemKNN yerel CPU'da |
 | 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana |
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |

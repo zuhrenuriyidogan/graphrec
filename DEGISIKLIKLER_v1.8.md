@@ -292,3 +292,51 @@ alıyordu. S1'li modeller (LightFM-dikkat hibrit, MLP-dikkat, GraphSAGE-dikkat, 
 
 **Testler:** `unit_tests/test_cold.py` (komşu seçimi kaba kuvvetle, doldurma formülü, sekiz modelde sıcak skorların
 değişmemesi ve aynı seed eşitliği, T2'nin elle hesapla karşılaştırması, 2019 DUR).
+
+## 15. Düzeltme: zamansal grafta eğitimin görmediği son haftanın ürünleri (21 Aralık 2026)
+
+**Ne zaman, ne görülerek:** GraphSAGE-dikkat'in Faz 2 `olcum` sonucu (hm-v1-tune **val**, baz ayar, NDCG@10 = 0,0012;
+R1 = 0,0049) görüldükten sonra yazıldı. Hiçbir `ayar` koşusu yapılmadan ve hiçbir test penceresi sonucu görülmeden.
+Kural değişmez; kodun kuralı uygularken bıraktığı bir boşluk kapatılır.
+
+**Bulgu (koddan ve ölçümle):**
+- `zaman.HaftalikGraf`'ta eğitim haftaları H_k, k ≥ 1'dir. Birim ancak ürün H_k'den önce satılmışsa (`i > 7·hafta`)
+  eğitime girer. Negatif de ancak ilk satışı > 7h gün olan ürünlerden çekilir. Bu yüzden ilk satışı kesimden önceki
+  son 7 günde olan ürün hiçbir haftada pozitif ya da negatif olamaz, kimlik gömmesi hiç güncellenmez. Tahminde ise bu
+  ürünler sıcak havuzda (T1) kenarlarıyla puanlanır. Smoke val'de bu türden 422 ürünün hiçbiri eğitimde yoktur.
+- GraphSAGE-dikkat tune `olcum`'unda (deneme 0) 6.420 müşterinin top-10'unun %90'ı bu ürünlerdir (çoğu yalnızca bir
+  kez satılmış). Top-10'da yalnızca 28–29 farklı ürün vardır.
+- Aynı ağırlıklarla, yeniden eğitmeden (5.000 müşterilik sabit val örneği):
+
+  | | NDCG@10 | top-10 farklı ürün | son 7 günün ürünü |
+  |---|---:|---:|---:|
+  | olduğu gibi | 0,0012 | 28 | %90 |
+  | yalnız kimlik 0 | 0,0012 | 27 | %100 |
+  | cold gibi (kimlik 0, tahmin grafında kenar yok) | 0,0045 | 32 | %0 |
+
+**Düzeltme (yalnızca `graf = "zamansal"`; `zaman.py`'ye dokunulmadı, öbür modeller değişmez):**
+- `graphsage_dikkat.py`, `lightgcn_dikkat.py`: `son_hafta_urunleri(hg)` = ilk satışı ≤ 7 gün olan ürünler (yalnızca
+  eğitim verisinden, K27). Eğitim birimlerinde görünürlerse DUR.
+- Bu ürünler tahminde cold gibidir: müşteri kenarları tahmin grafından çıkarılır (`_ci_kur` / `_adj_kur`, aynı yöntem
+  `aciklama.py` kenar silmesinde de kullanılır).
+  - GraphSAGE-dikkat: kimlik 0, temsil yalnızca özellik kenarlarından (S1, cold ürünlerdeki gibi).
+  - LightGCN-dikkat: vektör S2 ile doldurulur (K40). Bu ürünler S2 komşu havuzuna girmez. Müşteri geçmişinde de
+    bulunabildikleri için dolgu, bu ürünler varsa bütün puanlamalarda kullanılır (T1 dahil).
+- Eğitime etkisi: LightGCN-dikkat'te yok (haftalık graflarda bu ürünlerin kenarı yoktur; smoke'ta kayıplar birebir
+  aynı). GraphSAGE-dikkat'te özellik düğümlerinin ortalamasına eğitilmemiş rastgele kimlik yerine 0 girer (cold
+  ürünlerdeki gibi); fark çok küçüktür (smoke 1. epoch kaybı 0,676580 / 0,676577; K25 ≈ ln 2).
+- Standart grafta (LightGCN `graf` karşılaştırmasının standart kolu dahil) hiçbir şey değişmez: smoke'ta kayıplar ve
+  bütün skorlar birebir aynı.
+- `aciklama.py`: LightGCN-dikkat temsilinde puanlamadaki dolgulu tablo kullanılır (`tahmin_tablosu`).
+- Doğrulama: düzeltilmiş kod, tune ağırlıklarıyla yukarıdaki "cold gibi" satırını birebir verir (NDCG@10 0,004459,
+  32 ürün, %0). Testler: `unit_tests/test_son_hafta.py` (8), `test_cold.py` S2 testi `id_egitilmedi` ile.
+
+**Etkilenen koşular:** yalnızca LightGCN-dikkat (A hesabı) ve GraphSAGE-dikkat (B hesabı). İkisinin duman testi ve
+`olcum`'u yeni not defteriyle, yeni bir oturumda tekrarlanır. Eski oturumun çıktısı Input olarak eklenmez: eski
+koşuların kod sha256'sı farklıdır ve Hücre 3 DUR verir. `HM_Aciklama`
+yeniden üretildi (henüz koşulmamıştı). Öbür modellerin kodu ve sha256'sı değişmedi.
+
+**Çözülmeyen (sınırlama, §13'e eklenir):** düzeltmeden sonra da GraphSAGE-dikkat'in tune top-10'unda yalnızca 32 farklı
+ürün vardır ve NDCG@10 (0,0045) R1'in altındadır. Bu ikinci sorun için kod değiştirilmez; Optuna'nın bulduğu ayarla
+raporlanır. LightGCN-dikkat için düzeltme, zamansal kuralın iki modelde aynı uygulanması için yapıldı; LightGCN'in bu
+sorundan zarar gördüğü gösterilmedi (smoke'ta top-10'un %0,1'i bu ürünler).
