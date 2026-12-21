@@ -21,14 +21,14 @@ satırları ve adımlar değişmedi.
 
 Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
-| Hesap | Çekirdek not defteri | Ek not defteri (çekirdek bitince) |
-|---|---|---|
-| A | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
-| B | `HM_GraphSAGE_dikkat.ipynb` | `HM_SASRec.ipynb` |
-| C | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
-| D | `HM_MLP_dikkat.ipynb` | `HM_SRGNN.ipynb` |
-| Yerel CPU | ALS, FunkSVD, ItemKNN (not defteri yok, aşağıdaki komutlar) | — |
-| Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
+| Hesap | Kişi | Çekirdek not defteri | Ek not defteri (çekirdek bitince) |
+|---|---|---|---|
+| A | Öykü | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
+| B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` | `HM_SRGNN.ipynb` |
+| C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
+| D | Aysun | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
+| Yerel CPU | Öykü | ALS, FunkSVD, ItemKNN (not defteri yok, aşağıdaki komutlar) | — |
+| — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 
 ## Hazırlık (her hesapta bir kez)
 
@@ -64,7 +64,7 @@ Aynı kod, aynı GPU tipi ve aynı ortamla aynı seed aynı sonucu verir. Bunun 
 
 | # | Şart | Nasıl |
 |---|---|---|
-| 1 | Aynı kod | Not defteri Talha'nın verdiği etiketten (`faz2-baslangic`) alınır. Sonraki sürümü yalnızca Talha söyleyince al. HM_Tablolar farklı kod sürümünden gelen koşuda DUR der. |
+| 1 | Aynı kod | Not defteri `faz2-s2` etiketinden (`main`, `8407eae`) alınır. Sonraki sürümü yalnızca Talha söyleyince al. HM_Tablolar farklı kod sürümünden gelen koşuda DUR der. |
 | 2 | Aynı GPU tipi | Settings → Accelerator'da dört hesap da **GPU T4 x2** seçer ve proje boyunca değiştirmez (kod tek GPU kullanır). Her koşu GPU adını kaydeder. |
 | 3 | Aynı Kaggle ortamı | Not defterleri aynı gün oluşturulur ve Settings → Environment'ta ortam sabitlenir ("pin to original environment"). Not defterleri pip ile hiçbir şey kurmaz: torch, optuna, polars, numpy, scipy Kaggle'ın hazır ortamından gelir, ortam sabitlenince hepsi sabitlenir. Kaggle ortamı günceller; torch sürümü değişirse sayılar değişebilir. Her koşu kütüphane sürümlerini kaydeder; `olcum` sonrası dört hesap karşılaştırılır. |
 | 4 | Aynı veri | Dört dataset (aşağıda) Add Input ile eklenir; not defteri puanlayıcının sha256'sını denetler (K18). |

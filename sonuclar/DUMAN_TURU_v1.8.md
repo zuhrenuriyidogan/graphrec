@@ -177,7 +177,8 @@ bir birim testinin kendi hatası, diğerleri tur betiğinde; model kodu ve model
   sayımı 0); `tablolar_2020` üç dosya.
 - `.gitattributes` (`c1b2a2c`): `*.py`, `*.ipynb`, `*.md`, `*.json` LF; CPU turunun Windows'ta CRLF yazdığı 45
   params JSON'u LF'ye çevrildi (yalnızca satır sonu).
-- Bu durum `faz2-baslangic` etiketiyle işaretlendi (`3e24c20`, GitHub'da).
+- Bu durum `faz2-baslangic` etiketiyle işaretlendi (`3e24c20`, GitHub'da). 21 Aralık: S2 birleştikten sonraki kod
+  `faz2-s2` (`8407eae`); Kaggle not defterleri bu etiketten alınır.
 - Hücre 2b'ye `AYNI_SEED_SARTI` bayrağı (SASRec, BERT4Rec, SR-GNN, Two-Tower, MLP-dikkat'te `True`). GPU'da fark
   çıkarsa v1.8 madde 12'nin devam kuralıyla `False` yapılır; model kodu ve sha256 değişmez. Turun geçen gruplarındaki
   davranış bayrağın varsayılanıyla aynıdır.
