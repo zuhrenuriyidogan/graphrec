@@ -252,9 +252,14 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
   denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Smoke turu bu değişikliklerle
   koşuldu ve geçti.
-- **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
-  `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
-  `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
+- **Faz 2 ölçümü ve bütçe kararı (22 Aralık 2026):** duman testleri ve `olcum`'lar koşuldu (A ve B madde 15'ten sonra
+  yeniden). Karar (v1.8 madde 6): **N = 8**, cv1/cv2 yalnızca seed 42, val 3 seed (`optuna_ayar.N_DENEME = 8`,
+  `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`). Kota 26 Aralık'taki Kaggle yenilemesi sayılmadan okundu
+  (ifadenin okunuşu, kural değişikliği değil); B hesabı N = 12'de bile aşıyor (GraphSAGE-dikkat tek başına 41,4 saat,
+  sınır ≈ 32), kural 8 verir; 8 en alt basamak, öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerden sonra koşulur, zaman yetmezse `YOL_HARITASI.md` sırasıyla bırakılır. Yalnızca
+  `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
+- **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
+  Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).
 - **Etiket (Faz 2 kodu):** `faz2-s2` = `8407eae` (`main`, 21 Aralık): S2 birleştirildikten sonraki kod, Windows'ta tam
   test 292/292. Kaggle not defterleri bu etiketten alınır; `faz2-baslangic`'ten alınmış not defteriyle yapılan duman testi
   tekrarlanır.
@@ -347,7 +352,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/itemknn.py | `85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf` |
-| hm_model/optuna_ayar.py | `3599a33fd1de2132db4489f030f7ba80d4580c6672570a4cb9d76db25cda5048` |
+| hm_model/optuna_ayar.py | `5e281303899d03c9180a6cf1ba12a878dcfa5dc54c13bcbde897d5cef395f1ae` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
 | hm_model/dizi.py | `6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a` |
 | hm_model/sasrec.py | `88eba9c82e8029c5bb3174023f52fa21909480b6630169435fc064f45833e194` |

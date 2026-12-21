@@ -113,6 +113,11 @@ ortalamasıdır (v1.8 madde 5).
   t·r₁₉·(2019 testi), r ≈ 2,0 (hm-v1 / tune). İhtiyaç ≤ kota × 0,8 ise N = 20, aşarsa 12, yine aşarsa 8 ve `ana`'da
   cv1/cv2 tek seed. Karar `optuna_ayar.N_DENEME` ve `CV_SEEDLER`'e yazılıp commit edilir; kapsam da aynı anda
   belirlenir. Bundan önce hiçbir `ayar` başlamaz.
+- **Karar (22 Aralık 2026): N = 8**, cv1/cv2 yalnızca seed 42 (val 3 seed), `BUTCE_KARARI = "2026-12-22"`. Kota,
+  26 Aralık'taki Kaggle yenilemesi sayılmadan okundu (madde 6'daki ifadenin okunuşu, kural değişikliği değil). B hesabı
+  N = 12'de bile aşıyor (GraphSAGE-dikkat tek başına 41,4 saat, SR-GNN ile 63,3; sınır ≈ 40 × 0,8 ≈ 32), kural 8 verir;
+  8 en alt basamak, öbür hesapların sayıları N'yi değiştiremez. Ek modeller çekirdeklerden sonra koşulur, zaman yetmezse aşağıdaki
+  sırayla bırakılır. Ayrıntı ve hesap tablosu `özet.md`'de. Model sha256'ları değişmedi; duman ve `olcum` geçerli.
 
 ## Faz 3: ayar → dogrula → ana
 
@@ -174,7 +179,7 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 17 Aralık | v1.8 ön kaydı danışmana; etik onay sorulur (ön kayıt 19 Aralık'ta onaylandı) |
 | 20 Aralık | Faz 1 tamam; 2019 paketi Kaggle'a yüklendi |
 | 21 Aralık | Faz 2: dört hesapta duman testi |
-| 22 Aralık | `olcum` (A ve B: LightGCN-dikkat ve GraphSAGE-dikkat §15 düzeltmesinden sonra yeniden); N ve kapsam kararı (`BUTCE_KARARI`) |
+| 22 Aralık | `olcum` (A ve B: LightGCN-dikkat ve GraphSAGE-dikkat §15 düzeltmesinden sonra yeniden); N ve kapsam kararı (`BUTCE_KARARI`): N = 8, ekler çekirdeklerden sonra |
 | 22-24 Aralık | Çekirdek `ayar` ve `graf`; ALS yerel CPU'da, FunkSVD yerel GPU'da (ItemKNN koşulmaz, §16) |
 | 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana |
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |

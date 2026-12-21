@@ -403,6 +403,27 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Birleştirme (21 Aralık):** ekip kararıyla 21 Aralık'ta `main`'e birleştirildi, danışmana bildirildi. Windows'ta smoke paketiyle tam test takımı 292/292 geçti (1 sa 50 dk);
     smoke val'de ALS ve FunkSVD'nin T1 önerileri main ile birebir aynı. Not defterleri yeniden içe aktarılır, duman
     testi yeniden koşulur; `ayar` bu kodla başlar.
+- **Bütçe kararı (22 Aralık 2026, v1.8 madde 6): N = 8**, `ana`'da cv1/cv2 yalnızca seed 42 (val 3 seed),
+  `optuna_ayar.N_DENEME = 8`, `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`. Yalnızca baz `olcum` val sonuçları
+  görülmüşken, hiçbir ayar ya da test sonucu görülmeden verildi.
+  - **Kota okuması:** madde 6'daki "27 Aralık'a kadar kalan Kaggle GPU saati", 26 Aralık'taki haftalık kota
+    yenilemesi sayılmadan okundu (`ana` ve testler 26-27 Aralık'a yığılmasın diye). Kural değişikliği değil, belirsiz
+    ifadenin okunuşu.
+  - **Gerekçe:** B'nin kotası ≈ 40 saat (Colab Pro bağlantısıyla haftalık 45), × 0,8 ≈ 32. B'nin ihtiyacı N = 12'de
+    GraphSAGE-dikkat tek başına 41,4 saat, SR-GNN ile (kural gereği ek model dahil) 41,4 + 21,9 = 63,3; N = 20'de daha
+    fazla. B N = 12'yi aştığı için kural 8 verir; 8 en alt basamak olduğundan öbür hesapların sayıları (C'nin ölçümü
+    henüz yok) N'yi değiştiremez.
+  - **Öbür hesapların bildirdiği ihtiyaçlar (bilgi):** A LightGCN-dikkat N 20/12/8 için 28,3 / 24,9 / 19,6 saat
+    (`graf` dahil; Two-Tower ölçülmedi); D MLP-dikkat 12,1 / 10,5 / 8,0, SASRec ile N = 8'de 24,1. N = 8'de B'nin
+    toplamı 31,7 + 16,8 = 48,5 saat; ekler bu yüzden çekirdeklerden sonra.
+  - **Kapsam:** ek modeller (SR-GNN, BERT4Rec, SASRec, Two-Tower) çekirdek modellerden sonra koşulur; zaman yetmezse
+    `YOL_HARITASI.md`'deki sırayla bırakılır (SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri).
+  - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman ve `olcum`
+    koşuları geçerli. Not defterleri yeniden üretildi; her hesap not defterini yeni `main`'den yeniden içe aktarır,
+    `ayar`'da kendi `olcum` çıktısını Input olarak ekler ve Optuna deneme 2'den sürer.
+  - **Doğrulama:** `test_kod_kopyalari` + `test_optuna_korumalar` 33/33 (bir test cv2 seed 44 dosyasını varsayıyordu,
+    `CV_SEEDLER`'e bağlandı); `test_model_sablonu`'nun Optuna/tablo testleri + `test_tablolar` 18/18; smoke'ta ALS
+    `ayar` (8 deneme) → `dogrula` → `ana` (5 koşu: val × 3, cv1/cv2 × seed 42) uçtan uca koştu.
 - **Hesap dağılımı ve etiket (21 Aralık).** A Öykü (LightGCN-dikkat + `graf`, Two-Tower; ALS, FunkSVD, ItemKNN yerel
   CPU'da), B Zührenur (GraphSAGE-dikkat, SR-GNN), C Tunay (LightFM-dikkat, BERT4Rec), D Aysun (MLP-dikkat, SASRec).
   SASRec ile SR-GNN'in hesapları yükü dengelemek için yer değiştirdi. Faz 2 kodu `faz2-s2` (`8407eae`) etiketinde.
@@ -585,7 +606,27 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   aynı (ALS'de %9 ve %2); kayıp hızla düşüyor, NDCG 6. epoch'ta tepe, katman ağırlıkları 0. katmana kayıyor (0,89).
   `ayar`'dan sonra aynı sütunlarla yeniden bakılır.
 - **Bütçe:** A'da LightGCN N = 12'de 24 saati (30 saatin %80'i) az farkla aşıyor; B'de GraphSAGE de öyle (eski ölçüm).
-  Karar B'nin yeni GraphSAGE ölçümü ve C, D raporlarıyla verilir.
+  Karar 22 Aralık'ta verildi: N = 8 (gerekçe ve hesaplar yukarıda, 1. Durum).
+
+### 22 Aralık: madde 15 sonrası `olcum`'lar
+
+- **B, GraphSAGE-dikkat** (model sha256 `df54947c…`, T4): deneme 0 hm-v1-tune val NDCG@10 0,00709 (en iyi epoch 13),
+  deneme 1 0,00560 (en iyi epoch 8). Aynı ayar ve seed; GPU'daki küçük fark epoch'larla birikiyor (ilk epoch'larda
+  ≈ 0,00005, 13. epoch'ta ≈ 0,001), K32 eşiği ≈ 0,0015 olur. İlk satışı son 7 günde olan ürünler top-10'da %0 (önce
+  %90). Top-10'da 109 / 78 farklı ürün, en sık ürün müşterilerin %73 / %100'ünde: dar liste sürüyor (madde 15'teki açık
+  sorun; Optuna'nın τ, id_drop, l2 araması; iyileşmezse sınırlama). Tune koşusu ortalama 48,5 dk; ihtiyaç N 20/12/8
+  için 47,9 / 41,4 / 31,7 GPU saati.
+- **D, MLP-dikkat:** tune koşusu 12,2 dk; iki deneme birebir aynı, en iyi epoch 1, NDCG@10 0,0109; ihtiyaç
+  12,1 / 10,5 / 8,0.
+- **D, SASRec:** tune koşusu 24,5 dk; iki deneme birebir aynı, en iyi epoch 10, NDCG@10 0,0109; ihtiyaç
+  24,2 / 21,0 / ≈ 16,1.
+- Bu dört oturumun gömülü kodu `main` ile aynı (şablon `e0348c38…`; GraphSAGE-dikkat `df54947c…`, MLP-dikkat
+  `53ccca44…`, SASRec `88eba9c8…`).
+- **Kaggle oturumları (herkese açık; çıktılar API ile indirilebilir):**
+  - B GraphSAGE-dikkat `olcum`: https://www.kaggle.com/code/zhrenurydoan/graph/notebook?scriptVersionId=386132636
+  - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
+  - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
+  - D SASRec: https://www.kaggle.com/code/aysuulusoy/hm-sasrec
 
 ### 22 Aralık: B ve D hesaplarının `olcum`'u (`sonuclar/OLCUM_v1.8.md`)
 
