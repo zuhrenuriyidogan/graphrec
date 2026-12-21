@@ -340,3 +340,21 @@ yeniden üretildi (henüz koşulmamıştı). Öbür modellerin kodu ve sha256's�
 ürün vardır ve NDCG@10 (0,0045) R1'in altındadır. Bu ikinci sorun için kod değiştirilmez; Optuna'nın bulduğu ayarla
 raporlanır. LightGCN-dikkat için düzeltme, zamansal kuralın iki modelde aynı uygulanması için yapıldı; LightGCN'in bu
 sorundan zarar gördüğü gösterilmedi (smoke'ta top-10'un %0,1'i bu ürünler).
+
+## 16. Yerel modeller: FunkSVD GPU'da, ItemKNN koşulmaz (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+
+**Ne görülmüştü:** yalnızca ALS ve FunkSVD'nin `olcum` (baz, hm-v1-tune val) sonuçları. Kural değişmez; bunlar
+koşunun nerede yapılacağına ve kapsamına dair kararlardır.
+
+- **FunkSVD yerel GPU'da koşar** (RTX 4060 Laptop; ayrı ortam `~/hm_data/venv_gpu`: sistemin paketleri +
+  torch 2.14.1+cu130). Model kodu değişmedi; `funksvd.py` zaten GPU varsa onu kullanıyordu, sistemdeki torch CPU
+  derlemesiydi. Gerekçe: CPU'da bir tune koşusu 49 dk, bütün iş N = 8'de ~32 saat; GPU'da 25 dk ve 16,4 saat.
+  GPU'da aynı seed iki koşu birebir aynı, K27 geçti. Bir modelin bütün adımları aynı cihazda koşar: FunkSVD'nin
+  `olcum`'u GPU'da baştan yapıldı ve bütçede yalnızca o kullanılır (CPU ölçümü kayıt için
+  `sonuclar/olcum_v1.8/loglar/`'da). CPU ve GPU sayıları birbirine karıştırılmaz.
+- **ALS CPU'da kalır** (`implicit.cpu.als`; kurulu `implicit` CUDA'sız derlenmiş). Cihaz modeller arasında zaten
+  farklıdır (Kaggle T4, yerel GPU, yerel CPU); karşılaştırmanın şartı aynı veri, puanlayıcı, N ve protokoldür.
+  Süreler modeller arasında karşılaştırılmaz (K33 "en ucuz" yalnızca bir modelin kendi ayarları arasındadır).
+- **ItemKNN koşulmaz:** proposal'ın altı modelinden biri değildir (v1.8 madde 7'de eklenmişti). Zaman önce
+  proposal modellerine verilir. Yarım kalan `olcum` denemesi sonuç üretmeden durduruldu. Raporda "zaman nedeniyle
+  koşulmadı" olarak yazılır; kod ve testleri repoda kalır.

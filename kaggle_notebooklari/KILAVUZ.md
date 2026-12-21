@@ -27,7 +27,7 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` | `HM_SRGNN.ipynb` |
 | C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
 | D | Aysun | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
-| Yerel CPU | Öykü | ALS, FunkSVD, ItemKNN (not defteri yok, aşağıdaki komutlar) | — |
+| Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 
 ## Hazırlık (her hesapta bir kez)
@@ -128,12 +128,19 @@ değiştiyse önceki çıktılar "şablon sha256" ya da "... sha256" DUR'u verir
 geçersizdir ve Talha ne yapılacağını söyler. Yalnızca adım yönetimi (`optuna_ayar.py`, ör. bütçe kararı) değiştiyse
 DUR çıkmaz, eski çıktılarla sürülür.
 
-## Yerel CPU: ALS, FunkSVD, ItemKNN
+## Yerel: ALS (CPU), FunkSVD (yerel GPU)
 
-Repo kökünden, paketler `~/hm_data/packages` altında (`hm-v1-tune`, `hm-v1`, `hm-v1-2019`). Adım sırası ve kurallar
-GPU modelleriyle aynı; `ayar` de bütçe kararı git'e kaydedilmeden başlamaz (aynı N bütün modellere uygulanır).
+Repo kökünden, paketler `~/hm_data/packages` altında (`hm-v1-tune`, `hm-v1`, `hm-v1-2019`; dördü de Kaggle
+dataset'leriyle aynı, `sonuclar/OLCUM_v1.8.md`). Adım sırası ve kurallar GPU modelleriyle aynı; `ayar` de bütçe kararı
+git'e kaydedilmeden başlamaz (aynı N bütün modellere uygulanır).
 
-Her model için (`<m>` = `als`, `funksvd`, `itemknn`) sırayla:
+- **Python:** ALS sistemin Python'uyla (`py`, torch CPU). FunkSVD **yalnızca** `~/hm_data/venv_gpu/Scripts/python.exe`
+  ile (torch 2.14.1+cu130, RTX 4060): bir modelin bütün adımları aynı cihazda koşar (`DEGISIKLIKLER_v1.8.md` §16).
+- **Sonuç klasörü:** `--sonuclar ~/hm_data/results_v18` (eski `results_optuna` v1.7 koşularıdır, kullanılmaz).
+- Windows'ta `PYTHONUTF8=1`. Koşu sürerken aynı bilgisayarda ağır iş yapılmaz (süreler bütçeye ve K33'e girer).
+- ItemKNN koşulmaz (§16).
+
+Her model için (`<m>` = `als`, `funksvd`) sırayla:
 
 ```bash
 python3 -m hm_model.optuna_ayar ayar    --model <m>
@@ -143,7 +150,7 @@ python3 -m hm_model.optuna_ayar ana     --model <m>      # funksvd: çıktıdaki
 python3 -m hm_model.optuna_ayar test    --model <m> --test-onay --paket-test hm-v1-2019 [--sabit-epoch N]
 ```
 
-Sonuçlar `~/hm_data/results_optuna` altında. Bitince bu klasörü Kaggle'a Dataset olarak yükle (HM_Tablolar onu Input
+Sonuçlar `~/hm_data/results_v18` altında. Bitince bu klasörü Kaggle'a Dataset olarak yükle (HM_Tablolar onu Input
 olarak alır).
 
 ## Açıklama ve tablolar (Talha)

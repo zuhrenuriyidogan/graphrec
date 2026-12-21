@@ -279,6 +279,12 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
     yeni oturumda, eski çıktı Input olarak eklenmeden. Öbür modeller ve hesaplar hiçbir şeyi yeniden koşmaz.
   - **Açık sorun:** düzeltmeden sonra da GraphSAGE-dikkat tune top-10'unda 32 farklı ürün var (NDCG 0,0045 < R1 0,0049);
     kod değiştirilmez, sınırlama olarak raporlanır.
+- **22 Aralık, A hesabı ve yerel `olcum` (`sonuclar/OLCUM_v1.8.md`, ham kayıt `sonuclar/olcum_v1.8/`):** LightGCN-dikkat
+  (§15'ten sonra, Kaggle T4) duman testi geçti, tune val 0,01091, ihtiyaç N 20/12/8: 28,3 / 24,9 / 19,6 saat. ALS
+  (yerel CPU) 0,01626, 1,1 / 1,0 / 0,75 saat. FunkSVD yerel GPU'da (`~/hm_data/venv_gpu`, §16) 0,01139, 24,7 / 21,4 /
+  16,4 saat. ItemKNN koşulmaz (§16). Yerel paketler Kaggle dataset'leriyle byte byte aynı; `hm-v1-2019` yerelde
+  (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı B (GraphSAGE yeni ölçüm), C ve D
+  raporlarını bekliyor.
 
 | Hesap | Çekirdek | Ek |
 |---|---|---|

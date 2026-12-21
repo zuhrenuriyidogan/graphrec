@@ -19,3 +19,5 @@ birincildir; Holm yalnızca önceden yazılı onaylayıcı ailede uygulanır. So
 | henüz yok | | | |
 
 Duman (smoke) doğrulama turunun kaydı: `DUMAN_TURU_v1.8.md` (sayılar yorumlanmaz).
+
+Faz 2 ölçümleri (`olcum`, bütçe kararı için baz koşular): `OLCUM_v1.8.md` (A hesabı ve yerel modeller).
