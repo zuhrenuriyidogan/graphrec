@@ -403,6 +403,27 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Birleştirme (21 Aralık):** ekip kararıyla 21 Aralık'ta `main`'e birleştirildi, danışmana bildirildi. Windows'ta smoke paketiyle tam test takımı 292/292 geçti (1 sa 50 dk);
     smoke val'de ALS ve FunkSVD'nin T1 önerileri main ile birebir aynı. Not defterleri yeniden içe aktarılır, duman
     testi yeniden koşulur; `ayar` bu kodla başlar.
+- **Bütçe kararı (22 Aralık 2026, v1.8 madde 6): N = 8**, `ana`'da cv1/cv2 yalnızca seed 42 (val 3 seed),
+  `optuna_ayar.N_DENEME = 8`, `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`. Yalnızca baz `olcum` val sonuçları
+  görülmüşken, hiçbir ayar ya da test sonucu görülmeden verildi.
+  - **Kota okuması:** madde 6'daki "27 Aralık'a kadar kalan Kaggle GPU saati", 26 Aralık'taki haftalık kota
+    yenilemesi sayılmadan okundu (`ana` ve testler 26-27 Aralık'a yığılmasın diye). Kural değişikliği değil, belirsiz
+    ifadenin okunuşu.
+  - **Gerekçe (düzeltildi):** Colab Pro kullanılmaz (K47). A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına
+    aşar (24,9 > 30 × 0,8 = 24), kural 8 verir. B'nin kalan ücretsiz kotası ≈ 27 saat (sınır ≈ 21,6):
+    GraphSAGE-dikkat N = 8'de bile (31,7) sığmaz; sunucuda koşar (§20; koşu 24,8 dk, N = 8'de 16,2 saat).
+  - **Öbür hesapların bildirdiği ihtiyaçlar (bilgi):** A LightGCN-dikkat N 20/12/8 için 28,3 / 24,9 / 19,6 saat
+    (`graf` dahil; Two-Tower ölçülmedi); D MLP-dikkat 12,1 / 10,5 / 8,0, SASRec ile N = 8'de 24,1. N = 8'de B'nin
+    toplamı 31,7 + 16,8 = 48,5 saat; ekler bu yüzden çekirdeklerden sonra.
+  - **Ek modeller (ekip kararı):** SR-GNN, BERT4Rec, SASRec, Two-Tower kendi hesabının çekirdek `ana`'sından sonra,
+    26 Aralık'ta yenilenen kotayla koşulabilir ("yenileme sayılmadan" okuma yalnızca çekirdekler için); yetmezse
+    `DEGISIKLIKLER_v1.8.md` §10 sırasıyla bırakılır (SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri). Karar §17'de.
+  - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman ve `olcum`
+    koşuları geçerli. Not defterleri yeniden üretildi; her hesap not defterini yeni `main`'den yeniden içe aktarır,
+    `ayar`'da kendi `olcum` çıktısını Input olarak ekler ve Optuna deneme 2'den sürer.
+  - **Doğrulama:** `test_kod_kopyalari` + `test_optuna_korumalar` 33/33 (bir test cv2 seed 44 dosyasını varsayıyordu,
+    `CV_SEEDLER`'e bağlandı); `test_model_sablonu`'nun Optuna/tablo testleri + `test_tablolar` 18/18; smoke'ta ALS
+    `ayar` (8 deneme) → `dogrula` → `ana` (5 koşu: val × 3, cv1/cv2 × seed 42) uçtan uca koştu.
 - **Hesap dağılımı ve etiket (21 Aralık).** A Öykü (LightGCN-dikkat + `graf`, Two-Tower; ALS, FunkSVD, ItemKNN yerel
   CPU'da), B Zührenur (GraphSAGE-dikkat, SR-GNN), C Tunay (LightFM-dikkat, BERT4Rec), D Aysun (MLP-dikkat, SASRec).
   SASRec ile SR-GNN'in hesapları yükü dengelemek için yer değiştirdi. Faz 2 kodu `faz2-s2` (`8407eae`) etiketinde.
@@ -585,22 +606,27 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   aynı (ALS'de %9 ve %2); kayıp hızla düşüyor, NDCG 6. epoch'ta tepe, katman ağırlıkları 0. katmana kayıyor (0,89).
   `ayar`'dan sonra aynı sütunlarla yeniden bakılır.
 - **Bütçe:** A'da LightGCN N = 12'de 24 saati (30 saatin %80'i) az farkla aşıyor; B'de GraphSAGE de öyle (eski ölçüm).
-  Karar B'nin yeni GraphSAGE ölçümü ve C, D raporlarıyla verilir.
+  Karar 22 Aralık'ta verildi: N = 8 (gerekçe ve hesaplar yukarıda, 1. Durum).
 
 ### 22 Aralık: B ve D hesaplarının `olcum`'u (`sonuclar/OLCUM_v1.8.md`)
 
 - **GraphSAGE-dikkat (B, §15'ten sonra):** duman geçti (K26, K27; Hücre 2b kayıplar aynı değil, skor farkı 0,0037).
   Tune: aynı seed'le iki deneme farklı, 0,00709 / 0,00560, en iyi epoch 13 / 8, top-10 örtüşmesi %37; K32 eşiği
-  ≈ 0,0015. Son 7 günün ürünleri top-10'da %0. Top-10'da 109 / 75 farklı ürün: sorun hafifledi, çözülmedi. Koşu
+  ≈ 0,0015. Son 7 günün ürünleri top-10'da %0 (§15'ten önce %90, NDCG 0,00116). Top-10'da 109 / 75 farklı ürün: sorun hafifledi, çözülmedi. Koşu
   48,5 dk; ihtiyaç 47,9 / 41,4 / 31,7 saat.
 - **SR-GNN (B, ek):** duman geçti (K27, Hücre 2b birebir). 0,01075, birebir aynı, en iyi epoch 3; 25,4 / 21,9 / 16,8.
 - **MLP-dikkat (D):** 0,01086, birebir aynı, en iyi epoch 1, 12,2 dk; 12,1 / 10,5 / 8,0 saat.
 - **SASRec (D, ek):** 0,01086, birebir aynı (torch'un deterministik olmayan attention uyarısına rağmen), en iyi epoch
   10; 24,2 / 21,0 / 16,1 saat. MLP ve SASRec'in duman testi geçti (K26, K25, K27; Hücre 2b birebir aynı).
-- **Bütçe:** GraphSAGE tek başına N = 12'de B'nin sınırını aşıyor (41,4 > ≈ 32); N = 8'de 31,7. D'de MLP + SASRec
-  N = 8'de 24,1. Karar C hesabı, Two-Tower ve kalan kotalar gelince.
+- **Bütçe:** LightGCN N = 12'de A'nın ücretsiz sınırını aşıyor (24,9 > 24); GraphSAGE sunucuda (§20). D'de MLP + SASRec
+  N = 8'de 24,1. Karar 22 Aralık'ta verildi: N = 8 (`DEGISIKLIKLER_v1.8.md` §17).
 - **Gözlem:** MLP-dikkat ve GraphSAGE-dikkat da LightGCN gibi ortak liste öneriyor; SASRec ve SR-GNN çeşitli. Dizi
   modellerinin readout ağırlıkları 57–112 gün kovasında toplanıyor.
+- **Kaggle oturumları (herkese açık; çıktılar API ile indirilebilir):**
+  - B GraphSAGE-dikkat `olcum`: https://www.kaggle.com/code/zhrenurydoan/graph/notebook?scriptVersionId=386132636
+  - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
+  - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
+  - D SASRec: https://www.kaggle.com/code/aysuulusoy/hm-sasrec
 
 ## 4. Öğrenilen dersler
 

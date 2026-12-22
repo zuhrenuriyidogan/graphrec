@@ -338,7 +338,10 @@ def defter_turu(ad, model, kip=None, ikinci_kip=None, graf=False, k33=False):
     temizle(onceki)
     n_atla = out.count("ATLA (var): hm-v1-smoke-ana/")
     assert n_atla == (3 if asti else 0), f"ana: dogrula'nın val koşularını yeniden kullanmalı, ATLA {n_atla}"
-    assert out.count("en iyi epoch=") == (6 if asti else 9), "ana koşu sayısı"
+    sys.path.insert(0, str(REPO))
+    from hm_model.optuna_ayar import CV_SEEDLER       # bütçe kararı (§17): N = 8'de cv1/cv2 tek seed
+    n_ana = 3 + 2 * len(CV_SEEDLER)                  # val × 3 seed + cv1, cv2
+    assert out.count("en iyi epoch=") == n_ana - (3 if asti else 0), "ana koşu sayısı"
     assert _tablolar(son) == tablo, "ayar tablosu ana'da değişti"
     se = sabit_epoch(son, model, kip)
     print(f"[{e}] sabit epoch = {se}", flush=True)

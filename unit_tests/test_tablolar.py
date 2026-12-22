@@ -124,3 +124,13 @@ def test_smoke_2019_tablosu_yalnizca_gizli_turda(monkeypatch, tmp_path):
         T.model_kullanici(tmp_path, "hm-v1-smoke-2019", "als", "val", "baz")
     with pytest.raises(SystemExit, match="koşusu yok"):
         T.model_kullanici(tmp_path, "hm-v1-2019", "als", "test", "baz")
+
+
+def test_eksik_seed_dur(tmp_path):
+    d = tmp_path / "res" / "hm-v1" / "m" / "test" / "v"
+    d.mkdir(parents=True)
+    for s in (42, 43):
+        pl.DataFrame({"cust_idx": [1], "task": [T.GOREV], "scope": [T.KAPSAM],
+                      "ndcg@10": [0.1]}).write_parquet(d / f"per_user_metrics_seed{s}.parquet")
+    with pytest.raises(SystemExit, match="seed"):
+        T.model_kullanici(tmp_path, "hm-v1", "m", "test", "v")

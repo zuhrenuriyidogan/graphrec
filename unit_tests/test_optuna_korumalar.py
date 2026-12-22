@@ -80,7 +80,7 @@ def test_oturum_suresi_yeni_deneme_baslatmaz(tmp_path, monkeypatch):
 
 
 def _secili_ana(tmp_path, monkeypatch, epochlar):
-    """Seçilmiş deneme 0 (baz) + `ana` sonuçları (val/cv1/cv2 × 3 seed)."""
+    """Seçilmiş deneme 0 (baz) + `ana` sonuçları (val × 3 seed, cv1/cv2 × CV_SEEDLER)."""
     from hm_model import als as A
     p = O.baz_params(A)
     t = Path(tmp_path) / "tuning"
@@ -118,7 +118,7 @@ def test_test_kesilirse_kalan_seedlerden_surer_baska_ayar_durur(tmp_path, monkey
 
 def test_test_ana_eksikse_durur(tmp_path, monkeypatch):
     _secili_ana(tmp_path, monkeypatch, [5] * 9)
-    (tmp_path / "hm-v1" / "als" / "cv2" / "optuna_000" / "params_seed44.json").unlink()
+    (tmp_path / "hm-v1" / "als" / "cv2" / "optuna_000" / f"params_seed{O.CV_SEEDLER[-1]}.json").unlink()
     with pytest.raises(SystemExit, match="ana. bitmemiş"):
         O.main(["test", *ORTAK, "--sonuclar", str(tmp_path), "--test-onay", "--sabit-epoch", "5"])
 

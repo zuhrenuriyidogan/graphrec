@@ -56,15 +56,15 @@ import polars as pl
 
 from hm_model import sablon as S
 
-N_DENEME = 20               # madde 10: bütün modellerde aynı
+N_DENEME = 8                # madde 10: bütün modellerde aynı; bütçe kararı 22 Aralık 2026 (madde 6)
 ESIK_ALT = 0.001            # K32
 YONTEM = "optuna-v1"
 TUNE, ANA = "hm-v1-tune", "hm-v1"
 SEEDLER = (42, 43, 44)
 # Bütçe kararı (planın Faz 2'si; GPU deneme koşusundan sonra bir kez yazılır ve commit edilir): N_DENEME ve
 # cv1/cv2'nin seed'leri. Val her zaman 3 seed. Değişince bu dosyanın sha256'sı, dolayısıyla not defterleri değişir.
-CV_SEEDLER = (42, 43, 44)
-BUTCE_KARARI = None         # Faz 2 bütçe kararının tarihi ("2026-12-21" gibi); None iken `ayar` tune'da başlamaz
+CV_SEEDLER = (42,)          # N = 8: cv1/cv2 yalnızca seed 42 (madde 6); val 3 seed kalır
+BUTCE_KARARI = "2026-12-22"  # Faz 2 bütçe kararının tarihi; None iken `ayar` tune'da başlamaz
 ARDISIK_FAIL = 3            # bu kadar ardışık hata veren deneme -> DUR
 # Cold desteği (K39-K40): S1 özelliklerle, S2 en yakın 20 sıcak ürünün vektörlerinden (`cold_s2.py`). lightgcn ve
 # lightfm_id taban modellerdir (koşulmaz, kodları değişmez): "none" kalır.

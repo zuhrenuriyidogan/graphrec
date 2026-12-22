@@ -72,6 +72,10 @@ def model_kullanici(kok: str | Path, sample_id: str, model: str, pencere: str, v
         n = df.height
         df = df.join(p, on="cust_idx", how="inner")
         assert df.height == n == p.height, "DUR: seed'lerin müşteri kümeleri farklı"
+    from hm_model.optuna_ayar import CV_SEEDLER, SEEDLER
+    beklenen = sorted(CV_SEEDLER if pencere.startswith("cv") else SEEDLER)
+    if sorted(seedler) != beklenen:                                        # eksik seed sessizce ortalanmaz
+        raise SystemExit(f"DUR: {sample_id}/{model}/{pencere}/{varyant} seed'leri {sorted(seedler)}, beklenen {beklenen}")
     kol = [f"s{s}" for s in seedler]
     return df.select("cust_idx", pl.mean_horizontal(kol).alias("deger")).sort("cust_idx"), seedler
 

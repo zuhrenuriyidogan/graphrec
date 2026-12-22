@@ -252,9 +252,14 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   2b'de); sadakat çıktısında betimsel atıf payı; HM_Tablolar bütün koşuların aynı şablon/model sha256'sından geldiğini
   denetler (`tablolar.kod_tutarliligi`); sınırlamalar ve Faz 5 tanıları yazıldı. Smoke turu bu değişikliklerle
   koşuldu ve geçti.
-- **Sırada (Faz 2):** dört hesapta duman testi (`OPTUNA_ADIM = None`, GPU aynı seed kontrolü) ve
-  `OPTUNA_ADIM = "olcum"` (baz ×2, `tuning/olcum_{model}.json`), ardından bütçe kararı (N 20/12/8;
-  `optuna_ayar.N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`). `BUTCE_KARARI` boşken `ayar` tune'da DUR verir.
+- **Faz 2 ölçümü ve bütçe kararı (22 Aralık 2026):** duman testleri ve `olcum`'lar koşuldu (A ve B madde 15'ten sonra
+  yeniden). Karar (v1.8 madde 6): **N = 8**, cv1/cv2 yalnızca seed 42, val 3 seed (`optuna_ayar.N_DENEME = 8`,
+  `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`). Kota 26 Aralık'taki Kaggle yenilemesi sayılmadan okundu
+  (ifadenin okunuşu, kural değişikliği değil); A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına aşıyor (24,9 > 24 saat; Colab Pro kullanılmaz), kural 8
+  verir; GraphSAGE-dikkat Kaggle'a sığmadığı için sunucuda koşar (§20); 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
+  `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
+- **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
+  Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).
 - **Etiket (Faz 2 kodu):** `faz2-s2` = `8407eae` (`main`, 21 Aralık): S2 birleştirildikten sonraki kod, Windows'ta tam
   test 292/292. Kaggle not defterleri bu etiketten alınır; `faz2-baslangic`'ten alınmış not defteriyle yapılan duman testi
   tekrarlanır.
@@ -283,8 +288,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   (§15'ten sonra, Kaggle T4) duman testi geçti, tune val 0,01091, ihtiyaç N 20/12/8: 28,3 / 24,9 / 19,6 saat. ALS
   (yerel CPU) 0,01626, 1,1 / 1,0 / 0,75 saat. FunkSVD yerel GPU'da (`~/hm_data/venv_gpu`, §16) 0,01139, 24,7 / 21,4 /
   16,4 saat. ItemKNN koşulmaz (§16). Yerel paketler Kaggle dataset'leriyle byte byte aynı; `hm-v1-2019` yerelde
-  (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı B (GraphSAGE yeni ölçüm), C ve D
-  raporlarını bekliyor.
+  (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı sonradan verildi (§17).
 - **22 Aralık, B ve D `olcum` (aynı rapor):** GraphSAGE-dikkat (§15'ten sonra) duman geçti; tune aynı seed'le farklı
   (0,00709 / 0,00560, K32 eşiği ≈ 0,0015); ihtiyaç 47,9 / 41,4 / 31,7 saat, yani N = 12 B'ye tek başına sığmıyor.
   SR-GNN 0,01075 (25,4 / 21,9 / 16,8), MLP-dikkat 0,01086 (12,1 / 10,5 / 8,0), SASRec 0,01086 (24,2 / 21,0 / 16,1);
@@ -341,13 +345,13 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `115c6e6d6619b359c512a259c87452dd0b5aa6af22ad1da8a6c11f3bf68cdc18` |
-| hm_model/tablolar.py | `83ae083072d3f6a38d3ff3e5e8fd01216ab5446a993c4c39a23317dd0d61dea4` |
-| hm_model/als.py | `cee59f1e4dcbfbf3b4c49a6e6132ca76bcf75cdc99bdc384d29fa2cad6ba0d54` |
+| hm_model/tablolar.py | `8b474961720f6c059cb0bad0b7824142ce301e135ee3933f9d87c78afa0c99ba` |
+| hm_model/als.py | `4021ef9b35a2a6269ac00b7bb353a6061888bbf9ee0dbdfee556dff1159c4fab` |
 | hm_model/funksvd.py | `9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751` |
 | hm_model/itemknn.py | `85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29` |
 | hm_model/lightfm.py | `f85b92eca24db7f3e44edeaefddaf988eeab5c424f40f282740fd954d041683b` |
 | hm_model/mlp.py | `1681db2acb2d1b517573f9a613bd37084487fa8eee774c4851efc17288802adf` |
-| hm_model/optuna_ayar.py | `3599a33fd1de2132db4489f030f7ba80d4580c6672570a4cb9d76db25cda5048` |
+| hm_model/optuna_ayar.py | `5e281303899d03c9180a6cf1ba12a878dcfa5dc54c13bcbde897d5cef395f1ae` |
 | hm_model/zaman.py | `95b1fb1d28f82907aba2fed32f1cae0bc0f7244d130378d0726b4d115f593c8f` |
 | hm_model/dizi.py | `6b3ae2fa9da3463ce701c8f1d611e005a9f04f4abf38865d2756eae45a34fa5a` |
 | hm_model/sasrec.py | `88eba9c82e8029c5bb3174023f52fa21909480b6630169435fc064f45833e194` |
