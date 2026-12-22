@@ -417,3 +417,6 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   2b, `olcum`, `ayar`, `graf`, `dogrula`, `ana`, testler) sunucuda koşar. Gerekçe: A'nın Kaggle kotasını ek modellere
   bırakmak ve açıklama/anket ağırlıklarını koşulan cihazda üretmek; N = 8 değişmez. **Sunucu duman testi, K27, Hücre
   2b ve `olcum` yapılmadan LightGCN `ayar`'ı başlamaz.** Kaggle'daki LightGCN `olcum` çıktısı sunucuya kopyalanmaz.
+- **SR-GNN'in zamanı (ekip kararı, §17'deki koşulun değişmesi; SR-GNN `ayar`'ı başlamadan):** GraphSAGE-dikkat artık B'nin
+  Kaggle kotasını kullanmadığı için SR-GNN, GraphSAGE `ana`'sı ve 26 Aralık yenilemesi beklenmeden, bu dal `main`'e
+  birleşince B'nin Kaggle'ında başlayabilir (N = 8; ölçülen ihtiyaç 16,8 saat). §10'daki bırakma sırası değişmez.

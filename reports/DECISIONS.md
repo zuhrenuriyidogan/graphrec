@@ -18,3 +18,4 @@
 | 22 Ara | Smoke `graphsage` CPU'da `ana koşu sayısı`nda durdu: betik 9 bekliyordu, N = 8 kararıyla (cv1/cv2 tek seed) 5 koşulur. Beklenen sayı `CV_SEEDLER`den hesaplanır (tam eşitlik sürüyor). `duman`, `ayar`, `dogrula`, `ana` geçtiği için `olcum` önce koşulur, smoke turunun tamamı sonra. |
 | 22 Ara | Ekip (Öykü): bundan sonra kararlar ekipçe alınır; çalışma belgelerine "danışmana sorulacak" maddesi yazılmaz. |
 | 22 Ara | Ekip: LightGCN-dikkat de sunucuda koşar (§20); sunucu duman + K27 + 2b + `olcum` olmadan `ayar` yok. |
+| 22 Ara | Ekip: SR-GNN, birleştirmeden sonra B'nin Kaggle'ında başlayabilir (§20). |
