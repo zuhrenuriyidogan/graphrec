@@ -17,8 +17,9 @@
   Dört Kaggle paketi sunucuda sha256 ile doğrulandı (2019 açılmadı).
 
 ## 4. Koşan
-- Sunucu `tmux olcum`: GraphSAGE smoke (CPU) → GraphSAGE `olcum` (GPU) → birim testleri → tüm smoke turu.
-  Süre ölçülmedi; ilk deneme bitince belli olur.
+- **GraphSAGE `olcum` sunucuda bitti** (18:25): koşu 24,8 dk; N = 8 / 12 / 20 için 16,2 / 21,2 / 24,5 saat
+  (`sonuclar/olcum_sunucu/`). Model sha256 Kaggle ile aynı.
+- Sunucu `tmux olcum`: şimdi birim testleri, ardından tüm smoke turu (CPU).
 
 ## 5. Sorunlar ve açık riskler
 - GraphSAGE GPU'da aynı seed'le birebir değil (bilinen, `sonuclar/OLCUM_v1.8.md`); K32 eşiği ≈ NDCG'nin %21'i:
