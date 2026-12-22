@@ -392,3 +392,10 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Bu madde karar değiştirmez.** GraphSAGE-dikkat'in resmî koşularının sunucuya taşınması ve N'nin yeniden
   belirlenmesi, ölçülen süre görüldükten sonra ayrı bir tarihli maddeyle ve ekip kararıyla yapılır; `ayar` başlamışsa
   N değişmez. Sunucu ölçümünün NDCG değerleri N kararında kullanılmaz; yalnızca süre kullanılır.
+
+## 19. ALS güven ağırlığı düzeltmesi (22 Aralık 2026; 2019 testi açılmadan, ALS için hiçbir `ayar` koşulmadan)
+
+- **Hata:** `als.py`, güveni kural kitabındaki `1 + α·w` yerine `α·w` olarak kuruyordu (`implicit` 0.7.3 verilen değeri
+  `alpha` ile çarpıp doğrudan güven sayar; 1 eklemez). Kapalı biçim çözümüyle sayısal olarak doğrulandı.
+- **Düzeltme:** matrise `1 + α·w` yazılır, `implicit`'e `alpha = 1` verilir. Kural değişmez. Test: `test_als_guven.py`.
+- **Etkisi:** yalnızca ALS. Önceki ALS `olcum` koşusu geçersizdir (saklanır) ve yeniden koşulur.

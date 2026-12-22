@@ -48,12 +48,14 @@ class ALS:
                  .sort("cust_idx", "item_idx"))                       # deterministik sıra
         tau = c["tau"]
         w = np.ones(pairs.height) if tau is None else np.exp(-pairs["yas"].to_numpy() / float(tau))
-        self.ui = sp.csr_matrix((w.astype(np.float32), (pairs["cust_idx"].to_numpy(), pairs["item_idx"].to_numpy())),
+        # implicit (0.7.3) verilen değeri alpha ile çarpıp doğrudan güven sayar: 1 + α·w burada kurulur, alpha = 1.
+        conf = 1.0 + float(c["alpha"]) * w
+        self.ui = sp.csr_matrix((conf.astype(np.float32), (pairs["cust_idx"].to_numpy(), pairs["item_idx"].to_numpy())),
                                 shape=(self.n_u, self.n_i))
         self.is_cold = np.ones(self.n_i, dtype=bool)
         self.is_cold[np.unique(pairs["item_idx"].to_numpy())] = False
         self.s2, self._s2 = S2.S2(veri.item_static, self.is_cold), S2.Onbellek()   # K40 komşu havuzu: eğitim sıcakları
-        self.model = AlternatingLeastSquares(factors=c["factors"], regularization=c["reg"], alpha=c["alpha"],
+        self.model = AlternatingLeastSquares(factors=c["factors"], regularization=c["reg"], alpha=1.0,
                                              iterations=c["iterations"], random_state=seed,
                                              num_threads=c["num_threads"], calculate_training_loss=False)
 
@@ -64,7 +66,6 @@ class ALS:
         return None
 
     def fit_epoch(self, epoch: int):
-        # implicit: c_ui = 1 + alpha * değer  ->  değer = w verildiğinde c = 1 + α·w (Bölüm 3)
         self.model.fit(self.ui, show_progress=False)
         return None
 
