@@ -22,12 +22,7 @@ for p in smoke tune v1; do
   d=hm-v1-$p; [ $p = v1 ] && d=hm-v1
   cmp -s "$K/run/packages/$d/SHA256SUMS" "$KP/$d/SHA256SUMS" && say "yeniden üretim $d: AYNI" || say "yeniden üretim $d: FARKLI"
 done
-say "GraphSAGE smoke turu"
-# smoke turu CPU için yazıldı (aynı seed birebir aynı): GPU gizlenir. olcum GPU'da koşar.
-if CUDA_VISIBLE_DEVICES="" "$PY" araclar/dogrula_tur.py graphsage --calisma "$K/run/dogrula_cpu" --paketler "$K/run/packages" \
-     --articles "$K/run/raw/data/raw/articles.csv" > "$L/duman-graphsage.log" 2>&1; then
-  date > "$K/run/done/duman-graphsage"; say "smoke GEÇTİ"
-else say "DUR: smoke başarısız (log: $L/duman-graphsage.log)"; exit 1; fi
+# smoke turu (graphsage dahil) olcum'dan sonra "duman" adımında koşar
 while [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)" ]; do say "GPU dolu, bekliyorum"; sleep 120; done
 say "olcum başlıyor"
 "$PY" -m hm_model.optuna_ayar olcum --model graphsage_dikkat --paketler "$KP" \
