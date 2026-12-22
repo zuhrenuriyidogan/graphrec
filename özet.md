@@ -645,3 +645,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   (`unit_tests/test_cold.py`, dal `cold-s2-t2`).
 - Paket kararları: paket başına `cust_static` örnekleme süzülmüş ve `cust_idx`'li; birim testleri
   repoda ve pakette `unit_tests/` (testler `hm_pipeline/` ve kökteki Aşama 3 dosyalarına bağlı); denetim kodu `sizinti_denetimi_hm.py` + `hm_pipeline/`.
+
+## 23 Aralık 2026: SR-GNN `ayar` (B hesabı)
+
+- 8 deneme tamam (tune val, seed 42). Deneme 4 (adim 1, d 64, lr 0,0043, S 50) 0,013386; baz 0,010746; tek K33 adayı. `dogrula` bekliyor.
+- Kayıt: `sonuclar/srgnn_v1.8/` (`srgnn` dalı).
