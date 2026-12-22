@@ -1,0 +1,58 @@
+23.6s 9 === lightfm_dikkat_hibrit deneme 0 (optuna_000): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+99.7s 10 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.202  8-14=0.132  15-28=0.123  29-56=0.133  57-112=0.103  113-224=0.102  225-364=0.110  365+=0.095
+108.2s 11 epoch   1 kayıp=0.17959163014492588 ndcg@10=0.01299
+151.9s 13 epoch   2 kayıp=0.06402532910247763 ndcg@10=0.01354
+195.4s 15 epoch   3 kayıp=0.04236681648937171 ndcg@10=0.01358
+239.0s 17 epoch   4 kayıp=0.03266773901567488 ndcg@10=0.01278
+282.8s 19 epoch   5 kayıp=0.026691264461748257 ndcg@10=0.01309
+326.5s 21 epoch   6 kayıp=0.022963120875333597 ndcg@10=0.01274
+370.0s 23 epoch   7 kayıp=0.019963083465299205 ndcg@10=0.01358
+413.4s 25 epoch   8 kayıp=0.01773179777267718 ndcg@10=0.01326
+457.2s 27 epoch   9 kayıp=0.015970050100750196 ndcg@10=0.01294
+500.6s 29 epoch  10 kayıp=0.014648414253184716 ndcg@10=0.01261
+544.0s 31 epoch  11 kayıp=0.01350055447595562 ndcg@10=0.01381
+587.5s 33 epoch  12 kayıp=0.012441187009527654 ndcg@10=0.01374
+631.1s 35 epoch  13 kayıp=0.01163150665132764 ndcg@10=0.01419
+674.5s 37 epoch  14 kayıp=0.010786494937262492 ndcg@10=0.01394
+718.1s 39 epoch  15 kayıp=0.010158638065558173 ndcg@10=0.01331
+761.7s 41 epoch  16 kayıp=0.009705638911708921 ndcg@10=0.01312
+805.4s 43 epoch  17 kayıp=0.00896242869638665 ndcg@10=0.01320
+848.9s 45 epoch  18 kayıp=0.008605559289589256 ndcg@10=0.01403
+892.5s 47 epoch  19 kayıp=0.008252358420969483 ndcg@10=0.01310
+936.1s 49 epoch  20 kayıp=0.007779475976294743 ndcg@10=0.01360
+979.4s 51 epoch  21 kayıp=0.007510923200515573 ndcg@10=0.01273
+1023.1s 53 epoch  22 kayıp=0.007216937968250877 ndcg@10=0.01326
+1066.4s 55 epoch  23 kayıp=0.0071201043713748635 ndcg@10=0.01368
+1117.0s 56 [lightfm_dikkat_hibrit/optuna_000/val/seed42] en iyi epoch=13 durma=patience next_distinct T1 NDCG@10=0.01397 -> /kaggle/working/results/hm-v1-tune/lightfm_dikkat_hibrit/val/optuna_000
+1117.1s 57 === lightfm_dikkat_hibrit deneme 1 (optuna_001): {'d': 64, 'lr': 0.002, 'l2': 0.0001, 'id_drop': 0.2, 'tau': 14.0}
+1180.1s 59 epoch   1 kayıp=0.17959163014492588 ndcg@10=0.01299
+1223.5s 61 epoch   2 kayıp=0.06402532910247763 ndcg@10=0.01354
+1266.9s 63 epoch   3 kayıp=0.04236681648937171 ndcg@10=0.01358
+1310.4s 65 epoch   4 kayıp=0.03266773901567488 ndcg@10=0.01278
+1353.8s 67 epoch   5 kayıp=0.026691264461748257 ndcg@10=0.01309
+1397.3s 69 epoch   6 kayıp=0.022963120875333597 ndcg@10=0.01274
+1440.9s 71 epoch   7 kayıp=0.019963083465299205 ndcg@10=0.01358
+1484.4s 73 epoch   8 kayıp=0.01773179777267718 ndcg@10=0.01326
+1527.9s 75 epoch   9 kayıp=0.015970050100750196 ndcg@10=0.01294
+1571.2s 77 epoch  10 kayıp=0.014648414253184716 ndcg@10=0.01261
+1614.5s 79 epoch  11 kayıp=0.01350055447595562 ndcg@10=0.01381
+1657.9s 81 epoch  12 kayıp=0.012441187009527654 ndcg@10=0.01374
+1701.3s 83 epoch  13 kayıp=0.01163150665132764 ndcg@10=0.01419
+1744.7s 85 epoch  14 kayıp=0.010786494937262492 ndcg@10=0.01394
+1788.1s 87 epoch  15 kayıp=0.010158638065558173 ndcg@10=0.01331
+1831.4s 89 epoch  16 kayıp=0.009705638911708921 ndcg@10=0.01312
+1874.7s 91 epoch  17 kayıp=0.00896242869638665 ndcg@10=0.01320
+1917.9s 93 epoch  18 kayıp=0.008605559289589256 ndcg@10=0.01403
+1961.1s 95 epoch  19 kayıp=0.008252358420969483 ndcg@10=0.01310
+2004.4s 97 epoch  20 kayıp=0.007779475976294743 ndcg@10=0.01360
+2047.7s 99 epoch  21 kayıp=0.007510923200515573 ndcg@10=0.01273
+2091.1s 101 epoch  22 kayıp=0.007216937968250877 ndcg@10=0.01326
+2126.1s 102 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.077  8-14=0.029  15-28=0.033  29-56=0.099  57-112=0.155  113-224=0.190  225-364=0.215  365+=0.200
+2134.7s 103 epoch  23 kayıp=0.0071201043713748635 ndcg@10=0.01368
+2184.8s 104 [lightfm_dikkat_hibrit/optuna_001/val/seed42] en iyi epoch=13 durma=patience next_distinct T1 NDCG@10=0.01397 -> /kaggle/working/results/hm-v1-tune/lightfm_dikkat_hibrit/val/optuna_001
+2185.2s 105 [lightfm_dikkat_hibrit] FAZ 2 ÖLÇÜM (duvar saati): tune koşusu 18.0 dk, GPU Tesla T4; hm-v1/tune = 2.01, 2019/tune = 1.07
+2185.2s 106 N = 20, cv1/cv2 seed 3: 17.8 GPU saati
+2185.2s 107 N = 12, cv1/cv2 seed 3: 15.4 GPU saati
+2185.2s 108 N =  8, cv1/cv2 seed 1: 11.8 GPU saati
+2185.2s 109 ikinci kip (ana + testler) ek: {'20': 8.19, '12': 8.19, '8': 5.78}
+2185.2s 110 -> /kaggle/working/results/tuning/olcum_lightfm_dikkat_hibrit.json. Bu çıktıyı Talha'ya gönderin; karar (N_DENEME, CV_SEEDLER) bütün hesaplardan sonra bir kez verilir. Karar commit edilmeden `ayar` başlatılmaz.

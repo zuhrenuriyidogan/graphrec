@@ -22,6 +22,7 @@ ve tahmin dosyaları repoda yok, yollardaki kullanıcı klasörü `~`).
 | GraphSAGE-dikkat | Kaggle Tesla T4 (B hesabı); Python 3.13.16, torch 2.11.0+cu130, polars 1.35.2, numpy 2.1.3 | `main` `eb795b2` (§15 düzeltmesiyle yeni not defteri; model sha256 `df54947c…`) | Kaggle, A ile aynı dört dataset |
 | SR-GNN | Kaggle Tesla T4 (B hesabı); aynı sürümler | `faz2-s2` (`8407eae`; `srgnn.py` §15'ten etkilenmedi, sha256 `8c99f3d1…` `main` ile aynı) | aynı |
 | MLP-dikkat, SASRec | Kaggle Tesla T4 (D hesabı); aynı sürümler | Output'taki gömülü `hm_model` dosyaları `main` `292397e` ile aynı (sha256; yalnızca not defterinin boş yazdığı `__init__.py` farklı) | aynı |
+| LightFM-dikkat (hibrit) | Kaggle Tesla T4 (C hesabı); Python 3.13.16, torch 2.11.0+cu130, polars 1.35.2, numpy 2.1.3 | Output'taki gömülü `hm_model` dosyaları `main` ile aynı (sha256) | aynı |
 
 **Paketlerin Kaggle'la aynılığı (22 Aralık):** Dört Kaggle dataset'i indirildi. Zip'lerdeki her dosya kendi
 `SHA256SUMS`'ıyla doğrulandı (49 + 49 + 49 dosya, uyuşmaz 0). Yerel `hm-v1-smoke`, `hm-v1-tune` ve `hm-v1`'in
@@ -39,11 +40,13 @@ R1 0,004949, R2 (W = 14) 0,012409, R3 0,015193, R4 0,016611.
 | FunkSVD | 0,01139 / 0,01139 | 0,01874 | 0,0391 | 84 / 84 | 25,0 dk |
 | LightGCN-dikkat | 0,01091 / 0,01091 | 0,01727 | 0,0359 | 6 / 6 | 26,0 dk |
 | GraphSAGE-dikkat | 0,00709 / 0,00560 | 0,01356 / 0,01153 | 0,0330 / 0,0291 | 13 / 8 | 48,5 dk (ortalama) |
+| LightFM-dikkat (hibrit) | 0,01397 / 0,01397 | 0,02143 | 0,0500 | 13 / 13 | 18,0 dk |
 | SR-GNN | 0,01075 / 0,01075 | 0,01724 | 0,0391 | 3 / 3 | 25,7 dk |
 | MLP-dikkat | 0,01086 / 0,01086 | 0,01674 | 0,0367 | 1 / 1 | 12,2 dk |
 | SASRec | 0,01086 / 0,01086 | 0,01808 | 0,0391 | 10 / 10 | 24,5 dk |
 
-ALS R3'ün üstünde, R4'ün altında. Diğer modellerin hepsi R1 ile R2 arasında; GraphSAGE dışındakiler 0,0108–0,0114
+ALS R3'ün üstünde, R4'ün altında. LightFM-dikkat (hibrit) R2'nin üstünde, R3'ün altında. Diğer modellerin hepsi R1 ile
+R2 arasında; GraphSAGE dışındakiler 0,0108–0,0114
 aralığında.
 
 - **Aynı seed:** ALS (CPU) ve FunkSVD (GPU) iki denemede birebir aynı. LightGCN'de (T4) iki denemenin kayıpları
@@ -65,6 +68,8 @@ aralığında.
 - **Duman ve K27 (D):** MLP-dikkat smoke'ta K26 geçti, başlangıç kaybı 0,6926 (K25), en iyi epoch 3, T1 NDCG 0,01250,
   K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`. SASRec smoke'ta K26 geçti, başlangıç kaybı
   10,85, en iyi epoch 7, T1 NDCG 0,00736, K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`.
+- **Duman ve K27 (C):** LightFM-dikkat (hibrit) smoke'ta K26 geçti, en iyi epoch 12, T1 NDCG 0,01557, K27 GEÇTİ, Hücre 2b
+  `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`. İki tune denemesi birebir aynı.
 - **Duman ve K27 (B):** GraphSAGE-dikkat (§15'ten sonra) smoke'ta K26 geçti, en iyi epoch 16, T1 NDCG 0,01115, K27
   GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=False skor en büyük fark=0.00372`. SR-GNN smoke'ta K26 geçti, en iyi epoch
   3, T1 NDCG 0,00514, K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`.
@@ -88,6 +93,7 @@ aralığında.
 | SR-GNN (ek) | Kaggle B | 0,4277 | 25,4 | 21,9 | 16,8 |
 | MLP-dikkat | Kaggle D | 0,2039 | 12,1 | 10,5 | 8,0 |
 | SASRec (ek) | Kaggle D | 0,4086 | 24,2 | 21,0 | 16,1 |
+| LightFM-dikkat (hibrit) | Kaggle C | 0,3002 | 17,8 | 15,4 | 11,8 |
 
 Hesap başına toplam (saat; `ana` N = 20 ve 12'de 9, N = 8'de 5 koşu):
 
@@ -95,8 +101,12 @@ Hesap başına toplam (saat; `ana` N = 20 ve 12'de 9, N = 8'de 5 koşu):
 |---|---|---:|---:|---:|---|---:|---:|---:|
 | A | LightGCN-dikkat | 28,3 | 24,9 | 19,6 | + Two-Tower | ölçüm gelmedi | | |
 | B | GraphSAGE-dikkat | 47,9 | 41,4 | 31,7 | + SR-GNN | 73,3 | 63,4 | 48,5 |
-| C | LightFM-dikkat | ölçüm gelmedi | | | + BERT4Rec | ölçüm gelmedi | | |
+| C | LightFM-dikkat (hibrit + id) | 26,0 | 23,6 | 17,6 | + BERT4Rec | ölçüm gelmedi | | |
 | D | MLP-dikkat | 12,1 | 10,5 | 8,0 | + SASRec | 36,3 | 31,4 | 24,1 |
+
+- **C (22 Aralık):** LightFM'in ikinci kipi (id) ana ve testleri aynı hesaba eklenir: N = 20 ve 12'de +8,19, N = 8'de
+  +5,78 saat. 27 saatlik kotada sınır 21,6 saattir: LightFM N = 12'de bunu aşar (23,6), N = 8'de sığar. 30 saatlik
+  kotada sınır 24 saattir ve N = 12 az farkla sığar. C'nin kalan kotası henüz bildirilmedi.
 
 - Kaggle kotası yalnızca LightGCN'e (ve kota kalırsa A'nın ek modeli Two-Tower'a) gider; ALS ve FunkSVD Kaggle
   kotası harcamaz. 30 saatlik kotada sınır 24 saattir: LightGCN N = 12'de bunu az farkla aşar, N = 8'de sığar.
@@ -148,7 +158,8 @@ iki deneme farklı olduğu için ikisi de yazıldı. (T3 dosyasıyla, 6.420 mü�
 
 ## 5. Bu belgede olmayanlar
 
-- C hesabının `olcum`'u (LightFM-dikkat, BERT4Rec); bekleniyor. N'yi değiştirmez (§17), C'nin kendi planı için gerekli.
+- C hesabının BERT4Rec `olcum`'u; bekleniyor. N'yi değiştirmez (§17), C'nin kendi planı için gerekli. §4 gözlem
+  tablosunda LightFM yok: tahmin dosyaları gelmedi.
 - A'nın ek modeli Two-Tower: A hesabında LightGCN'den sonra vakit ve kota kalırsa koşulur; bütçe kararı onu beklemez.
 - ItemKNN: 22 Aralık'ta koşulmama kararı (`DEGISIKLIKLER_v1.8.md` §16); yarım kalan ölçüm denemesi yedekte, sonuç
   üretmedi.
