@@ -1,27 +1,30 @@
-# Durum (22 Aralık 2026, 17:05 TR / 14:05 UTC)
+# Durum (22 Aralık 2026, 17:30)
 
-## 1. Genel durum: **yolunda** (sunucuya geçildi)
-26 Aralık sonuna ~103 saat, 29 Aralık'a ~175 saat.
+## 1. Genel
+**Yolunda, ama süre dar.** 26 Aralık sonuna ≈ 4 gün, 29 Aralık'a ≈ 7 gün. Asıl koşular (`ayar`) henüz başlamadı.
 
-## 2. Senden beklenenler
-1. **`butce-karari-n8` PR'ını birleştir.** Denetimde Kaggle'da koşan modellerde sonucu geçersiz kılan hata yok.
-   https://github.com/tunaycakicit/graphrec/pull/new/butce-karari-n8
-2. **Sunucu parolasını güçlendir ve (isteğe bağlı) SSH anahtarı ekle.** Parola sohbette yazıldı ve çok kısa.
-   Değiştirirsen yenisi bana gerekir ya da anahtar eklemelisin (komutlar sohbette).
+## 2. Senden beklenen
+- **Ekibe yaz: N kararı netleşene kadar kimse `ayar` başlatmasın** ve `butce-karari-n8` birleştirilmesin.
+  `server-run` o daldan ayrıldı; `server-run` birleştirilirse N = 8 kararı da birleşir.
+- Tunay'dan LightFM ve BERT4Rec `olcum` çıktıları (N kararı için). Son saat: 23 Aralık 10:00; gelmezse N = 8.
+- Hocaya §18 (sunucu ölçümü) ve §19 (ALS düzeltmesi) bilgisi.
+- Sunucu parolasını güçlendir (ortak makine).
 
-## 3. Son güncellemeden beri
-- Sunucu envanteri: `ws-mef-0002`, Ubuntu 24.04, RTX 2080 Ti 11 GB, 20 çekirdek, 62 GB RAM, 290 GB boş, GPU boşta.
-  Makine paylaşımlı (`talha` oturumları açık).
-- Depo sunucuya kopyalandı (`~/graphrec/graphrec`, dal `server-run`, GitHub'a push edilmedi).
-- Yerel ortam ve `requirements-lock.txt`.
+## 3. Yapılanlar (kanıt)
+- ALS güveni `1+α·w` olarak düzeltildi (§19, `unit_tests/test_als_guven.py`); `olcum` yeniden: 1,6 dk/koşu
+  (`~/hm_data/results_v18/tuning/olcum_als.json`). Eski çıktı `results_v18_als_eski`.
+- Sunucuda paketler yeniden üretildi; events/blocks_train Kaggle ile eşit, refs farkı ≤ 2e-17.
+  Dört Kaggle paketi sunucuda sha256 ile doğrulandı (2019 açılmadı).
 
-## 4. Şu an koşanlar
-- Sunucu, `tmux` oturumu `graphrec`: kurulum → ham veri + ön işleme + denetim + paket → birim testleri → smoke turu.
-  Log: `~/graphrec/run/zincir.log`. Tahmin: veri aşaması 1–2 saat, testler 1–2 saat, smoke turu birkaç saat
-  (bu donanımda ölçülmedi).
-- Dizüstünde: birim testleri.
+## 4. Koşan
+- Sunucu `tmux olcum`: GraphSAGE smoke (CPU) → GraphSAGE `olcum` (GPU) → birim testleri → tüm smoke turu.
+  Süre ölçülmedi; ilk deneme bitince belli olur.
 
-## 5. Sorunlar
-- Denetim bitti. İki bulgu düzeltme istiyor: (a) ALS güven ağırlığı kural belgesindeki `1+α·w` yerine `α·w`
-  (yalnızca ALS; ALS `ayar`'ından önce karar verilecek); (b) anket formu anlama sorusunun cevabını basıyor (form
-  dağıtılmadan önce). Kalanı rapor ifadesi ya da küçük düzeltme.
+## 5. Sorunlar ve açık riskler
+- GraphSAGE GPU'da aynı seed'le birebir değil (bilinen, `sonuclar/OLCUM_v1.8.md`); K32 eşiği ≈ NDCG'nin %21'i:
+  N'yi büyütmek bu modelde az şey kazandırır.
+- Tek GPU, ortak makine: başkası kullanırsa ölçülen süre şişer.
+- N bütün modellerde eşit olmalı; sunucu yalnız GraphSAGE'i rahatlatır, diğer hesapların kotası ayrıca tutmalı.
+- Açıklama katmanı: anket formu anlama sorusunun yanıtını yazıyor; "en son ürün" sadakat tabanı yok.
+  `tablolar.py` eksik seed'i sessizce ortalıyor. Üçü de henüz düzeltilmedi (eğitimi etkilemez).
+- ALS düzeltmesinden sonra tam birim testi ve smoke henüz koşmadı (sunucu zincirinde sırada).
