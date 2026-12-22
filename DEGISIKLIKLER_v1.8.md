@@ -411,5 +411,4 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Ön kontroller (sunucu GPU'su, smoke):** K26 ve K27 geçti; Hücre 2b `cihaz=cuda kayıplar aynı=False skor en büyük
   fark=0.0202` (Kaggle T4'te 0,00372; `AYNI_SEED_SARTI` GraphSAGE'de False'tur). `olcum`: koşu 24,8 dk, iki denemede
   en iyi epoch 8. Kayıtlar `sonuclar/olcum_sunucu/`.
-- **K47:** sunucu ücretsizdir ama K47'nin kaynak listesinde adı yoktur; danışmana soruldu/sorulacak, yanıt buraya
-  yazılır.
+- **K47 (ekip kararı):** sunucu ücretsizdir; ücretli GPU ya da servis kullanılmaz. Sunucu kullanılır.

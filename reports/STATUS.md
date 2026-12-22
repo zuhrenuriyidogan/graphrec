@@ -7,7 +7,6 @@
 - **Ekibe yaz: N kararı netleşene kadar kimse `ayar` başlatmasın** ve `butce-karari-n8` birleştirilmesin.
   `server-run` o daldan ayrıldı; `server-run` birleştirilirse N = 8 kararı da birleşir.
 - Tunay'dan LightFM ve BERT4Rec `olcum` çıktıları (N kararı için). Son saat: 23 Aralık 10:00; gelmezse N = 8.
-- Hocaya §18 (sunucu ölçümü) ve §19 (ALS düzeltmesi) bilgisi.
 - Sunucu parolasını güçlendir (ortak makine).
 
 ## 3. Yapılanlar (kanıt)
@@ -27,7 +26,7 @@
 - Tek GPU, ortak makine: başkası kullanırsa ölçülen süre şişer.
 - N bütün modellerde eşit olmalı; sunucu yalnız GraphSAGE'i rahatlatır, diğer hesapların kotası ayrıca tutmalı.
 - Anket (ön kayıtlı tasarım, değiştirilmedi): açıklamalı koşullarda anlama sorusunun yanıtı açıklamada okunuyor;
-  atıfta adı geçen 2. ve 3. ürün gösterilen 8 ürün arasında olmayabiliyor (form_F1 madde 2). Ekip/hoca kararı gerekir.
+  atıfta adı geçen 2. ve 3. ürün gösterilen 8 ürün arasında olmayabiliyor (form_F1 madde 2). Ekip kararı gerekir.
 - "En son ürün" sadakat tabanı yok.
 - `tablolar.py` artık eksik seed'de duruyor (`test_eksik_seed_dur`).
 - ALS düzeltmesinden sonra tam birim testi ve smoke henüz koşmadı (sunucu zincirinde sırada).

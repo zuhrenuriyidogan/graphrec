@@ -58,7 +58,7 @@ En uzun halka B hesabındaki GraphSAGE (31,7 sa).
 | GPU yok / sunucu gelmez | Resmî koşular Kaggle'da kalır (plan zaten bu) |
 | Bellek yetmez (16 GB RAM, 8 GB VRAM) | Ağır işler tek tek; tarayıcı yükü varsa gece; v1 grafı yerelde denenmez |
 | Disk dolar | 405 GB boş; ara çıktılar `~/graphrec/run` altında, silinebilir |
-| GPU'da aynı seed farklı (GraphSAGE'de görüldü) | K32 eşiği bunu kapsar; rapora yazılır; danışmana sorulur |
+| GPU'da aynı seed farklı (GraphSAGE'de görüldü) | K32 eşiği bunu kapsar; rapora yazılır |
 | Out-of-memory | batch küçültmek yapılandırmayı değiştirir: yapılmaz; o model Kaggle'da koşar |
 | Bağımlılık çakışması | sürümler `requirements-lock.txt`'te sabit |
 | Oturum / bilgisayar yeniden başlar | betikler biten aşamayı atlar; durum `reports/STATUS.md` + git log |
