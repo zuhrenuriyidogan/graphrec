@@ -9,3 +9,6 @@
 | 22 Ara | Denetim (faz 3) smoke'tan (faz 2) önce/paralel | Ekip `ayar`'a başlamadan hata bulunsun | — |
 | 22 Ara | Smoke turu `~/graphrec/run/dogrula`'ya yazar | `~/hm_dogrula` açılmamış 2019 sonuçları içeriyor | — |
 | 22 Ara | Commit'lerde yapay zekâ atıf satırı yok | Senin daha önce verdiğin talimat | — |
+| 22 Ara | Ortam sunucuya (`ws-mef-0002`) taşınır; dizüstü yalnızca yardımcı | Sen sunucu bilgisini verdin | Dizüstü ortamı duruyor |
+| 22 Ara | Sunucuda kütüphane sürümleri Kaggle `olcum` ortamıyla aynı (torch 2.11.0, polars 1.35.2, numpy 2.1.3); Python 3.12.3 (Kaggle 3.13) | Sonuçlar karşılaştırılabilsin | venv yeniden kurulur |
+| 22 Ara | Depo sunucuya git bundle ile kopyalandı, GitHub'a push edilmedi | Gereksiz dışa gönderim yok | İstenirse push edilir |
