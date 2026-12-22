@@ -68,6 +68,8 @@ aralığında.
 - **Duman ve K27 (D):** MLP-dikkat smoke'ta K26 geçti, başlangıç kaybı 0,6926 (K25), en iyi epoch 3, T1 NDCG 0,01250,
   K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`. SASRec smoke'ta K26 geçti, başlangıç kaybı
   10,85, en iyi epoch 7, T1 NDCG 0,00736, K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`.
+- **Duman ve K27 (C):** LightFM-dikkat (hibrit) smoke'ta K26 geçti, en iyi epoch 12, T1 NDCG 0,01557, K27 GEÇTİ, Hücre 2b
+  `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`. İki tune denemesi birebir aynı.
 - **Duman ve K27 (B):** GraphSAGE-dikkat (§15'ten sonra) smoke'ta K26 geçti, en iyi epoch 16, T1 NDCG 0,01115, K27
   GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=False skor en büyük fark=0.00372`. SR-GNN smoke'ta K26 geçti, en iyi epoch
   3, T1 NDCG 0,00514, K27 GEÇTİ, Hücre 2b `cihaz=cuda kayıplar aynı=True skor en büyük fark=0`.
@@ -156,9 +158,8 @@ iki deneme farklı olduğu için ikisi de yazıldı. (T3 dosyasıyla, 6.420 mü�
 
 ## 5. Bu belgede olmayanlar
 
-- C hesabının BERT4Rec `olcum`'u ve LightFM-dikkat'in duman, K27 ve Hücre 2b çıktıları (gelmedi). §4 gözlem tablosunda
-  LightFM yok: tahmin dosyaları gelmedi. BERT4Rec bekleniyor. Bütçe kararı bu ve hesapların kalan kotası gelince
-  verilir.
+- C hesabının BERT4Rec `olcum`'u; bekleniyor. §4 gözlem tablosunda LightFM yok: tahmin dosyaları gelmedi. Bütçe kararı
+  bu ve hesapların kalan kotası gelince verilir.
 - A'nın ek modeli Two-Tower: A hesabında LightGCN'den sonra vakit ve kota kalırsa koşulur; bütçe kararı onu beklemez.
 - ItemKNN: 22 Aralık'ta koşulmama kararı (`DEGISIKLIKLER_v1.8.md` §16); yarım kalan ölçüm denemesi yedekte, sonuç
   üretmedi.
