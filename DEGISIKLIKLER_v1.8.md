@@ -374,6 +374,7 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   ≈ 40 × 0,8 ≈ 32 saat. GraphSAGE-dikkat N = 12'de tek başına 41,4 saat (SR-GNN ile 63,3), yani kural 8 verir. 8 en alt
   basamaktır; 26 Aralık yenilemesi sayılmadığı için öbür hesapların sayıları (C'nin ölçümü henüz yok) N'yi
   değiştiremez. Hesap tablosu `sonuclar/OLCUM_v1.8.md` §3'te.
+- *Sonradan (22 Aralık):* C'nin LightFM-dikkat ölçümü geldi (hibrit + id, N = 8'de 17,6 saat); N değişmez.
 - **Ek modeller (ekip kararı):** SR-GNN, BERT4Rec, SASRec ve Two-Tower, kendi hesaplarının çekirdek modelinin `ana`'sı
   bittikten sonra, 26 Aralık'ta yenilenen kotayla koşulabilir. "Yenileme sayılmadan" okuma yalnızca çekirdek modeller
   içindir. Ek modeller de N = 8 ile koşulur (K31). Yenilenen kota da yetmezse §10'daki sırayla bırakılır: önce SR-GNN,
@@ -382,4 +383,3 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
   `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
   2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.
-- *Sonradan (22 Aralık):* C'nin LightFM-dikkat ölçümü geldi (hibrit + id, N = 8'de 17,6 saat); N değişmez.
