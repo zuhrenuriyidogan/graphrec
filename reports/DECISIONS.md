@@ -12,3 +12,4 @@
 | 22 Ara | Ortam sunucuya (`ws-mef-0002`) taşınır; dizüstü yalnızca yardımcı | Sen sunucu bilgisini verdin | Dizüstü ortamı duruyor |
 | 22 Ara | Sunucuda kütüphane sürümleri Kaggle `olcum` ortamıyla aynı (torch 2.11.0, polars 1.35.2, numpy 2.1.3); Python 3.12.3 (Kaggle 3.13) | Sonuçlar karşılaştırılabilsin | venv yeniden kurulur |
 | 22 Ara | Depo sunucuya git bundle ile kopyalandı, GitHub'a push edilmedi | Gereksiz dışa gönderim yok | İstenirse push edilir |
+| 22 Ara | `run_pipeline.sh` sunucuda `stage2-v1`de Bölüm 7.2 (sıcak havuz −%7,2) ile durdu; kayıtlı prosedür (`özet.md`, kural kitabı sürüm notu) gereği yalnız `v1` için `--accept-deviation` eklendi. Denetim ve kontrol değişmedi. |

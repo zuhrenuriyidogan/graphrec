@@ -27,7 +27,8 @@ asama() {  # asama <ad> <komut...>
 veri() {
   asama stage1 "$PY" -m hm_pipeline.run_stage1 --data-dir "$RAW" --out-dir "$S1" --revision "$REV"
   for t in smoke tune v1; do
-    asama "stage2-$t" "$PY" -m hm_pipeline.run_stage2 --data-dir "$RAW" --stage1-dir "$S1" --out-dir "$S2" --tier "$t"
+    local ek=""; [ "$t" = v1 ] && ek="--accept-deviation"   # test_warm_pool -%7,2: açıklanmış sapma (özet.md, K13)
+    asama "stage2-$t" "$PY" -m hm_pipeline.run_stage2 --data-dir "$RAW" --stage1-dir "$S1" --out-dir "$S2" --tier "$t" $ek
     asama "refs-$t" "$PY" -m hm_pipeline.refs --stage1-dir "$S1" --stage2-dir "$S2" --tier "$t"
     asama "denetim-$t" "$PY" -m hm_pipeline.sizinti_denetimi --data-dir "$RAW" --stage1-dir "$S1" --stage2-dir "$S2" --tier "$t"
     asama "paket-$t" "$PY" -m hm_pipeline.package --stage1-dir "$S1" --stage2-dir "$S2" --out-dir "$PK" --tier "$t"
