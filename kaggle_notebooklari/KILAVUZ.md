@@ -97,7 +97,8 @@ süresini ölçer; deneme sayısı N (20, 12 ya da 8) en kısıtlı hesaba göre
 2. **`OPTUNA_ADIM = "olcum"`** (Faz 2): baz ayarla iki koşu ve GPU saati raporu ("FAZ 2 ÖLÇÜM ..." satırı).
    Raporu Talha'ya at. Bütçe kararı (deneme sayısı N) bütün hesaplardan sonra verilir ve git'e kaydedilir. Talha
    yeni not defteri sürümünü verir; **o "ayar başlayabilir" demeden 3. adıma geçilmez.**
-   **Karar verildi (22 Aralık 2026): N = 8**, cv1/cv2 yalnızca seed 42 (`ana` 5 koşu). Not defterini bu karardan
+   **Karar verildi (22 Aralık 2026; `DEGISIKLIKLER_v1.8.md` §17): N = 8**, cv1/cv2 yalnızca seed 42 (`ana` 5 koşu). Ek
+   modeller kendi hesabının çekirdek `ana`'sından sonra, 26 Aralık'ta yenilenen kotayla koşulur. Not defterini bu karardan
    sonraki `main`'den yeniden içe aktar; model kodu değişmedi, duman testi ve `olcum` tekrarlanmaz.
 3. **`OPTUNA_ADIM = "ayar"`**: Optuna denemeleri. `olcum` çıktısı Input olarak ekli; deneme 2'den sürer.
    - "OTURUM SINIRI" yazarsa aynı adımı tekrar commit et (önceki sürümün çıktısı Input'ta); kaldığı yerden sürer.

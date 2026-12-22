@@ -105,8 +105,8 @@ Hesap başına toplam (saat; `ana` N = 20 ve 12'de 9, N = 8'de 5 koşu):
 - B hesabının kotası Colab Pro bağlantısıyla haftalık 45 saat; ölçümlerden sonra kalan ≈ 40 saat, sınır (× 0,8)
   ≈ 32 saat. GraphSAGE-dikkat N = 12'de tek başına bunu aşar (41,4); N = 8'de 31,7. SR-GNN ile birlikte N = 8'de 48,5.
 - N bütün modellerde aynıdır ve en sıkışık hesaba göre seçilir. Yalnızca çekirdek modeller sayılsa bile N = 12 B'ye
-  sığmaz. D'de MLP her N'de sığar; SASRec eklenince N = 8'de 24,1 saat (30 saatlik kotada sınır 24). Karar ekibindir;
-  C hesabı, Two-Tower ve hesapların kalan kotası gelince verilir.
+  sığmaz. D'de MLP her N'de sığar; SASRec eklenince N = 8'de 24,1 saat (30 saatlik kotada sınır 24). Karar (22 Aralık,
+  `DEGISIKLIKLER_v1.8.md` §17): N = 8; ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla.
 
 ## 4. Gözlemler (yorum değil; `ana`'dan sonra yeniden bakılır)
 
@@ -148,8 +148,7 @@ iki deneme farklı olduğu için ikisi de yazıldı. (T3 dosyasıyla, 6.420 mü�
 
 ## 5. Bu belgede olmayanlar
 
-- C hesabının `olcum`'u (LightFM-dikkat, BERT4Rec); bekleniyor. Bütçe kararı bu ve hesapların kalan kotası gelince
-  verilir.
+- C hesabının `olcum`'u (LightFM-dikkat, BERT4Rec); bekleniyor. N'yi değiştirmez (§17), C'nin kendi planı için gerekli.
 - A'nın ek modeli Two-Tower: A hesabında LightGCN'den sonra vakit ve kota kalırsa koşulur; bütçe kararı onu beklemez.
 - ItemKNN: 22 Aralık'ta koşulmama kararı (`DEGISIKLIKLER_v1.8.md` §16); yarım kalan ölçüm denemesi yedekte, sonuç
   üretmedi.

@@ -358,3 +358,27 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **ItemKNN koşulmaz:** proposal'ın altı modelinden biri değildir (v1.8 madde 7'de eklenmişti). Zaman önce
   proposal modellerine verilir. Yarım kalan `olcum` denemesi sonuç üretmeden durduruldu. Raporda "zaman nedeniyle
   koşulmadı" olarak yazılır; kod ve testleri repoda kalır.
+
+## 17. Bütçe kararı: N = 8 (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+
+**Ne görülmüştü:** yalnızca baz `olcum` (hm-v1-tune val, deneme 0 ve 1) sonuçları ve süreleri
+(`sonuclar/OLCUM_v1.8.md`). Kural (§6, §10) değişmez; bu, kuralın uygulanmasıdır.
+
+- **Karar:** N = 8; `ana`'da cv1/cv2 yalnızca seed 42, val 3 seed (5 koşu); sabit epoch (K35, §8) bu 5 değerin alt
+  medyanı. `optuna_ayar.N_DENEME = 8`, `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`.
+- **Kota okuması:** §6'daki "27 Aralık'a kadar kalan Kaggle GPU saati", çekirdek modeller için 26 Aralık'taki haftalık
+  kota yenilemesi sayılmadan okundu. Gerekçe: adımlar sırayla ilerler (`ayar` → `dogrula` → `ana` → test); yenileme
+  sayılsaydı `ana` ve testler 26–27 Aralık'a yığılır, 28 Aralık sunumundan önce sonuçları incelemeye ve kesilen bir
+  oturumu tekrarlamaya zaman kalmazdı.
+- **Gerekçe sayıları:** B hesabının kalan kotası ≈ 40 saat (Colab Pro bağlantısıyla haftalık 45), sınır
+  ≈ 40 × 0,8 ≈ 32 saat. GraphSAGE-dikkat N = 12'de tek başına 41,4 saat (SR-GNN ile 63,3), yani kural 8 verir. 8 en alt
+  basamaktır; 26 Aralık yenilemesi sayılmadığı için öbür hesapların sayıları (C'nin ölçümü henüz yok) N'yi
+  değiştiremez. Hesap tablosu `sonuclar/OLCUM_v1.8.md` §3'te.
+- **Ek modeller (ekip kararı):** SR-GNN, BERT4Rec, SASRec ve Two-Tower, kendi hesaplarının çekirdek modelinin `ana`'sı
+  bittikten sonra, 26 Aralık'ta yenilenen kotayla koşulabilir. "Yenileme sayılmadan" okuma yalnızca çekirdek modeller
+  içindir. Ek modeller de N = 8 ile koşulur (K31). Yenilenen kota da yetmezse §10'daki sırayla bırakılır: önce SR-GNN,
+  sonra BERT4Rec, SASRec, Two-Tower, en son 2020 testleri. (N = 8'de B'nin ihtiyacı GraphSAGE-dikkat ve SR-GNN ile
+  48,5 saat; SR-GNN bu yüzden B'de GraphSAGE-dikkat'ten sonra gelir.)
+- **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
+  `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
+  2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.

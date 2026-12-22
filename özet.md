@@ -411,13 +411,14 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     ifadenin okunuşu.
   - **Gerekçe:** B'nin kotası ≈ 40 saat (Colab Pro bağlantısıyla haftalık 45), × 0,8 ≈ 32. B'nin ihtiyacı N = 12'de
     GraphSAGE-dikkat tek başına 41,4 saat, SR-GNN ile (kural gereği ek model dahil) 41,4 + 21,9 = 63,3; N = 20'de daha
-    fazla. B N = 12'yi aştığı için kural 8 verir; 8 en alt basamak olduğundan öbür hesapların sayıları (C'nin ölçümü
-    henüz yok) N'yi değiştiremez.
+    fazla. B N = 12'yi aştığı için kural 8 verir; 8 en alt basamak olduğundan ve 26 Aralık yenilemesi sayılmadığı
+    için öbür hesapların sayıları (C'nin ölçümü henüz yok) N'yi değiştiremez.
   - **Öbür hesapların bildirdiği ihtiyaçlar (bilgi):** A LightGCN-dikkat N 20/12/8 için 28,3 / 24,9 / 19,6 saat
     (`graf` dahil; Two-Tower ölçülmedi); D MLP-dikkat 12,1 / 10,5 / 8,0, SASRec ile N = 8'de 24,1. N = 8'de B'nin
     toplamı 31,7 + 16,8 = 48,5 saat; ekler bu yüzden çekirdeklerden sonra.
-  - **Kapsam:** ek modeller (SR-GNN, BERT4Rec, SASRec, Two-Tower) çekirdek modellerden sonra koşulur; zaman yetmezse
-    `YOL_HARITASI.md`'deki sırayla bırakılır (SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri).
+  - **Ek modeller (ekip kararı):** SR-GNN, BERT4Rec, SASRec, Two-Tower kendi hesabının çekirdek `ana`'sından sonra,
+    26 Aralık'ta yenilenen kotayla koşulabilir ("yenileme sayılmadan" okuma yalnızca çekirdekler için); yetmezse
+    `DEGISIKLIKLER_v1.8.md` §10 sırasıyla bırakılır (SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri). Karar §17'de.
   - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman ve `olcum`
     koşuları geçerli. Not defterleri yeniden üretildi; her hesap not defterini yeni `main`'den yeniden içe aktarır,
     `ayar`'da kendi `olcum` çıktısını Input olarak ekler ve Optuna deneme 2'den sürer.
@@ -608,40 +609,25 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **Bütçe:** A'da LightGCN N = 12'de 24 saati (30 saatin %80'i) az farkla aşıyor; B'de GraphSAGE de öyle (eski ölçüm).
   Karar 22 Aralık'ta verildi: N = 8 (gerekçe ve hesaplar yukarıda, 1. Durum).
 
-### 22 Aralık: madde 15 sonrası `olcum`'lar
-
-- **B, GraphSAGE-dikkat** (model sha256 `df54947c…`, T4): deneme 0 hm-v1-tune val NDCG@10 0,00709 (en iyi epoch 13),
-  deneme 1 0,00560 (en iyi epoch 8). Aynı ayar ve seed; GPU'daki küçük fark epoch'larla birikiyor (ilk epoch'larda
-  ≈ 0,00005, 13. epoch'ta ≈ 0,001), K32 eşiği ≈ 0,0015 olur. İlk satışı son 7 günde olan ürünler top-10'da %0 (önce
-  %90). Top-10'da 109 / 78 farklı ürün, en sık ürün müşterilerin %73 / %100'ünde: dar liste sürüyor (madde 15'teki açık
-  sorun; Optuna'nın τ, id_drop, l2 araması; iyileşmezse sınırlama). Tune koşusu ortalama 48,5 dk; ihtiyaç N 20/12/8
-  için 47,9 / 41,4 / 31,7 GPU saati.
-- **D, MLP-dikkat:** tune koşusu 12,2 dk; iki deneme birebir aynı, en iyi epoch 1, NDCG@10 0,0109; ihtiyaç
-  12,1 / 10,5 / 8,0.
-- **D, SASRec:** tune koşusu 24,5 dk; iki deneme birebir aynı, en iyi epoch 10, NDCG@10 0,0109; ihtiyaç
-  24,2 / 21,0 / ≈ 16,1.
-- Bu dört oturumun gömülü kodu `main` ile aynı (şablon `e0348c38…`; GraphSAGE-dikkat `df54947c…`, MLP-dikkat
-  `53ccca44…`, SASRec `88eba9c8…`).
-- **Kaggle oturumları (herkese açık; çıktılar API ile indirilebilir):**
-  - B GraphSAGE-dikkat `olcum`: https://www.kaggle.com/code/zhrenurydoan/graph/notebook?scriptVersionId=386132636
-  - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
-  - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
-  - D SASRec: https://www.kaggle.com/code/aysuulusoy/hm-sasrec
-
 ### 22 Aralık: B ve D hesaplarının `olcum`'u (`sonuclar/OLCUM_v1.8.md`)
 
 - **GraphSAGE-dikkat (B, §15'ten sonra):** duman geçti (K26, K27; Hücre 2b kayıplar aynı değil, skor farkı 0,0037).
   Tune: aynı seed'le iki deneme farklı, 0,00709 / 0,00560, en iyi epoch 13 / 8, top-10 örtüşmesi %37; K32 eşiği
-  ≈ 0,0015. Son 7 günün ürünleri top-10'da %0. Top-10'da 109 / 75 farklı ürün: sorun hafifledi, çözülmedi. Koşu
+  ≈ 0,0015. Son 7 günün ürünleri top-10'da %0 (§15'ten önce %90, NDCG 0,00116). Top-10'da 109 / 75 farklı ürün: sorun hafifledi, çözülmedi. Koşu
   48,5 dk; ihtiyaç 47,9 / 41,4 / 31,7 saat.
 - **SR-GNN (B, ek):** duman geçti (K27, Hücre 2b birebir). 0,01075, birebir aynı, en iyi epoch 3; 25,4 / 21,9 / 16,8.
 - **MLP-dikkat (D):** 0,01086, birebir aynı, en iyi epoch 1, 12,2 dk; 12,1 / 10,5 / 8,0 saat.
 - **SASRec (D, ek):** 0,01086, birebir aynı (torch'un deterministik olmayan attention uyarısına rağmen), en iyi epoch
   10; 24,2 / 21,0 / 16,1 saat. MLP ve SASRec'in duman testi geçti (K26, K25, K27; Hücre 2b birebir aynı).
 - **Bütçe:** GraphSAGE tek başına N = 12'de B'nin sınırını aşıyor (41,4 > ≈ 32); N = 8'de 31,7. D'de MLP + SASRec
-  N = 8'de 24,1. Karar C hesabı, Two-Tower ve kalan kotalar gelince.
+  N = 8'de 24,1. Karar 22 Aralık'ta verildi: N = 8 (`DEGISIKLIKLER_v1.8.md` §17).
 - **Gözlem:** MLP-dikkat ve GraphSAGE-dikkat da LightGCN gibi ortak liste öneriyor; SASRec ve SR-GNN çeşitli. Dizi
   modellerinin readout ağırlıkları 57–112 gün kovasında toplanıyor.
+- **Kaggle oturumları (herkese açık; çıktılar API ile indirilebilir):**
+  - B GraphSAGE-dikkat `olcum`: https://www.kaggle.com/code/zhrenurydoan/graph/notebook?scriptVersionId=386132636
+  - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
+  - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
+  - D SASRec: https://www.kaggle.com/code/aysuulusoy/hm-sasrec
 
 ## 4. Öğrenilen dersler
 

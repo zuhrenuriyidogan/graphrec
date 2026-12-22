@@ -256,7 +256,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   yeniden). Karar (v1.8 madde 6): **N = 8**, cv1/cv2 yalnızca seed 42, val 3 seed (`optuna_ayar.N_DENEME = 8`,
   `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`). Kota 26 Aralık'taki Kaggle yenilemesi sayılmadan okundu
   (ifadenin okunuşu, kural değişikliği değil); B hesabı N = 12'de bile aşıyor (GraphSAGE-dikkat tek başına 41,4 saat,
-  sınır ≈ 32), kural 8 verir; 8 en alt basamak, öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerden sonra koşulur, zaman yetmezse `YOL_HARITASI.md` sırasıyla bırakılır. Yalnızca
+  sınır ≈ 32), kural 8 verir; 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
   `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
 - **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
   Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).
@@ -288,8 +288,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   (§15'ten sonra, Kaggle T4) duman testi geçti, tune val 0,01091, ihtiyaç N 20/12/8: 28,3 / 24,9 / 19,6 saat. ALS
   (yerel CPU) 0,01626, 1,1 / 1,0 / 0,75 saat. FunkSVD yerel GPU'da (`~/hm_data/venv_gpu`, §16) 0,01139, 24,7 / 21,4 /
   16,4 saat. ItemKNN koşulmaz (§16). Yerel paketler Kaggle dataset'leriyle byte byte aynı; `hm-v1-2019` yerelde
-  (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı B (GraphSAGE yeni ölçüm), C ve D
-  raporlarını bekliyor.
+  (içi açılmadı). Yerel sonuç klasörü `~/hm_data/results_v18`. Bütçe kararı sonradan verildi (§17).
 - **22 Aralık, B ve D `olcum` (aynı rapor):** GraphSAGE-dikkat (§15'ten sonra) duman geçti; tune aynı seed'le farklı
   (0,00709 / 0,00560, K32 eşiği ≈ 0,0015); ihtiyaç 47,9 / 41,4 / 31,7 saat, yani N = 12 B'ye tek başına sığmıyor.
   SR-GNN 0,01075 (25,4 / 21,9 / 16,8), MLP-dikkat 0,01086 (12,1 / 10,5 / 8,0), SASRec 0,01086 (24,2 / 21,0 / 16,1);
