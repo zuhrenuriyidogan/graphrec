@@ -382,3 +382,13 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
   `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
   2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.
+
+## 18. Sunucuda GraphSAGE-dikkat ölçümü (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+
+- **Ne:** GraphSAGE-dikkat'in `olcum`'u (deneme 0 ve 1, hm-v1-tune val, seed 42) bir kez de ekip sunucusunda
+  (RTX 2080 Ti 11 GB; torch 2.11.0, polars 1.35.2, numpy 2.1.3; Python 3.12.3) koşulur. Paketler Kaggle'daki
+  dataset'lerin kopyasıdır (`SHA256SUMS` ile doğrulanır); model ve şablon kodu aynıdır.
+- **Neden:** N = 12'yi B hesabının Kaggle kotasında engelleyen GraphSAGE-dikkat'tir (§17). Sunucuda kota yoktur.
+- **Bu madde karar değiştirmez.** GraphSAGE-dikkat'in resmî koşularının sunucuya taşınması ve N'nin yeniden
+  belirlenmesi, ölçülen süre görüldükten sonra ayrı bir tarihli maddeyle ve ekip kararıyla yapılır; `ayar` başlamışsa
+  N değişmez. Sunucu ölçümünün NDCG değerleri N kararında kullanılmaz; yalnızca süre kullanılır.
