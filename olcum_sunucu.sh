@@ -23,7 +23,8 @@ for p in smoke tune v1; do
   cmp -s "$K/run/packages/$d/SHA256SUMS" "$KP/$d/SHA256SUMS" && say "yeniden üretim $d: AYNI" || say "yeniden üretim $d: FARKLI"
 done
 say "GraphSAGE smoke turu"
-if "$PY" araclar/dogrula_tur.py graphsage --calisma "$K/run/dogrula" --paketler "$K/run/packages" \
+# smoke turu CPU için yazıldı (aynı seed birebir aynı): GPU gizlenir. olcum GPU'da koşar.
+if CUDA_VISIBLE_DEVICES="" "$PY" araclar/dogrula_tur.py graphsage --calisma "$K/run/dogrula_cpu" --paketler "$K/run/packages" \
      --articles "$K/run/raw/data/raw/articles.csv" > "$L/duman-graphsage.log" 2>&1; then
   date > "$K/run/done/duman-graphsage"; say "smoke GEÇTİ"
 else say "DUR: smoke başarısız (log: $L/duman-graphsage.log)"; exit 1; fi

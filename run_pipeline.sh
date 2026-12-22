@@ -47,7 +47,7 @@ testler() { asama birim-testleri "$PY" -m pytest unit_tests/ -q -rs; }
 
 duman() {
   for g in lightgcn graphsage mlp lightfm twotower SASRec BERT4Rec SRGNN cpu olcum aciklama tablolar; do
-    asama "duman-$g" "$PY" araclar/dogrula_tur.py "$g" --calisma "$KOK/dogrula" \
+    CUDA_VISIBLE_DEVICES="" asama "duman-$g" "$PY" araclar/dogrula_tur.py "$g" --calisma "$KOK/dogrula_cpu" \
       --paketler "$PK" --articles "$RAW/data/raw/articles.csv"
   done
 }

@@ -13,3 +13,5 @@
 | 22 Ara | Sunucuda kütüphane sürümleri Kaggle `olcum` ortamıyla aynı (torch 2.11.0, polars 1.35.2, numpy 2.1.3); Python 3.12.3 (Kaggle 3.13) | Sonuçlar karşılaştırılabilsin | venv yeniden kurulur |
 | 22 Ara | Depo sunucuya git bundle ile kopyalandı, GitHub'a push edilmedi | Gereksiz dışa gönderim yok | İstenirse push edilir |
 | 22 Ara | `run_pipeline.sh` sunucuda `stage2-v1`de Bölüm 7.2 (sıcak havuz −%7,2) ile durdu; kayıtlı prosedür (`özet.md`, kural kitabı sürüm notu) gereği yalnız `v1` için `--accept-deviation` eklendi. Denetim ve kontrol değişmedi. |
+| 22 Ara | Sunucuda GraphSAGE smoke `Hücre 2b`de durdu (GPU'da aynı seed birebir değil; kontrol CPU için yazılmış). Kontrol değiştirilmedi; smoke turu `CUDA_VISIBLE_DEVICES=""` ile CPU'da koşulur, `olcum` GPU'da. Ayrıca yeniden üretilen smoke/tune/v1 paketlerinin events + blocks_train içeriği Kaggle'dakilerle eşit, refs farkı ≤ 2e-17. |
+| 22 Ara | ALS `olcum` §19 düzeltmesiyle yeniden koşuldu (`OPENBLAS_NUM_THREADS=1`, dizüstü CPU): 1,6 dk/koşu, tune val T1 NDCG@10 = 0,01801 (eski hatalı 0,01626). |
