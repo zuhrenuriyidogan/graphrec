@@ -32,13 +32,22 @@ veri() {
     asama "denetim-$t" "$PY" -m hm_pipeline.sizinti_denetimi --data-dir "$RAW" --stage1-dir "$S1" --stage2-dir "$S2" --tier "$t"
     asama "paket-$t" "$PY" -m hm_pipeline.package --stage1-dir "$S1" --stage2-dir "$S2" --out-dir "$PK" --tier "$t"
   done
+  # smoke turunun 2019 senaryoları için (yalnızca smoke; loglar ekrana basılmaz)
+  asama stage2-smoke-2019 "$PY" -m hm_pipeline.run_stage2 --data-dir "$RAW" --stage1-dir "$S1" --out-dir "$S2" --tier smoke --donem 2019
+  asama denetim-smoke-2019 "$PY" -m hm_pipeline.sizinti_denetimi --data-dir "$RAW" --stage1-dir "$S1" --stage2-dir "$S2" --tier smoke --donem 2019
+  asama paket-smoke-2019 "$PY" -m hm_pipeline.package --stage1-dir "$S1" --stage2-dir "$S2" --out-dir "$PK" --tier smoke --donem 2019
+  # testler ve smoke turu paketleri ~/hm_data altında arar
+  mkdir -p "$HOME/hm_data"
+  [ -e "$HOME/hm_data/packages" ] || ln -s "$PK" "$HOME/hm_data/packages"
+  [ -e "$HOME/hm_data/raw" ] || ln -s "$RAW" "$HOME/hm_data/raw"
 }
 
 testler() { asama birim-testleri "$PY" -m pytest unit_tests/ -q -rs; }
 
 duman() {
   for g in lightgcn graphsage mlp lightfm twotower SASRec BERT4Rec SRGNN cpu olcum aciklama tablolar; do
-    asama "duman-$g" "$PY" araclar/dogrula_tur.py "$g" --calisma "$KOK/dogrula"
+    asama "duman-$g" "$PY" araclar/dogrula_tur.py "$g" --calisma "$KOK/dogrula" \
+      --paketler "$PK" --articles "$RAW/data/raw/articles.csv"
   done
 }
 
