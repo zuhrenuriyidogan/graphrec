@@ -25,6 +25,8 @@
   N'yi büyütmek bu modelde az şey kazandırır.
 - Tek GPU, ortak makine: başkası kullanırsa ölçülen süre şişer.
 - N bütün modellerde eşit olmalı; sunucu yalnız GraphSAGE'i rahatlatır, diğer hesapların kotası ayrıca tutmalı.
-- Açıklama katmanı: anket formu anlama sorusunun yanıtını yazıyor; "en son ürün" sadakat tabanı yok.
-  `tablolar.py` eksik seed'i sessizce ortalıyor. Üçü de henüz düzeltilmedi (eğitimi etkilemez).
+- Anket (ön kayıtlı tasarım, değiştirilmedi): açıklamalı koşullarda anlama sorusunun yanıtı açıklamada okunuyor;
+  atıfta adı geçen 2. ve 3. ürün gösterilen 8 ürün arasında olmayabiliyor (form_F1 madde 2). Ekip/hoca kararı gerekir.
+- "En son ürün" sadakat tabanı yok.
+- `tablolar.py` artık eksik seed'de duruyor (`test_eksik_seed_dur`).
 - ALS düzeltmesinden sonra tam birim testi ve smoke henüz koşmadı (sunucu zincirinde sırada).

@@ -345,7 +345,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `115c6e6d6619b359c512a259c87452dd0b5aa6af22ad1da8a6c11f3bf68cdc18` |
-| hm_model/tablolar.py | `83ae083072d3f6a38d3ff3e5e8fd01216ab5446a993c4c39a23317dd0d61dea4` |
+| hm_model/tablolar.py | `8b474961720f6c059cb0bad0b7824142ce301e135ee3933f9d87c78afa0c99ba` |
 | hm_model/als.py | `4021ef9b35a2a6269ac00b7bb353a6061888bbf9ee0dbdfee556dff1159c4fab` |
 | hm_model/funksvd.py | `9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751` |
 | hm_model/itemknn.py | `85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29` |
