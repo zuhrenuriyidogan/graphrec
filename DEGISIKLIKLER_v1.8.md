@@ -382,3 +382,4 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
   `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
   2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.
+- *Sonradan (22 Aralık):* C'nin LightFM-dikkat ölçümü geldi (hibrit + id, N = 8'de 17,6 saat); N değişmez.
