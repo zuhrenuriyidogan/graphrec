@@ -409,10 +409,9 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - **Kota okuması:** madde 6'daki "27 Aralık'a kadar kalan Kaggle GPU saati", 26 Aralık'taki haftalık kota
     yenilemesi sayılmadan okundu (`ana` ve testler 26-27 Aralık'a yığılmasın diye). Kural değişikliği değil, belirsiz
     ifadenin okunuşu.
-  - **Gerekçe:** B'nin kotası ≈ 40 saat (Colab Pro bağlantısıyla haftalık 45), × 0,8 ≈ 32. B'nin ihtiyacı N = 12'de
-    GraphSAGE-dikkat tek başına 41,4 saat, SR-GNN ile (kural gereği ek model dahil) 41,4 + 21,9 = 63,3; N = 20'de daha
-    fazla. B N = 12'yi aştığı için kural 8 verir; 8 en alt basamak olduğundan ve 26 Aralık yenilemesi sayılmadığı
-    için öbür hesapların sayıları (C'nin ölçümü henüz yok) N'yi değiştiremez.
+  - **Gerekçe (düzeltildi):** Colab Pro kullanılmaz (K47). A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına
+    aşar (24,9 > 30 × 0,8 = 24), kural 8 verir. B'nin kalan ücretsiz kotası ≈ 27 saat (sınır ≈ 21,6):
+    GraphSAGE-dikkat N = 8'de bile (31,7) sığmaz; sunucuda koşar (§20; koşu 24,8 dk, N = 8'de 16,2 saat).
   - **Öbür hesapların bildirdiği ihtiyaçlar (bilgi):** A LightGCN-dikkat N 20/12/8 için 28,3 / 24,9 / 19,6 saat
     (`graf` dahil; Two-Tower ölçülmedi); D MLP-dikkat 12,1 / 10,5 / 8,0, SASRec ile N = 8'de 24,1. N = 8'de B'nin
     toplamı 31,7 + 16,8 = 48,5 saat; ekler bu yüzden çekirdeklerden sonra.
@@ -619,7 +618,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - **MLP-dikkat (D):** 0,01086, birebir aynı, en iyi epoch 1, 12,2 dk; 12,1 / 10,5 / 8,0 saat.
 - **SASRec (D, ek):** 0,01086, birebir aynı (torch'un deterministik olmayan attention uyarısına rağmen), en iyi epoch
   10; 24,2 / 21,0 / 16,1 saat. MLP ve SASRec'in duman testi geçti (K26, K25, K27; Hücre 2b birebir aynı).
-- **Bütçe:** GraphSAGE tek başına N = 12'de B'nin sınırını aşıyor (41,4 > ≈ 32); N = 8'de 31,7. D'de MLP + SASRec
+- **Bütçe:** LightGCN N = 12'de A'nın ücretsiz sınırını aşıyor (24,9 > 24); GraphSAGE sunucuda (§20). D'de MLP + SASRec
   N = 8'de 24,1. Karar 22 Aralık'ta verildi: N = 8 (`DEGISIKLIKLER_v1.8.md` §17).
 - **Gözlem:** MLP-dikkat ve GraphSAGE-dikkat da LightGCN gibi ortak liste öneriyor; SASRec ve SR-GNN çeşitli. Dizi
   modellerinin readout ağırlıkları 57–112 gün kovasında toplanıyor.

@@ -255,8 +255,8 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
 - **Faz 2 ölçümü ve bütçe kararı (22 Aralık 2026):** duman testleri ve `olcum`'lar koşuldu (A ve B madde 15'ten sonra
   yeniden). Karar (v1.8 madde 6): **N = 8**, cv1/cv2 yalnızca seed 42, val 3 seed (`optuna_ayar.N_DENEME = 8`,
   `CV_SEEDLER = (42,)`, `BUTCE_KARARI = "2026-12-22"`). Kota 26 Aralık'taki Kaggle yenilemesi sayılmadan okundu
-  (ifadenin okunuşu, kural değişikliği değil); B hesabı N = 12'de bile aşıyor (GraphSAGE-dikkat tek başına 41,4 saat,
-  sınır ≈ 32), kural 8 verir; 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
+  (ifadenin okunuşu, kural değişikliği değil); A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına aşıyor (24,9 > 24 saat; Colab Pro kullanılmaz), kural 8
+  verir; GraphSAGE-dikkat Kaggle'a sığmadığı için sunucuda koşar (§20); 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
   `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
 - **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
   Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).

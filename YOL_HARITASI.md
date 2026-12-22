@@ -114,9 +114,9 @@ ortalamasıdır (v1.8 madde 5).
   cv1/cv2 tek seed. Karar `optuna_ayar.N_DENEME` ve `CV_SEEDLER`'e yazılıp commit edilir; kapsam da aynı anda
   belirlenir. Bundan önce hiçbir `ayar` başlamaz.
 - **Karar (22 Aralık 2026): N = 8**, cv1/cv2 yalnızca seed 42 (val 3 seed), `BUTCE_KARARI = "2026-12-22"`. Kota,
-  26 Aralık'taki Kaggle yenilemesi sayılmadan okundu (madde 6'daki ifadenin okunuşu, kural değişikliği değil). B hesabı
-  N = 12'de bile aşıyor (GraphSAGE-dikkat tek başına 41,4 saat, SR-GNN ile 63,3; sınır ≈ 40 × 0,8 ≈ 32), kural 8 verir;
-  8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesapların sayıları N'yi değiştiremez. Ek modeller
+  26 Aralık'taki Kaggle yenilemesi sayılmadan okundu (madde 6'daki ifadenin okunuşu, kural değişikliği değil). A'da
+  LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına aşıyor (24,9 > 24 saat; Colab Pro kullanılmaz), kural 8 verir.
+  GraphSAGE-dikkat N = 8'de de Kaggle'a sığmaz ve ekip sunucusunda koşar (§20). Ek modeller
   çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse `DEGISIKLIKLER_v1.8.md` §10
   sırasıyla bırakılır. Karar ve gerekçe `DEGISIKLIKLER_v1.8.md` §17'de, hesap tablosu `sonuclar/OLCUM_v1.8.md`'de. Model sha256'ları değişmedi; duman ve `olcum` geçerli.
 

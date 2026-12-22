@@ -370,16 +370,16 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   kota yenilemesi sayılmadan okundu. Gerekçe: adımlar sırayla ilerler (`ayar` → `dogrula` → `ana` → test); yenileme
   sayılsaydı `ana` ve testler 26–27 Aralık'a yığılır, 28 Aralık sunumundan önce sonuçları incelemeye ve kesilen bir
   oturumu tekrarlamaya zaman kalmazdı.
-- **Gerekçe sayıları:** B hesabının kalan kotası ≈ 40 saat (Colab Pro bağlantısıyla haftalık 45), sınır
-  ≈ 40 × 0,8 ≈ 32 saat. GraphSAGE-dikkat N = 12'de tek başına 41,4 saat (SR-GNN ile 63,3), yani kural 8 verir. 8 en alt
-  basamaktır; 26 Aralık yenilemesi sayılmadığı için öbür hesapların sayıları (C'nin ölçümü henüz yok) N'yi
-  değiştiremez. Hesap tablosu `sonuclar/OLCUM_v1.8.md` §3'te.
+- **Gerekçe sayıları (22 Aralık'ta düzeltildi):** ücretli kota kullanılmaz (K47; Colab Pro yok). Kaggle'ın ücretsiz
+  kotası haftada 30 saattir, sınır en çok 30 × 0,8 = 24 saat. LightGCN-dikkat (A) N = 12'de tek başına 24,9 saat
+  ister, yani kural 8 verir; 8 en alt basamaktır. B'nin kalan ücretsiz kotası ≈ 27 saat, sınır ≈ 21,6:
+  GraphSAGE-dikkat N = 8'de bile (31,7 saat) Kaggle'a sığmaz (madde 20). Hesap tablosu `sonuclar/OLCUM_v1.8.md` §3'te.
 - *Sonradan (22 Aralık):* C'nin LightFM-dikkat ölçümü geldi (hibrit + id, N = 8'de 17,6 saat); N değişmez.
 - **Ek modeller (ekip kararı):** SR-GNN, BERT4Rec, SASRec ve Two-Tower, kendi hesaplarının çekirdek modelinin `ana`'sı
   bittikten sonra, 26 Aralık'ta yenilenen kotayla koşulabilir. "Yenileme sayılmadan" okuma yalnızca çekirdek modeller
   içindir. Ek modeller de N = 8 ile koşulur (K31). Yenilenen kota da yetmezse §10'daki sırayla bırakılır: önce SR-GNN,
-  sonra BERT4Rec, SASRec, Two-Tower, en son 2020 testleri. (N = 8'de B'nin ihtiyacı GraphSAGE-dikkat ve SR-GNN ile
-  48,5 saat; SR-GNN bu yüzden B'de GraphSAGE-dikkat'ten sonra gelir.)
+  sonra BERT4Rec, SASRec, Two-Tower, en son 2020 testleri. (GraphSAGE-dikkat sunucuya
+  taşındığı için (madde 20) B'nin Kaggle'ında yalnızca SR-GNN kalır: N = 8'de 16,8 saat.)
 - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
   `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
   2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.
@@ -400,3 +400,16 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   `alpha` ile çarpıp doğrudan güven sayar; 1 eklemez). Kapalı biçim çözümüyle sayısal olarak doğrulandı.
 - **Düzeltme:** matrise `1 + α·w` yazılır, `implicit`'e `alpha = 1` verilir. Kural değişmez. Test: `test_als_guven.py`.
 - **Etkisi:** yalnızca ALS. Önceki ALS `olcum` koşusu geçersizdir (saklanır) ve yeniden koşulur.
+
+## 20. GraphSAGE-dikkat sunucuda koşar (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+
+- **Karar (ekip):** GraphSAGE-dikkat'in bütün adımları (duman, K27, Hücre 2b, `olcum`, `ayar`, `dogrula`, `ana`,
+  testler) ekip sunucusunda (RTX 2080 Ti) koşar. Öbür modellerin yeri değişmez; SR-GNN B'nin Kaggle'ında kalır.
+- **Neden:** N = 8'de 31,7 saat ister; ücretsiz Kaggle kotasına sığmaz. Sunucuda 16,2 saat (ölçülen, madde 18).
+- **Aynı cihaz:** modelin bütün koşuları sunucudadır. Kaggle'daki GraphSAGE `olcum` çıktısı sunucuya kopyalanmaz;
+  `ayar`, sunucunun kendi `olcum` denemelerinden (deneme 2'den) sürer. Model ve şablon sha256'ları aynıdır.
+- **Ön kontroller (sunucu GPU'su, smoke):** K26 ve K27 geçti; Hücre 2b `cihaz=cuda kayıplar aynı=False skor en büyük
+  fark=0.0202` (Kaggle T4'te 0,00372; `AYNI_SEED_SARTI` GraphSAGE'de False'tur). `olcum`: koşu 24,8 dk, iki denemede
+  en iyi epoch 8. Kayıtlar `sonuclar/olcum_sunucu/`.
+- **K47:** sunucu ücretsizdir ama K47'nin kaynak listesinde adı yoktur; danışmana soruldu/sorulacak, yanıt buraya
+  yazılır.
