@@ -17,3 +17,4 @@
 | 22 Ara | ALS `olcum` §19 düzeltmesiyle yeniden koşuldu (`OPENBLAS_NUM_THREADS=1`, dizüstü CPU): 1,6 dk/koşu, tune val T1 NDCG@10 = 0,01801 (eski hatalı 0,01626). |
 | 22 Ara | Smoke `graphsage` CPU'da `ana koşu sayısı`nda durdu: betik 9 bekliyordu, N = 8 kararıyla (cv1/cv2 tek seed) 5 koşulur. Beklenen sayı `CV_SEEDLER`den hesaplanır (tam eşitlik sürüyor). `duman`, `ayar`, `dogrula`, `ana` geçtiği için `olcum` önce koşulur, smoke turunun tamamı sonra. |
 | 22 Ara | Ekip (Öykü): bundan sonra kararlar ekipçe alınır; çalışma belgelerine "danışmana sorulacak" maddesi yazılmaz. |
+| 22 Ara | Ekip: LightGCN-dikkat de sunucuda koşar (§20); sunucu duman + K27 + 2b + `olcum` olmadan `ayar` yok. |

@@ -401,10 +401,11 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **Düzeltme:** matrise `1 + α·w` yazılır, `implicit`'e `alpha = 1` verilir. Kural değişmez. Test: `test_als_guven.py`.
 - **Etkisi:** yalnızca ALS. Önceki ALS `olcum` koşusu geçersizdir (saklanır) ve yeniden koşulur.
 
-## 20. GraphSAGE-dikkat sunucuda koşar (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
+## 20. GraphSAGE-dikkat ve LightGCN-dikkat sunucuda koşar (22 Aralık 2026; hiçbir ayar ya da test sonucu görülmeden)
 
 - **Karar (ekip):** GraphSAGE-dikkat'in bütün adımları (duman, K27, Hücre 2b, `olcum`, `ayar`, `dogrula`, `ana`,
-  testler) ekip sunucusunda (RTX 2080 Ti) koşar. Öbür modellerin yeri değişmez; SR-GNN B'nin Kaggle'ında kalır.
+  testler) ekip sunucusunda (RTX 2080 Ti) koşar. LightGCN-dikkat de sunucuya geçer (aşağıda). Öbür modellerin
+  yeri değişmez; SR-GNN B'nin Kaggle'ında kalır.
 - **Neden:** N = 8'de 31,7 saat ister; ücretsiz Kaggle kotasına sığmaz. Sunucuda 16,2 saat (ölçülen, madde 18).
 - **Aynı cihaz:** modelin bütün koşuları sunucudadır. Kaggle'daki GraphSAGE `olcum` çıktısı sunucuya kopyalanmaz;
   `ayar`, sunucunun kendi `olcum` denemelerinden (deneme 2'den) sürer. Model ve şablon sha256'ları aynıdır.
@@ -412,3 +413,7 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   fark=0.0202` (Kaggle T4'te 0,00372; `AYNI_SEED_SARTI` GraphSAGE'de False'tur). `olcum`: koşu 24,8 dk, iki denemede
   en iyi epoch 8. Kayıtlar `sonuclar/olcum_sunucu/`.
 - **K47 (ekip kararı):** sunucu ücretsizdir; ücretli GPU ya da servis kullanılmaz. Sunucu kullanılır.
+- **LightGCN-dikkat (ekip kararı; hiçbir `ayar` ya da test sonucu görülmeden):** bütün adımları (duman, K27, Hücre
+  2b, `olcum`, `ayar`, `graf`, `dogrula`, `ana`, testler) sunucuda koşar. Gerekçe: A'nın Kaggle kotasını ek modellere
+  bırakmak ve açıklama/anket ağırlıklarını koşulan cihazda üretmek; N = 8 değişmez. **Sunucu duman testi, K27, Hücre
+  2b ve `olcum` yapılmadan LightGCN `ayar`'ı başlamaz.** Kaggle'daki LightGCN `olcum` çıktısı sunucuya kopyalanmaz.

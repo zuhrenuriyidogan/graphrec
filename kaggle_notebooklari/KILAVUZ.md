@@ -59,9 +59,9 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
 ## Ortak şartlar (dört hesap da aynı)
 
-Modeller farklı hesaplarda Kaggle'ın sunucularında koşar. İstisnalar: GraphSAGE-dikkat ekip sunucusunda (RTX 2080 Ti,
+Modeller farklı hesaplarda Kaggle'ın sunucularında koşar. İstisnalar: GraphSAGE-dikkat ve LightGCN-dikkat ekip sunucusunda (RTX 2080 Ti,
 `DEGISIKLIKLER_v1.8.md` §20), ALS yerel CPU'da, FunkSVD yerel GPU'da (§16) koşar. Bir modelin bütün adımları aynı
-cihazdadır; başka cihazın `olcum` çıktısı Input olarak eklenmez. **GraphSAGE-dikkat Kaggle'da `ayar` edilmez.**
+cihazdadır; başka cihazın `olcum` çıktısı Input olarak eklenmez. **GraphSAGE-dikkat ve LightGCN-dikkat Kaggle'da `ayar` edilmez.**
 Aynı kod, aynı GPU tipi ve aynı ortamla aynı seed aynı sonucu verir. Bunun için:
 
 | # | Şart | Nasıl |
