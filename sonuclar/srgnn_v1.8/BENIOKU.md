@@ -17,21 +17,38 @@ Kaggle, Tesla T4, 9844,5 s. Deneme 0 ve 1 `olcum` koşularıdır (baz ×2, iki k
 | 6 | 2 | 128 | 0,0011 | 20 | 0,010709 | −0,0000 | 4 | 2958 | %17,2 |
 | 7 | 3 | 64 | 0,0018 | 20 | 0,011078 | +0,0003 | 3 | 1432 | %25,8 |
 
-K33 adayı yalnız deneme 4 (deneme 3 eşiği aşıyor ama deneme 4'ten eşikten fazla geride). Seçim henüz
-yapılmadı: `dogrula` (deneme 4 ve baz, hm-v1 val, 3 seed) bekliyor. Tablodaki sayılar tek seed'liktir.
+K33 adayı yalnız deneme 4 (deneme 3 eşiği aşıyor ama deneme 4'ten eşikten fazla geride). Bu tablodaki
+sayılar tek seed'liktir; seçim aşağıdaki `dogrula` ile yapıldı.
 
 Kontrol (23 Aralık): sekiz koşuda şablon, model, puanlayıcı ve hedef sha256'ları aynı; şablon ve model repodaki
 dosyalarla aynı; özet NDCG@10 kullanıcı başı metriklerin ortalamasına ve ayar tablosuna eşit; Optuna veritabanında
 8 deneme de COMPLETE; yalnız val penceresi var; deneme 0 ve 1'in eğrileri `olcum` kayıtlarıyla aynı. Ürün
 sayıları sıcak havuz tahmin dosyalarından (next_distinct, 6.215 müşteri) hesaplandı.
 
+## `dogrula` (hm-v1 val, seed 42/43/44; 23 Aralık 2026)
+
+Kaggle, Tesla T4, 29605,7 s (8 sa 13 dk), `DUR` yok.
+
+| Deneme | Seed 42 | Seed 43 | Seed 44 | Ortalama T1 next_distinct NDCG@10 | En iyi epoch |
+|---|---|---|---|---|---|
+| 0 (baz) | 0,012571 | 0,012543 | 0,013074 | **0,012729** | 13 / 11 / 7 |
+| 4 | 0,013508 | 0,013507 | 0,014042 | **0,013686** | 27 / 20 / 10 |
+
+**Seçim (K33): deneme 0 (baz; adim 1, d 128, lr 0,001, S 20).** Deneme 4 üç seed'in üçünde de bazdan
+yüksek, ama ortalama fark 0,000956 ve eşik 0,001; kural gereği baz kalır. Elle değiştirilmez.
+
+Kontrol (23 Aralık): altı koşuda şablon ve model sha256'ları repodaki dosyalarla aynı; özet NDCG@10 kullanıcı
+başı metriklerin ortalamasına eşit; Optuna veritabanında 8 deneme de COMPLETE; yalnız val penceresi var.
+
+Sırada: `ana` (cv1, cv2) → karışım (`HM_Karisim`, `MODEL = "srgnn"`).
+
 ## Dosyalar
 
 | Klasör | İçerik |
 |---|---|
 | `tuning/` | `srgnn_optuna.csv` (deneme tablosu), `olcum_srgnn.json` (bütçe raporu). |
-| `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (seed 42). |
-| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı). |
+| `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (tune: seed 42; `hm-v1`: seed 42, 43, 44). |
+| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde). |
 
 **Konmayanlar:** model ağırlıkları, tahmin dosyaları, kullanıcı başı metrikler ve Optuna veritabanı (Kaggle'da
-`srgnn ayar` sürümünün Output'unda, yerelde `~/hm_data/kaggle_ciktilari/srgnn_ayar`).
+`srgnn ayar` ve `SRGNN DOGRULA` sürümlerinin Output'unda, yerelde `~/hm_data/kaggle_ciktilari/`).
