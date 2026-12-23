@@ -1,0 +1,26 @@
+{
+  "secim_dosyasi": "karisim_secim_modelsiz.json",
+  "secim_sha256": "f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d",
+  "secim": {
+    "beta": 1.0,
+    "gamma": 0.5,
+    "bicim": "ikili",
+    "W": null,
+    "val_ndcg10": 0.01814623025029094,
+    "n_seed": 1,
+    "model": "modelsiz",
+    "sample_id": "hm-v1",
+    "variant": null,
+    "seedler": [
+      42
+    ]
+  },
+  "kosu": "C:\\Users\\coderoyku\\hm_data\\results_v18\\hm-v1\\funksvd\\val\\optuna_007",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "funksvd.py",
+    "model_sha256": "9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751"
+  },
+  "pencere": "val",
+  "sample_id": "hm-v1"
+}

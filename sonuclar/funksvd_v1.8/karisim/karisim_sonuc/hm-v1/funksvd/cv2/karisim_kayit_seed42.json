@@ -1,0 +1,28 @@
+{
+  "secim_dosyasi": "karisim_secim_funksvd.json",
+  "secim_sha256": "cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c",
+  "secim": {
+    "beta": 32.0,
+    "gamma": 16.0,
+    "bicim": "sayi",
+    "W": null,
+    "val_ndcg10": 0.019043993892937927,
+    "n_seed": 3,
+    "model": "funksvd",
+    "sample_id": "hm-v1",
+    "variant": "optuna_007",
+    "seedler": [
+      42,
+      43,
+      44
+    ]
+  },
+  "kosu": "C:\\Users\\coderoyku\\hm_data\\results_v18\\hm-v1\\funksvd\\cv2\\optuna_007",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "funksvd.py",
+    "model_sha256": "9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751"
+  },
+  "pencere": "cv2",
+  "sample_id": "hm-v1"
+}
