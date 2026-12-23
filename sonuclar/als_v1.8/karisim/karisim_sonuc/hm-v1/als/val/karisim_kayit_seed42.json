@@ -1,0 +1,28 @@
+{
+  "secim_dosyasi": "karisim_secim_als.json",
+  "secim_sha256": "0c2b2fae6443b928626a5a27ceb50117bd07f2145eaec3333a119819963b0f4b",
+  "secim": {
+    "beta": 16.0,
+    "gamma": 128.0,
+    "bicim": "yakinlik14",
+    "W": null,
+    "val_ndcg10": 0.02392229339125874,
+    "n_seed": 3,
+    "model": "als",
+    "sample_id": "hm-v1",
+    "variant": "optuna_007",
+    "seedler": [
+      42,
+      43,
+      44
+    ]
+  },
+  "kosu": "C:\\Users\\coderoyku\\hm_data\\results_v18\\hm-v1\\als\\val\\optuna_007",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "als.py",
+    "model_sha256": "4021ef9b35a2a6269ac00b7bb353a6061888bbf9ee0dbdfee556dff1159c4fab"
+  },
+  "pencere": "val",
+  "sample_id": "hm-v1"
+}

@@ -1,0 +1,16 @@
+{
+  "beta": 16.0,
+  "gamma": 128.0,
+  "bicim": "yakinlik14",
+  "W": null,
+  "val_ndcg10": 0.02392229339125874,
+  "n_seed": 3,
+  "model": "als",
+  "sample_id": "hm-v1",
+  "variant": "optuna_007",
+  "seedler": [
+    42,
+    43,
+    44
+  ]
+}
