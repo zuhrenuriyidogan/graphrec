@@ -50,5 +50,7 @@ Sırada: `ana` (cv1, cv2) → karışım (`HM_Karisim`, `MODEL = "srgnn"`).
 | `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (tune: seed 42; `hm-v1`: seed 42, 43, 44). |
 | `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde). |
 
-**Konmayanlar:** model ağırlıkları, tahmin dosyaları, kullanıcı başı metrikler ve Optuna veritabanı (Kaggle'da
-`srgnn ayar` ve `SRGNN DOGRULA` sürümlerinin Output'unda, yerelde `~/hm_data/kaggle_ciktilari/`).
+**Eklenenler (23 Aralık):** koşu klasörlerindeki `predictions_top20_{warm,full}` ve `per_user_metrics`
+dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
+yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
+üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
