@@ -1,0 +1,90 @@
+# Kaggle, D hesabı, HM_MLP_dikkat_ayar, GPU T4 x2, 23 Aralık 2026, toplam 7480.7 s
+# OPTUNA_ADIM = "ana", OPTUNA_SABIT_EPOCH = None, CV_SEEDLER = (42,); Input: hm-v1-smoke, hm-v1-tune, hm-v1-2019-paket, hm-v1 ve `ayar` çıktısı (83 dosya)
+# Sıra: `ayar` -> `ana` -> `dogrula` (dogrula `ana`'dan sonra koşuldu, bkz. mlp_dikkat_dogrula_kaggle.log; ayar'da eşik aşılmadığı için seçim baz'dı)
+# Not defterinin Output log'undan; debugger uyarıları, nbconvert satırları ve epoch arası readout satırları çıkarıldı
+# (her koşunun ilk ve son readout satırı bırakıldı). Yollardaki kullanıcı klasörü ~ ile değiştirildi.
+27.1s	önceki sonuçlar: /kaggle/input/notebooks/~/hm-mlp-dikkat-ayar/results -> /kaggle/working/results (83 dosya)
+188.1s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.138  8-14=0.111  15-28=0.082  29-56=0.153  57-112=0.145  113-224=0.143  225-364=0.133  365+=0.094
+206.2s	  epoch   1 kayıp=0.12979801965846788 ndcg@10=0.01067
+303.2s	  epoch   2 kayıp=0.06286060400251495 ndcg@10=0.01030
+400.2s	  epoch   3 kayıp=0.04829929931637774 ndcg@10=0.01093
+497.5s	  epoch   4 kayıp=0.04052738732308907 ndcg@10=0.00957
+594.8s	  epoch   5 kayıp=0.03571565842926948 ndcg@10=0.01088
+692.1s	  epoch   6 kayıp=0.032276973966369894 ndcg@10=0.01139
+789.1s	  epoch   7 kayıp=0.029530957597342665 ndcg@10=0.00983
+886.1s	  epoch   8 kayıp=0.027611546363174828 ndcg@10=0.00952
+982.2s	  epoch   9 kayıp=0.02572489354163631 ndcg@10=0.01062
+1079.1s	  epoch  10 kayıp=0.02459713065459411 ndcg@10=0.01080
+1176.6s	  epoch  11 kayıp=0.02327687498766745 ndcg@10=0.00899
+1273.5s	  epoch  12 kayıp=0.022309843080483033 ndcg@10=0.01030
+1370.6s	  epoch  13 kayıp=0.021336213642416692 ndcg@10=0.00919
+1470.4s	  epoch  14 kayıp=0.02062217933814889 ndcg@10=0.01110
+1570.0s	  epoch  15 kayıp=0.019897088284572234 ndcg@10=0.01044
+1650.5s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.077  8-14=0.038  15-28=0.031  29-56=0.152  57-112=0.210  113-224=0.204  225-364=0.162  365+=0.126
+1668.8s	  epoch  16 kayıp=0.01923786495047968 ndcg@10=0.01063
+1874.9s	[mlp_dikkat/optuna_000/val/seed42] en iyi epoch=6 durma=patience next_distinct T1 NDCG@10=0.01103 -> /kaggle/working/results/hm-v1/mlp_dikkat/val/optuna_000
+1997.3s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.152  8-14=0.100  15-28=0.098  29-56=0.143  57-112=0.144  113-224=0.135  225-364=0.132  365+=0.096
+2015.8s	  epoch   1 kayıp=0.1294345699573668 ndcg@10=0.00980
+2114.1s	  epoch   2 kayıp=0.06408836458140069 ndcg@10=0.00965
+2212.3s	  epoch   3 kayıp=0.04890763792466868 ndcg@10=0.01091
+2310.5s	  epoch   4 kayıp=0.04089271936214826 ndcg@10=0.00956
+2408.5s	  epoch   5 kayıp=0.03566253411072697 ndcg@10=0.00991
+2506.4s	  epoch   6 kayıp=0.03230874866291725 ndcg@10=0.00966
+2604.1s	  epoch   7 kayıp=0.029577510801710533 ndcg@10=0.00840
+2702.3s	  epoch   8 kayıp=0.02741575963316299 ndcg@10=0.00908
+2800.2s	  epoch   9 kayıp=0.02570407374891465 ndcg@10=0.00901
+2897.8s	  epoch  10 kayıp=0.024406022997781836 ndcg@10=0.00898
+2995.2s	  epoch  11 kayıp=0.023277141329218452 ndcg@10=0.00977
+3092.8s	  epoch  12 kayıp=0.022092569087630607 ndcg@10=0.00921
+3172.1s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.106  8-14=0.039  15-28=0.045  29-56=0.126  57-112=0.204  113-224=0.182  225-364=0.176  365+=0.121
+3190.5s	  epoch  13 kayıp=0.021296014311836173 ndcg@10=0.00844
+3395.9s	[mlp_dikkat/optuna_000/val/seed43] en iyi epoch=3 durma=patience next_distinct T1 NDCG@10=0.01108 -> /kaggle/working/results/hm-v1/mlp_dikkat/val/optuna_000
+3517.2s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.100  15-28=0.093  29-56=0.149  57-112=0.146  113-224=0.149  225-364=0.142  365+=0.091
+3535.6s	  epoch   1 kayıp=0.13110556220705377 ndcg@10=0.01061
+3633.3s	  epoch   2 kayıp=0.06471169583488295 ndcg@10=0.01116
+3730.1s	  epoch   3 kayıp=0.04971342372898742 ndcg@10=0.01049
+3826.6s	  epoch   4 kayıp=0.04179267669917935 ndcg@10=0.01084
+3923.6s	  epoch   5 kayıp=0.036793818708470226 ndcg@10=0.00915
+4020.2s	  epoch   6 kayıp=0.03283706599197758 ndcg@10=0.00990
+4116.8s	  epoch   7 kayıp=0.03017074180702903 ndcg@10=0.00927
+4213.5s	  epoch   8 kayıp=0.02805940109696267 ndcg@10=0.00859
+4310.1s	  epoch   9 kayıp=0.02631439619957955 ndcg@10=0.00989
+4406.5s	  epoch  10 kayıp=0.02482990222817401 ndcg@10=0.00932
+4502.9s	  epoch  11 kayıp=0.023605352225859605 ndcg@10=0.00887
+4581.0s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.098  8-14=0.039  15-28=0.042  29-56=0.144  57-112=0.191  113-224=0.209  225-364=0.162  365+=0.114
+4599.0s	  epoch  12 kayıp=0.022557920744289018 ndcg@10=0.01040
+4803.3s	[mlp_dikkat/optuna_000/val/seed44] en iyi epoch=2 durma=patience next_distinct T1 NDCG@10=0.01074 -> /kaggle/working/results/hm-v1/mlp_dikkat/val/optuna_000
+4940.3s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.116  8-14=0.091  15-28=0.082  29-56=0.138  57-112=0.164  113-224=0.178  225-364=0.131  365+=0.100
+4958.4s	  epoch   1 kayıp=0.14169976009761906 ndcg@10=0.00977
+5053.5s	  epoch   2 kayıp=0.07098191204272448 ndcg@10=0.00958
+5148.7s	  epoch   3 kayıp=0.05361816444103939 ndcg@10=0.00690
+5243.3s	  epoch   4 kayıp=0.04484646757171579 ndcg@10=0.00800
+5337.7s	  epoch   5 kayıp=0.03915033240546012 ndcg@10=0.00803
+5432.1s	  epoch   6 kayıp=0.03569350791655628 ndcg@10=0.00702
+5526.9s	  epoch   7 kayıp=0.03253386750295645 ndcg@10=0.00656
+5621.3s	  epoch   8 kayıp=0.030357878972723785 ndcg@10=0.00812
+5716.3s	  epoch   9 kayıp=0.028491867198700956 ndcg@10=0.00819
+5810.8s	  epoch  10 kayıp=0.02697279118001461 ndcg@10=0.00769
+5887.1s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.067  8-14=0.034  15-28=0.030  29-56=0.132  57-112=0.221  113-224=0.227  225-364=0.154  365+=0.135
+5904.9s	  epoch  11 kayıp=0.025822808770420345 ndcg@10=0.00711
+6133.8s	[mlp_dikkat/optuna_000/cv1/seed42] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.01013 -> /kaggle/working/results/hm-v1/mlp_dikkat/cv1/optuna_000
+6276.8s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.108  8-14=0.097  15-28=0.087  29-56=0.150  57-112=0.172  113-224=0.157  225-364=0.140  365+=0.088
+6294.9s	  epoch   1 kayıp=0.1384618136115923 ndcg@10=0.00963
+6390.5s	  epoch   2 kayıp=0.06811937805529274 ndcg@10=0.00838
+6487.1s	  epoch   3 kayıp=0.05201718094302159 ndcg@10=0.00887
+6583.7s	  epoch   4 kayıp=0.04384499659612887 ndcg@10=0.00825
+6679.5s	  epoch   5 kayıp=0.03825002608941601 ndcg@10=0.00760
+6775.0s	  epoch   6 kayıp=0.034261945331663025 ndcg@10=0.00758
+6870.6s	  epoch   7 kayıp=0.031482543450742285 ndcg@10=0.00784
+6966.7s	  epoch   8 kayıp=0.028991282011521347 ndcg@10=0.00807
+7062.7s	  epoch   9 kayıp=0.02721724306060448 ndcg@10=0.00822
+7158.6s	  epoch  10 kayıp=0.025838578254726137 ndcg@10=0.00800
+7236.0s	    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.078  8-14=0.042  15-28=0.041  29-56=0.136  57-112=0.226  113-224=0.203  225-364=0.152  365+=0.122
+7254.0s	  epoch  11 kayıp=0.024476682211006927 ndcg@10=0.00883
+7470.3s	[mlp_dikkat/optuna_000/cv2/seed42] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.01102 -> /kaggle/working/results/hm-v1/mlp_dikkat/cv2/optuna_000
+7470.3s	  val seed42: en iyi epoch 6 (patience)
+7470.3s	  val seed43: en iyi epoch 3 (patience)
+7470.3s	  val seed44: en iyi epoch 2 (patience)
+7470.3s	  cv1 seed42: en iyi epoch 1 (patience)
+7470.3s	  cv2 seed42: en iyi epoch 1 (patience)
+7470.3s	[mlp_dikkat] seçilen optuna_000 {'d': 64, 'dropout': 0.2, 'id_drop': 0.2, 'katmanlar': '128-64', 'l2': 0.0001, 'lr': 0.002, 'tau': 14.0}; K35 (madde 8): e = [1, 1, 2, 3, 6] -> sabit_epoch = 2 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
