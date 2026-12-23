@@ -4,7 +4,7 @@ Kaynak: donmuş belge v1.8 (`DEGISIKLIKLER_v1.8.md`) (Bölüm 4 aşamaları, Bö
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
-**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 **23 Aralık (öğleden sonra):** sonuç dalları `main`'de (`sonuclar/{model}_v1.8/`). ALS, FunkSVD, GraphSAGE-dikkat: `ana` + karışım (val/cv) tamam; SR-GNN: `ana` + karışım tamam (`sabit_epoch = 8`); MLP-dikkat: `ana` tamam (`sabit_epoch = 2`), karışım koşuyor; LightFM-dikkat hibrit: `ana` tamam (`sabit_epoch = 15`), `id` kipinin `ana`'sı sürüyor. LightGCN, SASRec, BERT4Rec, Two-Tower için depoda yeni sonuç yok. ALS, FunkSVD, GraphSAGE-dikkat, SR-GNN ve modelsiz seçim dosyaları `config/`'te (MLP ve LightFM bekliyor); sabit epoch'lar testten önce commit edilecek. Test açılmadı.
 
@@ -42,7 +42,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
    - C: LightFM hibrit + id (BERT4Rec bırakıldı, §17 eki);
    - D: MLP-dikkat, sonra SASRec;
    - yerel: ALS (CPU), FunkSVD (GPU); ItemKNN koşulmaz (§16).
-4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık).
+4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren).
 5. Faz 5: tablolar, anket analizi, rapor.
 
 Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Sunum: 28 Aralık 2026 (Pazartesi); en geç yükleme: 29 Aralık 2026 (Salı).
@@ -195,7 +195,7 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |
 | 24-25 Aralık | Çekirdek `dogrula` → `ana`; sadakat ölçümü |
 | 25 Aralık | Sabit epoch'lar ve karışım seçim dosyaları commit |
-| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) ve karışımın test adımı (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık); 2020 testleri (zaman kalırsa); anket kapanır |
+| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) ve karışımın test adımı (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren); 2020 testleri (zaman kalırsa); anket kapanır |
 | 27 Aralık | HM_Tablolar, anket analizi, demo verisi, rapor, sunum |
 | 28 Aralık (Pazartesi) | Sunum |
 | 29 Aralık (Salı) | En geç yükleme (rapor, kod, demo) |
