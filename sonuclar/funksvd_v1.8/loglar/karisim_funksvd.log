@@ -1,0 +1,126 @@
+model = funksvd, seçilen varyant = optuna_007
+funksvd {'beta': 32.0, 'gamma': 16.0, 'bicim': 'sayi', 'W': None, 'val_ndcg10': 0.019043993892937927, 'n_seed': 3, 'model': 'funksvd', 'sample_id': 'hm-v1', 'variant': 'optuna_007', 'seedler': [42, 43, 44]}
+C:\Users\coderoyku\hm_data\karisim_funksvd\config\karisim_secim_funksvd.json  sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+modelsiz {'beta': 1.0, 'gamma': 0.5, 'bicim': 'ikili', 'W': None, 'val_ndcg10': 0.01814623025029094, 'n_seed': 1, 'model': 'modelsiz', 'sample_id': 'hm-v1', 'variant': None, 'seedler': [42]}
+C:\Users\coderoyku\hm_data\karisim_funksvd\config\karisim_secim_modelsiz.json  sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+seçim sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+shape: (4, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ ham     ┆ T1    ┆ 0.014581 │
+│ ham     ┆ T3    ┆ 0.013939 │
+│ karisim ┆ T1    ┆ 0.018794 │
+│ karisim ┆ T3    ┆ 0.018022 │
+└─────────┴───────┴──────────┘
+seçim sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+shape: (4, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ ham     ┆ T1    ┆ 0.014181 │
+│ ham     ┆ T3    ┆ 0.013495 │
+│ karisim ┆ T1    ┆ 0.019514 │
+│ karisim ┆ T3    ┆ 0.018687 │
+└─────────┴───────┴──────────┘
+seçim sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+shape: (4, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ ham     ┆ T1    ┆ 0.014002 │
+│ ham     ┆ T3    ┆ 0.01335  │
+│ karisim ┆ T1    ┆ 0.018824 │
+│ karisim ┆ T3    ┆ 0.018049 │
+└─────────┴───────┴──────────┘
+seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+shape: (2, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ karisim ┆ T1    ┆ 0.018146 │
+│ karisim ┆ T3    ┆ 0.017376 │
+└─────────┴───────┴──────────┘
+seçim sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+shape: (4, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ ham     ┆ T1    ┆ 0.013383 │
+│ ham     ┆ T3    ┆ 0.012956 │
+│ karisim ┆ T1    ┆ 0.019252 │
+│ karisim ┆ T3    ┆ 0.018677 │
+└─────────┴───────┴──────────┘
+seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+shape: (2, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ karisim ┆ T1    ┆ 0.017285 │
+│ karisim ┆ T3    ┆ 0.016789 │
+└─────────┴───────┴──────────┘
+seçim sha256 = cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c
+shape: (4, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ ham     ┆ T1    ┆ 0.0132   │
+│ ham     ┆ T3    ┆ 0.012656 │
+│ karisim ┆ T1    ┆ 0.019288 │
+│ karisim ┆ T3    ┆ 0.018494 │
+└─────────┴───────┴──────────┘
+seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+shape: (2, 3)
+┌─────────┬───────┬──────────┐
+│ surum   ┆ scope ┆ ndcg@10  │
+│ ---     ┆ ---   ┆ ---      │
+│ str     ┆ str   ┆ f64      │
+╞═════════╪═══════╪══════════╡
+│ karisim ┆ T1    ┆ 0.018557 │
+│ karisim ┆ T3    ┆ 0.017726 │
+└─────────┴───────┴──────────┘
+shape: (3, 12)
+┌───────┬─────────┬─────────┬────────┬──────────┬──────────┬──────────┬──────────┬──────────────────┬────────────────────┬───────────┬─────────────────┐
+│ paket ┆ model   ┆ pencere ┆ n_seed ┆ ham      ┆ karisim  ┆ modelsiz ┆ R4       ┆ kabul_i_tune_val ┆ kabul_ii_hm_v1_val ┆ R4_olcutu ┆ modelsiz_olcutu │
+│ ---   ┆ ---     ┆ ---     ┆ ---    ┆ ---      ┆ ---      ┆ ---      ┆ ---      ┆ ---              ┆ ---                ┆ ---       ┆ ---             │
+│ str   ┆ str     ┆ str     ┆ i64    ┆ f64      ┆ f64      ┆ f64      ┆ f64      ┆ str              ┆ str                ┆ str       ┆ str             │
+╞═══════╪═════════╪═════════╪════════╪══════════╪══════════╪══════════╪══════════╪══════════════════╪════════════════════╪═══════════╪═════════════════╡
+│ hm-v1 ┆ funksvd ┆ cv1     ┆ 1      ┆ 0.013383 ┆ 0.019252 ┆ 0.017285 ┆ 0.015487 ┆                  ┆                    ┆ GEÇTİ     ┆ GEÇTİ           │
+│ hm-v1 ┆ funksvd ┆ cv2     ┆ 1      ┆ 0.0132   ┆ 0.019288 ┆ 0.018557 ┆ 0.017285 ┆                  ┆                    ┆ GEÇTİ     ┆ KALDI           │
+│ hm-v1 ┆ funksvd ┆ val     ┆ 3      ┆ 0.014255 ┆ 0.019044 ┆ 0.018146 ┆ 0.016106 ┆                  ┆ GEÇTİ              ┆ GEÇTİ     ┆ GEÇTİ           │
+└───────┴─────────┴─────────┴────────┴──────────┴──────────┴──────────┴──────────┴──────────────────┴────────────────────┴───────────┴─────────────────┘
+-> C:\Users\coderoyku\hm_data\karisim_funksvd\karisim_tablo.csv
+shape: (13, 6)
+┌───────┬──────────┬─────────┬──────┬─────────┬──────────┐
+│ paket ┆ model    ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │
+│ ---   ┆ ---      ┆ ---     ┆ ---  ┆ ---     ┆ ---      │
+│ str   ┆ str      ┆ str     ┆ i64  ┆ str     ┆ f64      │
+╞═══════╪══════════╪═════════╪══════╪═════════╪══════════╡
+│ hm-v1 ┆ funksvd  ┆ cv1     ┆ 42   ┆ ham     ┆ 0.013383 │
+│ hm-v1 ┆ funksvd  ┆ cv1     ┆ 42   ┆ karisim ┆ 0.019252 │
+│ hm-v1 ┆ funksvd  ┆ cv2     ┆ 42   ┆ ham     ┆ 0.0132   │
+│ hm-v1 ┆ funksvd  ┆ cv2     ┆ 42   ┆ karisim ┆ 0.019288 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 42   ┆ ham     ┆ 0.014581 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 42   ┆ karisim ┆ 0.018794 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 43   ┆ ham     ┆ 0.014181 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 43   ┆ karisim ┆ 0.019514 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 44   ┆ ham     ┆ 0.014002 │
+│ hm-v1 ┆ funksvd  ┆ val     ┆ 44   ┆ karisim ┆ 0.018824 │
+│ hm-v1 ┆ modelsiz ┆ cv1     ┆ 42   ┆ karisim ┆ 0.017285 │
+│ hm-v1 ┆ modelsiz ┆ cv2     ┆ 42   ┆ karisim ┆ 0.018557 │
+│ hm-v1 ┆ modelsiz ┆ val     ┆ 42   ┆ karisim ┆ 0.018146 │
+└───────┴──────────┴─────────┴──────┴─────────┴──────────┘
