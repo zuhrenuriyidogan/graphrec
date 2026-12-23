@@ -653,3 +653,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
 
 **LightGCN-dikkat'in yeri (23 Aralık, ekip kararı):** A'nın Kaggle'ında koşar (§20 eki); `olcum`, `ayar`, `graf` orada başlatıldı. Sunucuya geçiş iptal; GraphSAGE-dikkat sunucuda kalır. Hiçbir test sonucu görülmedi.
+
+## 23 Aralık 2026: SR-GNN `ayar` (B hesabı)
+
+- 8 deneme tamam (tune val, seed 42). Deneme 4 (adim 1, d 64, lr 0,0043, S 50) 0,013386; baz 0,010746; tek K33 adayı. `dogrula` bekliyor.
+- Kayıt: `sonuclar/srgnn_v1.8/` (`srgnn` dalı).
