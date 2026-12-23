@@ -44,3 +44,6 @@ başı metriklerin ortalamasına eşit; Optuna veritabanında 8 deneme de COMPLE
 dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
 yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
 üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
+
+**Ağırlıklar:** GitHub Releases, `agirlik-mlp_dikkat-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44), cv1, cv2). Diğer denemelerin ağırlıkları
+yalnız Kaggle Output'undadır.
