@@ -1,0 +1,16 @@
+[GraphSAGE_dikkat_0_duman] OK
+[GraphSAGE_dikkat] Hücre 2b: kayıplar aynı=True  skor en büyük fark=0
+[GraphSAGE_dikkat_1a_ayar] OK
+[GraphSAGE_dikkat_1a2_oturum_siniri] OK
+[GraphSAGE_dikkat_1b_ayar_devam] OK
+[GraphSAGE_dikkat_2_dogrula] OK
+[GraphSAGE_dikkat_3_ana] OK
+Traceback (most recent call last):
+  File "/home/oyku/graphrec/graphrec/araclar/dogrula_tur.py", line 549, in <module>
+    main()
+  File "/home/oyku/graphrec/graphrec/araclar/dogrula_tur.py", line 485, in main
+    defter_turu("GraphSAGE_dikkat", "graphsage_dikkat")
+  File "/home/oyku/graphrec/graphrec/araclar/dogrula_tur.py", line 341, in defter_turu
+    assert out.count("en iyi epoch=") == (6 if asti else 9), "ana koşu sayısı"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ana koşu sayısı
