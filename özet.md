@@ -653,3 +653,11 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
 
 **LightGCN-dikkat'in yeri (23 Aralık, ekip kararı):** A'nın Kaggle'ında koşar (§20 eki); `olcum`, `ayar`, `graf` orada başlatıldı. Sunucuya geçiş iptal; GraphSAGE-dikkat sunucuda kalır. Hiçbir test sonucu görülmedi.
+
+## 23 Aralık 2026: LightFM-dikkat hibrit `ayar`, `dogrula`, `ana` (C hesabı)
+
+- `ayar`: 8 deneme (tune val, seed 42). Deneme 6 (d 64, lr 0,00122, l2 2,38e-4, id_drop 0,195, tau 7) 0,015635; baz 0,013966; tek K33 adayı.
+- `dogrula` (hm-v1 val, 3 seed): deneme 6 ortalama 0,017316, baz 0,016056; fark +0,00126 > 0,001, deneme 6 seçildi.
+- `ana`: cv1 0,015294 (en iyi epoch 1), cv2 0,017620 (4); K35 e = [1, 4, 15, 16, 17] → hibrit `sabit_epoch = 15`. `id` kipinin `ana` koşusu sürüyor.
+- Duman özetleri: LightFM-dikkat hibrit ve BERT4Rec `sonuclar/olcum_v1.8/kosu_ozetleri/hm-v1-smoke/` altına eklendi.
+- Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-sonuclari` dalı).
