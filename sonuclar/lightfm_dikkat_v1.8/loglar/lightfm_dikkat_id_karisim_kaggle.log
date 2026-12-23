@@ -1,0 +1,268 @@
+11.2s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+11.2s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+11.2s 3 0.00s - to python to disable frozen modules.
+11.2s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+12.0s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+12.0s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+12.0s 7 0.00s - to python to disable frozen modules.
+12.0s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+18.1s 9 model = lightfm_dikkat_id, seçilen varyant = optuna_006
+18.3s 10 model = lightfm_dikkat_id, seçilen varyant = optuna_006
+1031.3s 11 lightfm_dikkat_id {'beta': 8.0, 'gamma': 4.0, 'bicim': 'sayi', 'W': None, 'val_ndcg10': 0.02107915336860994, 'n_seed': 3, 'model': 'lightfm_dikkat_id', 'sample_id': 'hm-v1', 'variant': 'optuna_006', 'seedler': [42, 43, 44]}
+1031.3s 12 /kaggle/working/config/karisim_secim_lightfm_dikkat_id.json  sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+1031.5s 13 lightfm_dikkat_id {'beta': 8.0, 'gamma': 4.0, 'bicim': 'sayi', 'W': None, 'val_ndcg10': 0.02107915336860994, 'n_seed': 3, 'model': 'lightfm_dikkat_id', 'sample_id': 'hm-v1', 'variant': 'optuna_006', 'seedler': [42, 43, 44]}
+1031.5s 14 /kaggle/working/config/karisim_secim_lightfm_dikkat_id.json  sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+1383.1s 15 modelsiz {'beta': 1.0, 'gamma': 0.5, 'bicim': 'ikili', 'W': None, 'val_ndcg10': 0.01814623025029094, 'n_seed': 1, 'model': 'modelsiz', 'sample_id': 'hm-v1', 'variant': None, 'seedler': [42]}
+1383.1s 16 /kaggle/working/config/karisim_secim_modelsiz.json  sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+1383.3s 17 modelsiz {'beta': 1.0, 'gamma': 0.5, 'bicim': 'ikili', 'W': None, 'val_ndcg10': 0.01814623025029094, 'n_seed': 1, 'model': 'modelsiz', 'sample_id': 'hm-v1', 'variant': None, 'seedler': [42]}
+1383.3s 18 /kaggle/working/config/karisim_secim_modelsiz.json  sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+1875.4s 19 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+1875.4s 20 shape: (4, 3)
+1875.4s 21 ┌─────────┬───────┬──────────┐
+1875.4s 22 │ surum   ┆ scope ┆ ndcg@10  │
+1875.4s 23 │ ---     ┆ ---   ┆ ---      │
+1875.4s 24 │ str     ┆ str   ┆ f64      │
+1875.4s 25 ╞═════════╪═══════╪══════════╡
+1875.4s 26 │ ham     ┆ T1    ┆ 0.013753 │
+1875.4s 27 │ ham     ┆ T3    ┆ 0.01319  │
+1875.4s 28 │ karisim ┆ T1    ┆ 0.020805 │
+1875.4s 29 │ karisim ┆ T3    ┆ 0.019922 │
+1875.4s 30 └─────────┴───────┴──────────┘
+1875.7s 31 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+1875.7s 32 shape: (4, 3)
+1875.7s 33 ┌─────────┬───────┬──────────┐
+1875.7s 34 │ surum   ┆ scope ┆ ndcg@10  │
+1875.7s 35 │ ---     ┆ ---   ┆ ---      │
+1875.7s 36 │ str     ┆ str   ┆ f64      │
+1875.7s 37 ╞═════════╪═══════╪══════════╡
+1875.7s 38 │ ham     ┆ T1    ┆ 0.013753 │
+1875.7s 39 │ ham     ┆ T3    ┆ 0.01319  │
+1875.7s 40 │ karisim ┆ T1    ┆ 0.020805 │
+1875.7s 41 │ karisim ┆ T3    ┆ 0.019922 │
+1875.7s 42 └─────────┴───────┴──────────┘
+2332.6s 43 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+2332.6s 44 shape: (4, 3)
+2332.6s 45 ┌─────────┬───────┬──────────┐
+2332.6s 46 │ surum   ┆ scope ┆ ndcg@10  │
+2332.6s 47 │ ---     ┆ ---   ┆ ---      │
+2332.6s 48 │ str     ┆ str   ┆ f64      │
+2332.6s 49 ╞═════════╪═══════╪══════════╡
+2332.6s 50 │ ham     ┆ T1    ┆ 0.013333 │
+2332.6s 51 │ ham     ┆ T3    ┆ 0.012781 │
+2332.6s 52 │ karisim ┆ T1    ┆ 0.02088  │
+2332.6s 53 │ karisim ┆ T3    ┆ 0.020017 │
+2332.6s 54 └─────────┴───────┴──────────┘
+2332.9s 55 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+2332.9s 56 shape: (4, 3)
+2332.9s 57 ┌─────────┬───────┬──────────┐
+2332.9s 58 │ surum   ┆ scope ┆ ndcg@10  │
+2332.9s 59 │ ---     ┆ ---   ┆ ---      │
+2332.9s 60 │ str     ┆ str   ┆ f64      │
+2332.9s 61 ╞═════════╪═══════╪══════════╡
+2332.9s 62 │ ham     ┆ T1    ┆ 0.013333 │
+2332.9s 63 │ ham     ┆ T3    ┆ 0.012781 │
+2332.9s 64 │ karisim ┆ T1    ┆ 0.02088  │
+2332.9s 65 │ karisim ┆ T3    ┆ 0.020017 │
+2332.9s 66 └─────────┴───────┴──────────┘
+2779.0s 67 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+2779.0s 68 shape: (4, 3)
+2779.0s 69 ┌─────────┬───────┬──────────┐
+2779.0s 70 │ surum   ┆ scope ┆ ndcg@10  │
+2779.0s 71 │ ---     ┆ ---   ┆ ---      │
+2779.0s 72 │ str     ┆ str   ┆ f64      │
+2779.0s 73 ╞═════════╪═══════╪══════════╡
+2779.0s 74 │ ham     ┆ T1    ┆ 0.014423 │
+2779.0s 75 │ ham     ┆ T3    ┆ 0.013875 │
+2779.0s 76 │ karisim ┆ T1    ┆ 0.021553 │
+2779.0s 77 │ karisim ┆ T3    ┆ 0.020651 │
+2779.0s 78 └─────────┴───────┴──────────┘
+2779.2s 79 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+2779.2s 80 shape: (4, 3)
+2779.2s 81 ┌─────────┬───────┬──────────┐
+2779.2s 82 │ surum   ┆ scope ┆ ndcg@10  │
+2779.2s 83 │ ---     ┆ ---   ┆ ---      │
+2779.2s 84 │ str     ┆ str   ┆ f64      │
+2779.2s 85 ╞═════════╪═══════╪══════════╡
+2779.2s 86 │ ham     ┆ T1    ┆ 0.014423 │
+2779.2s 87 │ ham     ┆ T3    ┆ 0.013875 │
+2779.2s 88 │ karisim ┆ T1    ┆ 0.021553 │
+2779.2s 89 │ karisim ┆ T3    ┆ 0.020651 │
+2779.2s 90 └─────────┴───────┴──────────┘
+2957.3s 91 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+2957.3s 92 shape: (2, 3)
+2957.3s 93 ┌─────────┬───────┬──────────┐
+2957.3s 94 │ surum   ┆ scope ┆ ndcg@10  │
+2957.3s 95 │ ---     ┆ ---   ┆ ---      │
+2957.3s 96 │ str     ┆ str   ┆ f64      │
+2957.3s 97 ╞═════════╪═══════╪══════════╡
+2957.3s 98 │ karisim ┆ T1    ┆ 0.018146 │
+2957.3s 99 │ karisim ┆ T3    ┆ 0.017376 │
+2957.3s 100 └─────────┴───────┴──────────┘
+2957.5s 101 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+2957.5s 102 shape: (2, 3)
+2957.5s 103 ┌─────────┬───────┬──────────┐
+2957.5s 104 │ surum   ┆ scope ┆ ndcg@10  │
+2957.5s 105 │ ---     ┆ ---   ┆ ---      │
+2957.5s 106 │ str     ┆ str   ┆ f64      │
+2957.5s 107 ╞═════════╪═══════╪══════════╡
+2957.5s 108 │ karisim ┆ T1    ┆ 0.018146 │
+2957.5s 109 │ karisim ┆ T3    ┆ 0.017376 │
+2957.5s 110 └─────────┴───────┴──────────┘
+3581.9s 111 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+3581.9s 112 shape: (4, 3)
+3581.9s 113 ┌─────────┬───────┬──────────┐
+3581.9s 114 │ surum   ┆ scope ┆ ndcg@10  │
+3581.9s 115 │ ---     ┆ ---   ┆ ---      │
+3581.9s 116 │ str     ┆ str   ┆ f64      │
+3581.9s 117 ╞═════════╪═══════╪══════════╡
+3581.9s 118 │ ham     ┆ T1    ┆ 0.013795 │
+3581.9s 119 │ ham     ┆ T3    ┆ 0.013326 │
+3581.9s 120 │ karisim ┆ T1    ┆ 0.020758 │
+3581.9s 121 │ karisim ┆ T3    ┆ 0.020139 │
+3581.9s 122 └─────────┴───────┴──────────┘
+3582.1s 123 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+3582.1s 124 shape: (4, 3)
+3582.1s 125 ┌─────────┬───────┬──────────┐
+3582.1s 126 │ surum   ┆ scope ┆ ndcg@10  │
+3582.1s 127 │ ---     ┆ ---   ┆ ---      │
+3582.1s 128 │ str     ┆ str   ┆ f64      │
+3582.1s 129 ╞═════════╪═══════╪══════════╡
+3582.1s 130 │ ham     ┆ T1    ┆ 0.013795 │
+3582.1s 131 │ ham     ┆ T3    ┆ 0.013326 │
+3582.1s 132 │ karisim ┆ T1    ┆ 0.020758 │
+3582.1s 133 │ karisim ┆ T3    ┆ 0.020139 │
+3582.1s 134 └─────────┴───────┴──────────┘
+3769.1s 135 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+3769.1s 136 shape: (2, 3)
+3769.1s 137 ┌─────────┬───────┬──────────┐
+3769.1s 138 │ surum   ┆ scope ┆ ndcg@10  │
+3769.1s 139 │ ---     ┆ ---   ┆ ---      │
+3769.1s 140 │ str     ┆ str   ┆ f64      │
+3769.1s 141 ╞═════════╪═══════╪══════════╡
+3769.1s 142 │ karisim ┆ T1    ┆ 0.017285 │
+3769.1s 143 │ karisim ┆ T3    ┆ 0.016789 │
+3769.1s 144 └─────────┴───────┴──────────┘
+3769.3s 145 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+3769.3s 146 shape: (2, 3)
+3769.3s 147 ┌─────────┬───────┬──────────┐
+3769.3s 148 │ surum   ┆ scope ┆ ndcg@10  │
+3769.3s 149 │ ---     ┆ ---   ┆ ---      │
+3769.3s 150 │ str     ┆ str   ┆ f64      │
+3769.3s 151 ╞═════════╪═══════╪══════════╡
+3769.3s 152 │ karisim ┆ T1    ┆ 0.017285 │
+3769.3s 153 │ karisim ┆ T3    ┆ 0.016789 │
+3769.3s 154 └─────────┴───────┴──────────┘
+4356.9s 155 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+4356.9s 156 shape: (4, 3)
+4356.9s 157 ┌─────────┬───────┬──────────┐
+4356.9s 158 │ surum   ┆ scope ┆ ndcg@10  │
+4356.9s 159 │ ---     ┆ ---   ┆ ---      │
+4356.9s 160 │ str     ┆ str   ┆ f64      │
+4356.9s 161 ╞═════════╪═══════╪══════════╡
+4356.9s 162 │ ham     ┆ T1    ┆ 0.015384 │
+4356.9s 163 │ ham     ┆ T3    ┆ 0.014718 │
+4356.9s 164 │ karisim ┆ T1    ┆ 0.023003 │
+4356.9s 165 │ karisim ┆ T3    ┆ 0.021982 │
+4356.9s 166 └─────────┴───────┴──────────┘
+4357.2s 167 seçim sha256 = 66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8
+4357.2s 168 shape: (4, 3)
+4357.2s 169 ┌─────────┬───────┬──────────┐
+4357.2s 170 │ surum   ┆ scope ┆ ndcg@10  │
+4357.2s 171 │ ---     ┆ ---   ┆ ---      │
+4357.2s 172 │ str     ┆ str   ┆ f64      │
+4357.2s 173 ╞═════════╪═══════╪══════════╡
+4357.2s 174 │ ham     ┆ T1    ┆ 0.015384 │
+4357.2s 175 │ ham     ┆ T3    ┆ 0.014718 │
+4357.2s 176 │ karisim ┆ T1    ┆ 0.023003 │
+4357.2s 177 │ karisim ┆ T3    ┆ 0.021982 │
+4357.2s 178 └─────────┴───────┴──────────┘
+4539.6s 179 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+4539.6s 180 shape: (2, 3)
+4539.6s 181 ┌─────────┬───────┬──────────┐
+4539.6s 182 │ surum   ┆ scope ┆ ndcg@10  │
+4539.6s 183 │ ---     ┆ ---   ┆ ---      │
+4539.6s 184 │ str     ┆ str   ┆ f64      │
+4539.6s 185 ╞═════════╪═══════╪══════════╡
+4539.6s 186 │ karisim ┆ T1    ┆ 0.018557 │
+4539.6s 187 │ karisim ┆ T3    ┆ 0.017726 │
+4539.6s 188 └─────────┴───────┴──────────┘
+4539.8s 189 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+4539.8s 190 shape: (2, 3)
+4539.8s 191 ┌─────────┬───────┬──────────┐
+4539.8s 192 │ surum   ┆ scope ┆ ndcg@10  │
+4539.8s 193 │ ---     ┆ ---   ┆ ---      │
+4539.8s 194 │ str     ┆ str   ┆ f64      │
+4539.8s 195 ╞═════════╪═══════╪══════════╡
+4539.8s 196 │ karisim ┆ T1    ┆ 0.018557 │
+4539.8s 197 │ karisim ┆ T3    ┆ 0.017726 │
+4539.8s 198 └─────────┴───────┴──────────┘
+4556.0s 199 shape: (3, 12)
+4556.0s 200 ┌───────┬───────────────────┬─────────┬────────┬──────────┬──────────┬──────────┬──────────┬──────────────────┬────────────────────┬───────────┬─────────────────┐
+4556.0s 201 │ paket ┆ model             ┆ pencere ┆ n_seed ┆ ham      ┆ karisim  ┆ modelsiz ┆ R4       ┆ kabul_i_tune_val ┆ kabul_ii_hm_v1_val ┆ R4_olcutu ┆ modelsiz_olcutu │
+4556.0s 202 │ ---   ┆ ---               ┆ ---     ┆ ---    ┆ ---      ┆ ---      ┆ ---      ┆ ---      ┆ ---              ┆ ---                ┆ ---       ┆ ---             │
+4556.0s 203 │ str   ┆ str               ┆ str     ┆ i64    ┆ f64      ┆ f64      ┆ f64      ┆ f64      ┆ str              ┆ str                ┆ str       ┆ str             │
+4556.0s 204 ╞═══════╪═══════════════════╪═════════╪════════╪══════════╪══════════╪══════════╪══════════╪══════════════════╪════════════════════╪═══════════╪═════════════════╡
+4556.0s 205 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 1      ┆ 0.013795 ┆ 0.020758 ┆ 0.017285 ┆ 0.015487 ┆                  ┆                    ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.0s 206 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 1      ┆ 0.015384 ┆ 0.023003 ┆ 0.018557 ┆ 0.017285 ┆                  ┆                    ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.0s 207 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 3      ┆ 0.013836 ┆ 0.021079 ┆ 0.018146 ┆ 0.016106 ┆                  ┆ GEÇTİ              ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.0s 208 └───────┴───────────────────┴─────────┴────────┴──────────┴──────────┴──────────┴──────────┴──────────────────┴────────────────────┴───────────┴─────────────────┘
+4556.0s 209 -> /kaggle/working/karisim_tablo.csv
+4556.1s 210 shape: (13, 6)
+4556.1s 211 ┌───────┬───────────────────┬─────────┬──────┬─────────┬──────────┐
+4556.1s 212 │ paket ┆ model             ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │
+4556.1s 213 │ ---   ┆ ---               ┆ ---     ┆ ---  ┆ ---     ┆ ---      │
+4556.1s 214 │ str   ┆ str               ┆ str     ┆ i64  ┆ str     ┆ f64      │
+4556.1s 215 ╞═══════╪═══════════════════╪═════════╪══════╪═════════╪══════════╡
+4556.1s 216 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 42   ┆ ham     ┆ 0.013795 │
+4556.1s 217 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 42   ┆ karisim ┆ 0.020758 │
+4556.1s 218 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 42   ┆ ham     ┆ 0.015384 │
+4556.1s 219 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 42   ┆ karisim ┆ 0.023003 │
+4556.1s 220 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 42   ┆ ham     ┆ 0.013753 │
+4556.1s 221 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 42   ┆ karisim ┆ 0.020805 │
+4556.1s 222 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 43   ┆ ham     ┆ 0.013333 │
+4556.1s 223 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 43   ┆ karisim ┆ 0.02088  │
+4556.1s 224 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 44   ┆ ham     ┆ 0.014423 │
+4556.1s 225 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 44   ┆ karisim ┆ 0.021553 │
+4556.1s 226 │ hm-v1 ┆ modelsiz          ┆ cv1     ┆ 42   ┆ karisim ┆ 0.017285 │
+4556.1s 227 │ hm-v1 ┆ modelsiz          ┆ cv2     ┆ 42   ┆ karisim ┆ 0.018557 │
+4556.1s 228 │ hm-v1 ┆ modelsiz          ┆ val     ┆ 42   ┆ karisim ┆ 0.018146 │
+4556.1s 229 └───────┴───────────────────┴─────────┴──────┴─────────┴──────────┘
+4556.2s 230 shape: (3, 12)
+4556.2s 231 ┌───────┬───────────────────┬─────────┬────────┬──────────┬──────────┬──────────┬──────────┬──────────────────┬────────────────────┬───────────┬─────────────────┐
+4556.2s 232 │ paket ┆ model             ┆ pencere ┆ n_seed ┆ ham      ┆ karisim  ┆ modelsiz ┆ R4       ┆ kabul_i_tune_val ┆ kabul_ii_hm_v1_val ┆ R4_olcutu ┆ modelsiz_olcutu │
+4556.2s 233 │ ---   ┆ ---               ┆ ---     ┆ ---    ┆ ---      ┆ ---      ┆ ---      ┆ ---      ┆ ---              ┆ ---                ┆ ---       ┆ ---             │
+4556.2s 234 │ str   ┆ str               ┆ str     ┆ i64    ┆ f64      ┆ f64      ┆ f64      ┆ f64      ┆ str              ┆ str                ┆ str       ┆ str             │
+4556.2s 235 ╞═══════╪═══════════════════╪═════════╪════════╪══════════╪══════════╪══════════╪══════════╪══════════════════╪════════════════════╪═══════════╪═════════════════╡
+4556.2s 236 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 1      ┆ 0.013795 ┆ 0.020758 ┆ 0.017285 ┆ 0.015487 ┆                  ┆                    ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.2s 237 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 1      ┆ 0.015384 ┆ 0.023003 ┆ 0.018557 ┆ 0.017285 ┆                  ┆                    ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.2s 238 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 3      ┆ 0.013836 ┆ 0.021079 ┆ 0.018146 ┆ 0.016106 ┆                  ┆ GEÇTİ              ┆ GEÇTİ     ┆ GEÇTİ           │
+4556.2s 239 └───────┴───────────────────┴─────────┴────────┴──────────┴──────────┴──────────┴──────────┴──────────────────┴────────────────────┴───────────┴─────────────────┘
+4556.2s 240 -> /kaggle/working/karisim_tablo.csv
+4556.2s 241 shape: (13, 6)
+4556.2s 242 ┌───────┬───────────────────┬─────────┬──────┬─────────┬──────────┐
+4556.2s 243 │ paket ┆ model             ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │
+4556.2s 244 │ ---   ┆ ---               ┆ ---     ┆ ---  ┆ ---     ┆ ---      │
+4556.2s 245 │ str   ┆ str               ┆ str     ┆ i64  ┆ str     ┆ f64      │
+4556.2s 246 ╞═══════╪═══════════════════╪═════════╪══════╪═════════╪══════════╡
+4556.2s 247 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 42   ┆ ham     ┆ 0.013795 │
+4556.2s 248 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv1     ┆ 42   ┆ karisim ┆ 0.020758 │
+4556.2s 249 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 42   ┆ ham     ┆ 0.015384 │
+4556.2s 250 │ hm-v1 ┆ lightfm_dikkat_id ┆ cv2     ┆ 42   ┆ karisim ┆ 0.023003 │
+4556.2s 251 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 42   ┆ ham     ┆ 0.013753 │
+4556.2s 252 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 42   ┆ karisim ┆ 0.020805 │
+4556.2s 253 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 43   ┆ ham     ┆ 0.013333 │
+4556.2s 254 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 43   ┆ karisim ┆ 0.02088  │
+4556.2s 255 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 44   ┆ ham     ┆ 0.014423 │
+4556.2s 256 │ hm-v1 ┆ lightfm_dikkat_id ┆ val     ┆ 44   ┆ karisim ┆ 0.021553 │
+4556.2s 257 │ hm-v1 ┆ modelsiz          ┆ cv1     ┆ 42   ┆ karisim ┆ 0.017285 │
+4556.2s 258 │ hm-v1 ┆ modelsiz          ┆ cv2     ┆ 42   ┆ karisim ┆ 0.018557 │
+4556.2s 259 │ hm-v1 ┆ modelsiz          ┆ val     ┆ 42   ┆ karisim ┆ 0.018146 │
+4556.2s 260 └───────┴───────────────────┴─────────┴──────┴─────────┴──────────┘
+4562.4s 261 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+4562.4s 262 cells[i][c] = re.sub('\\\\\|', '|', cell)
+4562.6s 263 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+4562.6s 264 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+4563.7s 265 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+4563.8s 266 [NbConvertApp] Writing 356433 bytes to __notebook__.ipynb
+4567.3s 267 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+4568.2s 268 [NbConvertApp] Writing 913161 bytes to __results__.html

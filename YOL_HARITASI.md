@@ -56,8 +56,8 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 | 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana` + karışım (val/cv) tamam (23 Aralık); `sabit_epoch` yok; seçim dosyası `config/`'te |
 | 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 3); seçim dosyası `config/`'te |
 | 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
-| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 15); sırada karışım |
-| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | 23 Aralık: `ana` koşuyor |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 15); seçim dosyası `config/`'te |
+| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 19); seçim dosyası `config/`'te |
 | 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); bütçe kararı verildi (N = 8) |
 | 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8); `olcum` tamam (22 Aralık, C) |
 | 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |

@@ -23,7 +23,7 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
 | Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam, seçimler `config/`'te; kalan: test |
 | Zührenur | SR-GNN | Kaggle | `ana` + karışım tamam (`sabit_epoch = 8`), seçim `config/`'te; kalan: test |
-| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit `ana` tamam (`sabit_epoch = 15`): `HM_Karisim`; `id` `ana`'sı sürüyor |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit ve id: `ana` + karışım tamam (`sabit_epoch` 15 / 19), seçimler `config/`'te; kalan: test. BERT4Rec 26 Aralık kotasıyla |
 | Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` tamam (`sabit_epoch = 2`): `HM_Karisim` koşuyor |
 
 Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.

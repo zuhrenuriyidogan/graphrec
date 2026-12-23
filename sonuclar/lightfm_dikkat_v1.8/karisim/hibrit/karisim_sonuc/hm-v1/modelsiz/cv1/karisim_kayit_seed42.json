@@ -1,0 +1,26 @@
+{
+  "secim_dosyasi": "karisim_secim_modelsiz.json",
+  "secim_sha256": "f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d",
+  "secim": {
+    "beta": 1.0,
+    "gamma": 0.5,
+    "bicim": "ikili",
+    "W": null,
+    "val_ndcg10": 0.01814623025029094,
+    "n_seed": 1,
+    "model": "modelsiz",
+    "sample_id": "hm-v1",
+    "variant": null,
+    "seedler": [
+      42
+    ]
+  },
+  "kosu": "/kaggle/input/notebooks/tunayakc/hm-lightfm-dikkat/results/hm-v1/lightfm_dikkat_hibrit/cv1/optuna_006",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "lightfm_dikkat.py",
+    "model_sha256": "d951d4c5390e0b578dc79f87269098adff2f5318fee5e7473016d9436da6753a"
+  },
+  "pencere": "cv1",
+  "sample_id": "hm-v1"
+}
