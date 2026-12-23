@@ -40,20 +40,37 @@ yüksek, ama ortalama fark 0,000956 ve eşik 0,001; kural gereği baz kalır. El
 Kontrol (23 Aralık): altı koşuda şablon ve model sha256'ları repodaki dosyalarla aynı; özet NDCG@10 kullanıcı
 başı metriklerin ortalamasına eşit; Optuna veritabanında 8 deneme de COMPLETE; yalnız val penceresi var.
 
-Sırada: `ana` (cv1, cv2) → karışım (`HM_Karisim`, `MODEL = "srgnn"`).
+## `ana` (`hm-v1`, seçilen baz; 23 Aralık 2026)
+
+Kaggle, Tesla T4, `DUR` yok. Val seed'leri `dogrula`'dan alındı; `cv1` ve `cv2` (seed 42) bu adımda koşuldu.
+
+| Pencere | Seed | NDCG@10 | Recall@10 | En iyi epoch | Farklı ürün (ilk 10, sıcak havuz) | En sık ürünü gören |
+|---|---|---|---|---|---|---|
+| val | 42 | 0,012571 | 0,018778 | 13 | 10937 | %11,8 |
+| val | 43 | 0,012543 | 0,018707 | 11 | 10100 | %9,0 |
+| val | 44 | 0,013074 | 0,020284 | 7 | 7910 | %12,8 |
+| cv1 | 42 | 0,012446 | 0,018850 | 5 | 6632 | %15,2 |
+| cv2 | 42 | 0,012640 | 0,020302 | 8 | 9140 | %10,6 |
+
+**`sabit_epoch = 8`** (K35: epoch'lar 5, 7, 8, 11, 13; alt medyan). Testten önce commit edilmeli.
+
+Kontrol: 16 koşunun şablon ve model sha256'ları repodaki dosyalarla aynı; özet NDCG@10 kullanıcı başı
+metriklerin ortalamasına eşit; yalnız val, cv1, cv2 pencereleri var.
+
+Sırada: karışım (`HM_Karisim`, `MODEL = "srgnn"`) → seçim JSON'larını commit → `test_2019`.
 
 ## Dosyalar
 
 | Klasör | İçerik |
 |---|---|
 | `tuning/` | `srgnn_optuna.csv` (deneme tablosu), `olcum_srgnn.json` (bütçe raporu). |
-| `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (tune: seed 42; `hm-v1`: seed 42, 43, 44). |
-| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde). |
+| `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (tune: seed 42; `hm-v1`: seed 42, 43, 44; cv1, cv2: seed 42). |
+| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde), `srgnn_ana_kaggle.log`. |
 
 **Eklenenler (23 Aralık):** koşu klasörlerindeki `predictions_top20_{warm,full}` ve `per_user_metrics`
 dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
 yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
 üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
 
-**Ağırlıklar:** GitHub Releases, `agirlik-srgnn-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44); `ana` cv1 ve cv2 henüz yok). Diğer denemelerin ağırlıkları
+**Ağırlıklar:** GitHub Releases, `agirlik-srgnn-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44); ve `ana` cv1, cv2). Diğer denemelerin ağırlıkları
 yalnız Kaggle Output'undadır.
