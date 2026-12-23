@@ -1,0 +1,14 @@
+{
+  "beta": 1.0,
+  "gamma": 0.5,
+  "bicim": "ikili",
+  "W": null,
+  "val_ndcg10": 0.01814623025029094,
+  "n_seed": 1,
+  "model": "modelsiz",
+  "sample_id": "hm-v1",
+  "variant": null,
+  "seedler": [
+    42
+  ]
+}

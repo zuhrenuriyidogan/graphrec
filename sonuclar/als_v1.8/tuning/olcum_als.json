@@ -1,0 +1,38 @@
+{
+  "model": "als",
+  "gpu": null,
+  "kosu_saat_tune": 0.026,
+  "kaynak": "duvar saati",
+  "epoch_saniye": [
+    10.49,
+    12.97
+  ],
+  "en_iyi_epoch": [
+    1,
+    1
+  ],
+  "oran_hm_v1": 2.005,
+  "oran_2019": 1.07,
+  "graf_kosusu": 0,
+  "formul": "t·(N + graf) + t·oran_hm_v1·(6 dogrula + ana + 3 test 2020) + t·oran_2019·3 test 2019",
+  "secenekler": [
+    {
+      "N": 20,
+      "cv_seed": 3,
+      "ana_kosu": 9,
+      "ihtiyac_saat": 1.54
+    },
+    {
+      "N": 12,
+      "cv_seed": 3,
+      "ana_kosu": 9,
+      "ihtiyac_saat": 1.33
+    },
+    {
+      "N": 8,
+      "cv_seed": 1,
+      "ana_kosu": 5,
+      "ihtiyac_saat": 1.02
+    }
+  ]
+}
