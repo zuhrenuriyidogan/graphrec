@@ -54,3 +54,6 @@ Sırada: `ana` (cv1, cv2) → karışım (`HM_Karisim`, `MODEL = "srgnn"`).
 dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
 yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
 üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
+
+**Ağırlıklar:** GitHub Releases, `agirlik-srgnn-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44); `ana` cv1 ve cv2 henüz yok). Diğer denemelerin ağırlıkları
+yalnız Kaggle Output'undadır.
