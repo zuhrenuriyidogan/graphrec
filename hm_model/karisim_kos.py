@@ -239,7 +239,7 @@ def main(argv=None) -> None:
         secim = {**secim_yap(tablolar), "model": ad, "sample_id": sid, "variant": None if a.modelsiz else prmler[0].get("variant"),
                  "seedler": sorted(seeds[:len(tablolar)])}
         a.config.mkdir(parents=True, exist_ok=True)
-        yol.write_text(json.dumps(secim, indent=2))
+        yol.write_text(json.dumps(secim, indent=2), newline="\n")        # sha256 her işletim sisteminde aynı
         print(ad, secim)
         print(f"{yol}  sha256 = {sha256(yol)}")
         return

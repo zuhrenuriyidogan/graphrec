@@ -225,7 +225,7 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → 26 Aralık testleri. Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 - **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
 
@@ -262,6 +262,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   (ifadenin okunuşu, kural değişikliği değil); A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına aşıyor (24,9 > 24 saat; Colab Pro kullanılmaz), kural 8
   verir; GraphSAGE-dikkat Kaggle'a sığmadığı için sunucuda koşar (§20); 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
   `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
+- **Faz 3 sonu:** `ana` bitince karışım (`HM_Karisim`, §21), seçim JSON'ları testten önce commit edilir (kılavuz).
 - **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
   Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).
 - **Etiket (Faz 2 kodu):** `faz2-s2` = `8407eae` (`main`, 21 Aralık): S2 birleştirildikten sonraki kod, Windows'ta tam
@@ -347,7 +348,7 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 | Dosya | sha256 |
 |:---|:---|
 | hm_model/gecmis_karisim.py | `1fbf012e6dd5da6430f92a4999dc0394a20385e755ed0a2f38cbdf3ef3314233` |
-| hm_model/karisim_kos.py | `03bb191466d37ef2c6927708c477fda975af14a26a07420c2d07f518b17a9b22` |
+| hm_model/karisim_kos.py | `04a59df0044430489fdccd51f087793203b905a630735d01d1fcf610ba8ed4f6` |
 | hm_model/karisim_defter.py | `468159ecc6b71dbc632cfbe01357d6db188c841907997b28617de9eef93235a7` |
 | hm_model/karisim_tablo.py | `9d89740c02cd03e947cd0d1ed5e08071f3b13d752f992323708fd25b41c4a049` |
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
