@@ -40,5 +40,7 @@ başı metriklerin ortalamasına eşit; Optuna veritabanında 8 deneme de COMPLE
 | `kosu_ozetleri/` | params, run_manifest, summary, curve, popbias, groups |
 | `../olcum_v1.8/loglar/` | `mlp_dikkat_{ayar,ana,dogrula}_kaggle.log` |
 
-Model ağırlıkları, tahmin dosyaları, kullanıcı başı metrikler ve Optuna veritabanı repoda **yok**; Kaggle'da
-`ana` sürümünün Output'undadır.
+**Eklenenler (23 Aralık):** koşu klasörlerindeki `predictions_top20_{warm,full}` ve `per_user_metrics`
+dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
+yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
+üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
