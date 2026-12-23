@@ -698,4 +698,5 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - `ana` id (hibritin `optuna_006` ayarıyla): val ortalama 0,013836, cv1 0,013795, cv2 0,015384; K35 e = [11, 13, 19, 25, 54] → id `sabit_epoch = 19`.
 - Karışım (hm-v1 val 3 seed): hibrit β 4, γ 2, `sayi`, 0,017316 → 0,025097; id β 8, γ 4, `sayi`, 0,013836 → 0,021079; modelsiz 0,018146. Kabul (ii), R4 ve modelsiz ölçütleri iki kipte de geçti.
 - Seçim dosyaları `config/karisim_secim_lightfm_dikkat_hibrit.json` (`ccaa4229…`) ve `_id.json` (`66f7676b…`); modelsiz dosya aynı çıktı. Test açılmadı.
+- BERT4Rec bırakıldı (§17 eki, 23 Aralık; §10 sırası, `ayar` başlamadan).
 - Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-id-karisim` dalı).

@@ -23,7 +23,7 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
 | Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam, seçimler `config/`'te; kalan: test |
 | Zührenur | SR-GNN | Kaggle | `ana` + karışım tamam (`sabit_epoch = 8`), seçim `config/`'te; kalan: test |
-| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit ve id: `ana` + karışım tamam (`sabit_epoch` 15 / 19), seçimler `config/`'te; kalan: test. BERT4Rec 26 Aralık kotasıyla |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit ve id: `ana` + karışım tamam (`sabit_epoch` 15 / 19), seçimler `config/`'te; kalan: test. BERT4Rec bırakıldı (§17, 23 Aralık) |
 | Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` tamam (`sabit_epoch = 2`): `HM_Karisim` koşuyor |
 
 Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.
@@ -107,7 +107,7 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 |---|---|---|---|
 | A | Öykü | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
 | B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` (ekip sunucusunda, §20) | `HM_SRGNN.ipynb` (Kaggle) |
-| C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
+| C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` (bırakıldı, §17) |
 | D | Aysu | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
 | Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |

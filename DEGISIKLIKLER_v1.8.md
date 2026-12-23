@@ -380,6 +380,10 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   içindir. Ek modeller de N = 8 ile koşulur (K31). Yenilenen kota da yetmezse §10'daki sırayla bırakılır: önce SR-GNN,
   sonra BERT4Rec, SASRec, Two-Tower, en son 2020 testleri. (GraphSAGE-dikkat sunucuya
   taşındığı için (madde 20) B'nin Kaggle'ında yalnızca SR-GNN kalır: N = 8'de 16,8 saat.)
+- *Sonradan (23 Aralık 2026; hiçbir test sonucu görülmeden):* **BERT4Rec bırakıldı** (C hesabının kararı). §10'daki
+  sırada SR-GNN koşulmuş olduğundan sıradaki ek model BERT4Rec'tir; zinciri (`olcum` → test, ≈ 15–20 saat) 26 Aralık
+  kotasıyla 28 Aralık sunumuna yetişmez ve `ayar`'ı diğer modellerin test sonuçlarından sonraya kalırdı. Karar `ayar`
+  başlamadan verildi. Raporda "bütçe nedeniyle bırakıldı" yazılır. Kod değişmedi.
 - **Kod:** yalnızca `optuna_ayar.py` (adım yönetimi). Şablon ve model sha256'ları değişmedi: duman testleri ve
   `olcum` geçerli. `optuna_ayar.py` koşu eşleşme kontrolüne girmez; `ayar` deneme 0 ve 1'i `olcum`'dan alır ve deneme
   2'den sürer. Not defterleri yeniden üretildi; her hesap not defterini yeniden içe aktarır.
