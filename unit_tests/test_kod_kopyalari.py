@@ -46,7 +46,7 @@ def test_agents_sha_tablosu_guncel():
 
 
 def test_fazla_not_defteri_ve_eski_formul_yok():
-    assert {p.name for p in (KOK / "kaggle_notebooklari").glob("*.ipynb")} == {f"HM_{ad}.ipynb" for ad in IPYNB} | {"HM_Aciklama.ipynb", "HM_Tablolar.ipynb"}
+    assert {p.name for p in (KOK / "kaggle_notebooklari").glob("*.ipynb")} == {f"HM_{ad}.ipynb" for ad in IPYNB} | {"HM_Aciklama.ipynb", "HM_Tablolar.ipynb", "HM_Karisim.ipynb"}
     # kaggle_pasteable: not defterlerinin .py kopyaları + veri hattının (Aşama 1-5) Kaggle kopyaları; eski şablon,
     # ALS (yerel CPU) ve zamansız MLP not defterleri kaldırıldı
     assert {p.name for p in (KOK / "kaggle_pasteable").glob("HM_*_kaggle.py")} == (

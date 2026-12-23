@@ -346,3 +346,13 @@ bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.
 dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)). v1.7 readout ağırlıklarını
 öğrenilen yaptı ([`DEGISIKLIKLER_v1.7.md`](DEGISIKLIKLER_v1.7.md)). v1.8 kod hatalarını düzeltti, 2019 birincil testini, zamansal
 grafı, FunkSVD/ItemKNN'i, açıklama ve kullanıcı çalışmasını ekledi ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)).
+
+## Karışım katmanı (§21)
+
+**Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
+
+```bash
+python -m hm_model.karisim_kos sec    --paket <hm-v1> --kosu <.../val/V> --seed 42 ...
+python -m hm_model.karisim_kos uygula --paket <hm-v1> --kosu <.../cv1/V> --seed 42
+python -m unit_tests.k27_karisim --paket <paket>
+```

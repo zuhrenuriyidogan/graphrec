@@ -225,6 +225,8 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
+- **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
+
 **v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt, 19 Aralık'ta onaylandı):** Kod taramasında eski koşuları geçersiz
 kılan hatalar bulundu ve düzeltildi:
 - negatif ürün havuzdaysa havuzdan çıkarılmadan puanlanıyordu (4 yerde);
@@ -342,6 +344,10 @@ tabloları farklı tanımla üretilmiş olabilir; Aşama 11 bunları ayırır):
 
 | Dosya | sha256 |
 |:---|:---|
+| hm_model/gecmis_karisim.py | `1fbf012e6dd5da6430f92a4999dc0394a20385e755ed0a2f38cbdf3ef3314233` |
+| hm_model/karisim_kos.py | `03bb191466d37ef2c6927708c477fda975af14a26a07420c2d07f518b17a9b22` |
+| hm_model/karisim_defter.py | `468159ecc6b71dbc632cfbe01357d6db188c841907997b28617de9eef93235a7` |
+| hm_model/karisim_tablo.py | `9d89740c02cd03e947cd0d1ed5e08071f3b13d752f992323708fd25b41c4a049` |
 | hm_model/sablon.py | `e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659` |
 | hm_model/lightgcn.py | `7f147ec58c2ebffb250c90299cc2842aa4c3d6fc73b4b9d9e5faca345e323996` |
 | hm_model/aciklama.py | `115c6e6d6619b359c512a259c87452dd0b5aa6af22ad1da8a6c11f3bf68cdc18` |
