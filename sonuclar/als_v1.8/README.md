@@ -35,7 +35,7 @@ Resmî `config/` commit'i testten önce ayrıca yapılır; dosyalar açılıp ye
 | `karisim/` | seçim JSON'ları, özet ve tablo, ızgara, karışım tahminleri |
 | `loglar/` | karışım ve `olcum` logları; yerel `ayar`/`dogrula`/`ana` logu saklanmadı |
 
-**Ağırlıklar:** `agirlik-als-v1.8.zip` (sha256 `0b0c6313ee7905d9cc1a86cdb45c5774dd84add32ed174bacbc3bbcad7d53d1e`); GitHub Releases'e elle yüklenir; etiket `agirlik-als-v1.8`. İçerik: (seçilen ayar, `hm-v1`: val seed 42, 43, 44; cv1; cv2).
+**Ağırlıklar (yalnız val):** `agirlik-als-v1.8.zip` (sha256 `b0878bc09aa0e2aec55ead378c30ba0b069413b17ac41208bb3462f57841e64c`); GitHub Releases'e elle yüklenir; etiket `agirlik-als-v1.8`. İçerik: seçilen ayar, `hm-v1` val seed 42, 43, 44 ağırlıkları ve `params` dosyaları. cv1 ve cv2 ağırlıkları yüklenmez, koşuldukları makinede saklanır.
 
 ## sabit_epoch (K35)
 
