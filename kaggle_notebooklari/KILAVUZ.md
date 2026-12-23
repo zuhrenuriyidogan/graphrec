@@ -7,10 +7,91 @@ Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle d
 yeni ürünleri (cold) S2 ile puanlıyor. Bütün not defterleri yeniden içe aktarılır ve duman testi yeniden koşulur. Ayar
 satırları ve adımlar değişmedi.
 
+## Şimdi ne yapılacak (23 Aralık)
+
+`git pull` yaptıktan sonra önce bu bölümü oku.
+
+**Herkes aynı sırayla gider:** `olcum` → `ayar` → (`graf`, yalnız LightGCN) → `dogrula` → `ana` →
+**karışım (`HM_Karisim`, yeni)** → seçim dosyalarını gönder ve commit edilmesini bekle → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık).
+
+Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini değiştirmedi.
+
+| Kim | Model | Nerede | Sırada |
+|---|---|---|---|
+| Öykü | GraphSAGE-dikkat, LightGCN-dikkat | ekip sunucusu (§20) | `ana`'ya kadar, sonra karışım (aşağıdaki yerel komut) |
+| Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
+| Öykü | ALS, FunkSVD | yerel | `ana`'ya kadar, sonra karışım (yerel komut) |
+| Zührenur | SR-GNN | Kaggle | `ayar` bitti; `dogrula` → `ana` → `HM_Karisim` |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | `ana`'ya kadar, sonra `HM_Karisim` |
+| Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` bitti (`sabit_epoch = 2`): `HM_Karisim` koşulabilir |
+
+Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.
+26 Aralık'tan erken (24–25) test yalnız koşulacak **bütün** modellerin `ana`'sı ve seçim dosyaları commit edildiyse yapılır:
+bir test sonucu görüldükten sonra hâlâ süren bir ayar o sonuçtan etkilenmemeli.
+`HM_Karisim`'i Kaggle'da ilk Aysu (MLP-dikkat) koşar; sonucu haber verene kadar not defteri sınanmamış sayılır.
+
+### Karışım nedir
+
+Eğitimden sonra model skoruna iki bilgi eklenir: son 14 günün satışı ve müşterinin daha önce aldığı ürünler
+(`DEGISIKLIKLER_v1.8.md` §21). Yeniden eğitim yoktur, GPU gerekmez. Orijinal sonuçlar raporda aynen kalır; karışım
+ayrı tabloda "keşif" olarak verilir.
+
+### 1. Val adımı (`ana` bittikten sonra, model başına bir kez)
+
+1. Kaggle → yeni not defteri → **File → Import Notebook** → `kaggle_notebooklari/HM_Karisim.ipynb` (`main`).
+2. **Add Input:** `hm-v1-ana` paketi ve modelin `ana` not defterinin son çıktısı. Not defteri `tuning/{model}_optuna.csv`
+   bulamazsa `ayar`/`dogrula` çıktısını da ekle.
+3. Yalnız `MODEL` satırını yaz: `als`, `funksvd`, `mlp_dikkat`, `lightfm_dikkat`, `lightgcn_dikkat`,
+   `graphsage_dikkat`, `two_tower`, `sasrec`, `bert4rec`, `srgnn`. LightFM'in `id` kipi için ayrıca `KIP = "id"`.
+4. **Accelerator: None** → **Save Version → Save & Run All**.
+5. Output'tan şunları gönder: `config/karisim_secim_{model}.json`, `config/karisim_secim_modelsiz.json`,
+   `karisim_ozet.csv`, `karisim_tablo.csv` ve logdaki `sha256` satırları.
+
+`DUR` çıkarsa kodu değiştirme; ekran görüntüsünü gönder. Bu not defteri Kaggle'da henüz koşulmadı; ilk koşan ekibe
+sonucu haber versin.
+
+Sunucu ve yerel modeller için aynı adım (repo kökünden; `--girdi` o modelin sonuç klasörü):
+
+```bash
+python3 -m hm_model.karisim_defter --model <m> --girdi <sonuc_klasoru> --paket hm-v1 \
+    --paketler ~/hm_data/packages --cikti ~/hm_data/karisim_<m>
+```
+
+### 2. Seçim dosyalarını commit etmek (testten ÖNCE)
+
+İki JSON'u `sabit_epoch` gibi Talha'ya gönder; `config/` altına commit edilir ve sha256 değerleri not edilir.
+Dosyayı açıp kaydetme ya da yeniden biçimlendirme: sha256 değişir. `karisim_secim_modelsiz.json` herkeste aynı
+çıkmalı; farklı çıkarsa durup ekibe haber ver. Testten sonra bu dosyalar değiştirilmez.
+
+### 3. Test günü (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık)
+
+1. Önce model not defterinde `OPTUNA_ADIM = "test_2019"` (aşağıda madde 7), her zamanki gibi.
+2. Sonra `HM_Karisim`'de: `TEST_PAKET = "hm-v1-2019"`, `TEST_ONAY = True`, `SECIM_SHA256` ve `MODELSIZ_SHA256` = commit
+   edilen dosyaların sha256'sı. **Add Input:** `hm-v1-2019-paket`, modelin test çıktısı ve 1. adımın `HM_Karisim`
+   çıktısı (seçim dosyaları oradan okunur).
+3. Test bir kez koşulur. 2020 testi yapılırsa aynı işlem `TEST_PAKET = "hm-v1-ana"` ile.
+
+**Sunucu ve yerel modeller (GraphSAGE, LightGCN, ALS, FunkSVD):** önce model testi (`optuna_ayar test`), sonra repo
+kökünden:
+
+```bash
+python3 -m hm_model.karisim_defter --model <m> --girdi <sonuc_klasoru> --paket hm-v1 \
+    --paketler ~/hm_data/packages --cikti ~/hm_data/karisim_<m> \
+    --test-paket hm-v1-2019 --test-onay --secim-sha256 <A> --modelsiz-sha256 <B>
+```
+
+- `<A>` = `karisim_secim_{model}.json`, `<B>` = `karisim_secim_modelsiz.json` sha256'sı (commit edilenler).
+- `--cikti` val koşusuyla **aynı** klasör olmalı. "Test bir kez" kilidi önceki test sonucunu yalnız `--cikti` ve `--girdi`
+  altında arar; yeni bir klasör vermek ikinci bir test koşusuna izin verir. Seçim dosyaları da oradaki `config/`'tan okunur.
+- Windows'ta `python3 -m` yerine `py -m` kullan ve önce `PYTHONUTF8=1` ayarla (val komutu için de).
+- `--girdi` altında modelin `hm-v1-2019/.../test` koşuları (3 seed) ve `tuning/{model}_optuna.csv` bulunmalı.
+- 2020 testi yapılırsa `--test-paket hm-v1` (yerel paket adı `hm-v1`, Kaggle'daki `hm-v1-ana` ile aynı veri).
+
 ## Kurallar
 
 - Notebook'taki koda dokunulmaz. Yalnızca aşağıda adı geçen ayar satırları değişir: `KIP`, `SORGU_ANI_TESTI`,
-  `GPU_AYNI_SEED_KONTROLU`, `AYNI_SEED_SARTI` (yalnızca Talha söylerse), `OPTUNA_ADIM`, `OPTUNA_SABIT_EPOCH` (HM_Aciklama'da `ADIM`, HM_Tablolar'da `DONEM`).
+  `GPU_AYNI_SEED_KONTROLU`, `AYNI_SEED_SARTI` (yalnızca Talha söylerse), `OPTUNA_ADIM`, `OPTUNA_SABIT_EPOCH` (HM_Aciklama'da `ADIM`, HM_Tablolar'da `DONEM`;
+  HM_Karisim'de `MODEL`, `KIP`, `VARYANT`, `TEST_PAKET`, `TEST_ONAY`, `SECIM_SHA256`, `MODELSIZ_SHA256`).
 - Hata çıkarsa kodu düzeltmeye çalışma. Hatayı bana açıkla ve "ekran görüntüsünü Talha'ya at" de.
 - Ücretli servis yok; her şey Kaggle'ın ücretsiz GPU'sunda.
 - Test adımı bir kere koşulur. Sonuç kötü çıksa da tekrar koşulmaz, ayar değiştirilmez.
@@ -24,9 +105,9 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | Hesap | Kişi | Çekirdek not defteri | Ek not defteri (çekirdek bitince) |
 |---|---|---|---|
 | A | Öykü | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
-| B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` | `HM_SRGNN.ipynb` |
+| B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` (ekip sunucusunda, §20) | `HM_SRGNN.ipynb` (Kaggle) |
 | C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
-| D | Aysun | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
+| D | Aysu | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
 | Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 
@@ -109,7 +190,10 @@ süresini ölçer; deneme sayısı N (20, 12 ya da 8) en kısıtlı hesaba göre
 5. **`OPTUNA_ADIM = "dogrula"`**: Talha'ya haber vermeden geçilmez.
 6. **`OPTUNA_ADIM = "ana"`**: val, cv1, cv2. Bitince çıktıda "sabit_epoch = <sayı>" yazar; bu sayıyı Talha'ya
    gönder.
-7. **`OPTUNA_ADIM = "test_2019"`** (birincil test):
+**Karışım (`HM_Karisim`):** `ana` bitince, testten ÖNCE. Ayrı not defteri, GPU gerekmez; adımlar yukarıda
+"Şimdi ne yapılacak" bölümünde. Seçim dosyaları commit edilmeden 7. adıma geçilmez.
+
+7. **`OPTUNA_ADIM = "test_2019"`** (birincil test; test bitince `HM_Karisim`'in test adımı):
    - `OPTUNA_SABIT_EPOCH = <Talha'nın git'e kaydettiği sayı>`.
    - Bir kez koşulur.
 8. **`OPTUNA_ADIM = "test"`** (2020, ikincil): aynı sabit epoch ile; zaman kalırsa ve Talha derse.

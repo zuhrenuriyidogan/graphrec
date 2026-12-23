@@ -4,6 +4,8 @@ Kaynak: donmuş belge v1.8 (`DEGISIKLIKLER_v1.8.md`) (Bölüm 4 aşamaları, Bö
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+
 **Değişmeyen ilke:** herkes aynı şablonla eğitir (`hm_model/sablon.py`, Kaggle'da `HM_*_kaggle.py`). Şablon
 veriyi yükler, kesimi kontrol eder (K26), epoch 0 kontrolünü yapar (K25), erken durdurur (K21, K22), top-20
 dosyalarını yazar (K16), tek puanlayıcıdan geçirir (K18), kayıtları tutar (K28), K27 testini çalıştırır. Model
@@ -22,6 +24,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 | 2. K33 | `dogrula` (en iyi deneme eşiği aşarsa onu ve bazı `hm-v1` val'de 3 seed) | `selected` sütunu |
 | 3. Aşama 8 | `ana` (seçilen ayar, val/cv1/cv2 × 42/43/44; 9 en iyi epoch ve alt medyan yazdırılır) | sabit epoch |
 | 4. Kayıt | sabit epoch ve 9 değer test öncesi commit edilir (madde 8) | commit |
+| 4b. Karışım (§21) | `HM_Karisim` / `python -m hm_model.karisim_defter` (`ana` sonrası, testten önce; model başına bir kez) | `config/karisim_secim_{model}.json` (testten önce commit) |
 | 5. Aşama 9 | `test --test-onay --sabit-epoch N --paket-test hm-v1-2019` (birincil; Kaggle `test_2019`), sonra 2020 (`test`, ikincil); her seed bir kez | test sonuçları |
 | 6. Açıklama | `HM_Aciklama`: `anket` (LightGCN val seed 42 biter bitmez), `sadakat`, `demo` | anket/, sadakat/, demo_verisi.json |
 | 7. Tablolar | `HM_Tablolar`: `DONEM` 2019, 2020 | karşılaştırma ve ortalama tabloları |
@@ -31,36 +34,38 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 **Sıra (önkoşullara göre):**
 1. Faz 1: kod ve smoke doğrulama turu.
 2. Faz 2: dört hesapta GPU deneme koşusu; bütçe kararı (`N_DENEME`, `CV_SEEDLER`, `BUTCE_KARARI`) commit edilir; karar yokken `ayar` DUR verir.
-3. Faz 3: `ayar` → `dogrula` → `ana`, hesap düzeni `kaggle_notebooklari/KILAVUZ.md`'de:
+3. Faz 3: `ayar` → `dogrula` → `ana` → karışım, hesap düzeni `kaggle_notebooklari/KILAVUZ.md`'de:
    - A: LightGCN + graf, sonra Two-Tower;
-   - B: GraphSAGE, sonra SASRec;
+   - B: GraphSAGE, sonra SR-GNN;
    - C: LightFM hibrit + id, sonra BERT4Rec;
-   - D: MLP-dikkat, sonra SR-GNN;
-   - yerel CPU: ALS, FunkSVD, ItemKNN.
-4. Faz 4: sabit epoch commit; 2019 testi, sonra 2020.
+   - D: MLP-dikkat, sonra SASRec;
+   - yerel: ALS (CPU), FunkSVD (GPU); ItemKNN koşulmaz (§16).
+4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık).
 5. Faz 5: tablolar, anket analizi, rapor.
 
 Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Sunum: 28 Aralık 2026 (Pazartesi); en geç yükleme: 29 Aralık 2026 (Salı).
 
 ## Model durumu
 
+**Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
+
 | # | Model | Sahip | Koşan hesap | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `olcum` tamam (22 Aralık, 0,01626; `sonuclar/OLCUM_v1.8.md`); ayar bütçe kararını bekliyor |
-| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `olcum` tamam (22 Aralık, GPU, 0,01139); ayar bütçe kararını bekliyor |
+| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `olcum` tamam (22 Aralık, 0,01626; `sonuclar/OLCUM_v1.8.md`); bütçe kararı verildi (N = 8); 22 Aralık'ta yerelde koşuyordu |
+| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `olcum` tamam (22 Aralık, GPU, 0,01139); bütçe kararı verildi (N = 8); 22 Aralık'ta yerelde koşuyordu |
 | 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
-| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada; 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
-| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada (ayar hibritten) |
-| 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); ayar bütçe kararını bekliyor |
-| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
-| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, B, 0,01075); ayar bütçe kararını bekliyor |
-| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); ayar bütçe kararını bekliyor |
-| 7 | GraphSAGE-dikkat | Kişi 2 | B | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,00709 / 0,00560: aynı seed'le farklı); ayar bütçe kararını bekliyor |
-| 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; ayar sırada |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8); 22 Aralık'ta `ayar` koşuyordu (C); 1. bulgu `eski_dosyalar/sonuclar/LIGHTFM_HIBRIT.md` |
+| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8) (ayar hibritten) |
+| 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); bütçe kararı verildi (N = 8) |
+| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8); `olcum` tamam (22 Aralık, C) |
+| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, B, 0,01075); N = 8 `ayar` tamam (23 Aralık); `dogrula` başlatıldı (23 Aralık); sırada `ana` → karışım |
+| 6 | LightGCN-dikkat | Kişi 1 | ekip sunucusu (§20) | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); bütçe kararı verildi (N = 8); ekip sunucusunda (§20) |
+| 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | öğrenilen readout; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,00709 / 0,00560: aynı seed'le farklı); bütçe kararı verildi (N = 8); ekip sunucusunda (§20; 22 Aralık'ta başlatıldı) |
+| 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8) |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
-| ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); ayar bütçe kararını bekliyor |
+| ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 2); sırada karışım |
 
-*Sahip:* kural belgesindeki kod sahibi. *Koşan hesap:* `kaggle_notebooklari/KILAVUZ.md`'deki Kaggle hesabı (A Öykü, B Zührenur, C Tunay, D Aysun) ya da
+*Sahip:* kural belgesindeki kod sahibi. *Koşan hesap:* `kaggle_notebooklari/KILAVUZ.md`'deki Kaggle hesabı (A Öykü, B Zührenur, C Tunay, D Aysu) ya da
 yerel CPU (Öykü).
 
 Ortak kod: `readout.py` (öğrenilen ağırlıklar) -> `dizi.py` (geçmiş) -> `zaman.py` (τ örneklemesi, mevsim, puanlama) -> model.
@@ -120,14 +125,16 @@ ortalamasıdır (v1.8 madde 5).
   çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse `DEGISIKLIKLER_v1.8.md` §10
   sırasıyla bırakılır. Karar ve gerekçe `DEGISIKLIKLER_v1.8.md` §17'de, hesap tablosu `sonuclar/OLCUM_v1.8.md`'de. Model sha256'ları değişmedi; duman ve `olcum` geçerli.
 
-## Faz 3: ayar → dogrula → ana
+## Faz 3: ayar → dogrula → ana → karışım
 
 - Adımlar yukarıdaki "Optuna ile baştan" tablosunda; hesap düzeni `kaggle_notebooklari/KILAVUZ.md`'de.
 - **Sabit epoch (K35):** `ana` bitince not defteri bütün en iyi epoch'ları (9, ya da cv1/cv2 tek seed ise 5) ve alt
   medyanı yazar. Bu sayı test öncesi Talha'ya gönderilir ve commit edilir. ALS ve ItemKNN epoch'suzdur.
 - **Anket ağırlıkları:** LightGCN-dikkat'in seçilen ayarı, `hm-v1` val seed 42 koşusu (`dogrula`'da ya da `ana`'nın
   ilk koşusunda üretilir). Anket malzemesi bu koşu biter bitmez `HM_Aciklama` (`ADIM = "anket"`) ile üretilir.
-- **Bitti sayılır:** her modelin `tuning/{model}_optuna.csv`'si (`selected`) ve `ana` koşuları tamam.
+- **Karışım (§21):** `ana`'dan sonra, testten önce, model başına `HM_Karisim` (ya da `karisim_defter`); seçim JSON'ları
+  commit edilir. Adımlar `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak".
+- **Bitti sayılır:** her modelin `tuning/{model}_optuna.csv`'si (`selected`), `ana` koşuları ve karışım seçim dosyası tamam.
 
 ## Faz 4: test
 
@@ -185,8 +192,8 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 23 Aralık | Anket uygunluk ölçütü eki (öneri geçmişte olmasın) danışmana |
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |
 | 24-25 Aralık | Çekirdek `dogrula` → `ana`; sadakat ölçümü |
-| 25 Aralık | Sabit epoch'lar commit |
-| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse); 2020 testleri (zaman kalırsa); anket kapanır |
+| 25 Aralık | Sabit epoch'lar ve karışım seçim dosyaları commit |
+| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) ve karışımın test adımı (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık); 2020 testleri (zaman kalırsa); anket kapanır |
 | 27 Aralık | HM_Tablolar, anket analizi, demo verisi, rapor, sunum |
 | 28 Aralık (Pazartesi) | Sunum |
 | 29 Aralık (Salı) | En geç yükleme (rapor, kod, demo) |

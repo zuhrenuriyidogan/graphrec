@@ -420,3 +420,43 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
 - **SR-GNN'in zamanı (ekip kararı, §17'deki koşulun değişmesi; SR-GNN `ayar`'ı başlamadan):** GraphSAGE-dikkat artık B'nin
   Kaggle kotasını kullanmadığı için SR-GNN, GraphSAGE `ana`'sı ve 26 Aralık yenilemesi beklenmeden, bu dal `main`'e
   birleşince B'nin Kaggle'ında başlayabilir (N = 8; ölçülen ihtiyaç 16,8 saat). §10'daki bırakma sırası değişmez.
+
+## 21. Geçmiş ürün ve güncellik karışımı (23 Aralık 2026; hiçbir test sonucu görülmeden)
+
+**Ne görülmüştü:** baz `olcum`; SR-GNN ve MLP-dikkat `ayar` val sonuçları; kayıtlı listelerde geçmiş ürün tanısı
+(SCIENCE_GOREV §4); ayrıca karışımın **tune val, cv1 ve cv2 üzerindeki keşif taraması** (tek seed). cv1/cv2 yalnız ALS
+ve modelsiz kontrol için koşuldu. Aşağıdaki ızgara bu sonuçlar görüldükten SONRA sabitlendi. 2019 ve 2020 test
+pencereleri açılmadı.
+
+**Gerekçe:** danışman gereksinimi (23 Aralık): sistem daha önce alınan ürünleri de bir ağırlıkla önerebilmeli.
+
+**Yöntem (eğitimsiz, skor sonrası):** `skor'(u,i) = skor(u,i)/σ + β·pop(i) + γ·h(u,i)`
+- `σ`: modelin ham skorlarının std'si (eğitimdeki ilk 512 müşteri × son 14 günde satan ürünler). Hedef kullanılmaz.
+- `pop(i) = log1p(n_last14) / max log1p(n_last14)` (yalnız `item_dyn`).
+- `h(u,i)`: müşteri ürünü kesimden önce almadıysa 0; aldıysa `ikili`=1, `yakinlik14`=exp(−yaş/14),
+  `yakinlik56`=exp(−yaş/56), `sayi`=log2(1 + alım günü sayısı).
+- Izgara: β ∈ {0; 0,5; 1; 2; 4; 8; 16; 32}, γ ∈ {0; 0,5; 1; 2; 4; 8; 16; 32; 64; 128; 256; 512}, h'nin 4 biçimi.
+  "Son W gün" filtresi ızgarada yok (keşifte hiçbir model seçmedi).
+- Geçmiş ürünler kendi aralarında aynı toplam skorla sıralanır; ayrı bir sıralama kuralı yoktur.
+
+**Seçim:** model başına, `hm-v1` val, seed 42/43/44 ortalaması NDCG@10 (T1, `next_distinct`); eşitlikte küçük γ, sonra
+küçük β. `config/karisim_secim_{model}.json` olarak **her testten önce commit edilir**; cv1, cv2 ve testlerde sabittir (K36).
+
+**Kapsam:** raporlanan bütün öğrenilen modellere aynı ızgara. Kontrol: **Karışım-modelsiz** (β·pop + γ·h, model skoru 0).
+R1–R4 değişmez. `new_item` görevinde geçmiş çıkarıldığı için γ etkisizdir (K8 değişmez).
+
+**Raporlama:** orijinal (ağırlıksız) sonuçlar birincil tablolarda aynen kalır. Karışım sonuçları ayrı tabloda, R4 ve
+Karışım-modelsiz ile yan yana, "keşif" etiketiyle verilir; onaylayıcı Holm ailesine girmez. Model katkısı iddiası
+ancak karışım hem R4'ü hem Karışım-modelsiz'i geçerse yazılır (müşteri eşli %95 güven aralığı ile).
+
+**Kabul:** (i) tune val'de karışım − ham > K32 eşiği (≥ 0,001; GraphSAGE ≈ 0,0015) **ve** (ii) aynı fark `hm-v1` val 3
+seed ortalamasında da eşiğin üstünde. (ii) sağlanmazsa o modelde karışım "gereksinimi karşılayan sezgisel katman" olarak
+verilir, kazanç iddiası yapılmaz.
+
+**Sınırlamalar:** epoch ve ayar ham skorla seçildi; β, γ val'de seçildiği için val iyimserdir; kazancın büyük kısmı
+popülerlik ve geçmiş terimlerinden gelir; ilk satışı ≤ 14 gün olan ürünler (tune val hedeflerinin %18'i) çözülmedi.
+
+**Sonradan önerilen terimler** (ürün varyantı, kategori eğilimi, 7 gün / yaş grubu popülerliği) ve kategoriye göre negatif örnekleme bu maddenin kapsamında değildir; benimsenirse yeni dosyalarla ve ayrı bir tarihli maddeyle eklenir, bu ızgara değiştirilmez.
+
+**Onay:** ekip ve danışman, 23 Aralık 2026.
+

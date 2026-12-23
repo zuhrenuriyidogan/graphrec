@@ -11,9 +11,11 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 3 | Metrikler, top-20 yardımcısı, tek puanlayıcı, R1-R4 referansları | tamam |
 | 4 | 30 kontrollük sızıntı denetimi, enjeksiyon testi, birim testleri | smoke, tune, v1: **30/30** |
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | dördü de Kaggle'da (Public; 2019: `hm-v1-2019-paket`), Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı |
-| 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; smoke doğrulama turu bütün gruplarla geçti ([`sonuclar/DUMAN_TURU_v1.8.md`](sonuclar/DUMAN_TURU_v1.8.md)); v1.8 ön kaydı 19 Aralık'ta danışmanca onaylandı; Faz 2 kodu `faz2-s2` etiketinde (`main`'de); Faz 2 duman testi ve `olcum` 21 Aralık'ta başladı; zamansal graf düzeltmesi (madde 15) sonrası LightGCN-dikkat ve GraphSAGE-dikkat'in duman testi ve `olcum`'u yinelendi; bütçe kararı 22 Aralık'ta verildi (**N = 8**, cv1/cv2 tek seed; ekler 26 Aralık kotasıyla; GraphSAGE-dikkat ekip sunucusunda; `DEGISIKLIKLER_v1.8.md` §17, §20), sırada Faz 3 (`ayar`). Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
+| 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; smoke doğrulama turu bütün gruplarla geçti ([`sonuclar/DUMAN_TURU_v1.8.md`](sonuclar/DUMAN_TURU_v1.8.md)); v1.8 ön kaydı 19 Aralık'ta danışmanca onaylandı; Faz 2 kodu `faz2-s2` etiketinde (`main`'de); Faz 2 duman testi ve `olcum` 21 Aralık'ta başladı; zamansal graf düzeltmesi (madde 15) sonrası LightGCN-dikkat ve GraphSAGE-dikkat'in duman testi ve `olcum`'u yinelendi; bütçe kararı 22 Aralık'ta verildi (**N = 8**, cv1/cv2 tek seed; ekler 26 Aralık kotasıyla; GraphSAGE-dikkat ekip sunucusunda; `DEGISIKLIKLER_v1.8.md` §17, §20), Faz 3 (`ayar` → `ana`) sürüyor; `ana` sonrası karışım. Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
 Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
+
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 ---
 
@@ -346,3 +348,13 @@ bazı zamanlı yaptı, sonuç her zaman zamanlı (K56 d-f; [`DEGISIKLIKLER_v1.5.
 dizi modellerine pooled readout ekledi (K56 f-g; [`DEGISIKLIKLER_v1.6.md`](DEGISIKLIKLER_v1.6.md)). v1.7 readout ağırlıklarını
 öğrenilen yaptı ([`DEGISIKLIKLER_v1.7.md`](DEGISIKLIKLER_v1.7.md)). v1.8 kod hatalarını düzeltti, 2019 birincil testini, zamansal
 grafı, FunkSVD/ItemKNN'i, açıklama ve kullanıcı çalışmasını ekledi ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)).
+
+## Karışım katmanı (§21)
+
+**Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
+
+```bash
+python -m hm_model.karisim_kos sec    --paket <hm-v1> --kosu <.../val/V> --seed 42 ...
+python -m hm_model.karisim_kos uygula --paket <hm-v1> --kosu <.../cv1/V> --seed 42
+python -m unit_tests.k27_karisim --paket <paket>
+```
