@@ -666,3 +666,10 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - `ana`: cv1 0,015294 (en iyi epoch 1), cv2 0,017620 (4); K35 e = [1, 4, 15, 16, 17] → hibrit `sabit_epoch = 15`. `id` kipinin `ana` koşusu sürüyor.
 - Duman özetleri: LightFM-dikkat hibrit ve BERT4Rec `sonuclar/olcum_v1.8/kosu_ozetleri/hm-v1-smoke/` altına eklendi.
 - Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-sonuclari` dalı).
+
+## 23 Aralık 2026: sonuç dalları `main`'de
+
+- Birleştirilen dallar: `srgnn`, `mlp-dikkat-ayar-sonucu`, `lightfm-dikkat-sonuclari`, `als-v1.8`, `funksvd-v1.8`, `graphsage-v1.8`. Dallar silinmedi. Kod değişmedi.
+- SR-GNN `dogrula`: deneme 4 ortalama 0,013686, baz 0,012729; fark 0,000956 < 0,001, baz seçildi. `ana`: cv1 0,012446, cv2 0,012640; `sabit_epoch = 8`.
+- MLP-dikkat: baz seçildi; val ortalaması 0,010952; `sabit_epoch = 2`.
+- Kalan: SR-GNN, MLP, LightFM karışımı; LightFM `id` `ana`; karışım seçim dosyalarının `config/`'e, sabit epoch'ların commit edilmesi (testten önce). Ağırlık Release'leri yalnız SR-GNN ve MLP için yüklü.

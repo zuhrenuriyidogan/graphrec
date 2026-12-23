@@ -17,6 +17,8 @@ Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kurallar�
 
 **23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
+**23 Aralık (öğleden sonra):** sonuç dalları `main`'de (`sonuclar/{model}_v1.8/`). ALS, FunkSVD, GraphSAGE-dikkat: `ana` + karışım (val/cv) tamam; SR-GNN: `ana` tamam (`sabit_epoch = 8`), karışım koşuyor; MLP-dikkat: `ana` tamam (`sabit_epoch = 2`), karışım koşuyor; LightFM-dikkat hibrit: `ana` tamam (`sabit_epoch = 15`), `id` kipinin `ana`'sı sürüyor. LightGCN, SASRec, BERT4Rec, Two-Tower için depoda yeni sonuç yok. Testten önce: karışım seçim dosyaları `config/`'e, sabit epoch'lar commit edilecek. Test açılmadı.
+
 ---
 
 ## 1. Depo yapısı

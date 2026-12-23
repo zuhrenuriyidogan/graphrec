@@ -18,13 +18,13 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 
 | Kim | Model | Nerede | Sırada |
 |---|---|---|---|
-| Öykü | GraphSAGE-dikkat | ekip sunucusu (§20) | `ana`'ya kadar, sonra karışım (aşağıdaki yerel komut) |
+| Öykü | GraphSAGE-dikkat | ekip sunucusu (§20) | `ana` + karışım tamam; kalan: seçim dosyası commit, test |
 | Öykü | LightGCN-dikkat | Kaggle A (§20 eki) | `graf` → `dogrula` → `ana` → `HM_Karisim` |
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
-| Öykü | ALS, FunkSVD | yerel | `ana`'ya kadar, sonra karışım (yerel komut) |
-| Zührenur | SR-GNN | Kaggle | `ayar` bitti; `dogrula` → `ana` → `HM_Karisim` |
-| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | `ana`'ya kadar, sonra `HM_Karisim` |
-| Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` bitti (`sabit_epoch = 2`): `HM_Karisim` koşulabilir |
+| Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam; kalan: seçim dosyaları commit, test |
+| Zührenur | SR-GNN | Kaggle | `ana` tamam (`sabit_epoch = 8`); `HM_Karisim` koşuyor |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit `ana` tamam (`sabit_epoch = 15`): `HM_Karisim`; `id` `ana`'sı sürüyor |
+| Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` tamam (`sabit_epoch = 2`): `HM_Karisim` koşuyor |
 
 Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.
 26 Aralık'tan erken (24–25) test yalnız koşulacak **bütün** modellerin `ana`'sı ve seçim dosyaları commit edildiyse yapılır:
