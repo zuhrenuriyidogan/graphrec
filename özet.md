@@ -629,6 +629,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
   - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
   - D SASRec: https://www.kaggle.com/code/aysuulusoy/hm-sasrec
+  - B SR-GNN `ayar`: https://www.kaggle.com/code/zhrenurydoan/srgnn-ayar
+  - B SR-GNN `dogrula`: https://www.kaggle.com/code/zhrenurydoan/srgnn-dogrula
+  - B SR-GNN `ana` (ağırlıklar, `sabit_epoch = 8`): https://www.kaggle.com/code/zhrenurydoan/sr-gnn-ana
+  - B SR-GNN karışım: https://www.kaggle.com/code/zhrenurydoan/hm-kar-m-srgnn
+  - D MLP-dikkat `ayar` / `ana` / `dogrula` (aynı notebook'un sürümleri): https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat-ayar
+  - C LightFM-dikkat (loglardaki girdi adı): https://www.kaggle.com/code/tunayakc/hm-lightfm-dikkat
 
 ## 4. Öğrenilen dersler
 
