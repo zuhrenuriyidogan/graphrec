@@ -624,7 +624,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   N = 8'de 24,1. Karar 22 Aralık'ta verildi: N = 8 (`DEGISIKLIKLER_v1.8.md` §17).
 - **Gözlem:** MLP-dikkat ve GraphSAGE-dikkat da LightGCN gibi ortak liste öneriyor; SASRec ve SR-GNN çeşitli. Dizi
   modellerinin readout ağırlıkları 57–112 gün kovasında toplanıyor.
-- **Kaggle oturumları (herkese açık; çıktılar API ile indirilebilir):**
+- **Kaggle oturumları** (bazıları gizli; gizli olanı yalnız sahibi ve ortak ettikleri açar):
   - B GraphSAGE-dikkat `olcum`: https://www.kaggle.com/code/zhrenurydoan/graph/notebook?scriptVersionId=386132636
   - B SR-GNN: https://www.kaggle.com/code/zhrenurydoan/hm-srgnn/log
   - D MLP-dikkat: https://www.kaggle.com/code/aysuulusoy/hm-mlp-dikkat
