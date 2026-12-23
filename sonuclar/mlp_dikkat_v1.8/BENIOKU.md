@@ -1,0 +1,49 @@
+# MLP-dikkat sonuçları (v1.8, D hesabı; 22–23 Aralık 2026)
+
+Kaggle, Tesla T4. Sıra: `ayar` → `ana` → `dogrula` (`ayar`da eşiği aşan deneme olmadığı için `dogrula`
+koşu yapmadı; seçim sırası sonucu değiştirmez).
+
+## Seçim (K33)
+
+N = 8 denemenin hiçbiri bazı 0,001'den fazla geçmedi (en yüksek: deneme 3, tune val 0,011162; baz 0,010861).
+**Seçilen: baz (deneme 0)** — d 64, dropout 0,2, id_drop 0,2, katmanlar 128-64, l2 0,0001, lr 0,002, τ 14.
+
+## `ana` (`hm-v1`; T1 next_distinct)
+
+| Pencere | Seed | NDCG@10 | Recall@10 | En iyi epoch | Farklı ürün (ilk 10, sıcak havuz) | En sık ürünü gören |
+|---|---|---|---|---|---|---|
+| val | 42 | 0,011035 | 0,017049 | 6 | 4679 | %31,9 |
+| val | 43 | 0,011082 | 0,017989 | 3 | 3396 | %52,8 |
+| val | 44 | 0,010740 | 0,018486 | 2 | 1616 | %55,1 |
+| cv1 | 42 | 0,010128 | 0,016493 | 1 | 397 | %69,6 |
+| cv2 | 42 | 0,011016 | 0,018171 | 1 | 430 | %83,4 |
+
+Val ortalaması **0,010952**. **`sabit_epoch = 2`** (K35: epoch'lar 1, 1, 2, 3, 6; alt medyan). Testten önce
+`main`'e girmeli.
+
+## Sınırlamalar
+
+- Ham model val'de modelsiz referansların bir kısmının altında (`hm-v1` val NDCG@10: R1 0,0053, R2 0,0120,
+  R3 0,0147, R4 0,0161). Karışım adımı (`HM_Karisim`) MLP için henüz koşulmadı.
+- cv1/cv2'de en iyi epoch 1 ve listeler dar: kullanıcıların %70–83'ü aynı ürünü ilk 10'da görüyor.
+
+## Denetim (23 Aralık)
+
+13 koşunun (8 tune, 5 `hm-v1`) şablon ve model sha256'ları repodaki dosyalarla aynı; özet NDCG@10 kullanıcı
+başı metriklerin ortalamasına eşit; Optuna veritabanında 8 deneme de COMPLETE; test penceresi yok.
+
+## Dosyalar
+
+| Yer | İçerik |
+|---|---|
+| `tuning/` | `mlp_dikkat_optuna.csv`, `olcum_mlp_dikkat.json` |
+| `kosu_ozetleri/` | params, run_manifest, summary, curve, popbias, groups |
+| `../olcum_v1.8/loglar/` | `mlp_dikkat_{ayar,ana,dogrula}_kaggle.log` |
+
+**Eklenenler (23 Aralık):** koşu klasörlerindeki `predictions_top20_{warm,full}` ve `per_user_metrics`
+dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar
+yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük, bir kısmı GitHub sınırı olan 100 MB'ın
+üstünde). Onlar Kaggle'daki notebook sürümünün Output'undadır; o sürümü silmeyin.
+
+**Ağırlıklar:** GitHub Releases, `agirlik-mlp_dikkat-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44), cv1, cv2). Diğer denemelerin ağırlıkları
+yalnız Kaggle Output'undadır.
