@@ -96,7 +96,7 @@ ardından `aciklama` ve `tablolar`.
 
 `fit_seconds` son sonuç klasörlerindeki 240 koşunun hepsinde yazıldı (cihaz: cpu).
 Loglar, koşu özetleri, 2020 tabloları ve açıklama çıktıları: `sonuclar/duman_turu_v1.8_windows/` (2019 test
-sonuçları ve model ağırlıkları hariç; içerik `BENIOKU.md`'de).
+sonuçları ve model ağırlıkları hariç; içerik `README.md`'de).
 
 **Yapılanlar ve yapılmayanlar:**
 
