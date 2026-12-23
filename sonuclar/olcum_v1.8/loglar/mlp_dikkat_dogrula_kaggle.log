@@ -1,0 +1,39 @@
+# Kaggle, D hesabı, HM_MLP_dikkat_ayar, GPU T4 x2, 23 Aralık 2026, toplam 64.5 s
+# OPTUNA_ADIM = "dogrula", OPTUNA_SABIT_EPOCH = None; Input: hm-v1-smoke, hm-v1-tune, hm-v1-2019-paket, hm-v1 ve `ana` çıktısı (133 dosya)
+# SIRA NOTU: `dogrula`, `ana`'dan SONRA koşuldu (KILAVUZ sırası ayar -> dogrula -> ana). `ayar`'da hiçbir deneme eşiği aşmadığı
+# için `dogrula` eğitim yapmaz (K33 gerekmez) ve baz seçilir; `ana` zaten baz (optuna_000) ile koşulmuştu, seçim değişmedi.
+# Not defterinin Output log'undan; debugger uyarıları ve nbconvert satırları çıkarıldı. Yollardaki kullanıcı klasörü ~ ile değiştirildi.
+48.7s	önceki sonuçlar: /kaggle/input/notebooks/~/hm-mlp-dikkat-ayar/results -> /kaggle/working/results (133 dosya)
+51.7s	[mlp_dikkat] hiçbir deneme bazı eşikten (0.00100) fazla geçmedi: baz seçilir (K33 gerekmez)
+51.7s	shape: (8, 6)
+51.7s	┌────────┬──────────────────────────────────────┬────────────┬───────────────┬──────────┬──────────┐
+51.7s	│ deneme ┆ params                               ┆ ndcg10_val ┆ delta_vs_base ┆ exceeded ┆ selected │
+51.7s	│ ---    ┆ ---                                  ┆ ---        ┆ ---           ┆ ---      ┆ ---      │
+51.7s	│ i64    ┆ str                                  ┆ f64        ┆ f64           ┆ bool     ┆ bool     │
+51.7s	╞════════╪══════════════════════════════════════╪════════════╪═══════════════╪══════════╪══════════╡
+51.7s	│ 0      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.010861   ┆ 0.0           ┆ false    ┆ true     │
+51.7s	│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+51.7s	│ 1      ┆ {"d": 64, "dropout": 0.2, "id_drop": ┆ 0.010861   ┆ 0.0           ┆ false    ┆ false    │
+51.7s	│        ┆ 0.2, "katmanlar": "128-64", "l2":    ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.0001, "…                           ┆            ┆               ┆          ┆          │
+51.7s	│ 2      ┆ {"d": 32, "dropout":                 ┆ 0.010731   ┆ -0.00013      ┆ false    ┆ false    │
+51.7s	│        ┆ 0.20453630493044933, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.5763157351234004, "katman…         ┆            ┆               ┆          ┆          │
+51.7s	│ 3      ┆ {"d": 32, "dropout":                 ┆ 0.011162   ┆ 0.0003        ┆ false    ┆ false    │
+51.7s	│        ┆ 0.08166222410413337, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.5137092291573746, "katman…         ┆            ┆               ┆          ┆          │
+51.7s	│ 4      ┆ {"d": 32, "dropout":                 ┆ 0.009377   ┆ -0.001485     ┆ false    ┆ false    │
+51.7s	│        ┆ 0.22043360171490223, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.304760604422275, "katmanl…         ┆            ┆               ┆          ┆          │
+51.7s	│ 5      ┆ {"d": 64, "dropout":                 ┆ 0.011042   ┆ 0.000181      ┆ false    ┆ false    │
+51.7s	│        ┆ 0.20729980359408318, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.1535954587787774, "katman…         ┆            ┆               ┆          ┆          │
+51.7s	│ 6      ┆ {"d": 64, "dropout":                 ┆ 0.010565   ┆ -0.000296     ┆ false    ┆ false    │
+51.7s	│        ┆ 0.22375631610693708, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.06738721523562587, "katma…         ┆            ┆               ┆          ┆          │
+51.7s	│ 7      ┆ {"d": 128, "dropout":                ┆ 0.00892    ┆ -0.001941     ┆ false    ┆ false    │
+51.7s	│        ┆ 0.10521191799338292, "id_drop":      ┆            ┆               ┆          ┆          │
+51.7s	│        ┆ 0.43299027393958295, "katm…          ┆            ┆               ┆          ┆          │
+51.7s	└────────┴──────────────────────────────────────┴────────────┴───────────────┴──────────┴──────────┘
+51.7s	[mlp_dikkat] {'esik': 0.001, 'baz': 0, 'en_iyi': 3, 'asti': False, 'n': 8, 'en_yuksek': 3, 'k33_adaylar': [], 'k33_kural': None, 'secilen': 0}  -> /kaggle/working/results/tuning/mlp_dikkat_optuna.csv
