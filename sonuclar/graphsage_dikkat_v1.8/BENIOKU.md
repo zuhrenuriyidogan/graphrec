@@ -37,4 +37,4 @@ Resmî `config/` commit'i testten önce ayrıca yapılır; dosyalar açılıp ye
 | `karisim/` | seçim JSON'ları, özet ve tablo, ızgara, karışım tahminleri |
 | `loglar/` | sunucu logları |
 
-**Ağırlıklar:** GitHub Releases, `agirlik-graphsage_dikkat-v1.8` (seçilen ayar, `hm-v1`: val seed 42, 43, 44; cv1; cv2).
+**Ağırlıklar:** `agirlik-graphsage_dikkat-v1.8.zip` (sha256 `f27c88e6f4ec0370fb666100db4d50b646d2af114afc51660b47165257d641e8`); GitHub Releases'e `agirlik-graphsage_dikkat-v1.8` (seçilen ayar, `hm-v1`: val seed 42, 43, 44; cv1; cv2). etiketiyle elle yüklenir.
