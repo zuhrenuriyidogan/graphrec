@@ -225,6 +225,8 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → 26 Aralık testleri. Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+
 - **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
 
 **v1.8 (17 Aralık 2026; `DEGISIKLIKLER_v1.8.md`, danışmana tarihli ön kayıt, 19 Aralık'ta onaylandı):** Kod taramasında eski koşuları geçersiz

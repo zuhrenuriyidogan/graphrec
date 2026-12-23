@@ -7,6 +7,65 @@ Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle d
 yeni ürünleri (cold) S2 ile puanlıyor. Bütün not defterleri yeniden içe aktarılır ve duman testi yeniden koşulur. Ayar
 satırları ve adımlar değişmedi.
 
+## Şimdi ne yapılacak (23 Aralık)
+
+`git pull` yaptıktan sonra önce bu bölümü oku.
+
+**Herkes aynı sırayla gider:** `olcum` → `ayar` → (`graf`, yalnız LightGCN) → `dogrula` → `ana` →
+**karışım (`HM_Karisim`, yeni)** → seçim dosyalarını gönder ve commit edilmesini bekle → 26 Aralık testleri.
+
+Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini değiştirmedi.
+
+| Kim | Model | Nerede | Sırada |
+|---|---|---|---|
+| Öykü | GraphSAGE-dikkat, LightGCN-dikkat | ekip sunucusu (§20) | `ana`'ya kadar, sonra karışım (aşağıdaki yerel komut) |
+| Öykü | ALS, FunkSVD | yerel | `ana`'ya kadar, sonra karışım (yerel komut) |
+| Zührenur | SR-GNN | Kaggle | `ayar` bitti; `dogrula` → `ana` → `HM_Karisim` |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | `ana`'ya kadar, sonra `HM_Karisim` |
+| Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` bitti (`sabit_epoch = 2`): `HM_Karisim` koşulabilir |
+
+Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.
+
+### Karışım nedir
+
+Eğitimden sonra model skoruna iki bilgi eklenir: son 14 günün satışı ve müşterinin daha önce aldığı ürünler
+(`DEGISIKLIKLER_v1.8.md` §21). Yeniden eğitim yoktur, GPU gerekmez. Orijinal sonuçlar raporda aynen kalır; karışım
+ayrı tabloda "keşif" olarak verilir.
+
+### 1. Val adımı (`ana` bittikten sonra, model başına bir kez)
+
+1. Kaggle → yeni not defteri → **File → Import Notebook** → `kaggle_notebooklari/HM_Karisim.ipynb` (`main`).
+2. **Add Input:** `hm-v1-ana` paketi ve modelin `ana` not defterinin son çıktısı. Not defteri `tuning/{model}_optuna.csv`
+   bulamazsa `ayar`/`dogrula` çıktısını da ekle.
+3. Yalnız `MODEL` satırını yaz: `als`, `funksvd`, `mlp_dikkat`, `lightfm_dikkat`, `lightgcn_dikkat`,
+   `graphsage_dikkat`, `two_tower`, `sasrec`, `bert4rec`, `srgnn`. LightFM'in `id` kipi için ayrıca `KIP = "id"`.
+4. **Accelerator: None** → **Save Version → Save & Run All**.
+5. Output'tan şunları gönder: `config/karisim_secim_{model}.json`, `config/karisim_secim_modelsiz.json`,
+   `karisim_ozet.csv`, `karisim_tablo.csv` ve logdaki `sha256` satırları.
+
+`DUR` çıkarsa kodu değiştirme; ekran görüntüsünü gönder. Bu not defteri Kaggle'da henüz koşulmadı; ilk koşan ekibe
+sonucu haber versin.
+
+Sunucu ve yerel modeller için aynı adım (repo kökünden; `--girdi` o modelin sonuç klasörü):
+
+```bash
+python3 -m hm_model.karisim_defter --model <m> --girdi <sonuc_klasoru> --paket hm-v1 \
+    --paketler ~/hm_data/packages --cikti ~/hm_data/karisim_<m>
+```
+
+### 2. Seçim dosyalarını commit etmek (testten ÖNCE)
+
+İki JSON `config/` altına commit edilir ve sha256 değerleri not edilir. `karisim_secim_modelsiz.json` herkeste aynı
+çıkmalı; farklı çıkarsa durup ekibe haber ver. Testten sonra bu dosyalar değiştirilmez.
+
+### 3. Test günü (26 Aralık)
+
+1. Önce model not defterinde `OPTUNA_ADIM = "test_2019"` (aşağıda madde 7), her zamanki gibi.
+2. Sonra `HM_Karisim`'de: `TEST_PAKET = "hm-v1-2019"`, `TEST_ONAY = True`, `SECIM_SHA256` ve `MODELSIZ_SHA256` = commit
+   edilen dosyaların sha256'sı. **Add Input:** `hm-v1-2019-paket`, modelin test çıktısı ve 1. adımın `HM_Karisim`
+   çıktısı (seçim dosyaları oradan okunur).
+3. Test bir kez koşulur. 2020 testi yapılırsa aynı işlem `TEST_PAKET = "hm-v1-ana"` ile.
+
 ## Kurallar
 
 - Notebook'taki koda dokunulmaz. Yalnızca aşağıda adı geçen ayar satırları değişir: `KIP`, `SORGU_ANI_TESTI`,
@@ -24,9 +83,9 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | Hesap | Kişi | Çekirdek not defteri | Ek not defteri (çekirdek bitince) |
 |---|---|---|---|
 | A | Öykü | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
-| B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` | `HM_SRGNN.ipynb` |
+| B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` (ekip sunucusunda, §20) | `HM_SRGNN.ipynb` (Kaggle) |
 | C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
-| D | Aysun | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
+| D | Aysu | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
 | Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 

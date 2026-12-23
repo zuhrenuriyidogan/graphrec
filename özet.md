@@ -6,6 +6,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 ## 1. Durum
 
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → 26 Aralık testleri. Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+
 - **Aşama 1** (ham veri, örneklem, `item_index`, `item_static`, `cust_static`): tamam.
 - **Aşama 2** (olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`,
   `targets`): tamam; smoke (%1), tune (%10) ve v1 (%20) için üretildi.
@@ -425,7 +427,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
     `CV_SEEDLER`'e bağlandı); `test_model_sablonu`'nun Optuna/tablo testleri + `test_tablolar` 18/18; smoke'ta ALS
     `ayar` (8 deneme) → `dogrula` → `ana` (5 koşu: val × 3, cv1/cv2 × seed 42) uçtan uca koştu.
 - **Hesap dağılımı ve etiket (21 Aralık).** A Öykü (LightGCN-dikkat + `graf`, Two-Tower; ALS, FunkSVD, ItemKNN yerel
-  CPU'da), B Zührenur (GraphSAGE-dikkat, SR-GNN), C Tunay (LightFM-dikkat, BERT4Rec), D Aysun (MLP-dikkat, SASRec).
+  CPU'da), B Zührenur (GraphSAGE-dikkat, SR-GNN), C Tunay (LightFM-dikkat, BERT4Rec), D Aysu (MLP-dikkat, SASRec).
   SASRec ile SR-GNN'in hesapları yükü dengelemek için yer değiştirdi. Faz 2 kodu `faz2-s2` (`8407eae`) etiketinde.
   - **Neden:** ID'ye bağlı 8 model yeni (eğitimde hiç satılmamış) ürünü hiç öneremiyordu (−1e9). T3'te cold
     hedeflerden yapısal olarak 0 alıyorlardı.

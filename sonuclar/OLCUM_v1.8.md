@@ -2,7 +2,7 @@
 
 Bu belge, bütçe kararı (`DEGISIKLIKLER_v1.8.md` madde 6) için A hesabının (Öykü) koştuğu üç modelin `olcum` kaydıdır:
 LightGCN-dikkat (Kaggle T4), ALS (yerel CPU) ve FunkSVD (yerel GPU). B hesabının (Zührenur) iki modeli de eklendi:
-GraphSAGE-dikkat (§15'ten sonra yeniden) ve SR-GNN (ek model), ikisi de Kaggle T4. D hesabının (Aysun) iki modeli:
+GraphSAGE-dikkat (§15'ten sonra yeniden) ve SR-GNN (ek model), ikisi de Kaggle T4. D hesabının (Aysu) iki modeli:
 MLP-dikkat ve SASRec (ek model), ikisi de Kaggle T4. `olcum`, `ayar`'ın deneme 0 ve 1'idir (baz ayar ve
 baz tekrarı, hm-v1-tune val, seed 42; Optuna örneklemesi yok). Bütçe kararından sonra `ayar` deneme 2'den sürer.
 
