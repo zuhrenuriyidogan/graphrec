@@ -658,3 +658,11 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 - 8 deneme tamam (tune val, seed 42). Deneme 4 (adim 1, d 64, lr 0,0043, S 50) 0,013386; baz 0,010746; tek K33 adayı. `dogrula` bekliyor.
 - Kayıt: `sonuclar/srgnn_v1.8/` (`srgnn` dalı).
+
+## 23 Aralık 2026: LightFM-dikkat hibrit `ayar`, `dogrula`, `ana` (C hesabı)
+
+- `ayar`: 8 deneme (tune val, seed 42). Deneme 6 (d 64, lr 0,00122, l2 2,38e-4, id_drop 0,195, tau 7) 0,015635; baz 0,013966; tek K33 adayı.
+- `dogrula` (hm-v1 val, 3 seed): deneme 6 ortalama 0,017316, baz 0,016056; fark +0,00126 > 0,001, deneme 6 seçildi.
+- `ana`: cv1 0,015294 (en iyi epoch 1), cv2 0,017620 (4); K35 e = [1, 4, 15, 16, 17] → hibrit `sabit_epoch = 15`. `id` kipinin `ana` koşusu sürüyor.
+- Duman özetleri: LightFM-dikkat hibrit ve BERT4Rec `sonuclar/olcum_v1.8/kosu_ozetleri/hm-v1-smoke/` altına eklendi.
+- Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-sonuclari` dalı).

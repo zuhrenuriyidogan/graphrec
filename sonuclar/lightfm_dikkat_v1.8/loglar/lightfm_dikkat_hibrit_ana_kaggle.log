@@ -1,0 +1,78 @@
+6.7s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+6.7s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+6.7s 3 0.00s - to python to disable frozen modules.
+6.7s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+7.2s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.2s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.2s 7 0.00s - to python to disable frozen modules.
+7.2s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+26.8s 9 önceki sonuçlar: /kaggle/input/notebooks/tunayakc/hm-lightfm-dikkat/results -> /kaggle/working/results (143 dosya)
+28.1s 10 ATLA (var): hm-v1/lightfm_dikkat_hibrit/val/optuna_006/seed42
+28.1s 11 ATLA (var): hm-v1/lightfm_dikkat_hibrit/val/optuna_006/seed43
+28.1s 12 ATLA (var): hm-v1/lightfm_dikkat_hibrit/val/optuna_006/seed44
+161.8s 13 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.197  8-14=0.140  15-28=0.126  29-56=0.136  57-112=0.107  113-224=0.102  225-364=0.097  365+=0.095
+171.0s 14 epoch   1 kayıp=0.14733989054799262 ndcg@10=0.01480
+245.0s 15 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.185  8-14=0.122  15-28=0.122  29-56=0.145  57-112=0.112  113-224=0.109  225-364=0.103  365+=0.102
+254.2s 16 epoch   2 kayıp=0.04705299172816937 ndcg@10=0.01461
+327.8s 17 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.162  8-14=0.109  15-28=0.122  29-56=0.155  57-112=0.117  113-224=0.114  225-364=0.112  365+=0.108
+336.9s 18 epoch   3 kayıp=0.030101881224996605 ndcg@10=0.01356
+410.5s 19 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.143  8-14=0.100  15-28=0.120  29-56=0.160  57-112=0.125  113-224=0.123  225-364=0.114  365+=0.116
+419.8s 20 epoch   4 kayıp=0.0226727597035547 ndcg@10=0.01421
+493.3s 21 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.092  15-28=0.118  29-56=0.160  57-112=0.134  113-224=0.127  225-364=0.121  365+=0.119
+502.3s 22 epoch   5 kayıp=0.018220845940189728 ndcg@10=0.01450
+576.1s 23 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.118  8-14=0.088  15-28=0.112  29-56=0.168  57-112=0.136  113-224=0.130  225-364=0.123  365+=0.124
+585.1s 24 epoch   6 kayıp=0.015251368750595521 ndcg@10=0.01276
+658.6s 25 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.110  8-14=0.080  15-28=0.110  29-56=0.176  57-112=0.140  113-224=0.131  225-364=0.127  365+=0.125
+667.7s 26 epoch   7 kayıp=0.01305133379184991 ndcg@10=0.01379
+741.1s 27 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.102  8-14=0.075  15-28=0.108  29-56=0.176  57-112=0.145  113-224=0.135  225-364=0.129  365+=0.130
+750.0s 28 epoch   8 kayıp=0.011438749228778496 ndcg@10=0.01268
+823.6s 29 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.097  8-14=0.070  15-28=0.104  29-56=0.180  57-112=0.144  113-224=0.136  225-364=0.134  365+=0.135
+832.8s 30 epoch   9 kayıp=0.010265995447822992 ndcg@10=0.01277
+906.2s 31 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.092  8-14=0.069  15-28=0.102  29-56=0.182  57-112=0.147  113-224=0.140  225-364=0.132  365+=0.136
+915.1s 32 epoch  10 kayıp=0.009183512944614733 ndcg@10=0.01285
+988.8s 33 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.086  8-14=0.066  15-28=0.100  29-56=0.183  57-112=0.149  113-224=0.142  225-364=0.139  365+=0.135
+997.9s 34 epoch  11 kayıp=0.00848271205803008 ndcg@10=0.01261
+1116.0s 35 [lightfm_dikkat_hibrit/optuna_006/cv1/seed42] en iyi epoch=1 durma=patience next_distinct T1 NDCG@10=0.01529 -> /kaggle/working/results/hm-v1/lightfm_dikkat_hibrit/cv1/optuna_006
+1235.8s 36 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.196  8-14=0.141  15-28=0.120  29-56=0.138  57-112=0.108  113-224=0.108  225-364=0.098  365+=0.091
+1244.9s 37 epoch   1 kayıp=0.14396132303466444 ndcg@10=0.01446
+1318.6s 38 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.186  8-14=0.129  15-28=0.115  29-56=0.145  57-112=0.116  113-224=0.107  225-364=0.105  365+=0.097
+1327.7s 39 epoch   2 kayıp=0.045228426121343854 ndcg@10=0.01719
+1401.6s 40 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.159  8-14=0.113  15-28=0.115  29-56=0.156  57-112=0.123  113-224=0.117  225-364=0.112  365+=0.105
+1410.6s 41 epoch   3 kayıp=0.02894144515938169 ndcg@10=0.01650
+1484.5s 42 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.143  8-14=0.105  15-28=0.111  29-56=0.164  57-112=0.128  113-224=0.121  225-364=0.120  365+=0.109
+1493.7s 43 epoch   4 kayıp=0.021547822329478387 ndcg@10=0.01724
+1567.2s 44 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.100  15-28=0.108  29-56=0.170  57-112=0.132  113-224=0.123  225-364=0.123  365+=0.115
+1576.4s 45 epoch   5 kayıp=0.017363697936587024 ndcg@10=0.01609
+1650.0s 46 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.120  8-14=0.093  15-28=0.106  29-56=0.171  57-112=0.136  113-224=0.128  225-364=0.126  365+=0.121
+1659.3s 47 epoch   6 kayıp=0.014576062523559028 ndcg@10=0.01608
+1732.7s 48 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.111  8-14=0.087  15-28=0.102  29-56=0.181  57-112=0.136  113-224=0.134  225-364=0.127  365+=0.123
+1742.0s 49 epoch   7 kayıp=0.012558674508618643 ndcg@10=0.01589
+1815.7s 50 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.103  8-14=0.080  15-28=0.099  29-56=0.182  57-112=0.141  113-224=0.137  225-364=0.134  365+=0.125
+1824.7s 51 epoch   8 kayıp=0.01098403746197576 ndcg@10=0.01531
+1898.4s 52 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.097  8-14=0.077  15-28=0.099  29-56=0.185  57-112=0.140  113-224=0.139  225-364=0.134  365+=0.129
+1907.6s 53 epoch   9 kayıp=0.009719178362203085 ndcg@10=0.01552
+1981.4s 54 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.092  8-14=0.077  15-28=0.094  29-56=0.187  57-112=0.141  113-224=0.141  225-364=0.142  365+=0.128
+1990.6s 55 epoch  10 kayıp=0.008832316733981015 ndcg@10=0.01675
+2064.3s 56 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.088  8-14=0.072  15-28=0.092  29-56=0.192  57-112=0.141  113-224=0.143  225-364=0.139  365+=0.133
+2073.5s 57 epoch  11 kayıp=0.008047659396788113 ndcg@10=0.01637
+2147.2s 58 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.083  8-14=0.069  15-28=0.088  29-56=0.195  57-112=0.147  113-224=0.145  225-364=0.140  365+=0.132
+2156.4s 59 epoch  12 kayıp=0.007434039274834625 ndcg@10=0.01633
+2230.2s 60 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.077  8-14=0.067  15-28=0.089  29-56=0.198  57-112=0.149  113-224=0.141  225-364=0.143  365+=0.135
+2239.3s 61 epoch  13 kayıp=0.006893333878514229 ndcg@10=0.01626
+2313.5s 62 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.078  8-14=0.066  15-28=0.084  29-56=0.200  57-112=0.146  113-224=0.148  225-364=0.143  365+=0.135
+2322.6s 63 epoch  14 kayıp=0.006345233089131827 ndcg@10=0.01552
+2433.5s 64 [lightfm_dikkat_hibrit/optuna_006/cv2/seed42] en iyi epoch=4 durma=patience next_distinct T1 NDCG@10=0.01762 -> /kaggle/working/results/hm-v1/lightfm_dikkat_hibrit/cv2/optuna_006
+2433.5s 65 val seed42: en iyi epoch 16 (patience)
+2433.5s 66 val seed43: en iyi epoch 15 (patience)
+2433.5s 67 val seed44: en iyi epoch 17 (patience)
+2433.5s 68 cv1 seed42: en iyi epoch 1 (patience)
+2433.5s 69 cv2 seed42: en iyi epoch 4 (patience)
+2433.5s 70 [lightfm_dikkat_hibrit] seçilen optuna_006 {'d': 64, 'id_drop': 0.1946823584869373, 'l2': 0.0002377402866254076, 'lr': 0.0012244674348727157, 'tau': 7.0}; K35 (madde 8): e = [1, 4, 15, 16, 17] -> sabit_epoch = 15 (test öncesi Talha'ya gönderilip commit edilmeden test koşulmaz)
+2439.0s 71 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+2439.0s 72 cells[i][c] = re.sub('\\\\\|', '|', cell)
+2439.1s 73 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+2439.1s 74 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+2439.9s 75 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+2440.0s 76 [NbConvertApp] Writing 156669 bytes to __notebook__.ipynb
+2442.5s 77 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+2443.0s 78 [NbConvertApp] Writing 557196 bytes to __results__.html
