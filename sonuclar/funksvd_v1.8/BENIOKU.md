@@ -36,4 +36,8 @@ Resmî `config/` commit'i testten önce ayrıca yapılır; dosyalar açılıp ye
 | `karisim/` | seçim JSON'ları, özet ve tablo, ızgara, karışım tahminleri |
 | `loglar/` | karışım ve `olcum` logları; yerel `ayar`/`dogrula`/`ana` logu saklanmadı |
 
-**Ağırlıklar:** GitHub Releases, `agirlik-funksvd-v1.8` (seçilen ayar, `hm-v1`: val seed 42, 43, 44; cv1; cv2).
+**Ağırlıklar:** `agirlik-funksvd-v1.8.zip` (sha256 `9862a071b4debfa3fbcb9d0fcd811a3fd130592067cafed41f73936195066e93`); GitHub Releases'e `agirlik-funksvd-v1.8` (seçilen ayar, `hm-v1`: val seed 42, 43, 44; cv1; cv2). etiketiyle elle yüklenir.
+
+## sabit_epoch (K35)
+
+`ana` en iyi epoch: val 7 / 3 / 13, cv1 3, cv2 1. Alt medyan: **`sabit_epoch = 3`**.
