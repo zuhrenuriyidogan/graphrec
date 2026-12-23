@@ -4,7 +4,7 @@ Kaynak: donmuş belge v1.8 (`DEGISIKLIKLER_v1.8.md`) (Bölüm 4 aşamaları, Bö
 değiştirmez; her aşamada **ne yapılır, hangi kodla, ne zaman bitti sayılır** ve **ortak aracın durumu** yazar.
 Kural çelişirse belge geçerlidir.
 
-**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 **23 Aralık (öğleden sonra):** sonuç dalları `main`'de (`sonuclar/{model}_v1.8/`). ALS, FunkSVD, GraphSAGE-dikkat: `ana` + karışım (val/cv) tamam; SR-GNN: `ana` + karışım tamam (`sabit_epoch = 8`); MLP-dikkat: `ana` tamam (`sabit_epoch = 2`), karışım koşuyor; LightFM-dikkat hibrit: `ana` tamam (`sabit_epoch = 15`), `id` kipinin `ana`'sı sürüyor. LightGCN, SASRec, BERT4Rec, Two-Tower için depoda yeni sonuç yok. ALS, FunkSVD, GraphSAGE-dikkat, SR-GNN ve modelsiz seçim dosyaları `config/`'te (MLP ve LightFM bekliyor); sabit epoch'lar testten önce commit edilecek. Test açılmadı.
 
@@ -39,10 +39,10 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
 3. Faz 3: `ayar` → `dogrula` → `ana` → karışım, hesap düzeni `kaggle_notebooklari/KILAVUZ.md`'de:
    - A: LightGCN + graf, sonra Two-Tower;
    - B: GraphSAGE, sonra SR-GNN;
-   - C: LightFM hibrit + id, sonra BERT4Rec;
+   - C: LightFM hibrit + id (BERT4Rec bırakıldı, §17 eki);
    - D: MLP-dikkat, sonra SASRec;
    - yerel: ALS (CPU), FunkSVD (GPU); ItemKNN koşulmaz (§16).
-4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık).
+4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren).
 5. Faz 5: tablolar, anket analizi, rapor.
 
 Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-Tower, 2020 testleri. Sunum: 28 Aralık 2026 (Pazartesi); en geç yükleme: 29 Aralık 2026 (Salı).
@@ -56,10 +56,10 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 | 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana` + karışım (val/cv) tamam (23 Aralık); `sabit_epoch` yok; seçim dosyası `config/`'te |
 | 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 3); seçim dosyası `config/`'te |
 | 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
-| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 15); sırada karışım |
-| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | 23 Aralık: `ana` koşuyor |
+| 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 15); seçim dosyası `config/`'te |
+| 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 19); seçim dosyası `config/`'te |
 | 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); bütçe kararı verildi (N = 8) |
-| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8); `olcum` tamam (22 Aralık, C) |
+| 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; **bırakıldı** (23 Aralık, §17 eki; `ayar` başlamadan) |
 | 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
 | 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); bütçe kararı verildi (N = 8); Kaggle A'da koşuyor (§20 eki, 23 Aralık) |
 | 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
@@ -195,7 +195,7 @@ Ekip içi hedef: işler 27 Aralık'ta biter.
 | 24 Aralık | LightGCN seçilen ayarı, hm-v1 val seed 42 → anket malzemesi; anket yayında (etik onay geldiyse) |
 | 24-25 Aralık | Çekirdek `dogrula` → `ana`; sadakat ölçümü |
 | 25 Aralık | Sabit epoch'lar ve karışım seçim dosyaları commit |
-| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) ve karışımın test adımı (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık); 2020 testleri (zaman kalırsa); anket kapanır |
+| 26 Aralık | 2019 testi (bütün çekirdek; ekler yetiştiyse) ve karışımın test adımı (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren); 2020 testleri (zaman kalırsa); anket kapanır |
 | 27 Aralık | HM_Tablolar, anket analizi, demo verisi, rapor, sunum |
 | 28 Aralık (Pazartesi) | Sunum |
 | 29 Aralık (Salı) | En geç yükleme (rapor, kod, demo) |

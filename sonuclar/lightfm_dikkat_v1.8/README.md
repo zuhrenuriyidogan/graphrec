@@ -1,7 +1,8 @@
 # LightFM-dikkat sonuçları (v1.8, C hesabı)
 
 Bütün LightFM-dikkat sonuçları bu klasörde. Duman ve `olcum` kayıtları `sonuclar/olcum_v1.8/` altında.
-Kip şimdilik yalnız `hibrit`; `id` kipinin `ana` koşusu sürüyor, bitince buraya eklenir.
+İki kip: `hibrit` (ayar, dogrula, ana) ve `id` (yalnız ana; hibritin seçtiği ayarla). İki kipin karışımı (§21) da burada.
+**Sabit epoch'lar: hibrit 15, id 19. Seçim dosyaları `config/`'te. Test açılmadı.**
 
 Hepsi Kaggle, Tesla T4. Bütün koşularda şablon sha256 `e0348c38…`, model sha256 `d951d4c5…`; ikisi de repodaki
 dosyalarla aynı. `alarm` hiçbir koşuda yok, `DUR` yok.
@@ -51,13 +52,52 @@ K33 adayı yalnız deneme 6. Ürün sayıları sıcak havuz tahmin dosyalarında
 Not: cv1'de en iyi epoch 1. Sonraki epoch'larda NDCG@10 0,0148'den 0,0126–0,0146 arasına indi ve sabır doldu. 1. epoch
 modeli popülerliğe yakın (en sık ürün listelerin %68'inde). Kural değişmez; `sabit_epoch` medyanla seçilir.
 
+## `ana` (id; 23 Aralık 2026)
+
+9.143 s (2 sa 32 dk). `id` kipi ayar koşmaz; hibritin seçtiği `optuna_006` ile val seed 42/43/44, cv1 ve cv2 seed 42.
+
+| Pencere | Seed | T1 next_distinct NDCG@10 | En iyi epoch | Farklı ürün (ilk 10) | En sık ürünü gören |
+|---|---|---|---|---|---|
+| val | 42 / 43 / 44 | 0,013750 / 0,013330 / 0,014420 (ort. 0,013836) | 19 / 13 / 25 | 5.927 / 4.734 / 6.733 | %15,4 / %13,6 / %13,9 |
+| cv1 | 42 | 0,013795 | 11 | 4.643 | %14,3 |
+| cv2 | 42 | 0,015384 | 54 | 8.038 | %12,8 |
+
+**K35: e = [11, 13, 19, 25, 54] → `sabit_epoch = 19`** (id). id, hibritten düşük (val 0,0138'e karşı 0,0173):
+ürün özellikleri kullanılmıyor.
+
+## Karışım (§21; hm-v1 val'de seçildi, cv1/cv2'de sabit; 23 Aralık 2026)
+
+Kaggle, CPU (Accelerator None). Hibrit 5.261 s, id 4.568 s. `karisim_secim_modelsiz.json` iki koşuda da `config/`'teki
+ile aynı (`f6d3af6e…`).
+
+| Kip | β | γ | h | Seçim dosyası sha256 |
+|---|---|---|---|---|
+| hibrit | 4 | 2 | `sayi` | `ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169` |
+| id | 8 | 4 | `sayi` | `66f7676bf7aa30109714a792c7864195538ac7c73fc52b49fba2a7b8440dc8e8` |
+
+T1 next_distinct NDCG@10 ×1000 (val 3 seed ortalaması; cv1, cv2 seed 42). Parantez: karışım − modelsiz, müşteri eşli %95 GA.
+
+| Kip | Pencere | Ham | Karışım | Modelsiz | R4 | Karışım − modelsiz |
+|---|---|---|---|---|---|---|
+| hibrit | val | 17,32 | **25,10** | 18,15 | 16,11 | 6,95 [5,64; 8,28] |
+| hibrit | cv1 | 15,29 | **21,03** | 17,29 | 15,49 | 3,74 [2,67; 4,83] |
+| hibrit | cv2 | 17,62 | **24,12** | 18,56 | 17,29 | 5,56 [4,22; 6,92] |
+| id | val | 13,84 | **21,08** | 18,15 | 16,11 | 2,93 [2,04; 3,84] |
+| id | cv1 | 13,80 | **20,76** | 17,29 | 15,49 | 3,47 [2,52; 4,43] |
+| id | cv2 | 15,38 | **23,00** | 18,56 | 17,29 | 4,45 [3,22; 5,69] |
+
+Kabul (ii) hm-v1 val: iki kipte de GEÇTİ; R4 ve modelsiz ölçütleri bütün pencerelerde GEÇTİ. Bunlar keşif sonuçları
+(Holm ailesine girmez); val'de seçildiği için val iyimser.
+
 ## Dosyalar
 
 - `kosu_ozetleri/`: koşu çıktıları (`summary`, `params`, `run_manifest`, `curve`, `groups`, `popbias`,
   `per_user_metrics`, `predictions_top20_*`). Dizin düzeni Kaggle `results/` ile aynı.
 - `tuning/`: `lightfm_dikkat_hibrit_optuna.csv` (K32–K33 tablosu), `lightfm_dikkat_hibrit.db` (Optuna),
   `olcum_lightfm_dikkat_hibrit.json`.
-- `loglar/`: `ayar`, `dogrula`, `ana` Kaggle logları.
+- `karisim/{hibrit,id}/`: `HM_Karisim` çıktısı (`config/` seçim dosyaları, `karisim_sonuc/`, `karisim_ozet.csv`,
+  `karisim_tablo.csv`).
+- `loglar/`: `ayar`, `dogrula`, `ana` (hibrit, id) ve karışım Kaggle logları.
 
 **Konmayanlar:** model ağırlıkları (`.pt`). Onlar Kaggle'daki `hm-lightfm-dikkat` notebook sürümlerinin Output'unda;
 o sürümleri silmeyin.

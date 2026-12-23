@@ -1,0 +1,16 @@
+{
+  "beta": 8.0,
+  "gamma": 4.0,
+  "bicim": "sayi",
+  "W": null,
+  "val_ndcg10": 0.02107915336860994,
+  "n_seed": 3,
+  "model": "lightfm_dikkat_id",
+  "sample_id": "hm-v1",
+  "variant": "optuna_006",
+  "seedler": [
+    42,
+    43,
+    44
+  ]
+}

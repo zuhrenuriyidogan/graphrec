@@ -6,7 +6,7 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 ## 1. Durum
 
-**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
+**23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 - **Aşama 1** (ham veri, örneklem, `item_index`, `item_static`, `cust_static`): tamam.
 - **Aşama 2** (olay tablosu, `cv1/cv2/val/test` pencereleri, `blocks_train`, `item_dyn`,
@@ -692,3 +692,18 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 - SR-GNN karışım (NDCG@10, ham → karışım; modelsiz): val 0,01273 → 0,02143 (0,01815); cv1 0,01245 → 0,02053 (0,01729); cv2 0,01264 → 0,02207 (0,01856). R4 ve modelsiz ölçütü üç pencerede geçti.
 - MLP-dikkat ve LightFM-dikkat seçim dosyaları bekleniyor.
+
+## 23 Aralık 2026: LightFM-dikkat id `ana` ve iki kipin karışımı (C hesabı)
+
+- `ana` id (hibritin `optuna_006` ayarıyla): val ortalama 0,013836, cv1 0,013795, cv2 0,015384; K35 e = [11, 13, 19, 25, 54] → id `sabit_epoch = 19`.
+- Karışım (hm-v1 val 3 seed): hibrit β 4, γ 2, `sayi`, 0,017316 → 0,025097; id β 8, γ 4, `sayi`, 0,013836 → 0,021079; modelsiz 0,018146. Kabul (ii), R4 ve modelsiz ölçütleri iki kipte de geçti.
+- Seçim dosyaları `config/karisim_secim_lightfm_dikkat_hibrit.json` (`ccaa4229…`) ve `_id.json` (`66f7676b…`); modelsiz dosya aynı çıktı. Test açılmadı.
+- BERT4Rec bırakıldı (§17 eki, 23 Aralık; §10 sırası, `ayar` başlamadan).
+- Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-id-karisim` dalı).
+
+## 24 Aralık 2026: test tarihi şartı kaldırıldı (C hesabının kararı)
+
+- "26 Aralık'tan erken test yalnız bütün modellerin `ana`'sı ve seçimleri commit edildiyse" şartı kaldırıldı: `sabit_epoch`'u ve
+  karışım seçim dosyaları git'e girmiş model 24 Aralık'tan itibaren test edilebilir. Planlanan tarih 26 Aralık.
+- LightFM-dikkat `test_2019` hibrit 24 Aralık'ta başlatıldı (`sabit_epoch` 15/19 ve seçim dosyaları 23 Aralık'ta commit edildi).
+  Bu değişiklik yazılırken hiçbir test sonucu görülmemişti. O sırada LightGCN-dikkat, Two-Tower ve SASRec'in `ana`'sı bitmemişti.

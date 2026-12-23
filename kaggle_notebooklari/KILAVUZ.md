@@ -12,7 +12,7 @@ satırları ve adımlar değişmedi.
 `git pull` yaptıktan sonra önce bu bölümü oku.
 
 **Herkes aynı sırayla gider:** `olcum` → `ayar` → (`graf`, yalnız LightGCN) → `dogrula` → `ana` →
-**karışım (`HM_Karisim`, yeni)** → seçim dosyalarını gönder ve commit edilmesini bekle → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık).
+**karışım (`HM_Karisim`, yeni)** → seçim dosyalarını gönder ve commit edilmesini bekle → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren).
 
 Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini değiştirmedi.
 
@@ -23,12 +23,11 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
 | Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam, seçimler `config/`'te; kalan: test |
 | Zührenur | SR-GNN | Kaggle | `ana` + karışım tamam (`sabit_epoch = 8`), seçim `config/`'te; kalan: test |
-| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit `ana` tamam (`sabit_epoch = 15`): `HM_Karisim`; `id` `ana`'sı sürüyor |
+| Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit ve id: `ana` + karışım tamam (`sabit_epoch` 15 / 19), seçimler `config/`'te; kalan: test. BERT4Rec bırakıldı (§17, 23 Aralık) |
 | Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` tamam (`sabit_epoch = 2`): `HM_Karisim` koşuyor |
 
 Bir modelin `sabit_epoch` sayısı ve karışım seçim dosyaları git'e girmeden o modelin testi açılmaz.
-26 Aralık'tan erken (24–25) test yalnız koşulacak **bütün** modellerin `ana`'sı ve seçim dosyaları commit edildiyse yapılır:
-bir test sonucu görüldükten sonra hâlâ süren bir ayar o sonuçtan etkilenmemeli.
+Bunlar git'e girdiyse model, diğer modelleri beklemeden 24 Aralık'tan itibaren test edilebilir (24 Aralık kararı).
 `HM_Karisim`'i Kaggle'da ilk Aysu (MLP-dikkat) koşar; sonucu haber verene kadar not defteri sınanmamış sayılır.
 
 ### Karışım nedir
@@ -64,7 +63,7 @@ python3 -m hm_model.karisim_defter --model <m> --girdi <sonuc_klasoru> --paket h
 Dosyayı açıp kaydetme ya da yeniden biçimlendirme: sha256 değişir. `karisim_secim_modelsiz.json` herkeste aynı
 çıkmalı; farklı çıkarsa durup ekibe haber ver. Testten sonra bu dosyalar değiştirilmez.
 
-### 3. Test günü (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık)
+### 3. Test günü (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren)
 
 1. Önce model not defterinde `OPTUNA_ADIM = "test_2019"` (aşağıda madde 7), her zamanki gibi.
 2. Sonra `HM_Karisim`'de: `TEST_PAKET = "hm-v1-2019"`, `TEST_ONAY = True`, `SECIM_SHA256` ve `MODELSIZ_SHA256` = commit
@@ -107,7 +106,7 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 |---|---|---|---|
 | A | Öykü | `HM_LightGCN_dikkat.ipynb` (+ `graf` adımı) | `HM_TwoTower.ipynb` (`KIP` önce `"featid"`, sonra `"feat"`) |
 | B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` (ekip sunucusunda, §20) | `HM_SRGNN.ipynb` (Kaggle) |
-| C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` |
+| C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` (bırakıldı, §17) |
 | D | Aysu | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
 | Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
