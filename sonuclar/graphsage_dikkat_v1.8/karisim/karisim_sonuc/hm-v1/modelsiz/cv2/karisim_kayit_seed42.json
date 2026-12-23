@@ -1,0 +1,26 @@
+{
+  "secim_dosyasi": "karisim_secim_modelsiz.json",
+  "secim_sha256": "f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d",
+  "secim": {
+    "beta": 1.0,
+    "gamma": 0.5,
+    "bicim": "ikili",
+    "W": null,
+    "val_ndcg10": 0.01814623025029094,
+    "n_seed": 1,
+    "model": "modelsiz",
+    "sample_id": "hm-v1",
+    "variant": null,
+    "seedler": [
+      42
+    ]
+  },
+  "kosu": "/home/oyku/graphrec/run/results_sunucu/hm-v1/graphsage_dikkat/cv2/optuna_000",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "graphsage_dikkat.py",
+    "model_sha256": "df54947c5d3b5655e05f49b6a062f20eb4d10fb49884fd576e21e8f830210dba"
+  },
+  "pencere": "cv2",
+  "sample_id": "hm-v1"
+}
