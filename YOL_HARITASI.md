@@ -6,7 +6,7 @@ Kural çelişirse belge geçerlidir.
 
 **23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; bütün modeller daha erken biterse 24–25 Aralık). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
-**23 Aralık (öğleden sonra):** sonuç dalları `main`'de (`sonuclar/{model}_v1.8/`). ALS, FunkSVD, GraphSAGE-dikkat: `ana` + karışım (val/cv) tamam; SR-GNN: `ana` tamam (`sabit_epoch = 8`), karışım koşuyor; MLP-dikkat: `ana` tamam (`sabit_epoch = 2`), karışım koşuyor; LightFM-dikkat hibrit: `ana` tamam (`sabit_epoch = 15`), `id` kipinin `ana`'sı sürüyor. LightGCN, SASRec, BERT4Rec, Two-Tower için depoda yeni sonuç yok. Testten önce: karışım seçim dosyaları `config/`'e, sabit epoch'lar commit edilecek. Test açılmadı.
+**23 Aralık (öğleden sonra):** sonuç dalları `main`'de (`sonuclar/{model}_v1.8/`). ALS, FunkSVD, GraphSAGE-dikkat: `ana` + karışım (val/cv) tamam; SR-GNN: `ana` + karışım tamam (`sabit_epoch = 8`); MLP-dikkat: `ana` tamam (`sabit_epoch = 2`), karışım koşuyor; LightFM-dikkat hibrit: `ana` tamam (`sabit_epoch = 15`), `id` kipinin `ana`'sı sürüyor. LightGCN, SASRec, BERT4Rec, Two-Tower için depoda yeni sonuç yok. ALS, FunkSVD, GraphSAGE-dikkat, SR-GNN ve modelsiz seçim dosyaları `config/`'te (MLP ve LightFM bekliyor); sabit epoch'lar testten önce commit edilecek. Test açılmadı.
 
 **Değişmeyen ilke:** herkes aynı şablonla eğitir (`hm_model/sablon.py`, Kaggle'da `HM_*_kaggle.py`). Şablon
 veriyi yükler, kesimi kontrol eder (K26), epoch 0 kontrolünü yapar (K25), erken durdurur (K21, K22), top-20
@@ -53,16 +53,16 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 
 | # | Model | Sahip | Koşan hesap | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana` + karışım (val/cv) tamam (23 Aralık); `sabit_epoch` yok; seçim dosyası `config/`'e commit edilecek |
-| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 3); seçim dosyası `config/`'e commit edilecek |
+| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana` + karışım (val/cv) tamam (23 Aralık); `sabit_epoch` yok; seçim dosyası `config/`'te |
+| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 3); seçim dosyası `config/`'te |
 | 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
 | 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 15); sırada karışım |
 | 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | 23 Aralık: `ana` koşuyor |
 | 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); bütçe kararı verildi (N = 8) |
 | 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8); `olcum` tamam (22 Aralık, C) |
-| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, baz seçildi, `sabit_epoch` = 8); karışım koşuyor |
+| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
 | 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); bütçe kararı verildi (N = 8); Kaggle A'da koşuyor (§20 eki, 23 Aralık) |
-| 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'e commit edilecek |
+| 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
 | 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8) |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
 | ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 2); karışım koşuyor |

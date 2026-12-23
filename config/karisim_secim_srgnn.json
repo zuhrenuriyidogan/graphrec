@@ -1,0 +1,16 @@
+{
+  "beta": 8.0,
+  "gamma": 4.0,
+  "bicim": "ikili",
+  "W": null,
+  "val_ndcg10": 0.021425331996508635,
+  "n_seed": 3,
+  "model": "srgnn",
+  "sample_id": "hm-v1",
+  "variant": "optuna_000",
+  "seedler": [
+    42,
+    43,
+    44
+  ]
+}

@@ -18,11 +18,11 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 
 | Kim | Model | Nerede | Sırada |
 |---|---|---|---|
-| Öykü | GraphSAGE-dikkat | ekip sunucusu (§20) | `ana` + karışım tamam; kalan: seçim dosyası commit, test |
+| Öykü | GraphSAGE-dikkat | ekip sunucusu (§20) | `ana` + karışım tamam, seçim `config/`'te; kalan: test |
 | Öykü | LightGCN-dikkat | Kaggle A (§20 eki) | `graf` → `dogrula` → `ana` → `HM_Karisim` |
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
-| Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam; kalan: seçim dosyaları commit, test |
-| Zührenur | SR-GNN | Kaggle | `ana` tamam (`sabit_epoch = 8`); `HM_Karisim` koşuyor |
+| Öykü | ALS, FunkSVD | yerel | `ana` + karışım tamam, seçimler `config/`'te; kalan: test |
+| Zührenur | SR-GNN | Kaggle | `ana` + karışım tamam (`sabit_epoch = 8`), seçim `config/`'te; kalan: test |
 | Tunay | LightFM-dikkat (`hibrit`, sonra `id`), ek: BERT4Rec | Kaggle | LightFM hibrit `ana` tamam (`sabit_epoch = 15`): `HM_Karisim`; `id` `ana`'sı sürüyor |
 | Aysu | MLP-dikkat, ek: SASRec | Kaggle | MLP `ana` tamam (`sabit_epoch = 2`): `HM_Karisim` koşuyor |
 

@@ -679,3 +679,16 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - SR-GNN `dogrula`: deneme 4 ortalama 0,013686, baz 0,012729; fark 0,000956 < 0,001, baz seçildi. `ana`: cv1 0,012446, cv2 0,012640; `sabit_epoch = 8`.
 - MLP-dikkat: baz seçildi; val ortalaması 0,010952; `sabit_epoch = 2`.
 - Kalan: SR-GNN, MLP, LightFM karışımı; LightFM `id` `ana`; karışım seçim dosyalarının `config/`'e, sabit epoch'ların commit edilmesi (testten önce). Ağırlık Release'leri yalnız SR-GNN ve MLP için yüklü.
+
+## 23 Aralık 2026: karışım seçim dosyaları `config/`'te (testten önce, test açılmadı)
+
+| Dosya | sha256 |
+|---|---|
+| `karisim_secim_als.json` | `0c2b2fae6443b928626a5a27ceb50117bd07f2145eaec3333a119819963b0f4b` |
+| `karisim_secim_funksvd.json` | `cd7455a8cdd8919948f99beed9b17cc270c9f4ad0a5f7fd9c56718fa91c0c42c` |
+| `karisim_secim_graphsage_dikkat.json` | `a809c1a8638dde758deb7db909996af7174d80f9e67c311345282f4ffde0a262` |
+| `karisim_secim_srgnn.json` | `3c3be1823221534b9c33b776236c93827e0618d0d85ace35ac2a96b10428143a` |
+| `karisim_secim_modelsiz.json` | `f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d` |
+
+- SR-GNN karışım (NDCG@10, ham → karışım; modelsiz): val 0,01273 → 0,02143 (0,01815); cv1 0,01245 → 0,02053 (0,01729); cv2 0,01264 → 0,02207 (0,01856). R4 ve modelsiz ölçütü üç pencerede geçti.
+- MLP-dikkat ve LightFM-dikkat seçim dosyaları bekleniyor.
