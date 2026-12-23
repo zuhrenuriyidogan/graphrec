@@ -421,6 +421,12 @@ koşunun nerede yapılacağına ve kapsamına dair kararlardır.
   Kaggle kotasını kullanmadığı için SR-GNN, GraphSAGE `ana`'sı ve 26 Aralık yenilemesi beklenmeden, bu dal `main`'e
   birleşince B'nin Kaggle'ında başlayabilir (N = 8; ölçülen ihtiyaç 16,8 saat). §10'daki bırakma sırası değişmez.
 
+**Ek (23 Aralık 2026; ekip kararı; hiçbir test sonucu görülmeden):** LightGCN-dikkat sunucuya geçmez, A'nın
+Kaggle'ında (T4) koşar. Yukarıdaki LightGCN maddesi ve ön koşulu geçersizdir. `olcum`, `ayar` ve `graf` adımları
+Kaggle'da başlatıldı (bu ek `ayar` sonuçları görüldükten sonra yazıldı); `dogrula`, `ana`, testler ve karışım da
+Kaggle'da koşulur. Modelin bütün koşuları aynı cihazda kalır; anket ağırlıkları da bu cihazda üretilir. N = 8
+değişmez. GraphSAGE-dikkat sunucuda kalır. A'nın kotası ek modele yetmezse §10'daki bırakma sırası uygulanır.
+
 ## 21. Geçmiş ürün ve güncellik karışımı (23 Aralık 2026; hiçbir test sonucu görülmeden)
 
 **Ne görülmüştü:** baz `olcum`; SR-GNN ve MLP-dikkat `ayar` val sonuçları; kayıtlı listelerde geçmiş ürün tanısı

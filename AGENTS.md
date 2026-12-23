@@ -262,6 +262,7 @@ Kaggle'da hiçbir v1.8 ayarı henüz koşulmadı.
   (ifadenin okunuşu, kural değişikliği değil); A'da LightGCN-dikkat N = 12'de ücretsiz sınırı tek başına aşıyor (24,9 > 24 saat; Colab Pro kullanılmaz), kural 8
   verir; GraphSAGE-dikkat Kaggle'a sığmadığı için sunucuda koşar (§20); 8 en alt basamak, 26 Aralık yenilemesi sayılmadığı için öbür hesaplar N'yi değiştiremez. Ek modeller çekirdeklerin `ana`'sından sonra 26 Aralık'ta yenilenen kotayla koşulabilir, yetmezse §10 sırasıyla bırakılır (`DEGISIKLIKLER_v1.8.md` §17). Yalnızca
   `optuna_ayar.py` değişti, model sha256'ları aynı: duman ve `olcum` geçerli. Hesap tablosu `özet.md`'de.
+- **LightGCN-dikkat (ekip kararı, 23 Aralık; §20 eki):** sunucuda değil, A'nın Kaggle'ında koşar; bütün adımları aynı cihazda. GraphSAGE-dikkat sunucuda kalır.
 - **Faz 3 sonu:** `ana` bitince karışım (`HM_Karisim`, §21), seçim JSON'ları testten önce commit edilir (kılavuz).
 - **Sırada (Faz 3):** her hesap not defterini yeni `main`'den içe aktarır; `OPTUNA_ADIM = "ayar"`, kendi `olcum` çıktısı
   Input olarak ekli (deneme 2'den sürer); sonra `dogrula` → `ana` (5 koşu) → sabit epoch (5 değerin alt medyanı).

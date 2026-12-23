@@ -18,7 +18,8 @@ Süren koşular geçerli: karışım eğitim kodunu ve model not defterlerini de
 
 | Kim | Model | Nerede | Sırada |
 |---|---|---|---|
-| Öykü | GraphSAGE-dikkat, LightGCN-dikkat | ekip sunucusu (§20) | `ana`'ya kadar, sonra karışım (aşağıdaki yerel komut) |
+| Öykü | GraphSAGE-dikkat | ekip sunucusu (§20) | `ana`'ya kadar, sonra karışım (aşağıdaki yerel komut) |
+| Öykü | LightGCN-dikkat | Kaggle A (§20 eki) | `graf` → `dogrula` → `ana` → `HM_Karisim` |
 | Öykü | Two-Tower (ek; `featid`, sonra `feat`) | Kaggle A | LightGCN'den sonra; `ana` → `HM_Karisim` (`feat` için `KIP = "feat"`) |
 | Öykü | ALS, FunkSVD | yerel | `ana`'ya kadar, sonra karışım (yerel komut) |
 | Zührenur | SR-GNN | Kaggle | `ayar` bitti; `dogrula` → `ana` → `HM_Karisim` |
@@ -71,7 +72,7 @@ Dosyayı açıp kaydetme ya da yeniden biçimlendirme: sha256 değişir. `karisi
    çıktısı (seçim dosyaları oradan okunur).
 3. Test bir kez koşulur. 2020 testi yapılırsa aynı işlem `TEST_PAKET = "hm-v1-ana"` ile.
 
-**Sunucu ve yerel modeller (GraphSAGE, LightGCN, ALS, FunkSVD):** önce model testi (`optuna_ayar test`), sonra repo
+**Sunucu ve yerel modeller (GraphSAGE, ALS, FunkSVD):** önce model testi (`optuna_ayar test`), sonra repo
 kökünden:
 
 ```bash
@@ -140,9 +141,9 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 
 ## Ortak şartlar (dört hesap da aynı)
 
-Modeller farklı hesaplarda Kaggle'ın sunucularında koşar. İstisnalar: GraphSAGE-dikkat ve LightGCN-dikkat ekip sunucusunda (RTX 2080 Ti,
-`DEGISIKLIKLER_v1.8.md` §20), ALS yerel CPU'da, FunkSVD yerel GPU'da (§16) koşar. Bir modelin bütün adımları aynı
-cihazdadır; başka cihazın `olcum` çıktısı Input olarak eklenmez. **GraphSAGE-dikkat ve LightGCN-dikkat Kaggle'da `ayar` edilmez.**
+Modeller farklı hesaplarda Kaggle'ın sunucularında koşar. İstisnalar: GraphSAGE-dikkat ekip sunucusunda (RTX 2080 Ti,
+`DEGISIKLIKLER_v1.8.md` §20; LightGCN-dikkat §20 ekiyle Kaggle'da), ALS yerel CPU'da, FunkSVD yerel GPU'da (§16) koşar. Bir modelin bütün adımları aynı
+cihazdadır; başka cihazın `olcum` çıktısı Input olarak eklenmez. **GraphSAGE-dikkat Kaggle'da `ayar` edilmez.**
 Aynı kod, aynı GPU tipi ve aynı ortamla aynı seed aynı sonucu verir. Bunun için:
 
 | # | Şart | Nasıl |
