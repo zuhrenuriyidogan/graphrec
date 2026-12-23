@@ -57,7 +57,25 @@ Kaggle, Tesla T4, `DUR` yok. Val seed'leri `dogrula`'dan alındı; `cv1` ve `cv2
 Kontrol: 16 koşunun şablon ve model sha256'ları repodaki dosyalarla aynı; özet NDCG@10 kullanıcı başı
 metriklerin ortalamasına eşit; yalnız val, cv1, cv2 pencereleri var.
 
-Sırada: karışım (`HM_Karisim`, `MODEL = "srgnn"`) → seçim JSON'larını commit → `test_2019`.
+Sırada: seçim JSON'larını `config/`'e commit → `test_2019`.
+
+## Karışım (§21, `HM_Karisim`; 23 Aralık 2026)
+
+Kaggle, CPU; yeniden eğitim yok. Seçim `hm-v1` val'de: **β = 8, γ = 4**, ikili, W yok. Modelsiz kontrol: β = 1, γ = 0,5.
+T1 `next_distinct` NDCG@10.
+
+| Pencere | Ham | Karışım | Modelsiz | R4 | Modelsize fark [%95] | R4 ölçütü | Modelsiz ölçütü |
+|---|---|---|---|---|---|---|---|
+| val (3 seed) | 0,01273 | **0,02143** | 0,01815 | 0,01611 | 0,00328 [0,00239; 0,00420] | GEÇTİ | GEÇTİ |
+| cv1 | 0,01245 | **0,02053** | 0,01729 | 0,01549 | 0,00324 [0,00231; 0,00416] | GEÇTİ | GEÇTİ |
+| cv2 | 0,01264 | **0,02207** | 0,01856 | 0,01729 | 0,00352 [0,00248; 0,00459] | GEÇTİ | GEÇTİ |
+
+Ham sonuç birincildir; karışım "keşif" olarak raporlanır (§21). Val seçimin yapıldığı penceredir. Test açılmadı.
+
+Seçim dosyaları: `karisim/config/`; sha256 `karisim_secim_srgnn.json`
+`3c3be1823221534b9c33b776236c93827e0618d0d85ace35ac2a96b10428143a`, `karisim_secim_modelsiz.json`
+`f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d` (ALS, FunkSVD ve GraphSAGE'ınkiyle aynı).
+Resmî `config/` commit'i testten önce ayrıca yapılır.
 
 ## Dosyalar
 
@@ -65,7 +83,8 @@ Sırada: karışım (`HM_Karisim`, `MODEL = "srgnn"`) → seçim JSON'larını c
 |---|---|
 | `tuning/` | `srgnn_optuna.csv` (deneme tablosu), `olcum_srgnn.json` (bütçe raporu). |
 | `kosu_ozetleri/.../optuna_00N/` | params, run_manifest, summary, curve, popbias, groups (tune: seed 42; `hm-v1`: seed 42, 43, 44; cv1, cv2: seed 42). |
-| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde), `srgnn_ana_kaggle.log`. |
+| `loglar/` | `srgnn_ayar_kaggle.log` (Kaggle Logs sayfasından; debugger ve nbconvert satırları çıkarıldı), `srgnn_dogrula_kaggle.log` (aynı şekilde), `srgnn_ana_kaggle.log`, `srgnn_karisim_kaggle.log`. |
+| `karisim/` | seçim JSON'ları, özet ve tablo, ızgara, karışım tahminleri ve kullanıcı başı metrikler. |
 
 **Eklenenler (23 Aralık):** koşu klasörlerindeki `predictions_top20_{warm,full}` ve `per_user_metrics`
 dosyaları ile `tuning/` altındaki Optuna veritabanı (rapor, güven aralığı ve ek analiz için; kullanıcılar

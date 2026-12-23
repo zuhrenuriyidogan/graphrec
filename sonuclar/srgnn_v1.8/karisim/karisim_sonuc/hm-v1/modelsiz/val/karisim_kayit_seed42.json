@@ -1,0 +1,26 @@
+{
+  "secim_dosyasi": "karisim_secim_modelsiz.json",
+  "secim_sha256": "f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d",
+  "secim": {
+    "beta": 1.0,
+    "gamma": 0.5,
+    "bicim": "ikili",
+    "W": null,
+    "val_ndcg10": 0.01814623025029094,
+    "n_seed": 1,
+    "model": "modelsiz",
+    "sample_id": "hm-v1",
+    "variant": null,
+    "seedler": [
+      42
+    ]
+  },
+  "kosu": "/kaggle/input/notebooks/zhrenurydoan/sr-gnn-ana/results/hm-v1/srgnn/val/optuna_000",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "srgnn.py",
+    "model_sha256": "8c99f3d13c2dbb2dec21d2db490298348fe7546eaaf3ab3913fda55316b3c2cd"
+  },
+  "pencere": "val",
+  "sample_id": "hm-v1"
+}
