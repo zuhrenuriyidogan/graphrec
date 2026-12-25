@@ -1,0 +1,16 @@
+{
+  "beta": 32.0,
+  "gamma": 16.0,
+  "bicim": "sayi",
+  "W": null,
+  "val_ndcg10": 0.02401947287680552,
+  "n_seed": 3,
+  "model": "itemknn",
+  "sample_id": "hm-v1",
+  "variant": "optuna_007",
+  "seedler": [
+    42,
+    43,
+    44
+  ]
+}
