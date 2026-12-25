@@ -1,0 +1,39 @@
+# HM_MLP_dikkat_ayar, Version 4: OPTUNA_ADIM = test_2019, OPTUNA_SABIT_EPOCH = 2, GPU T4 x2, 840,6 s, tamamlandı. Birincil test (hm-v1-2019), seed 42/43/44, bir kez koşuldu.
+
+[12.2s] 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+[12.2s] 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+[12.2s] 0.00s - to python to disable frozen modules.
+[12.2s] 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[12.9s] 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+[12.9s] 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+[12.9s] 0.00s - to python to disable frozen modules.
+[12.9s] 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[52.6s] önceki sonuçlar: /kaggle/input/notebooks/aysuulusoy/hm-mlp-dikkat-ayar/results -> /kaggle/working/results (133 dosya)
+[54.8s]   val seed42: en iyi epoch 6 (patience)
+[54.8s]   val seed43: en iyi epoch 3 (patience)
+[54.8s]   val seed44: en iyi epoch 2 (patience)
+[54.8s]   cv1 seed42: en iyi epoch 1 (patience)
+[54.8s]   cv2 seed42: en iyi epoch 1 (patience)
+[138.9s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.103  15-28=0.100  29-56=0.134  57-112=0.141  113-224=0.136  225-364=0.129  365+=0.127
+[138.9s]   epoch   1 kayıp=0.19960800431021788
+[182.4s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.086  15-28=0.090  29-56=0.142  57-112=0.147  113-224=0.151  225-364=0.131  365+=0.129
+[182.4s]   epoch   2 kayıp=0.10185211844721428
+[331.8s] [mlp_dikkat/optuna_000/test/seed42] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.00854 -> /kaggle/working/results/hm-v1-2019/mlp_dikkat/test/optuna_000
+[384.9s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.130  8-14=0.102  15-28=0.106  29-56=0.130  57-112=0.137  113-224=0.139  225-364=0.130  365+=0.127
+[384.9s]   epoch   1 kayıp=0.2010182993543916
+[428.7s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.133  8-14=0.092  15-28=0.094  29-56=0.134  57-112=0.147  113-224=0.145  225-364=0.127  365+=0.128
+[428.7s]   epoch   2 kayıp=0.10412527117826023
+[580.1s] [mlp_dikkat/optuna_000/test/seed43] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01024 -> /kaggle/working/results/hm-v1-2019/mlp_dikkat/test/optuna_000
+[633.6s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.102  15-28=0.102  29-56=0.126  57-112=0.137  113-224=0.146  225-364=0.132  365+=0.128
+[633.6s]   epoch   1 kayıp=0.20164947240960365
+[677.1s]     readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.121  8-14=0.082  15-28=0.093  29-56=0.127  57-112=0.154  113-224=0.163  225-364=0.130  365+=0.130
+[677.1s]   epoch   2 kayıp=0.10464505784484852
+[829.0s] [mlp_dikkat/optuna_000/test/seed44] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01060 -> /kaggle/working/results/hm-v1-2019/mlp_dikkat/test/optuna_000
+[835.4s] /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+[835.4s]   cells[i][c] = re.sub('\\\\\|', '|', cell)
+[835.6s] /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+[835.6s]   text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[836.6s] [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[836.7s] [NbConvertApp] Writing 142241 bytes to __notebook__.ipynb
+[839.2s] [NbConvertApp] Converting notebook __notebook__.ipynb to html
+[839.8s] [NbConvertApp] Writing 534846 bytes to __results__.html

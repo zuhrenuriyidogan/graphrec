@@ -47,3 +47,18 @@ yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük,
 
 **Ağırlıklar:** GitHub Releases, `agirlik-mlp_dikkat-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44), cv1, cv2). Diğer denemelerin ağırlıkları
 yalnız Kaggle Output'undadır.
+
+## Birincil test (`test_2019`, 25 Aralık 2026)
+
+`HM_MLP_dikkat_ayar` Version 4, GPU T4 x2, `OPTUNA_SABIT_EPOCH = 2` (K35), paket `hm-v1-2019`, seçilen ayar `optuna_000`.
+Bir kez koşuldu (840,6 s); `test_2019` tekrar koşulmaz. `next_distinct`, T1, NDCG@10:
+
+| Seed | NDCG@10 |
+|---|---|
+| 42 | 0,008541 |
+| 43 | 0,010243 |
+| 44 | 0,010604 |
+| Ortalama | 0,009796 |
+
+Dosyalar: `kosu_ozetleri/hm-v1-2019/mlp_dikkat/test/optuna_000/` (özetler, params, kullanıcı başı metrikler, tahminler).
+Log: `../olcum_v1.8/loglar/mlp_dikkat_test_2019_kaggle.log`. Ağırlıklar (`.pt`) Kaggle çıktısındadır. Karışımın testi ayrı koşulur.
