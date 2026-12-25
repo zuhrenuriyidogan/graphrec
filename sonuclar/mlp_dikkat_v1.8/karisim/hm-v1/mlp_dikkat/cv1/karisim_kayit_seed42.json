@@ -1,0 +1,28 @@
+{
+  "secim_dosyasi": "karisim_secim_mlp_dikkat.json",
+  "secim_sha256": "3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90",
+  "secim": {
+    "beta": 2.0,
+    "gamma": 2.0,
+    "bicim": "ikili",
+    "W": null,
+    "val_ndcg10": 0.01979697013443243,
+    "n_seed": 3,
+    "model": "mlp_dikkat",
+    "sample_id": "hm-v1",
+    "variant": "optuna_000",
+    "seedler": [
+      42,
+      43,
+      44
+    ]
+  },
+  "kosu": "/kaggle/input/notebooks/aysuulusoy/hm-mlp-dikkat-ayar/results/hm-v1/mlp_dikkat/cv1/optuna_000",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "mlp_dikkat.py",
+    "model_sha256": "53ccca4413b545bf66c674c01a05dc776a452add5b28fde1eed6cec68b7ee58c"
+  },
+  "pencere": "cv1",
+  "sample_id": "hm-v1"
+}

@@ -1,0 +1,68 @@
+# hm-karisim-cv (HM_Karisim'den türetilen yeni not defteri), CPU, 19880,3 s, COMPLETE. Yalnız cv1 ve cv2 (seed 42): son kod hücresi val'i atlayıp hazır seçim JSON'uyla `karisim_kos uygula` çalıştıracak şekilde değiştirildi; hm_model dosyaları değişmedi. Ham NDCG@10 değerleri ana çıktısıyla aynı (cv1 0,010128; cv2 0,011016).
+
+[10.7s] 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+[10.7s] 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+[10.7s] 0.00s - to python to disable frozen modules.
+[10.7s] 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[11.6s] 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+[11.6s] 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+[11.6s] 0.00s - to python to disable frozen modules.
+[11.6s] 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[17.3s] cv1 /kaggle/input/notebooks/aysuulusoy/hm-mlp-dikkat-ayar/results/hm-v1/mlp_dikkat/cv1/optuna_000/params_seed42.json
+[10305.5s] seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90
+[10305.5s] shape: (4, 3)
+[10305.5s] ┌─────────┬───────┬──────────┐
+[10305.5s] │ surum   ┆ scope ┆ ndcg@10  │
+[10305.5s] │ ---     ┆ ---   ┆ ---      │
+[10305.5s] │ str     ┆ str   ┆ f64      │
+[10305.5s] ╞═════════╪═══════╪══════════╡
+[10305.5s] │ ham     ┆ T1    ┆ 0.010128 │
+[10305.5s] │ ham     ┆ T3    ┆ 0.009765 │
+[10305.5s] │ karisim ┆ T1    ┆ 0.016959 │
+[10305.5s] │ karisim ┆ T3    ┆ 0.016421 │
+[10305.5s] └─────────┴───────┴──────────┘
+[10305.7s] seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90
+[10305.7s] shape: (4, 3)
+[10305.7s] ┌─────────┬───────┬──────────┐
+[10305.7s] │ surum   ┆ scope ┆ ndcg@10  │
+[10305.7s] │ ---     ┆ ---   ┆ ---      │
+[10305.7s] │ str     ┆ str   ┆ f64      │
+[10305.7s] ╞═════════╪═══════╪══════════╡
+[10305.7s] │ ham     ┆ T1    ┆ 0.010128 │
+[10305.7s] │ ham     ┆ T3    ┆ 0.009765 │
+[10305.7s] │ karisim ┆ T1    ┆ 0.016959 │
+[10305.7s] │ karisim ┆ T3    ┆ 0.016421 │
+[10305.7s] └─────────┴───────┴──────────┘
+[10306.8s] cv2 /kaggle/input/notebooks/aysuulusoy/hm-mlp-dikkat-ayar/results/hm-v1/mlp_dikkat/cv2/optuna_000/params_seed42.json
+[19868.2s] seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90
+[19868.2s] shape: (4, 3)
+[19868.2s] ┌─────────┬───────┬──────────┐
+[19868.2s] │ surum   ┆ scope ┆ ndcg@10  │
+[19868.2s] │ ---     ┆ ---   ┆ ---      │
+[19868.2s] │ str     ┆ str   ┆ f64      │
+[19868.2s] ╞═════════╪═══════╪══════════╡
+[19868.2s] │ ham     ┆ T1    ┆ 0.011016 │
+[19868.2s] │ ham     ┆ T3    ┆ 0.010495 │
+[19868.2s] │ karisim ┆ T1    ┆ 0.018304 │
+[19868.2s] │ karisim ┆ T3    ┆ 0.01752  │
+[19868.2s] └─────────┴───────┴──────────┘
+[19868.4s] seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90
+[19868.4s] shape: (4, 3)
+[19868.4s] ┌─────────┬───────┬──────────┐
+[19868.4s] │ surum   ┆ scope ┆ ndcg@10  │
+[19868.4s] │ ---     ┆ ---   ┆ ---      │
+[19868.4s] │ str     ┆ str   ┆ f64      │
+[19868.4s] ╞═════════╪═══════╪══════════╡
+[19868.4s] │ ham     ┆ T1    ┆ 0.011016 │
+[19868.4s] │ ham     ┆ T3    ┆ 0.010495 │
+[19868.4s] │ karisim ┆ T1    ┆ 0.018304 │
+[19868.4s] │ karisim ┆ T3    ┆ 0.01752  │
+[19868.4s] └─────────┴───────┴──────────┘
+[19873.6s] /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+[19873.6s]   cells[i][c] = re.sub('\\\\\|', '|', cell)
+[19873.8s] /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+[19873.8s]   text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[19874.9s] [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[19875.0s] [NbConvertApp] Writing 349964 bytes to __notebook__.ipynb
+[19878.4s] [NbConvertApp] Converting notebook __notebook__.ipynb to html
+[19879.3s] [NbConvertApp] Writing 909187 bytes to __results__.html
