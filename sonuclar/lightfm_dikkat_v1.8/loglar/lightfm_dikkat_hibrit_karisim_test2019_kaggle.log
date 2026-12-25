@@ -1,0 +1,138 @@
+8.0s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.0s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.0s 3 0.00s - to python to disable frozen modules.
+8.0s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.7s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.7s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.7s 7 0.00s - to python to disable frozen modules.
+8.7s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+14.1s 9 model = lightfm_dikkat_hibrit, seçilen varyant = optuna_006
+14.4s 10 model = lightfm_dikkat_hibrit, seçilen varyant = optuna_006
+528.1s 11 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+528.1s 12 shape: (4, 3)
+528.1s 13 ┌─────────┬───────┬──────────┐
+528.1s 14 │ surum   ┆ scope ┆ ndcg@10  │
+528.1s 15 │ ---     ┆ ---   ┆ ---      │
+528.1s 16 │ str     ┆ str   ┆ f64      │
+528.1s 17 ╞═════════╪═══════╪══════════╡
+528.1s 18 │ ham     ┆ T1    ┆ 0.016795 │
+528.1s 19 │ ham     ┆ T3    ┆ 0.016189 │
+528.1s 20 │ karisim ┆ T1    ┆ 0.022474 │
+528.1s 21 │ karisim ┆ T3    ┆ 0.022005 │
+528.1s 22 └─────────┴───────┴──────────┘
+528.3s 23 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+528.3s 24 shape: (4, 3)
+528.3s 25 ┌─────────┬───────┬──────────┐
+528.3s 26 │ surum   ┆ scope ┆ ndcg@10  │
+528.3s 27 │ ---     ┆ ---   ┆ ---      │
+528.3s 28 │ str     ┆ str   ┆ f64      │
+528.3s 29 ╞═════════╪═══════╪══════════╡
+528.3s 30 │ ham     ┆ T1    ┆ 0.016795 │
+528.3s 31 │ ham     ┆ T3    ┆ 0.016189 │
+528.3s 32 │ karisim ┆ T1    ┆ 0.022474 │
+528.3s 33 │ karisim ┆ T3    ┆ 0.022005 │
+528.3s 34 └─────────┴───────┴──────────┘
+881.5s 35 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+881.5s 36 shape: (4, 3)
+881.5s 37 ┌─────────┬───────┬──────────┐
+881.5s 38 │ surum   ┆ scope ┆ ndcg@10  │
+881.5s 39 │ ---     ┆ ---   ┆ ---      │
+881.5s 40 │ str     ┆ str   ┆ f64      │
+881.5s 41 ╞═════════╪═══════╪══════════╡
+881.5s 42 │ ham     ┆ T1    ┆ 0.016367 │
+881.5s 43 │ ham     ┆ T3    ┆ 0.015745 │
+881.5s 44 │ karisim ┆ T1    ┆ 0.022867 │
+881.5s 45 │ karisim ┆ T3    ┆ 0.022358 │
+881.5s 46 └─────────┴───────┴──────────┘
+881.7s 47 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+881.7s 48 shape: (4, 3)
+881.7s 49 ┌─────────┬───────┬──────────┐
+881.7s 50 │ surum   ┆ scope ┆ ndcg@10  │
+881.7s 51 │ ---     ┆ ---   ┆ ---      │
+881.7s 52 │ str     ┆ str   ┆ f64      │
+881.7s 53 ╞═════════╪═══════╪══════════╡
+881.7s 54 │ ham     ┆ T1    ┆ 0.016367 │
+881.7s 55 │ ham     ┆ T3    ┆ 0.015745 │
+881.7s 56 │ karisim ┆ T1    ┆ 0.022867 │
+881.7s 57 │ karisim ┆ T3    ┆ 0.022358 │
+881.7s 58 └─────────┴───────┴──────────┘
+1221.9s 59 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+1221.9s 60 shape: (4, 3)
+1221.9s 61 ┌─────────┬───────┬──────────┐
+1221.9s 62 │ surum   ┆ scope ┆ ndcg@10  │
+1221.9s 63 │ ---     ┆ ---   ┆ ---      │
+1221.9s 64 │ str     ┆ str   ┆ f64      │
+1221.9s 65 ╞═════════╪═══════╪══════════╡
+1221.9s 66 │ ham     ┆ T1    ┆ 0.016969 │
+1221.9s 67 │ ham     ┆ T3    ┆ 0.01632  │
+1221.9s 68 │ karisim ┆ T1    ┆ 0.022612 │
+1221.9s 69 │ karisim ┆ T3    ┆ 0.022132 │
+1221.9s 70 └─────────┴───────┴──────────┘
+1222.2s 71 seçim sha256 = ccaa422986b5c7dcb75925582b690925d7c4f25641286df7965d1ef4db05d169
+1222.2s 72 shape: (4, 3)
+1222.2s 73 ┌─────────┬───────┬──────────┐
+1222.2s 74 │ surum   ┆ scope ┆ ndcg@10  │
+1222.2s 75 │ ---     ┆ ---   ┆ ---      │
+1222.2s 76 │ str     ┆ str   ┆ f64      │
+1222.2s 77 ╞═════════╪═══════╪══════════╡
+1222.2s 78 │ ham     ┆ T1    ┆ 0.016969 │
+1222.2s 79 │ ham     ┆ T3    ┆ 0.01632  │
+1222.2s 80 │ karisim ┆ T1    ┆ 0.022612 │
+1222.2s 81 │ karisim ┆ T3    ┆ 0.022132 │
+1222.2s 82 └─────────┴───────┴──────────┘
+1329.2s 83 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+1329.2s 84 shape: (2, 3)
+1329.2s 85 ┌─────────┬───────┬──────────┐
+1329.2s 86 │ surum   ┆ scope ┆ ndcg@10  │
+1329.2s 87 │ ---     ┆ ---   ┆ ---      │
+1329.2s 88 │ str     ┆ str   ┆ f64      │
+1329.2s 89 ╞═════════╪═══════╪══════════╡
+1329.2s 90 │ karisim ┆ T1    ┆ 0.016171 │
+1329.2s 91 │ karisim ┆ T3    ┆ 0.015847 │
+1329.2s 92 └─────────┴───────┴──────────┘
+1329.2s 93 shape: (7, 6)
+1329.2s 94 ┌────────────┬───────────────────────┬─────────┬──────┬─────────┬──────────┐
+1329.2s 95 │ paket      ┆ model                 ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │
+1329.2s 96 │ ---        ┆ ---                   ┆ ---     ┆ ---  ┆ ---     ┆ ---      │
+1329.2s 97 │ str        ┆ str                   ┆ str     ┆ i64  ┆ str     ┆ f64      │
+1329.2s 98 ╞════════════╪═══════════════════════╪═════════╪══════╪═════════╪══════════╡
+1329.2s 99 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 42   ┆ ham     ┆ 0.016795 │
+1329.2s 100 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 42   ┆ karisim ┆ 0.022474 │
+1329.2s 101 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 43   ┆ ham     ┆ 0.016367 │
+1329.2s 102 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 43   ┆ karisim ┆ 0.022867 │
+1329.2s 103 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 44   ┆ ham     ┆ 0.016969 │
+1329.2s 104 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 44   ┆ karisim ┆ 0.022612 │
+1329.2s 105 │ hm-v1-2019 ┆ modelsiz              ┆ test    ┆ 42   ┆ karisim ┆ 0.016171 │
+1329.2s 106 └────────────┴───────────────────────┴─────────┴──────┴─────────┴──────────┘
+1329.4s 107 seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d
+1329.4s 108 shape: (2, 3)
+1329.4s 109 ┌─────────┬───────┬──────────┐
+1329.4s 110 │ surum   ┆ scope ┆ ndcg@10  │
+1329.4s 111 │ ---     ┆ ---   ┆ ---      │
+1329.4s 112 │ str     ┆ str   ┆ f64      │
+1329.4s 113 ╞═════════╪═══════╪══════════╡
+1329.4s 114 │ karisim ┆ T1    ┆ 0.016171 │
+1329.4s 115 │ karisim ┆ T3    ┆ 0.015847 │
+1329.4s 116 └─────────┴───────┴──────────┘
+1329.4s 117 shape: (7, 6)
+1329.4s 118 ┌────────────┬───────────────────────┬─────────┬──────┬─────────┬──────────┐
+1329.4s 119 │ paket      ┆ model                 ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │
+1329.4s 120 │ ---        ┆ ---                   ┆ ---     ┆ ---  ┆ ---     ┆ ---      │
+1329.4s 121 │ str        ┆ str                   ┆ str     ┆ i64  ┆ str     ┆ f64      │
+1329.4s 122 ╞════════════╪═══════════════════════╪═════════╪══════╪═════════╪══════════╡
+1329.4s 123 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 42   ┆ ham     ┆ 0.016795 │
+1329.4s 124 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 42   ┆ karisim ┆ 0.022474 │
+1329.4s 125 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 43   ┆ ham     ┆ 0.016367 │
+1329.4s 126 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 43   ┆ karisim ┆ 0.022867 │
+1329.4s 127 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 44   ┆ ham     ┆ 0.016969 │
+1329.4s 128 │ hm-v1-2019 ┆ lightfm_dikkat_hibrit ┆ test    ┆ 44   ┆ karisim ┆ 0.022612 │
+1329.4s 129 │ hm-v1-2019 ┆ modelsiz              ┆ test    ┆ 42   ┆ karisim ┆ 0.016171 │
+1329.4s 130 └────────────┴───────────────────────┴─────────┴──────┴─────────┴──────────┘
+1333.7s 131 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+1333.7s 132 cells[i][c] = re.sub('\\\\\|', '|', cell)
+1333.8s 133 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+1333.8s 134 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+1334.7s 135 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+1334.8s 136 [NbConvertApp] Writing 352083 bytes to __notebook__.ipynb
+1338.0s 137 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+1338.7s 138 [NbConvertApp] Writing 909343 bytes to __results__.html
