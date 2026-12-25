@@ -1,0 +1,16 @@
+{
+  "beta": 2.0,
+  "gamma": 2.0,
+  "bicim": "ikili",
+  "W": null,
+  "val_ndcg10": 0.01979697013443243,
+  "n_seed": 3,
+  "model": "mlp_dikkat",
+  "sample_id": "hm-v1",
+  "variant": "optuna_000",
+  "seedler": [
+    42,
+    43,
+    44
+  ]
+}
