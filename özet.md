@@ -707,3 +707,15 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   karışım seçim dosyaları git'e girmiş model 24 Aralık'tan itibaren test edilebilir. Planlanan tarih 26 Aralık.
 - LightFM-dikkat `test_2019` hibrit 24 Aralık'ta başlatıldı (`sabit_epoch` 15/19 ve seçim dosyaları 23 Aralık'ta commit edildi).
   Bu değişiklik yazılırken hiçbir test sonucu görülmemişti. O sırada LightGCN-dikkat, Two-Tower ve SASRec'in `ana`'sı bitmemişti.
+
+## 25 Aralık 2026: LightFM-dikkat birincil testi (`hm-v1-2019`, C hesabı)
+
+- `test_2019` hibrit (24 Aralık, `sabit_epoch` 15) ve id (25 Aralık, 19): `optuna_006`, seed 42/43/44, hepsi `fixed_epochs`;
+  kod sha256 `e0348c38…` / `d951d4c5…`, Tesla T4, `alarm` yok.
+- Karışım testi (`HM_Karisim`, `TEST_PAKET = "hm-v1-2019"`): `config/`'teki seçimler uygulandı (hibrit `ccaa4229…`, id
+  `66f7676b…`, modelsiz `f6d3af6e…`); yeni seçim yapılmadı. id karışım testinin ilk denemesi 29. saniyede DUR (K6) ile durdu:
+  val çıktısı (seçim dosyası) Input olarak eklenmemişti; model yüklenmeden durduğu için test sonucu üretilmedi. Input
+  eklenip yeniden koşuldu.
+- T1 next_distinct NDCG@10 (3 seed ortalaması): hibrit 0,01671 → karışımlı 0,02265; id 0,01415 → karışımlı 0,01931;
+  modelsiz 0,01617. Val'deki sıra testte de aynı. Ham id modelsizin altında. Karışım sonuçları keşiftir.
+- 2020 `test` koşulmadı. Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-test-2019` dalı).
