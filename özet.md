@@ -718,4 +718,12 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   eklenip yeniden koşuldu.
 - T1 next_distinct NDCG@10 (3 seed ortalaması): hibrit 0,01671 → karışımlı 0,02265; id 0,01415 → karışımlı 0,01931;
   modelsiz 0,01617. Val'deki sıra testte de aynı. Ham id modelsizin altında. Karışım sonuçları keşiftir.
-- 2020 `test` koşulmadı. Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-test-2019` dalı).
+- Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-test-2019` dalı).
+
+## 25 Aralık 2026: LightFM-dikkat ikincil 2020 testi (`hm-v1-ana`, C hesabı)
+
+- `test` hibrit (`sabit_epoch` 15) ve id (19): `optuna_006`, seed 42/43/44, hepsi `fixed_epochs`; kod sha256 aynı, Tesla T4, `alarm` yok.
+- Karışım testi `TEST_PAKET = "hm-v1-ana"` ile, aynı seçim dosyalarıyla (yeni seçim yok).
+- T1 next_distinct NDCG@10 (3 seed ortalaması): hibrit 0,01797 → karışımlı 0,02800; id 0,01464 → karışımlı 0,02344;
+  modelsiz 0,02058. Sıra 2019 ile aynı; 2020'de ham iki kip de modelsizin altında.
+- LightFM-dikkat'in bütün adımları bitti. Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-test-2020` dalı).
