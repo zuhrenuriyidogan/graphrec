@@ -1,3 +1,34 @@
+# 2019 testi (25 Aralık 2026)
+
+Yazılı onay (25 Aralık): ALS ve FunkSVD bu bilgisayarda, GraphSAGE-dikkat sunucuda, birer kez + karışım test adımı.
+LightGCN-dikkat onaya dahil değil (karışım ve commit bekliyor).
+
+Ön koşullar: seçim JSON'ları `origin/main:config/` ile aynı sha256; `sabit_epoch` FunkSVD 3, GraphSAGE 8, ALS yok;
+K27 karışım testi (`hm-v1-tune`) GEÇTİ; `hm_model/` 281d9db'den beri değişmedi, sha256'lar `ana` kayıtlarıyla aynı.
+
+Yerel komutlar: `~/hm_data/test2019_logs/yerel_test.sh` (log: `yerel.log`, aynı klasör). Her model için
+`optuna_ayar test ... --paket-test hm-v1-2019 --test-onay [--sabit-epoch N]`, sonra
+`karisim_defter ... --test-paket hm-v1-2019 --test-onay --secim-sha256 A --modelsiz-sha256 f6d3af6e…`.
+Not: `modelsiz` 2019 sonucu her modelin çıktı klasöründe ayrıca hesaplanır (aynı, belirlenimci).
+
+Sunucu (GraphSAGE): `~/graphrec/test_graphsage.sh`, `tmux` oturumu `test2019`, log `run/loglar/test2019-graphsage.log`;
+paket `kaggle_paketleri/hm-v1-2019` (laptop kopyasıyla aynı SHA256SUMS). Üç test 25 Aralık'ta başlatıldı.
+
+Sonuç (2019, T1 next_distinct NDCG@10, 3 seed ort.; ham / karışım): ALS 0,022553 / 0,022836; FunkSVD 0,012831 / 0,017696;
+GraphSAGE-dikkat 0,007022 / 0,016672; modelsiz 0,016171. Üçü de 25 Aralık'ta bitti; tekrar koşulmaz.
+
+2020 ikincil test (25 Aralık, T1 next_distinct NDCG@10, 3 seed ort.; ham / karışım): ALS 0,022223 / 0,025945;
+FunkSVD 0,015164 / 0,021449; modelsiz 0,020576. GraphSAGE-dikkat (sunucu, 04:02 UTC'de bitti) 0,005437 / 0,020376; karışımlı sonuç 2020'de
+modelsizin 0,0002 altında (2019'da 0,0005 üstünde). Anlamlılık hesaplanmadı.
+
+ItemKNN (`DEGISIKLIKLER_v1.8.md` §22, sonradan eklendi; yazılı onay 25 Aralık, sunucu, birer kez; ham / karışım):
+2019 0,016038 / 0,023007; 2020 0,015237 / 0,026317.
+
+LightGCN-dikkat (Kaggle, 25 Aralık; 2019, 3 seed ort.; ham / karışım): 0,011748 / 0,018160 (T3 0,011502 / 0,017802).
+Karışım seçim sha256 58d6ac85… ve modelsiz f6d3af6e… (`origin/main:config/` ile aynı); logda DUR yok. 2020 testi koşulmadı.
+
+---
+
 # Durum (22 Aralık 2026, 17:30)
 
 ## 1. Genel
