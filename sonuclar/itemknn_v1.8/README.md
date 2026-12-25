@@ -18,4 +18,13 @@ T1 next_distinct NDCG@10 (val 3 seed, cv1/cv2 seed 42):
 | cv2 | 0,014192 | 0,023152 | 0,018557 | 0,017285 |
 
 Karışım, üç pencerede de R4 ve modelsiz karışım ölçütlerini geçti (`karisim_tablo.csv`).
-Test bu kayıt yazılırken açılmadı.
+## Test (25 Aralık 2026; yazılı onay, sunucu, birer kez)
+
+Seçim dosyası testten önce commit edildi (`80b7003`). T1 next_distinct NDCG@10, 3 seed ortalaması:
+
+| Test haftası | Ham | Karışım | Modelsiz |
+|---|---|---|---|
+| 2019 (birincil) | 0,016038 | 0,023007 | 0,016171 |
+| 2020 (ikincil) | 0,015237 | 0,026317 | 0,020576 |
+
+ItemKNN deterministiktir; üç seed aynı sonucu verir. Modeller arası farkların anlamlılığı hesaplanmadı.
