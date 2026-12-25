@@ -225,7 +225,7 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
-**25 Aralık (C hesabı):** LightFM-dikkat hibrit ve id birincil testi (`test_2019`, `hm-v1-2019`) ve iki kipin karışım testi bitti; sonuçlar `sonuclar/lightfm_dikkat_v1.8/` (T1 next_distinct NDCG@10, 3 seed ortalaması: hibrit 0,01671, karışımlı 0,02265; id 0,01415, karışımlı 0,01931; modelsiz 0,01617). 2020 `test` koşulmadı.
+**25 Aralık (C hesabı):** LightFM-dikkat hibrit ve id birincil testi (`test_2019`, `hm-v1-2019`) ve iki kipin karışım testi bitti; sonuçlar `sonuclar/lightfm_dikkat_v1.8/` (T1 next_distinct NDCG@10, 3 seed ortalaması: hibrit 0,01671, karışımlı 0,02265; id 0,01415, karışımlı 0,01931; modelsiz 0,01617). İkincil 2020 `test` de bitti: hibrit 0,01797 (karışımlı 0,02800), id 0,01464 (karışımlı 0,02344), modelsiz 0,02058.
 
 **23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 

@@ -3,7 +3,7 @@
 Bütün LightFM-dikkat sonuçları bu klasörde. Duman ve `olcum` kayıtları `sonuclar/olcum_v1.8/` altında.
 İki kip: `hibrit` (ayar, dogrula, ana) ve `id` (yalnız ana; hibritin seçtiği ayarla). İki kipin karışımı (§21) da burada.
 **Sabit epoch'lar: hibrit 15, id 19. Seçim dosyaları `config/`'te (testten önce commit edildi). Birincil test (`hm-v1-2019`)
-bitti (24–25 Aralık); 2020 `test` koşulmadı.**
+bitti (24–25 Aralık); ikincil 2020 testi (`hm-v1-ana`) de bitti (25 Aralık).**
 
 Hepsi Kaggle, Tesla T4. Bütün koşularda şablon sha256 `e0348c38…`, model sha256 `d951d4c5…`; ikisi de repodaki
 dosyalarla aynı. `alarm` hiçbir koşuda yok, `DUR` yok.
@@ -111,15 +111,34 @@ new_item, T3 sütunları 3 seed ortalaması. Val'deki sıra testte de aynı: hib
 ~5–6 puan ekliyor ve modelsizi geçiyor. Ham id (14,15) modelsizin (16,17) altında. Karışım satırları keşiftir (Holm
 ailesine girmez); seed ortalaması, eşli bootstrap ve diğer modellerle karşılaştırma `HM_Tablolar`'da yapılır.
 
+## Test (ikincil, 2020 `test` penceresi, `hm-v1-ana`; 25 Aralık 2026)
+
+`OPTUNA_ADIM = "test"`, `optuna_006`, seed 42/43/44, hepsi `durma=fixed_epochs` (hibrit 15, id 19). Kaggle, Tesla T4;
+hibrit 3.960 s, id 2.789 s. Karışım testi `TEST_PAKET = "hm-v1-ana"` ile, aynı seçim dosyalarıyla (hibrit `ccaa4229…`, id
+`66f7676b…`, modelsiz `f6d3af6e…`); karışım 1.797 s / 1.573 s (CPU). Ham satırlar test koşusuyla aynı. `alarm` yok, `DUR` yok.
+
+NDCG@10 ×1000 (T1: 11.991 müşteri next_distinct, 11.847 new_item; T3: 12.310 / 12.169).
+
+| Kip | Sürüm | next_distinct T1 (s42 / s43 / s44) | Ort. | new_item T1 | next_distinct T3 | new_item T3 |
+|---|---|---|---|---|---|---|
+| hibrit | ham | 17,25 / 18,49 / 18,17 | **17,97** | 17,46 | 17,17 | 16,67 |
+| hibrit | karışım | 27,86 / 28,20 / 27,95 | **28,00** | 22,64 | 26,98 | 21,73 |
+| id | ham | 14,34 / 14,12 / 15,46 | **14,64** | 12,82 | 14,09 | 12,29 |
+| id | karışım | 23,48 / 23,11 / 23,74 | **23,44** | 17,17 | 22,59 | 16,44 |
+| modelsiz | karışım | 20,58 (seed'siz) | 20,58 | 14,66 | 19,84 | 14,03 |
+
+Sıra 2019 ile aynı: hibrit > id; karışım iki kipte de modelsizi geçiyor; ham hibrit ve ham id modelsizin altında
+(2020'de modelsiz daha güçlü). Birincil sonuç 2019'dur; 2020 ikincildir.
+
 ## Dosyalar
 
 - `kosu_ozetleri/`: koşu çıktıları (`summary`, `params`, `run_manifest`, `curve`, `groups`, `popbias`,
-  `per_user_metrics`, `predictions_top20_*`). Dizin düzeni Kaggle `results/` ile aynı; test `hm-v1-2019/` altında.
+  `per_user_metrics`, `predictions_top20_*`). Dizin düzeni Kaggle `results/` ile aynı; test: 2019 `hm-v1-2019/…/test/`, 2020 `hm-v1/…/test/`.
 - `tuning/`: `lightfm_dikkat_hibrit_optuna.csv` (K32–K33 tablosu), `lightfm_dikkat_hibrit.db` (Optuna),
   `olcum_lightfm_dikkat_hibrit.json`.
 - `karisim/{hibrit,id}/`: `HM_Karisim` çıktısı (`config/` seçim dosyaları, `karisim_sonuc/`, `karisim_ozet.csv`,
-  `karisim_tablo.csv`); test: `karisim_sonuc/hm-v1-2019/` ve `karisim_ozet_test_2019.csv`.
-- `loglar/`: `ayar`, `dogrula`, `ana` (hibrit, id), karışım ve test (`*_test2019_kaggle.log`) Kaggle logları.
+  `karisim_tablo.csv`); test: `karisim_sonuc/hm-v1-2019/` + `karisim_ozet_test_2019.csv`, `karisim_sonuc/hm-v1/*/test/` + `karisim_ozet_test_2020.csv`.
+- `loglar/`: `ayar`, `dogrula`, `ana` (hibrit, id), karışım ve test (`*_test2019_kaggle.log`, `*_test2020_kaggle.log`) Kaggle logları.
 
 **Konmayanlar:** model ağırlıkları (`.pt`). Onlar Kaggle'daki `hm-lightfm-dikkat` notebook sürümlerinin Output'unda;
 o sürümleri silmeyin.
