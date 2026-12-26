@@ -1,0 +1,48 @@
+{
+  "model": "mlp_dikkat",
+  "variant": "optuna_000",
+  "seed": 44,
+  "window": "test",
+  "package": "hm-v1-ana",
+  "sample_id": "hm-v1",
+  "best_epoch": 2,
+  "stopped_by": "fixed_epochs",
+  "train_seconds": 163.2,
+  "epoch_seconds": 81.61,
+  "fit_seconds": 163.21,
+  "fit_epoch_seconds": 81.605,
+  "gpu": "Tesla T4",
+  "device": "cuda",
+  "library_versions": {
+    "python": "3.13.16",
+    "polars": "1.35.2",
+    "numpy": "2.1.3",
+    "torch": "2.11.0+cu130",
+    "scipy": "1.16.3"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "mlp_dikkat.py",
+    "model_sha256": "53ccca4413b545bf66c674c01a05dc776a452add5b28fde1eed6cec68b7ee58c"
+  },
+  "cold_support": "S1",
+  "config": {
+    "d": 64,
+    "katmanlar": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "lr": 0.002,
+    "l2": 0.0001,
+    "id_drop": 0.2,
+    "batch": 8192,
+    "init_std": 0.01,
+    "tau": 14.0,
+    "mevsim": "ay",
+    "readout": "dikkat",
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 0
+  },
+  "val_sample": null
+}

@@ -82,3 +82,18 @@ Ham MLP modelsizin altında.
 
 Dosyalar: `karisim/karisim_sonuc/hm-v1-2019/`, `karisim/karisim_ozet_test_2019.csv`;
 log: `../olcum_v1.8/loglar/mlp_dikkat_karisim_test2019_kaggle.log`.
+
+## İkincil test (2020 `test`, `hm-v1-ana`; 26 Aralık 2026)
+
+`HM_MLP_dikkat_ayar`, `OPTUNA_ADIM = "test"`, GPU T4 x2, `OPTUNA_SABIT_EPOCH = 2` (K35), seçilen ayar `optuna_000`, seed 42/43/44.
+Bir kez koşuldu (1.245 s). Eski koşularda görülmüş 2020 haftasıdır; birincil sonuç 2019'dur. `alarm` yok, `DUR` yok.
+
+NDCG@10 ×1000 (T1: 11.991 müşteri next_distinct, 11.847 new_item; T3: 12.310 / 12.169; seed 42 / 43 / 44):
+
+| Görev | T1 (s42 / s43 / s44) | Ort. | T3 Ort. |
+|---|---|---|---|
+| next_distinct | 12,56 / 15,00 / 14,12 | **13,90** | 13,31 |
+| new_item | 12,13 / 14,52 / 13,58 | 13,41 | 12,83 |
+
+Dosyalar: `kosu_ozetleri/hm-v1/mlp_dikkat/test/optuna_000/`; log: `../olcum_v1.8/loglar/mlp_dikkat_test_2020_kaggle.log`.
+Ağırlıklar (`.pt`) Kaggle çıktısındadır. Karışımın 2020 testi ayrı koşulur.

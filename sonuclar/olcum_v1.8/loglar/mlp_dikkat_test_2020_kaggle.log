@@ -1,0 +1,38 @@
+[{"stream_name":"stderr","time":7.362266484,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.362312817,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.362317304,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.3623199249999995,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.954874283,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.954903157,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.9549083320000005,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.954913747,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":42.830157542,"data":"önceki sonuçlar: /kaggle/input/notebooks/aysuulusoy/hm-mlp-dikkat-ayar/results -\u003e /kaggle/working/results (163 dosya)\n"}
+,{"stream_name":"stdout","time":45.008365453,"data":"  val seed42: en iyi epoch 6 (patience)\n"}
+,{"stream_name":"stdout","time":45.008393313,"data":"  val seed43: en iyi epoch 3 (patience)\n"}
+,{"stream_name":"stdout","time":45.008398745,"data":"  val seed44: en iyi epoch 2 (patience)\n"}
+,{"stream_name":"stdout","time":45.008403383,"data":"  cv1 seed42: en iyi epoch 1 (patience)\n"}
+,{"stream_name":"stdout","time":45.008413521,"data":"  cv2 seed42: en iyi epoch 1 (patience)\n"}
+,{"stream_name":"stdout","time":187.903406188,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.129  8-14=0.097  15-28=0.094  29-56=0.145  57-112=0.148  113-224=0.152  225-364=0.141  365+=0.094\n"}
+,{"stream_name":"stdout","time":187.904474193,"data":"  epoch   1 kayıp=0.12778980996824513\n"}
+,{"stream_name":"stdout","time":268.910651016,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.080  15-28=0.075  29-56=0.147  57-112=0.165  113-224=0.164  225-364=0.148  365+=0.098\n"}
+,{"stream_name":"stdout","time":268.911886691,"data":"  epoch   2 kayıp=0.06248374959835313\n"}
+,{"stream_name":"stdout","time":466.016769207,"data":"[mlp_dikkat/optuna_000/test/seed42] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01256 -\u003e /kaggle/working/results/hm-v1/mlp_dikkat/test/optuna_000\n"}
+,{"stream_name":"stdout","time":572.824829619,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.133  8-14=0.096  15-28=0.090  29-56=0.154  57-112=0.155  113-224=0.142  225-364=0.136  365+=0.094\n"}
+,{"stream_name":"stdout","time":572.856381724,"data":"  epoch   1 kayıp=0.12675934104740796\n"}
+,{"stream_name":"stdout","time":654.330684556,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.087  15-28=0.075  29-56=0.158  57-112=0.169  113-224=0.157  225-364=0.133  365+=0.096\n"}
+,{"stream_name":"stdout","time":654.331820339,"data":"  epoch   2 kayıp=0.06092915352909253\n"}
+,{"stream_name":"stdout","time":850.988736747,"data":"[mlp_dikkat/optuna_000/test/seed43] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01500 -\u003e /kaggle/working/results/hm-v1/mlp_dikkat/test/optuna_000\n"}
+,{"stream_name":"stdout","time":958.160066107,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.132  8-14=0.093  15-28=0.095  29-56=0.132  57-112=0.156  113-224=0.146  225-364=0.149  365+=0.098\n"}
+,{"stream_name":"stdout","time":958.160964732,"data":"  epoch   1 kayıp=0.1317162071451412\n"}
+,{"stream_name":"stdout","time":1039.850807972,"data":"    readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.078  15-28=0.076  29-56=0.143  57-112=0.170  113-224=0.161  225-364=0.146  365+=0.103\n"}
+,{"stream_name":"stdout","time":1039.850867077,"data":"  epoch   2 kayıp=0.06350116325039361\n"}
+,{"stream_name":"stdout","time":1235.415113918,"data":"[mlp_dikkat/optuna_000/test/seed44] en iyi epoch=2 durma=fixed_epochs next_distinct T1 NDCG@10=0.01412 -\u003e /kaggle/working/results/hm-v1/mlp_dikkat/test/optuna_000\n"}
+,{"stream_name":"stderr","time":1241.393417425,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1241.393448455,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1241.568863366,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1241.568904332,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1242.366797984,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1242.448741898,"data":"[NbConvertApp] Writing 142222 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1245.177923227,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1245.764035324,"data":"[NbConvertApp] Writing 534826 bytes to __results__.html\n"}
+]
