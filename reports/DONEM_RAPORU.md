@@ -116,7 +116,7 @@ Teslim takvimi sonradan öne alındı: **sunum 28 Aralık 2026, son yükleme 29 
 | MLP-dikkat | −5,38 [−6,89, −3,91], p=0,011 | −5,12 [−6,71, −3,58], p=0,011 |
 
 - **R4'ü iki test yılında da anlamlı biçimde geçen tek model ALS'dir** (onaylayıcı aile, Holm).
-- Karışım sonuçları **keşiftir**; güven aralığı hesaplanmadı. "Modelsiz" karışım kontrolüdür, R4 ile aynı şey değildir.
+- Karışım sonuçları **keşiftir** (Holm ailesinde değil). Karışımlı modellerin hepsi iki yılda da R4'ü geçer; modelsiz kontrolü de geçer, tek istisna 2019'da MLP (+0,59 [−0,20; +1,33]). Tablo: `sonuclar/README.md`. "Modelsiz" karışım kontrolüdür, R4 ile aynı şey değildir.
 - ALS'nin diğer modellerden ve LightFM hibritin id kipinden farkı da aralıklarda sıfırı dışarıda bırakır, ama bu karşılaştırmalar keşiftir.
 - Holm düzeltmesi önceden yazılı 11 karşılaştırmalık ailenin tamamında yapılır (gelecek döneme bırakılan graf karşılaştırmaları dahil). En küçük p_boot 2/2001'dir (≤ 0,001).
 
@@ -151,7 +151,7 @@ Teslim takvimi sonradan öne alındı: **sunum 28 Aralık 2026, son yükleme 29 
 
 ## 6. Sınırlılıklar ve gelecek dönem
 
-**Sınırlılıklar:** tek veri seti; %20 müşteri örneklemi; model başına 8 ayar denemesi; cv1/cv2 tek seed; 2020 haftası eski koşularda görülmüştü; ItemKNN sonradan eklendi; karışım sonuçları keşif niteliğinde ve güven aralıksız.
+**Sınırlılıklar:** tek veri seti; %20 müşteri örneklemi; model başına 8 ayar denemesi; cv1/cv2 tek seed; 2020 haftası eski koşularda görülmüştü; ItemKNN sonradan eklendi; karışım sonuçları keşif niteliğinde (çoklu karşılaştırma düzeltmesi yok).
 
 **Gelecek dönem:**
 - Graf tabanlı modeller.
