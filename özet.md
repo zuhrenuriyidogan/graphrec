@@ -741,3 +741,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - Demo: `demo/model_hareket.html`; kayıtlı 2019 test tahminlerini (seed 42) gösterir, model çalıştırmaz.
 - Karışımlı sonuçların güven aralıkları (keşif, yeni test yok): ItemKNN, ALS, LightFM (hibrit, id), FunkSVD ve MLP iki yılda
   da R4'ün üstünde. Modelsiz kontrolün de üstündeler; tek istisna MLP 2019 (+0,59 [-0,20; +1,33]). `araclar/karisim_ga.py`.
+
+## 26 Aralık: dönem raporu (İngilizce) ve demo
+- `reports/COMP491_Final_Report_GraphRec.docx` / `.pdf` eklendi: veri seti seçimi (REES46, MerRec → H&M), kapsama@10 / ilk-100 payı tablosu (tanı amaçlı), UML sınıf diyagramı, karışım güven aralıkları. Graf modelleri ikinci döneme.
+- Karışım güven aralıkları bağımsız bir hesapla (müşteri kimliğine göre eşleme, farklı tohum, 10.000 örnek) doğrulandı: ortalamalar aynı, anlamlılık sonuçları aynı.
+- `demo/model_hareket.html`: sonuç ekranındaki güven aralığı notu güncellendi.
