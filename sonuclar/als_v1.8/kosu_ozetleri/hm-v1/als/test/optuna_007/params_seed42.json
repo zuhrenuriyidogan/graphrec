@@ -1,0 +1,41 @@
+{
+  "model": "als",
+  "variant": "optuna_007",
+  "seed": 42,
+  "window": "test",
+  "package": "C:\\Users\\coderoyku\\hm_data\\packages\\hm-v1",
+  "sample_id": "hm-v1",
+  "best_epoch": 1,
+  "stopped_by": "single_fit",
+  "train_seconds": 89.6,
+  "epoch_seconds": 89.57,
+  "fit_seconds": 89.44,
+  "fit_epoch_seconds": 89.444,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cu130",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "als.py",
+    "model_sha256": "4021ef9b35a2a6269ac00b7bb353a6061888bbf9ee0dbdfee556dff1159c4fab"
+  },
+  "cold_support": "S2",
+  "config": {
+    "factors": 256,
+    "reg": 0.6070254178169424,
+    "alpha": 23.256990739697795,
+    "iterations": 3,
+    "tau": 14.0,
+    "num_threads": 0,
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 7
+  },
+  "val_sample": null
+}

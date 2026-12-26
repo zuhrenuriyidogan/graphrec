@@ -1,0 +1,45 @@
+{
+  "model": "lightgcn_dikkat",
+  "variant": "graf_standart",
+  "seed": 43,
+  "window": "val",
+  "package": "hm-v1-tune",
+  "sample_id": "hm-v1-tune",
+  "best_epoch": 9,
+  "stopped_by": "patience",
+  "train_seconds": 738.6,
+  "epoch_seconds": 38.87,
+  "fit_seconds": 568.35,
+  "fit_epoch_seconds": 29.913,
+  "gpu": "Tesla T4",
+  "device": "cuda",
+  "library_versions": {
+    "python": "3.13.16",
+    "polars": "1.35.2",
+    "numpy": "2.1.3",
+    "torch": "2.11.0+cu130",
+    "scipy": "1.16.3"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "lightgcn_dikkat.py",
+    "model_sha256": "ba4edf301377e5367df628466ef5935d0db61f415b715ec904d47c3db90f46a0"
+  },
+  "cold_support": "S2",
+  "config": {
+    "d": 64,
+    "katman": 2,
+    "lr": 0.001,
+    "l2": 0.0001,
+    "batch": 8192,
+    "init_std": 0.1,
+    "tau": 14.0,
+    "readout": "dikkat",
+    "graf": "standart",
+    "ayar_yontemi": "graf-karsilastirma"
+  },
+  "val_sample": {
+    "n": 5000,
+    "seed": 22
+  }
+}
