@@ -234,6 +234,7 @@ Hepsi `config.py`'de sabit:
 - **Sunum ve rapor kapsamı:** graf modelleri (LightGCN, GraphSAGE, SR-GNN), açıklanabilirlik ve kullanıcı çalışması
   gelecek döneme; sunuma ve rapora sonuç olarak konmaz.
 - Rapor taslağı: `reports/DONEM_RAPORU.md`. Demo: `demo/model_hareket.html` (kayıtlı test tahminleri; canlı model yok).
+- Teslim raporu (İngilizce, okul şablonu): `reports/COMP491_Final_Report_GraphRec.docx` / `.pdf`; imzalar boş.
 - Kalan: sunum (28 Aralık; 12 dk sunum + 3 dk demo + 3 dk soru), son yükleme 29 Aralık.
 
 **25 Aralık (C hesabı):** LightFM-dikkat hibrit ve id birincil testi (`test_2019`, `hm-v1-2019`) ve iki kipin karışım testi bitti; sonuçlar `sonuclar/lightfm_dikkat_v1.8/` (T1 next_distinct NDCG@10, 3 seed ortalaması: hibrit 0,01671, karışımlı 0,02265; id 0,01415, karışımlı 0,01931; modelsiz 0,01617). İkincil 2020 `test` de bitti: hibrit 0,01797 (karışımlı 0,02800), id 0,01464 (karışımlı 0,02344), modelsiz 0,02058.
