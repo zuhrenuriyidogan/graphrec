@@ -156,6 +156,7 @@ ortalamasıdır (v1.8 madde 5).
 ## Faz 5: tablolar, açıklama, anket, rapor
 
 **26 Aralık:** tablolar tamam (`sonuclar/tablolar_v1.8/`), rapor taslağı `reports/DONEM_RAPORU.md`. Açıklama ölçümü ve anket yapılmadı; gelecek döneme kaldı.
+Teslim raporu `reports/COMP491_Final_Report_GraphRec.docx` / `.pdf` hazır; kalan: imzalar, ekip okuması, Drive klasörüne güncel kod ve sonuçlar, 29 Aralık yükleme.
 
 - **HM_Tablolar** (`hm_model/tablolar.py`): seed ortalaması, K37 eşlenik bootstrap (2000 tekrar, seed 0), Holm
   yalnızca önceden yazılı ailede (her model − R4, LightGCN − ALS, GraphSAGE − ALS, zamansal − standart graf). R1-R4
