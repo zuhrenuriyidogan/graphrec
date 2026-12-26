@@ -1,0 +1,139 @@
+[{"stream_name":"stderr","time":7.759384158,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.7594503580000005,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.759454918,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.759460558,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.361993388,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.362062518,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.362067618,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.362070988,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.093217013,"data":"model = mlp_dikkat, seçilen varyant = optuna_000\n"}
+,{"stream_name":"stdout","time":14.295429647,"data":"model = mlp_dikkat, seçilen varyant = optuna_000\n"}
+,{"stream_name":"stdout","time":6665.474819875,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":6665.478211656,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":6665.478253307,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":6665.478260736,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":6665.478265456,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":6665.478269816,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":6665.478274176,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":6665.478279006,"data":"│ ham     ┆ T1    ┆ 0.012563 │\n"}
+,{"stream_name":"stdout","time":6665.478288117,"data":"│ ham     ┆ T3    ┆ 0.012069 │\n"}
+,{"stream_name":"stdout","time":6665.478293366,"data":"│ karisim ┆ T1    ┆ 0.021216 │\n"}
+,{"stream_name":"stdout","time":6665.478299377,"data":"│ karisim ┆ T3    ┆ 0.02043  │\n"}
+,{"stream_name":"stdout","time":6665.478331506,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":6665.6828434,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":6665.68290279,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":6665.68290992,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":6665.68291487,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":6665.68291947,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":6665.68292377,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":6665.68292791,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":6665.68293236,"data":"│ ham     ┆ T1    ┆ 0.012563 │\n"}
+,{"stream_name":"stdout","time":6665.68293669,"data":"│ ham     ┆ T3    ┆ 0.012069 │\n"}
+,{"stream_name":"stdout","time":6665.68294082,"data":"│ karisim ┆ T1    ┆ 0.021216 │\n"}
+,{"stream_name":"stdout","time":6665.68296236,"data":"│ karisim ┆ T3    ┆ 0.02043  │\n"}
+,{"stream_name":"stdout","time":6665.68296582,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":13162.134491104,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":13162.134597854,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":13162.134605894,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":13162.134611865,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":13162.134616645,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":13162.134621274,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":13162.134625854,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":13162.134630514,"data":"│ ham     ┆ T1    ┆ 0.015005 │\n"}
+,{"stream_name":"stdout","time":13162.134635054,"data":"│ ham     ┆ T3    ┆ 0.014351 │\n"}
+,{"stream_name":"stdout","time":13162.134639605,"data":"│ karisim ┆ T1    ┆ 0.02205  │\n"}
+,{"stream_name":"stdout","time":13162.134644334,"data":"│ karisim ┆ T3    ┆ 0.021266 │\n"}
+,{"stream_name":"stdout","time":13162.134648974,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":13162.37907677,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":13162.379108319,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":13162.379136099,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":13162.379141579,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":13162.37914579,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":13162.379149859,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":13162.37915383,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":13162.379158239,"data":"│ ham     ┆ T1    ┆ 0.015005 │\n"}
+,{"stream_name":"stdout","time":13162.37916217,"data":"│ ham     ┆ T3    ┆ 0.014351 │\n"}
+,{"stream_name":"stdout","time":13162.379166159,"data":"│ karisim ┆ T1    ┆ 0.02205  │\n"}
+,{"stream_name":"stdout","time":13162.37917005,"data":"│ karisim ┆ T3    ┆ 0.021266 │\n"}
+,{"stream_name":"stdout","time":13162.37917405,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19302.758951759,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":19302.76026285,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":19302.76031209,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19302.760319,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19302.76032398,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19302.76032848,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19302.76033311,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19302.76035912,"data":"│ ham     ┆ T1    ┆ 0.014119 │\n"}
+,{"stream_name":"stdout","time":19302.760362509,"data":"│ ham     ┆ T3    ┆ 0.013516 │\n"}
+,{"stream_name":"stdout","time":19302.76036542,"data":"│ karisim ┆ T1    ┆ 0.021358 │\n"}
+,{"stream_name":"stdout","time":19302.760368289,"data":"│ karisim ┆ T3    ┆ 0.020549 │\n"}
+,{"stream_name":"stdout","time":19302.760371249,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19302.986579585,"data":"seçim sha256 = 3b51e20f2c8655c9483231d2758700cf1e9708b773cb5216fe4aa5e439e25d90\n"}
+,{"stream_name":"stdout","time":19302.986613625,"data":"shape: (4, 3)\n"}
+,{"stream_name":"stdout","time":19302.986617605,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19302.986621415,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19302.986624865,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19302.986628195,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19302.986631275,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19302.986634765,"data":"│ ham     ┆ T1    ┆ 0.014119 │\n"}
+,{"stream_name":"stdout","time":19302.986637695,"data":"│ ham     ┆ T3    ┆ 0.013516 │\n"}
+,{"stream_name":"stdout","time":19302.986640695,"data":"│ karisim ┆ T1    ┆ 0.021358 │\n"}
+,{"stream_name":"stdout","time":19302.986643645,"data":"│ karisim ┆ T3    ┆ 0.020549 │\n"}
+,{"stream_name":"stdout","time":19302.986646495,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19387.603815225,"data":"seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d\n"}
+,{"stream_name":"stdout","time":19387.604483515,"data":"shape: (2, 3)\n"}
+,{"stream_name":"stdout","time":19387.604526165,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19387.604533835,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19387.604538975,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19387.604543985,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19387.604548215,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19387.604552345,"data":"│ karisim ┆ T1    ┆ 0.020576 │\n"}
+,{"stream_name":"stdout","time":19387.604556295,"data":"│ karisim ┆ T3    ┆ 0.019839 │\n"}
+,{"stream_name":"stdout","time":19387.604560405,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19387.614070929,"data":"shape: (7, 6)\n"}
+,{"stream_name":"stdout","time":19387.614110839,"data":"┌───────┬────────────┬─────────┬──────┬─────────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19387.614118929,"data":"│ paket ┆ model      ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19387.614123619,"data":"│ ---   ┆ ---        ┆ ---     ┆ ---  ┆ ---     ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19387.614127839,"data":"│ str   ┆ str        ┆ str     ┆ i64  ┆ str     ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19387.614151189,"data":"╞═══════╪════════════╪═════════╪══════╪═════════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19387.614155129,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 42   ┆ ham     ┆ 0.012563 │\n"}
+,{"stream_name":"stdout","time":19387.614158569,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 42   ┆ karisim ┆ 0.021216 │\n"}
+,{"stream_name":"stdout","time":19387.614161739,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 43   ┆ ham     ┆ 0.015005 │\n"}
+,{"stream_name":"stdout","time":19387.614164989,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 43   ┆ karisim ┆ 0.02205  │\n"}
+,{"stream_name":"stdout","time":19387.614168449,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 44   ┆ ham     ┆ 0.014119 │\n"}
+,{"stream_name":"stdout","time":19387.614171359,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 44   ┆ karisim ┆ 0.021358 │\n"}
+,{"stream_name":"stdout","time":19387.614174269,"data":"│ hm-v1 ┆ modelsiz   ┆ test    ┆ 42   ┆ karisim ┆ 0.020576 │\n"}
+,{"stream_name":"stdout","time":19387.614177119,"data":"└───────┴────────────┴─────────┴──────┴─────────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19387.813068233,"data":"seçim sha256 = f6d3af6e959787cb6506375a8f588bc27b57ed1b98e86a36c15fbe452bc3ec9d\n"}
+,{"stream_name":"stdout","time":19387.813107063,"data":"shape: (2, 3)\n"}
+,{"stream_name":"stdout","time":19387.813111663,"data":"┌─────────┬───────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19387.813115653,"data":"│ surum   ┆ scope ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19387.813119253,"data":"│ ---     ┆ ---   ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19387.813122453,"data":"│ str     ┆ str   ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19387.813125353,"data":"╞═════════╪═══════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19387.813128503,"data":"│ karisim ┆ T1    ┆ 0.020576 │\n"}
+,{"stream_name":"stdout","time":19387.813131683,"data":"│ karisim ┆ T3    ┆ 0.019839 │\n"}
+,{"stream_name":"stdout","time":19387.813134473,"data":"└─────────┴───────┴──────────┘\n"}
+,{"stream_name":"stdout","time":19387.813137343,"data":"shape: (7, 6)\n"}
+,{"stream_name":"stdout","time":19387.813140223,"data":"┌───────┬────────────┬─────────┬──────┬─────────┬──────────┐\n"}
+,{"stream_name":"stdout","time":19387.813143323,"data":"│ paket ┆ model      ┆ pencere ┆ seed ┆ surum   ┆ ndcg@10  │\n"}
+,{"stream_name":"stdout","time":19387.813146173,"data":"│ ---   ┆ ---        ┆ ---     ┆ ---  ┆ ---     ┆ ---      │\n"}
+,{"stream_name":"stdout","time":19387.813148943,"data":"│ str   ┆ str        ┆ str     ┆ i64  ┆ str     ┆ f64      │\n"}
+,{"stream_name":"stdout","time":19387.813151753,"data":"╞═══════╪════════════╪═════════╪══════╪═════════╪══════════╡\n"}
+,{"stream_name":"stdout","time":19387.813155163,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 42   ┆ ham     ┆ 0.012563 │\n"}
+,{"stream_name":"stdout","time":19387.813158283,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 42   ┆ karisim ┆ 0.021216 │\n"}
+,{"stream_name":"stdout","time":19387.813171553,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 43   ┆ ham     ┆ 0.015005 │\n"}
+,{"stream_name":"stdout","time":19387.813175573,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 43   ┆ karisim ┆ 0.02205  │\n"}
+,{"stream_name":"stdout","time":19387.813178663,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 44   ┆ ham     ┆ 0.014119 │\n"}
+,{"stream_name":"stdout","time":19387.813181753,"data":"│ hm-v1 ┆ mlp_dikkat ┆ test    ┆ 44   ┆ karisim ┆ 0.021358 │\n"}
+,{"stream_name":"stdout","time":19387.813185013,"data":"│ hm-v1 ┆ modelsiz   ┆ test    ┆ 42   ┆ karisim ┆ 0.020576 │\n"}
+,{"stream_name":"stdout","time":19387.813188023,"data":"└───────┴────────────┴─────────┴──────┴─────────┴──────────┘\n"}
+,{"stream_name":"stderr","time":19392.581984712,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":19392.582035392,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":19392.778408825,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":19392.778450175,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":19393.512433704,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":19393.588052836,"data":"[NbConvertApp] Writing 351372 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":19396.167640223,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":19396.770155247,"data":"[NbConvertApp] Writing 908477 bytes to __results__.html\n"}
+]
