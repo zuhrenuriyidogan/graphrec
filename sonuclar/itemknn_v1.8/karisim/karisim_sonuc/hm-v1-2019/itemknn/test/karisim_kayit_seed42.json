@@ -1,0 +1,28 @@
+{
+  "secim_dosyasi": "karisim_secim_itemknn.json",
+  "secim_sha256": "3676c760d8e3c6117a9de3197a7146cc18fe0910b51903db89aa787eea33d5f5",
+  "secim": {
+    "beta": 32.0,
+    "gamma": 16.0,
+    "bicim": "sayi",
+    "W": null,
+    "val_ndcg10": 0.02401947287680552,
+    "n_seed": 3,
+    "model": "itemknn",
+    "sample_id": "hm-v1",
+    "variant": "optuna_007",
+    "seedler": [
+      42,
+      43,
+      44
+    ]
+  },
+  "kosu": "/home/oyku/graphrec/run/results_sunucu/hm-v1-2019/itemknn/test/optuna_007",
+  "kod": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "itemknn.py",
+    "model_sha256": "85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29"
+  },
+  "pencere": "test",
+  "sample_id": "hm-v1-2019"
+}

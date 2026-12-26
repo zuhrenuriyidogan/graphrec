@@ -1,0 +1,38 @@
+{
+  "model": "itemknn",
+  "variant": "optuna_007",
+  "seed": 44,
+  "window": "test",
+  "package": "/home/oyku/graphrec/kaggle_paketleri/hm-v1",
+  "sample_id": "hm-v1",
+  "best_epoch": 1,
+  "stopped_by": "single_fit",
+  "train_seconds": 37.7,
+  "epoch_seconds": 37.69,
+  "fit_seconds": 37.69,
+  "fit_epoch_seconds": 37.687,
+  "gpu": null,
+  "device": "cpu",
+  "library_versions": {
+    "python": "3.12.3",
+    "polars": "1.35.2",
+    "numpy": "2.1.3",
+    "torch": "2.11.0+cu130",
+    "implicit": "0.7.3",
+    "scipy": "1.16.3"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "itemknn.py",
+    "model_sha256": "85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29"
+  },
+  "cold_support": "S2",
+  "config": {
+    "k": 100,
+    "shrink": 100.0,
+    "tau": 7.0,
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 7
+  },
+  "val_sample": null
+}
