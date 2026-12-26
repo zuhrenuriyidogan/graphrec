@@ -1,0 +1,42 @@
+{
+  "model": "funksvd",
+  "variant": "optuna_007",
+  "seed": 42,
+  "window": "test",
+  "package": "C:\\Users\\coderoyku\\hm_data\\packages\\hm-v1",
+  "sample_id": "hm-v1",
+  "best_epoch": 3,
+  "stopped_by": "fixed_epochs",
+  "train_seconds": 84.1,
+  "epoch_seconds": 28.03,
+  "fit_seconds": 84.08,
+  "fit_epoch_seconds": 28.027,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "device": "cuda",
+  "library_versions": {
+    "python": "3.14.3",
+    "polars": "2.2.0",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cu130",
+    "implicit": "0.7.3",
+    "scipy": "1.18.1"
+  },
+  "code": {
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "funksvd.py",
+    "model_sha256": "9dd2983c39c1f90e48f1c442e6041d7e95f37620623934a946a077df198f5751"
+  },
+  "cold_support": "S2",
+  "config": {
+    "d": 128,
+    "lr": 0.007227245739519843,
+    "l2": 0.00011215800608622914,
+    "neg_oran": 8,
+    "tau": 7.0,
+    "batch": 8192,
+    "init_std": 0.01,
+    "ayar_yontemi": "optuna-v1",
+    "optuna_deneme": 7
+  },
+  "val_sample": null
+}

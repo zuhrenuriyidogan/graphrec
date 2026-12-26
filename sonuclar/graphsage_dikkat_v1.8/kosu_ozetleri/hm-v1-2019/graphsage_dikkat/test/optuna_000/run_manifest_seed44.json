@@ -1,0 +1,30 @@
+{
+  "warm": {
+    "rules_version": "1.3",
+    "data_version": "acde210b0090be673abdba5f989c48925c856f78",
+    "sample_id": "hm-v1-2019",
+    "window_id": "test",
+    "task_id": "next_distinct,new_item",
+    "protocol_hash": "9028bbaef3dae37d36fa9b10a10c70da956f58df1436aeaa53cf22a9b381054a",
+    "target_hash": "3f7742085d8d2c27edf4428457cbefac98a6bdae5d2164ce8efb879efd2798d0",
+    "pool_policy_hash": "c67bdc52c4b65d650cfe1a74efd24de0ff3b547144939e01428d9e6b2e5ae9f6",
+    "scorer_sha256": "c28fefeebcd642f8f008ef102bdb0bf0912494fcb8e72a18b5ce166d17a9e9b8",
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "graphsage_dikkat.py",
+    "model_sha256": "df54947c5d3b5655e05f49b6a062f20eb4d10fb49884fd576e21e8f830210dba"
+  },
+  "full": {
+    "rules_version": "1.3",
+    "data_version": "acde210b0090be673abdba5f989c48925c856f78",
+    "sample_id": "hm-v1-2019",
+    "window_id": "test",
+    "task_id": "next_distinct,new_item",
+    "protocol_hash": "9028bbaef3dae37d36fa9b10a10c70da956f58df1436aeaa53cf22a9b381054a",
+    "target_hash": "3f7742085d8d2c27edf4428457cbefac98a6bdae5d2164ce8efb879efd2798d0",
+    "pool_policy_hash": "1388474bd2c70dc228d94a517e5c4491abbe6ac5f4e173b11b6196f59c39f291",
+    "scorer_sha256": "c28fefeebcd642f8f008ef102bdb0bf0912494fcb8e72a18b5ce166d17a9e9b8",
+    "template_sha256": "e0348c38b926cdbdaeb6ca10b7972b66b326d923a598fda49f5f53a779a28659",
+    "model_file": "graphsage_dikkat.py",
+    "model_sha256": "df54947c5d3b5655e05f49b6a062f20eb4d10fb49884fd576e21e8f830210dba"
+  }
+}
