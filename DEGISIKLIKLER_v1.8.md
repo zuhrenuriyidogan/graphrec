@@ -470,3 +470,25 @@ popülerlik ve geçmiş terimlerinden gelir; ilk satışı ≤ 14 gün olan ür�
 
 **Onay:** ekip ve danışman, 23 Aralık 2026.
 
+
+## 22. ItemKNN koşulur (25 Aralık 2026; ALS, FunkSVD ve GraphSAGE-dikkat test sonuçları görüldükten sonra)
+
+**Ne görülmüştü:** ALS, FunkSVD, GraphSAGE-dikkat ve modelsiz karışımın 2019 ve 2020 test sonuçları; bu modellerin
+val/cv sonuçları. ItemKNN için hiçbir ayar, ölçüm ya da test sonucu yoktur (22 Aralık'taki yarım `olcum` denemesi
+sonuç üretmeden durdurulmuştu).
+
+**Karar:** §16'daki "ItemKNN koşulmaz" maddesi geri alınır. **Gerekçe:** danışmanın isteğiyle bu dönemin sunumu
+geleneksel modellere ağırlık verir; graf modelleri ikinci döneme kalır.
+
+Koşudan önce yazılanlar:
+
+- `hm_model/itemknn.py` değişmez (sha256 `85dca1a212721966a3516f861a726daa6e7737e7ce2bdb666a6b955c94c98d29`). Arama
+  alanı koddaki gibidir: k {20, 50, 100, 200, 400}, shrink {0, 10, 50, 100}, τ {7, 14, 28, 56, yok}.
+- Protokol öbür modellerle aynıdır: `olcum` → `ayar` (N = 8) → `dogrula` → `ana` (val 3 seed, cv1/cv2 seed 42) →
+  karışım (§21). Seçim yalnız validation ile yapılır.
+- Bütün adımlar sunucunun CPU'sunda koşar (§16'nın aynı cihaz kuralı).
+- Sonuç ne çıkarsa çıksın raporlanır ve "test sonuçları görüldükten sonra eklendi" diye belirtilir.
+- `ana` ve karışım 27 Aralık akşamına yetişmezse ya da `olcum` süresi bunu olanaksız kılarsa raporda "koşulmadı"
+  yazılır. Süre için kod değiştirilmez.
+- Testi ayrı bir yazılı onayla, seçim dosyası commit edildikten ve K27 karışım sızıntı testi geçtikten sonra,
+  bir kez koşulur.
