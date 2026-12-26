@@ -96,4 +96,23 @@ NDCG@10 ×1000 (T1: 11.991 müşteri next_distinct, 11.847 new_item; T3: 12.310 
 | new_item | 12,13 / 14,52 / 13,58 | 13,41 | 12,83 |
 
 Dosyalar: `kosu_ozetleri/hm-v1/mlp_dikkat/test/optuna_000/`; log: `../olcum_v1.8/loglar/mlp_dikkat_test_2020_kaggle.log`.
-Ağırlıklar (`.pt`) Kaggle çıktısındadır. Karışımın 2020 testi ayrı koşulur.
+Ağırlıklar (`.pt`) Kaggle çıktısındadır. Karışımın 2020 testi aşağıda.
+
+## Karışım testi (`HM_Karisim`, `hm-v1-ana` 2020 `test`, ikincil; 26 Aralık 2026)
+
+Kaggle, CPU (Accelerator None), 19.397,7 s. `TEST_PAKET = "hm-v1-ana"`, `TEST_ONAY = True`. Seçim dosyaları 2019 koşusuyla aynı:
+`karisim_secim_mlp_dikkat.json` sha256 `3b51e20f…`, modelsiz `f6d3af6e…`. Üç seed ve modelsiz bir kez koşuldu.
+Karışımın ham satırları `test` koşusuyla birebir aynı (0,012563 / 0,015005 / 0,014119). `alarm` yok, `DUR` yok. Birincil sonuç 2019'dur.
+
+NDCG@10 ×1000 (T1: 11.991 müşteri next_distinct, 11.847 new_item; T3: 12.310 / 12.169; seed 42 / 43 / 44):
+
+| Sürüm | next_distinct T1 (s42 / s43 / s44) | Ort. | new_item T1 | next_distinct T3 | new_item T3 |
+|---|---|---|---|---|---|
+| ham | 12,56 / 15,00 / 14,12 | **13,90** | 13,41 | 13,31 | 12,83 |
+| karışım | 21,22 / 22,05 / 21,36 | **21,54** | 16,23 | 20,75 | 15,54 |
+| modelsiz | 20,58 (seed'siz) | 20,58 | 14,66 | 19,84 | 14,03 |
+
+Karışım, modelsizi next_distinct'te +0,96 puan geçti (T1); anlamlılık hesaplanmadı (keşif, Holm ailesine girmez). Ham MLP modelsizin altında.
+
+Dosyalar: `karisim/karisim_sonuc/hm-v1/`, `karisim/karisim_ozet_test_2020.csv`;
+log: `../olcum_v1.8/loglar/mlp_dikkat_karisim_test2020_kaggle.log`.
