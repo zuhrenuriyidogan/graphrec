@@ -225,6 +225,17 @@ Hepsi `config.py`'de sabit:
 
 ## Şu an nerede kaldık
 
+**26 Aralık 2026 (güncel durum; aşağıdaki eski tarihli paragraflar kayıt olarak durur):**
+- ALS, FunkSVD, ItemKNN (§22), LightFM-dikkat (iki kip), MLP-dikkat, LightGCN-dikkat ve GraphSAGE-dikkat: 2019 ve 2020
+  testleri ile karışım testleri bitti. **Testler yeniden koşulmaz.** SR-GNN testi koşulmadı; SASRec, Two-Tower testi yok;
+  BERT4Rec bırakıldı.
+- `HM_Tablolar` kodu yerelde koşuldu: `sonuclar/tablolar_v1.8/`. Sonuç tabloları: `sonuclar/README.md`. R4'ü iki yılda
+  da anlamlı geçen tek model ALS. Karışım keşiftir.
+- **Sunum ve rapor kapsamı:** graf modelleri (LightGCN, GraphSAGE, SR-GNN), açıklanabilirlik ve kullanıcı çalışması
+  gelecek döneme; sunuma ve rapora sonuç olarak konmaz.
+- Rapor taslağı: `reports/DONEM_RAPORU.md`. Demo: `demo/model_hareket.html` (kayıtlı test tahminleri; canlı model yok).
+- Kalan: sunum (28 Aralık; 12 dk sunum + 3 dk demo + 3 dk soru), son yükleme 29 Aralık.
+
 **25 Aralık (C hesabı):** LightFM-dikkat hibrit ve id birincil testi (`test_2019`, `hm-v1-2019`) ve iki kipin karışım testi bitti; sonuçlar `sonuclar/lightfm_dikkat_v1.8/` (T1 next_distinct NDCG@10, 3 seed ortalaması: hibrit 0,01671, karışımlı 0,02265; id 0,01415, karışımlı 0,01931; modelsiz 0,01617). İkincil 2020 `test` de bitti: hibrit 0,01797 (karışımlı 0,02800), id 0,01464 (karışımlı 0,02344), modelsiz 0,02058.
 
 **23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.

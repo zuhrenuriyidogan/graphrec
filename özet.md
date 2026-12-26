@@ -6,6 +6,8 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 
 ## 1. Durum
 
+**26 Aralık:** testler, karışım testleri ve tablolar tamam (dosyanın sonundaki 26 Aralık kaydı ve `sonuclar/README.md`). Kalan: sunum (28 Aralık) ve son yükleme (29 Aralık). Aşağıdaki eski tarihli paragraflar kayıt olarak durur.
+
 **23 Aralık:** sıra `ana` → karışım (`HM_Karisim`, §21) → seçim dosyaları commit → testler (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren). Kimin ne yapacağı ve adım adım anlatım: `kaggle_notebooklari/KILAVUZ.md`, "Şimdi ne yapılacak". MLP-dikkat `ana` bitti (`sabit_epoch = 2`); SR-GNN `ayar` bitti. `HM_Karisim` Kaggle'da henüz koşulmadı.
 
 - **Aşama 1** (ham veri, örneklem, `item_index`, `item_static`, `cust_static`): tamam.
@@ -727,3 +729,13 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
 - T1 next_distinct NDCG@10 (3 seed ortalaması): hibrit 0,01797 → karışımlı 0,02800; id 0,01464 → karışımlı 0,02344;
   modelsiz 0,02058. Sıra 2019 ile aynı; 2020'de ham iki kip de modelsizin altında.
 - LightFM-dikkat'in bütün adımları bitti. Kayıt: `sonuclar/lightfm_dikkat_v1.8/` (`lightfm-dikkat-test-2020` dalı).
+
+## 26 Aralık 2026: testler ve tablolar tamam, sunum kapsamı
+
+- ItemKNN koşuldu (§22); ALS, FunkSVD, ItemKNN, GraphSAGE-dikkat, LightGCN-dikkat, LightFM-dikkat, MLP-dikkat testleri
+  ve karışım testleri `main`'de (MLP-dikkat 2020 karışımı: 13,90 → 21,54, ×1000; modelsiz 20,58).
+- `HM_Tablolar` Hücre 2 kodu yerelde koşuldu (7 sonuç klasörü, `hm-v1-2019` ve `hm-v1`): `sonuclar/tablolar_v1.8/`.
+- R4'ü iki test yılında anlamlı geçen tek model ALS (2019 +7,38 [+5,69, +9,01]; 2020 +3,21 [+1,61, +4,90]; ×1000,
+  Holm p 0,011). Tam tablolar `sonuclar/README.md`.
+- Sunum ve rapor: graf modelleri, açıklanabilirlik ve kullanıcı çalışması gelecek dönemin konusu olarak yazılır.
+- Demo: `demo/model_hareket.html`; kayıtlı 2019 test tahminlerini (seed 42) gösterir, model çalıştırmaz.
