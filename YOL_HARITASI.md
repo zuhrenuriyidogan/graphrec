@@ -43,7 +43,7 @@ Aşama 7'nin sabit taraması (baz + 4 varyant) yerine Optuna; Aşama 8-12 aynen.
    - B: GraphSAGE, sonra SR-GNN;
    - C: LightFM hibrit + id (BERT4Rec bırakıldı, §17 eki);
    - D: MLP-dikkat, sonra SASRec;
-   - yerel: ALS (CPU), FunkSVD (GPU); ItemKNN koşulmaz (§16).
+   - yerel: ALS (CPU), FunkSVD (GPU); ItemKNN §16'da çıkarılmıştı, §22 ile koşuldu.
 4. Faz 4: sabit epoch ve karışım seçimleri commit; 2019 testi, sonra 2020 (planlanan 26 Aralık; hazır olan model 24 Aralık'tan itibaren).
 5. Faz 5: tablolar, anket analizi, rapor.
 
@@ -51,23 +51,27 @@ Bütçe yetmezse ekler şu sırayla bırakılır: SR-GNN, BERT4Rec, SASRec, Two-
 
 ## Model durumu
 
+**26 Aralık:** 2019 ve 2020 testleri ile karışım testleri ALS, FunkSVD, ItemKNN, LightFM-dikkat (iki kip), MLP-dikkat,
+LightGCN-dikkat ve GraphSAGE-dikkat için tamam (`sonuclar/README.md`). SR-GNN testi koşulmadı; SASRec, Two-Tower yok;
+BERT4Rec bırakıldı. Graf modelleri, açıklanabilirlik ve kullanıcı çalışması gelecek dönemin konusu.
+
 **Karışım katmanı (§21, 23 Aralık; ekip ve danışman onayladı):** eğitimden sonra skor/σ + β·pop + γ·geçmiş (hm_model/gecmis_karisim.py, karisim_kos.py; yeniden eğitim yok, mevcut dosyalar değişmedi). β, γ hm-v1 val'de seçilir ve testlerden ÖNCE config/karisim_secim_{model}.json olarak commit edilir. Tune val, tek seed: LightFM 0,01397 → 0,02450, modelsiz kontrol 0,01881 (gerçek pakette doğrulandı; 6 test ve K27 geçti). Orijinal sonuçlar aynen raporlanır. Kaggle not defteri HM_Karisim (kaggle_pasteable/uret_karisim_defteri.py ile üretilir) ve test kilidi eklendi; gerçek Kaggle ortamında henüz koşulmadı.
 
 | # | Model | Sahip | Koşan hesap | Kod | Kaggle not defteri | Cold desteği | Durum |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana` + karışım (val/cv) tamam (23 Aralık); `sabit_epoch` yok; seçim dosyası `config/`'te |
-| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 3); seçim dosyası `config/`'te |
-| 1c | ItemKNN (v1.8) | — | — | `hm_model/itemknn.py` | — | S2 | koşulmuyor (§16, 22 Aralık; proposal dışı, zaman) |
+| 1 | ALS | Kişi 4 | yerel CPU | `hm_model/als.py` | yerel CPU (`optuna_ayar`) | S2 | `ana`, karışım, 2019 ve 2020 testleri tamam (25–26 Aralık) |
+| 1b | FunkSVD (v1.8) | — | yerel GPU (§16) | `hm_model/funksvd.py` | yerel, `~/hm_data/venv_gpu` | S2 | `ana`, karışım, 2019 ve 2020 testleri tamam |
+| 1c | ItemKNN (v1.8) | — | sunucu CPU (§22) | `hm_model/itemknn.py` | — | S2 | §22 ile koşuldu; `ana`, karışım, 2019 ve 2020 testleri tamam (test sonuçları görüldükten sonra eklendi) |
 | 2a | LightFM-dikkat hibrit | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="hibrit"`) | `kaggle_notebooklari/HM_LightFM_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 15); `test_2019`, 2020 `test` ve iki karışım testi tamam (24–25 Aralık) |
 | 2b | LightFM-dikkat id | Kişi 4 | C | `hm_model/lightfm_dikkat.py` (`kip="id"`) | aynı dosya, `KIP = "id"` | S2 | `ana` + karışım tamam (23 Aralık, `sabit_epoch` = 19); `test_2019`, 2020 `test` ve iki karışım testi tamam (25 Aralık) |
-| 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | öğrenilen readout; duman + `olcum` tamam (22 Aralık, D, 0,01086); bütçe kararı verildi (N = 8) |
+| 3 | SASRec | Kişi 3 | D (ek) | `hm_model/sasrec.py` | `kaggle_notebooklari/HM_SASRec.ipynb` | S2 | yalnız duman + `olcum`; test yok (gelecek dönem) |
 | 4 | BERT4Rec | Kişi 3 | C (ek) | `hm_model/bert4rec.py` | `kaggle_notebooklari/HM_BERT4Rec.ipynb` | S2 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; **bırakıldı** (23 Aralık, §17 eki; `ayar` başlamadan) |
-| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
-| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | zamansal graf (v1.8) + öğrenilen readout; anket modeli; §15'ten sonra duman + `olcum` tamam (22 Aralık, 0,01091); bütçe kararı verildi (N = 8); Kaggle A'da koşuyor (§20 eki, 23 Aralık) |
-| 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | `ana` + karışım (val/cv) tamam (23 Aralık, `sabit_epoch` = 8); seçim dosyası `config/`'te |
-| 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | öğrenilen readout; v1.8 kodu (negatif LOO) hazır; bütçe kararı verildi (N = 8) |
+| 5 | SR-GNN | Kişi 4 | B (ek) | `hm_model/srgnn.py` | `kaggle_notebooklari/HM_SRGNN.ipynb` | S2 | `ana` + karışım (val/cv) tamam; test koşulmadı (gelecek dönem) |
+| 6 | LightGCN-dikkat | Kişi 1 | A | `hm_model/lightgcn_dikkat.py` | `kaggle_notebooklari/HM_LightGCN_dikkat.ipynb` | S2 | 2019 ve 2020 testleri ve karışım tamam; sunum/rapor dışı (gelecek dönem) |
+| 7 | GraphSAGE-dikkat | Kişi 2 | ekip sunucusu (§20) | `hm_model/graphsage_dikkat.py` | `kaggle_notebooklari/HM_GraphSAGE_dikkat.ipynb` | S1 | 2019 ve 2020 testleri ve karışım tamam; sunum/rapor dışı (gelecek dönem) |
+| 8 | Two-Tower | Kişi 2 | A (ek) | `hm_model/two_tower.py` (`KIP` featid / feat) | `kaggle_notebooklari/HM_TwoTower.ipynb` | S1 | test yok |
 | ek | MLP zamansız (kayıt) | ek görev | — | `hm_model/mlp.py` | yok (MLP-dikkat'in taban sınıfı) | S1 | yeni koşu yok; eski sonuç geçersiz (`eski_dosyalar/sonuclar/optuna_v1.7/MLP.md`) |
-| ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | `ayar`, `dogrula`, `ana` tamam (23 Aralık, `sabit_epoch` = 2); karışım koşuyor |
+| ek-d | MLP-dikkat | ek görev | D | `hm_model/mlp_dikkat.py` | `kaggle_notebooklari/HM_MLP_dikkat.ipynb` | S1 | `ana`, karışım, 2019 ve 2020 testleri tamam (25–26 Aralık) |
 
 *Sahip:* kural belgesindeki kod sahibi. *Koşan hesap:* `kaggle_notebooklari/KILAVUZ.md`'deki Kaggle hesabı (A Öykü, B Zührenur, C Tunay, D Aysu) ya da
 yerel CPU (Öykü).
@@ -95,7 +99,7 @@ hm-v1). Ayar koşuları, K33 doğrulaması ve asıl koşular birbirinin üstüne
 | Zaman bilgisi, mevsim | K55-K56: τ ile yakın dönem örneklemesi, ay × ürün özelliği mevsim terimi | hazır, testli |
 | Pooled readout ağırlıkları öğrenilsin | madde 14: attention havuzu, ALS dışındaki bütün modeller | hazır, testli (v1.7) |
 | Yol tabanlı açıklama | `hm_model/aciklama.py`: atıf c_j, yol cümlesi; sadakat graf silmesiyle (v1.8 madde 8) | kod hazır; LightGCN koşusundan sonra |
-| Kullanıcı çalışması | `kullanici_calismasi/` (protokol, onam, analiz); 3 koşul, Latin kare (v1.8 madde 9) | etik onay bekleniyor |
+| Kullanıcı çalışması | `kullanici_calismasi/` (protokol, onam, analiz); 3 koşul, Latin kare (v1.8 madde 9) | yapılmadı; gelecek dönem |
 | Veri artırma | - | ertelendi |
 
 Sonuçlar sunulurken: val iyimserdir (nihai sonuç yalnızca test), tek seed kanıt değildir; esas alınan değer seed
@@ -142,12 +146,16 @@ ortalamasıdır (v1.8 madde 5).
 
 ## Faz 4: test
 
+**Tamam (25–26 Aralık).** Testler yeniden koşulmaz.
+
 - Önce 2019 testi (birincil, `OPTUNA_ADIM = "test_2019"`, `hm-v1-2019` paketi), sonra 2020 (ikincil, zaman kalırsa).
 - Her seed bir kez; şablon test kipinde son epoch'u puanlar (K36). Sonuca bakıp hiçbir şey değişmez; test sonrası
   yapılan bir değişiklik tablolara yalnızca "test sonrası" etiketiyle girer (v1.8 madde 1).
 - **Bitti sayılır:** bütün çekirdek modellerin 3 seed test koşusu puanlandı.
 
 ## Faz 5: tablolar, açıklama, anket, rapor
+
+**26 Aralık:** tablolar tamam (`sonuclar/tablolar_v1.8/`), rapor taslağı `reports/DONEM_RAPORU.md`. Açıklama ölçümü ve anket yapılmadı; gelecek döneme kaldı.
 
 - **HM_Tablolar** (`hm_model/tablolar.py`): seed ortalaması, K37 eşlenik bootstrap (2000 tekrar, seed 0), Holm
   yalnızca önceden yazılı ailede (her model − R4, LightGCN − ALS, GraphSAGE − ALS, zamansal − standart graf). R1-R4
@@ -185,6 +193,8 @@ ortalamasıdır (v1.8 madde 5).
 ## Takvim (sunum 28 Aralık 2026 Pazartesi, en geç yükleme 29 Aralık 2026 Salı; en geç tarihler)
 
 Ekip içi hedef: işler 27 Aralık'ta biter.
+
+**Sunum süresi (ders duyurusu):** 2 dk hazırlık, 12 dk sunum, 3 dk demo, 3 dk soru; en az 10 dk önce hazır laptopla sınıfta.
 
 | En geç | İş |
 |:---|:---|

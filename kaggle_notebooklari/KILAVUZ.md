@@ -7,6 +7,8 @@ Not defterleri `kaggle_pasteable/uret_model_defterleri.py` ile üretilir; elle d
 yeni ürünleri (cold) S2 ile puanlıyor. Bütün not defterleri yeniden içe aktarılır ve duman testi yeniden koşulur. Ayar
 satırları ve adımlar değişmedi.
 
+> **26 Aralık 2026:** testler tamam; hiçbir test yeniden koşulmaz. Aşağısı koşuların nasıl yapıldığının kaydıdır. Güncel sonuçlar: `sonuclar/README.md`.
+
 ## Şimdi ne yapılacak (23 Aralık)
 
 `git pull` yaptıktan sonra önce bu bölümü oku.
@@ -108,7 +110,7 @@ Her hesap önce çekirdek modelini bitirir; ek modele ancak ondan sonra geçer.
 | B | Zührenur | `HM_GraphSAGE_dikkat.ipynb` (ekip sunucusunda, §20) | `HM_SRGNN.ipynb` (Kaggle) |
 | C | Tunay | `HM_LightFM_dikkat.ipynb` (`KIP` önce `"hibrit"`, sonra `"id"`) | `HM_BERT4Rec.ipynb` (bırakıldı, §17) |
 | D | Aysu | `HM_MLP_dikkat.ipynb` | `HM_SASRec.ipynb` |
-| Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN koşulmaz (§16). | — |
+| Yerel | Öykü | ALS (CPU), FunkSVD (yerel GPU, `~/hm_data/venv_gpu`); not defteri yok, aşağıdaki komutlar. ItemKNN §22 ile koşuldu (25 Aralık). | — |
 | — | Talha | `HM_Aciklama.ipynb`, `HM_Tablolar.ipynb` | — |
 
 ## Hazırlık (her hesapta bir kez)
@@ -227,7 +229,7 @@ git'e kaydedilmeden başlamaz (aynı N bütün modellere uygulanır).
   ile (torch 2.14.1+cu130, RTX 4060): bir modelin bütün adımları aynı cihazda koşar (`DEGISIKLIKLER_v1.8.md` §16).
 - **Sonuç klasörü:** `--sonuclar ~/hm_data/results_v18` (eski `results_optuna` v1.7 koşularıdır, kullanılmaz).
 - Windows'ta `PYTHONUTF8=1`. Koşu sürerken aynı bilgisayarda ağır iş yapılmaz (süreler bütçeye ve K33'e girer).
-- ItemKNN koşulmaz (§16).
+- ItemKNN §16'da çıkarılmıştı, §22 ile geri alındı ve koşuldu.
 
 Her model için (`<m>` = `als`, `funksvd`) sırayla:
 
