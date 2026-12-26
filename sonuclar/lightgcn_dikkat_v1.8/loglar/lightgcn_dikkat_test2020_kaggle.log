@@ -1,0 +1,97 @@
+8.2s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.2s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.2s 3 0.00s - to python to disable frozen modules.
+8.2s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.8s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.8s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.8s 7 0.00s - to python to disable frozen modules.
+8.8s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+58.8s 9 önceki sonuçlar: /kaggle/input/notebooks/oykucelikk/hm-lightgcn-dikkattt/results -> /kaggle/working/results (253 dosya)
+61.2s 10 val seed42: en iyi epoch 12 (patience)
+61.2s 11 val seed43: en iyi epoch 7 (patience)
+61.2s 12 val seed44: en iyi epoch 15 (patience)
+61.2s 13 cv1 seed42: en iyi epoch 7 (patience)
+61.2s 14 cv2 seed42: en iyi epoch 15 (patience)
+383.8s 15 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.112  15-28=0.120  29-56=0.118  57-112=0.121  113-224=0.141  225-364=0.134  365+=0.125 | katman ağırlıkları (3): 0.509 0.313 0.179
+383.8s 16 epoch   1 kayıp=0.2562010947047307
+619.1s 17 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.121  8-14=0.110  15-28=0.119  29-56=0.118  57-112=0.123  113-224=0.143  225-364=0.134  365+=0.131 | katman ağırlıkları (3): 0.646 0.227 0.127
+619.1s 18 epoch   2 kayıp=0.09101912467332002
+853.5s 19 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.114  8-14=0.105  15-28=0.116  29-56=0.122  57-112=0.127  113-224=0.142  225-364=0.136  365+=0.137 | katman ağırlıkları (3): 0.720 0.182 0.098
+853.5s 20 epoch   3 kayıp=0.07419648961269075
+1087.5s 21 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.104  8-14=0.099  15-28=0.117  29-56=0.124  57-112=0.129  113-224=0.141  225-364=0.141  365+=0.144 | katman ağırlıkları (3): 0.762 0.154 0.084
+1087.5s 22 epoch   4 kayıp=0.07070053115225675
+1317.4s 23 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.098  8-14=0.099  15-28=0.117  29-56=0.125  57-112=0.130  113-224=0.142  225-364=0.140  365+=0.149 | katman ağırlıkları (3): 0.804 0.128 0.067
+1317.4s 24 epoch   5 kayıp=0.05625302136150785
+1551.9s 25 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.090  8-14=0.097  15-28=0.117  29-56=0.126  57-112=0.133  113-224=0.144  225-364=0.141  365+=0.151 | katman ağırlıkları (3): 0.841 0.106 0.053
+1551.9s 26 epoch   6 kayıp=0.04959545541358622
+1779.0s 27 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.093  8-14=0.101  15-28=0.117  29-56=0.122  57-112=0.136  113-224=0.142  225-364=0.131  365+=0.158 | katman ağırlıkları (3): 0.863 0.094 0.043
+1779.0s 28 epoch   7 kayıp=0.04636978099721059
+2010.1s 29 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.093  8-14=0.100  15-28=0.119  29-56=0.122  57-112=0.140  113-224=0.136  225-364=0.132  365+=0.158 | katman ağırlıkları (3): 0.877 0.085 0.038
+2010.1s 30 epoch   8 kayıp=0.04465223824392939
+2251.7s 31 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.091  8-14=0.101  15-28=0.117  29-56=0.125  57-112=0.140  113-224=0.136  225-364=0.131  365+=0.159 | katman ağırlıkları (3): 0.888 0.079 0.033
+2251.7s 32 epoch   9 kayıp=0.03533406894344616
+2487.7s 33 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.092  8-14=0.101  15-28=0.117  29-56=0.125  57-112=0.140  113-224=0.136  225-364=0.132  365+=0.157 | katman ağırlıkları (3): 0.901 0.070 0.028
+2487.7s 34 epoch  10 kayıp=0.030607816108513906
+2720.6s 35 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.093  8-14=0.099  15-28=0.121  29-56=0.122  57-112=0.140  113-224=0.138  225-364=0.127  365+=0.159 | katman ağırlıkları (3): 0.913 0.062 0.025
+2720.6s 36 epoch  11 kayıp=0.03034146527367595
+2940.7s 37 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.094  8-14=0.099  15-28=0.119  29-56=0.122  57-112=0.139  113-224=0.138  225-364=0.127  365+=0.161 | katman ağırlıkları (3): 0.926 0.053 0.021
+2940.7s 38 epoch  12 kayıp=0.025000697857027576
+3077.8s 39 [lightgcn_dikkat/optuna_000/test/seed42] en iyi epoch=12 durma=fixed_epochs next_distinct T1 NDCG@10=0.01590 -> /kaggle/working/results/hm-v1/lightgcn_dikkat/test/optuna_000
+3359.0s 40 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.131  8-14=0.115  15-28=0.119  29-56=0.114  57-112=0.118  113-224=0.139  225-364=0.137  365+=0.127 | katman ağırlıkları (3): 0.502 0.317 0.181
+3359.0s 41 epoch   1 kayıp=0.2563361721538138
+3588.4s 42 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.128  8-14=0.110  15-28=0.118  29-56=0.112  57-112=0.120  113-224=0.142  225-364=0.140  365+=0.130 | katman ağırlıkları (3): 0.638 0.231 0.131
+3588.4s 43 epoch   2 kayıp=0.09628494031035754
+3832.7s 44 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.109  15-28=0.113  29-56=0.110  57-112=0.119  113-224=0.143  225-364=0.143  365+=0.136 | katman ağırlıkları (3): 0.703 0.194 0.103
+3832.7s 45 epoch   3 kayıp=0.07517738640554328
+4072.5s 46 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.125  8-14=0.106  15-28=0.111  29-56=0.110  57-112=0.119  113-224=0.145  225-364=0.144  365+=0.140 | katman ağırlıkları (3): 0.759 0.159 0.081
+4072.5s 47 epoch   4 kayıp=0.06564942695069731
+4308.2s 48 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.122  8-14=0.104  15-28=0.109  29-56=0.109  57-112=0.120  113-224=0.147  225-364=0.142  365+=0.148 | katman ağırlıkları (3): 0.807 0.130 0.063
+4308.2s 49 epoch   5 kayıp=0.058434609824591865
+4543.7s 50 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.119  8-14=0.100  15-28=0.111  29-56=0.115  57-112=0.123  113-224=0.146  225-364=0.131  365+=0.154 | katman ağırlıkları (3): 0.836 0.112 0.052
+4543.7s 51 epoch   6 kayıp=0.05355551279810657
+4784.4s 52 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.117  8-14=0.101  15-28=0.110  29-56=0.114  57-112=0.126  113-224=0.147  225-364=0.130  365+=0.155 | katman ağırlıkları (3): 0.864 0.094 0.042
+4784.4s 53 epoch   7 kayıp=0.0459842817779845
+5019.9s 54 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.116  8-14=0.099  15-28=0.109  29-56=0.117  57-112=0.125  113-224=0.149  225-364=0.131  365+=0.155 | katman ağırlıkları (3): 0.887 0.079 0.034
+5019.9s 55 epoch   8 kayıp=0.038950969261579475
+5251.7s 56 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.120  8-14=0.098  15-28=0.111  29-56=0.117  57-112=0.121  113-224=0.148  225-364=0.131  365+=0.155 | katman ağırlıkları (3): 0.907 0.066 0.027
+5251.7s 57 epoch   9 kayıp=0.03353483768587147
+5484.6s 58 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.124  8-14=0.099  15-28=0.112  29-56=0.116  57-112=0.119  113-224=0.147  225-364=0.129  365+=0.155 | katman ağırlıkları (3): 0.917 0.059 0.024
+5484.6s 59 epoch  10 kayıp=0.037441049548879
+5717.3s 60 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.126  8-14=0.099  15-28=0.112  29-56=0.117  57-112=0.116  113-224=0.148  225-364=0.130  365+=0.152 | katman ağırlıkları (3): 0.929 0.050 0.021
+5717.3s 61 epoch  11 kayıp=0.03022959246379185
+5938.6s 62 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.136  8-14=0.098  15-28=0.108  29-56=0.117  57-112=0.121  113-224=0.142  225-364=0.129  365+=0.149 | katman ağırlıkları (3): 0.937 0.044 0.018
+5938.6s 63 epoch  12 kayıp=0.025379677866528064
+6033.3s 64 [lightgcn_dikkat/optuna_000/test/seed43] en iyi epoch=12 durma=fixed_epochs next_distinct T1 NDCG@10=0.01705 -> /kaggle/working/results/hm-v1/lightgcn_dikkat/test/optuna_000
+6320.8s 65 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.127  8-14=0.121  15-28=0.120  29-56=0.114  57-112=0.122  113-224=0.133  225-364=0.139  365+=0.123 | katman ağırlıkları (3): 0.502 0.316 0.182
+6320.8s 66 epoch   1 kayıp=0.25473949797255774
+6555.7s 67 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.119  8-14=0.121  15-28=0.117  29-56=0.113  57-112=0.126  113-224=0.135  225-364=0.140  365+=0.128 | katman ağırlıkları (3): 0.633 0.236 0.131
+6555.7s 68 epoch   2 kayıp=0.0926594474796461
+6801.1s 69 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.108  8-14=0.120  15-28=0.118  29-56=0.116  57-112=0.125  113-224=0.138  225-364=0.144  365+=0.132 | katman ağırlıkları (3): 0.709 0.189 0.102
+6801.1s 70 epoch   3 kayıp=0.07497495607758378
+7038.8s 71 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.101  8-14=0.115  15-28=0.121  29-56=0.117  57-112=0.124  113-224=0.142  225-364=0.145  365+=0.134 | katman ağırlıkları (3): 0.763 0.156 0.080
+7038.8s 72 epoch   4 kayıp=0.06509831641155814
+7261.5s 73 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.100  8-14=0.109  15-28=0.120  29-56=0.113  57-112=0.128  113-224=0.141  225-364=0.148  365+=0.141 | katman ağırlıkları (3): 0.808 0.130 0.063
+7261.5s 74 epoch   5 kayıp=0.0576513570836485
+7493.7s 75 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.099  8-14=0.106  15-28=0.122  29-56=0.110  57-112=0.128  113-224=0.142  225-364=0.149  365+=0.143 | katman ağırlıkları (3): 0.844 0.107 0.049
+7493.7s 76 epoch   6 kayıp=0.05207055749884609
+7736.0s 77 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.098  8-14=0.101  15-28=0.122  29-56=0.114  57-112=0.127  113-224=0.144  225-364=0.151  365+=0.143 | katman ağırlıkları (3): 0.867 0.093 0.039
+7736.0s 78 epoch   7 kayıp=0.045467692491690664
+7977.9s 79 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.099  8-14=0.105  15-28=0.120  29-56=0.118  57-112=0.129  113-224=0.134  225-364=0.153  365+=0.142 | katman ağırlıkları (3): 0.890 0.077 0.033
+7977.9s 80 epoch   8 kayıp=0.04417829457932333
+8209.5s 81 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.099  8-14=0.108  15-28=0.122  29-56=0.116  57-112=0.129  113-224=0.132  225-364=0.145  365+=0.148 | katman ağırlıkları (3): 0.898 0.073 0.029
+8209.5s 82 epoch   9 kayıp=0.037511572130974516
+8440.5s 83 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.103  8-14=0.110  15-28=0.120  29-56=0.116  57-112=0.129  113-224=0.132  225-364=0.144  365+=0.147 | katman ağırlıkları (3): 0.911 0.065 0.024
+8440.5s 84 epoch  10 kayıp=0.03166484961308982
+8668.6s 85 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.104  8-14=0.110  15-28=0.119  29-56=0.114  57-112=0.127  113-224=0.133  225-364=0.145  365+=0.148 | katman ağırlıkları (3): 0.923 0.056 0.021
+8668.7s 86 epoch  11 kayıp=0.02942816979461656
+8905.0s 87 readout: 4168 öğrenilen ağırlık | yaş (gün): 1-7=0.104  8-14=0.114  15-28=0.120  29-56=0.114  57-112=0.123  113-224=0.132  225-364=0.149  365+=0.144 | katman ağırlıkları (3): 0.931 0.050 0.019
+8905.0s 88 epoch  12 kayıp=0.032151333771533945
+8998.1s 89 [lightgcn_dikkat/optuna_000/test/seed44] en iyi epoch=12 durma=fixed_epochs next_distinct T1 NDCG@10=0.01488 -> /kaggle/working/results/hm-v1/lightgcn_dikkat/test/optuna_000
+9004.2s 90 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+9004.2s 91 cells[i][c] = re.sub('\\\\\|', '|', cell)
+9004.3s 92 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+9004.3s 93 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+9005.1s 94 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+9005.2s 95 [NbConvertApp] Writing 166299 bytes to __notebook__.ipynb
+9007.7s 96 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+9008.2s 97 [NbConvertApp] Writing 570958 bytes to __results__.html

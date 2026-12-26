@@ -25,7 +25,9 @@ ItemKNN (`DEGISIKLIKLER_v1.8.md` §22, sonradan eklendi; yazılı onay 25 Aralı
 2019 0,016038 / 0,023007; 2020 0,015237 / 0,026317.
 
 LightGCN-dikkat (Kaggle, 25 Aralık; 2019, 3 seed ort.; ham / karışım): 0,011748 / 0,018160 (T3 0,011502 / 0,017802).
-Karışım seçim sha256 58d6ac85… ve modelsiz f6d3af6e… (`origin/main:config/` ile aynı); logda DUR yok. 2020 testi koşulmadı.
+Karışım seçim sha256 58d6ac85… ve modelsiz f6d3af6e… (`origin/main:config/` ile aynı); logda DUR yok.
+2020 ikincil testi 26 Aralık'ta bitti (3 seed ort.; ham / karışım): 0,015945 / 0,023503 (T3 0,015215 / 0,022672);
+modelsiz 0,020576. Aynı seçim sha256'ları; logda DUR yok.
 
 ---
 
