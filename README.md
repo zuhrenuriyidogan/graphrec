@@ -19,9 +19,10 @@ Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kurallar�
 [`sonuclar/README.md`](sonuclar/README.md); tablolar: [`sonuclar/tablolar_v1.8/`](sonuclar/tablolar_v1.8/); rapor taslağı:
 [`reports/DONEM_RAPORU.md`](reports/DONEM_RAPORU.md); demo: [`demo/model_hareket.html`](demo/model_hareket.html)
 
-Teslim edilecek İngilizce dönem raporu: [`reports/COMP491_Final_Report_GraphRec.pdf`](reports/COMP491_Final_Report_GraphRec.pdf) (Word: [`.docx`](reports/COMP491_Final_Report_GraphRec.docx)).
 (kayıtlı test tahminleri, model çalıştırmaz). Graf modelleri, açıklanabilirlik ve kullanıcı çalışması gelecek dönemin
 konusu. Sunum 28 Aralık, son yükleme 29 Aralık.
+
+Teslim edilecek İngilizce dönem raporu: [`reports/COMP491_Final_Report_GraphRec.pdf`](reports/COMP491_Final_Report_GraphRec.pdf) (Word: [`.docx`](reports/COMP491_Final_Report_GraphRec.docx)).
 
 ---
 
