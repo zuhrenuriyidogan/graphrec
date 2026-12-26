@@ -47,3 +47,38 @@ yalnız `cust_idx` ile). **Konmayanlar:** model ağırlıkları (`.pt`; büyük,
 
 **Ağırlıklar:** GitHub Releases, `agirlik-mlp_dikkat-v1.8` (seçilen ayar, `hm-v1`: val (seed 42, 43, 44), cv1, cv2). Diğer denemelerin ağırlıkları
 yalnız Kaggle Output'undadır.
+
+## Birincil test (`test_2019`, 25 Aralık 2026)
+
+`HM_MLP_dikkat_ayar` Version 4, GPU T4 x2, `OPTUNA_SABIT_EPOCH = 2` (K35), paket `hm-v1-2019`, seçilen ayar `optuna_000`.
+Bir kez koşuldu (840,6 s); `test_2019` tekrar koşulmaz. `next_distinct`, T1, NDCG@10:
+
+| Seed | NDCG@10 |
+|---|---|
+| 42 | 0,008541 |
+| 43 | 0,010243 |
+| 44 | 0,010604 |
+| Ortalama | 0,009796 |
+
+Dosyalar: `kosu_ozetleri/hm-v1-2019/mlp_dikkat/test/optuna_000/` (özetler, params, kullanıcı başı metrikler, tahminler).
+Log: `../olcum_v1.8/loglar/mlp_dikkat_test_2019_kaggle.log`. Ağırlıklar (`.pt`) Kaggle çıktısındadır. Karışım testi aşağıda.
+
+## Karışım testi (`HM_Karisim`, `hm-v1-2019`, 25 Aralık 2026)
+
+Kaggle, CPU (Accelerator None), 20.960,6 s. `TEST_PAKET = "hm-v1-2019"`, `TEST_ONAY = True`. Seçim `config/`'teki dosyayla aynı:
+`karisim_secim_mlp_dikkat.json` sha256 `3b51e20f…` (β = 2, γ = 2, `ikili`), modelsiz `f6d3af6e…`. Üç seed (42/43/44) ve modelsiz bir kez koşuldu.
+Karışımın ham satırları `test_2019` koşusuyla birebir aynı. `alarm` yok, `DUR` yok.
+
+NDCG@10 ×1000 (T1: 11.329 müşteri next_distinct, 11.207 new_item; seed 42 / 43 / 44):
+
+| Sürüm | next_distinct T1 (s42 / s43 / s44) | Ort. | new_item T1 | next_distinct T3 | new_item T3 |
+|---|---|---|---|---|---|
+| ham | 8,54 / 10,24 / 10,60 | **9,80** | 9,47 | 9,57 | 9,26 |
+| karışım | 16,62 / 16,98 / 16,67 | **16,76** | 10,79 | 16,41 | 10,54 |
+| modelsiz | 16,17 (seed'siz) | 16,17 | 9,89 | 15,85 | 9,69 |
+
+Karışım, modelsizi next_distinct'te +0,59 puan geçti (T1); fark küçük, anlamlılık hesaplanmadı (keşif, Holm ailesine girmez).
+Ham MLP modelsizin altında.
+
+Dosyalar: `karisim/karisim_sonuc/hm-v1-2019/`, `karisim/karisim_ozet_test_2019.csv`;
+log: `../olcum_v1.8/loglar/mlp_dikkat_karisim_test2019_kaggle.log`.
