@@ -739,3 +739,5 @@ AI) "ne yapıldı, neden böyle" sorusunu buradan cevaplayabilmesi. Bağlayıcı
   Holm p 0,011). Tam tablolar `sonuclar/README.md`.
 - Sunum ve rapor: graf modelleri, açıklanabilirlik ve kullanıcı çalışması gelecek dönemin konusu olarak yazılır.
 - Demo: `demo/model_hareket.html`; kayıtlı 2019 test tahminlerini (seed 42) gösterir, model çalıştırmaz.
+- Karışımlı sonuçların güven aralıkları (keşif, yeni test yok): ItemKNN, ALS, LightFM (hibrit, id) ve FunkSVD iki yılda
+  da R4'ün ve modelsiz kontrolün üstünde, aralıklar sıfırı dışlıyor. MLP hesaplanmadı. `araclar/karisim_ga.py`.

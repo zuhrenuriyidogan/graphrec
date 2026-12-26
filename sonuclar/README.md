@@ -84,3 +84,19 @@ Klasörler: `als_v1.8/`, `funksvd_v1.8/`, `itemknn_v1.8/`, `lightfm_dikkat_v1.8/
 Duman (smoke) doğrulama turunun kaydı: `DUMAN_TURU_v1.8.md` (sayılar yorumlanmaz).
 
 Faz 2 ölçümleri (`olcum`, bütçe kararı için baz koşular): `OLCUM_v1.8.md` (A hesabı ve yerel modeller).
+
+### Karışımlı sonuçlar: R4 ve modelsiz kontrole göre farklar (keşif)
+
+NDCG@10 ×1000, next_distinct T1, seed ortalaması, K37 eşlenik bootstrap (B = 2000, seed 0), %95 aralık. Holm ailesinde
+değildir, düzeltme yoktur. Yeni test koşulmadı; kayıtlı müşteri başı dosyalardan `python3 araclar/karisim_ga.py`.
+
+| Karışımlı model | − R4, 2019 | − R4, 2020 | − modelsiz, 2019 | − modelsiz, 2020 |
+|---|---|---|---|---|
+| ItemKNN* | +7,84 [+6,09; +9,66] | +7,30 [+5,65; +9,01] | +6,84 [+5,23; +8,50] | +5,74 [+4,24; +7,39] |
+| ALS | +7,66 [+6,03; +9,25] | +6,93 [+5,32; +8,53] | +6,66 [+5,18; +8,12] | +5,37 [+3,92; +6,75] |
+| LightFM hibrit | +7,48 [+6,04; +8,86] | +8,99 [+7,36; +10,60] | +6,48 [+5,11; +7,81] | +7,43 [+5,94; +8,93] |
+| LightFM id | +4,14 [+3,02; +5,26] | +4,43 [+3,14; +5,79] | +3,14 [+2,16; +4,12] | +2,87 [+1,80; +4,05] |
+| FunkSVD | +2,52 [+1,50; +3,56] | +2,43 [+1,31; +3,58] | +1,53 [+0,71; +2,31] | +0,87 [+0,03; +1,74] |
+| Modelsiz | +1,00 [+0,30; +1,70] | +1,56 [+0,74; +2,33] | — | — |
+
+MLP-dikkat tabloda yoktur: müşteri başı karışım dosyaları depoda değil. \* ItemKNN sonradan eklendi (§22).
