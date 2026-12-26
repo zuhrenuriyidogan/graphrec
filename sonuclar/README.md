@@ -97,6 +97,7 @@ değildir, düzeltme yoktur. Yeni test koşulmadı; kayıtlı müşteri başı d
 | LightFM hibrit | +7,48 [+6,04; +8,86] | +8,99 [+7,36; +10,60] | +6,48 [+5,11; +7,81] | +7,43 [+5,94; +8,93] |
 | LightFM id | +4,14 [+3,02; +5,26] | +4,43 [+3,14; +5,79] | +3,14 [+2,16; +4,12] | +2,87 [+1,80; +4,05] |
 | FunkSVD | +2,52 [+1,50; +3,56] | +2,43 [+1,31; +3,58] | +1,53 [+0,71; +2,31] | +0,87 [+0,03; +1,74] |
+| MLP-dikkat | +1,59 [+0,61; +2,53] | +2,53 [+1,47; +3,63] | +0,59 [-0,20; +1,33] | +0,97 [+0,08; +1,90] |
 | Modelsiz | +1,00 [+0,30; +1,70] | +1,56 [+0,74; +2,33] | — | — |
 
-MLP-dikkat tabloda yoktur: müşteri başı karışım dosyaları depoda değil. \* ItemKNN sonradan eklendi (§22).
+MLP-dikkat'in 2019'da modelsiz kontrolden farkı sıfırı içerir. \* ItemKNN sonradan eklendi (§22).

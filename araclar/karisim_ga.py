@@ -2,14 +2,14 @@
 
 Kullanım (repo kökünden): python3 araclar/karisim_ga.py [paket klasörü, varsayılan ~/hm_data/packages]
 Çıktı: sonuclar/tablolar_v1.8/karisim_ga_{2019,2020}.csv (NDCG@10, next_distinct T1, seed ortalaması).
-MLP-dikkat yok: müşteri başı karışım dosyaları depoda değil.
+MLP-dikkat dosyaları aysuulusoy/hm-karisim-test çıktısından (2019: sürüm 1, 2020: sürüm 2).
 """
 import glob,os,sys
 sys.path.insert(0,'.')
 PAKETLER=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser('~/hm_data/packages')
 import numpy as np, polars as pl
 from hm_model import tablolar as T
-M={'als':('als','als'),'itemknn':('itemknn','itemknn'),'lfm_hibrit':('lightfm_dikkat','lightfm_dikkat_hibrit'),'lfm_id':('lightfm_dikkat','lightfm_dikkat_id'),'funksvd':('funksvd','funksvd'),'modelsiz':('als','modelsiz')}
+M={'als':('als','als'),'itemknn':('itemknn','itemknn'),'lfm_hibrit':('lightfm_dikkat','lightfm_dikkat_hibrit'),'lfm_id':('lightfm_dikkat','lightfm_dikkat_id'),'funksvd':('funksvd','funksvd'),'mlp':('mlp_dikkat','mlp_dikkat'),'modelsiz':('als','modelsiz')}
 for yil,sid,paket in (('2019','hm-v1-2019','hm-v1-2019'),('2020','hm-v1','hm-v1')):
     R=T.referans_kullanici(os.path.join(PAKETLER,paket),'test')
     tab={'R4':R['R4']}
