@@ -37,6 +37,8 @@ def test_ipynb_kod_hucreleri_py_ile_ayni(ad):
 
 
 def test_agents_sha_tablosu_guncel():
+    if not (KOK / "AGENTS.md").exists():
+        pytest.skip("sha256 tablosu bu kopyada yok")
     metin = (KOK / "AGENTS.md").read_text(encoding="utf-8")
     for f in sorted(p.name for p in (KOK / "hm_model").glob("*.py") if p.name != "__init__.py"):
         m = re.search(rf"\| hm_model/{re.escape(f)} \| `([0-9a-f]{{64}})` \|", metin)

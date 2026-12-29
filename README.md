@@ -13,7 +13,7 @@ belgesine (`HM_Donmus_Kurallar_ve_Is_Plani (1).md`, kurallar K1-K56) uygun **ver
 | 5 | Yayın paketleri `hm-v1-smoke` (%1), `hm-v1-tune` (%10), `hm-v1` (%20); 2019 test paketleri `hm-v1-smoke-2019`, `hm-v1-2019` (v1.8) | dördü de Kaggle'da (Public; 2019: `hm-v1-2019-paket`), Kaggle'dan indirilip `SHA256SUMS` ile doğrulandı |
 | 6-9 | Ortak model şablonu (`hm_model/sablon.py`), Optuna (`hm_model/optuna_ayar.py`), açıklama ve tablolar | Kural belgesi **v1.8** ([`DEGISIKLIKLER_v1.8.md`](DEGISIKLIKLER_v1.8.md)): kod hataları düzeltildi, **bütün eski koşular geçersiz, hepsi baştan**. Kod ve testler hazır; smoke doğrulama turu bütün gruplarla geçti ([`sonuclar/DUMAN_TURU_v1.8.md`](sonuclar/DUMAN_TURU_v1.8.md)); v1.8 ön kaydı 19 Aralık'ta danışmanca onaylandı; Faz 2 kodu `faz2-s2` etiketinde (`main`'de); Faz 2 duman testi ve `olcum` 21 Aralık'ta başladı; zamansal graf düzeltmesi (madde 15) sonrası LightGCN-dikkat ve GraphSAGE-dikkat'in duman testi ve `olcum`'u yinelendi; bütçe kararı 22 Aralık'ta verildi (**N = 8**, cv1/cv2 tek seed; ekler 26 Aralık kotasıyla; GraphSAGE-dikkat ekip sunucusunda; `DEGISIKLIKLER_v1.8.md` §17, §20), Faz 3 ve testler tamam (26 Aralık). Ekip kılavuzu: [`kaggle_notebooklari/KILAVUZ.md`](kaggle_notebooklari/KILAVUZ.md). Eski sonuçlar [`eski_dosyalar/`](eski_dosyalar/) altında arşivli |
 
-Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md). Çalışma kuralları: [`AGENTS.md`](AGENTS.md).
+Ayrıntılı kararlar ve sonuçlar: [`özet.md`](özet.md).
 
 **Güncel durum (26 Aralık 2026):** testler, karışım testleri ve karşılaştırma tabloları tamam. Sonuçlar:
 [`sonuclar/README.md`](sonuclar/README.md); tablolar: [`sonuclar/tablolar_v1.8/`](sonuclar/tablolar_v1.8/); rapor taslağı:

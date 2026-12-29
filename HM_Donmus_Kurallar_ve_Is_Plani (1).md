@@ -37,13 +37,12 @@
 
 ---
 
-## 0. Bu belge nasıl kullanılır (ekip ve AI asistanları için)
+## 0. Bu belge nasıl kullanılır
 
 1. Herkes önce **Bölüm 1 (durum)** ve **Bölüm 2 (donmuş kurallar)** kısımlarını okur.
 2. Sonra kendi **kişi numarasının** görevlerine bakar (**Bölüm 5**), ardından ilgili **aşama** bölümünü (**Bölüm 4**) izler.
-3. Bir AI asistanıyla çalışırken bu dosyanın **tamamını** asistana ver ve Bölüm 8'deki talimat şablonunu kullan. Asistan kuralları değiştirmemeli, belirsizlik varsa sormalı.
-4. Kurallar **K-numaralıdır** (ör. K7). Bir sorun çıkarsa "K7 ile çelişiyor" diye atıf yap.
-5. Kişi numaraları 1, 2, 3, 4'tür. Hangi numaranın kim olduğu ekip içinde belirlenir; bu belge isim içermez.
+3. Kurallar **K-numaralıdır** (ör. K7). Bir sorun çıkarsa "K7 ile çelişiyor" diye atıf yap.
+4. Kişi numaraları 1, 2, 3, 4'tür. Hangi numaranın kim olduğu ekip içinde belirlenir; bu belge isim içermez.
 
 **Dil ve sözlük (kısa):**
 
@@ -560,35 +559,6 @@ tum_sonuclar_ortak.md
 | `hm-v1-tune` (%10) | ≈ 137 bin müşteri, ≈ 2,9 milyon olay, validation'da ≈ 6.000-6.900 hedef |
 
 Gerçekleşen sayılar bunlardan %5'ten fazla sapıyorsa nedeni açıklanmadan ilerlenmez.
-
----
-
-## 8. AI asistanına verilecek talimat şablonları
-
-Bu belgenin tamamını asistana ver, sonra aşağıdakilerden birini yapıştır. Asistan **kuralları değiştirmemeli**; belirsizlik görürse varsayım uydurmak yerine **hangi K-numarasının belirsiz olduğunu** söyleyerek sormalı.
-
-### 8.1 Genel şablon
-
-> Ekteki "H&M Projesi: Donmuş Kurallar ve İş Planı" belgesi bu projenin bağlayıcı kurallarıdır. Ben **Kişi [N]**'im. Görevim: **[Aşama X / model Y]**. Kuralları (K1-K49) asla değiştirme ve kendi kararını ekleme. Kod yazarken Bölüm 11'deki dosya adlarına ve şemalara birebir uy. Belirsiz ya da çelişkili bir nokta görürsen hangi K-numarasının sorunlu olduğunu söyleyip bana sor. Çıktıyı yazarken kesim kontrolü (K26), epoch 0 kontrolü (K25) ve puanlayıcıya uygun tahmin dosyası (K16) için gerekli kodu da ekle. Bir sızıntı riski görürsen (özellikle K14) hemen belirt.
-
-### 8.2 Kişiye özel ek cümleler
-
-**Kişi 1:** "Aşama 1-3 ve 5'i yürütüyorum. Polars lazy kullan, `customer_id` ve `article_id` sayıya çevir (Colab 12 GB belleğe sığmalı). K2, K3, K4, K12, K13'ü kod olarak yaz; her çıktı için parmak izi hesapla; puanlayıcıyı K15-K19'a göre yaz ve kaba kuvvet testini ekle."
-
-**Kişi 2:** "Two-Tower ve GraphSAGE'i (Bölüm 3) `hm-v1-smoke` ile başlayıp `hm-v1-tune`'da ayarlıyorum. S1 cold yaklaşımını (K39) uygula: ürün kulesi özelliklerden, kimlik kısmı `id_drop` ile düşürülebilir. GraphSAGE grafında ürün-özellik kenarları `item_static`'ten, müşteri-ürün kenarları yalnızca eğitim döneminden."
-
-**Kişi 3:** "İkinci bağımsız veri hattı uygulamasını ve sızıntı denetimini yazıyorum (Aşama 4). Kişi 1'in kodunu görmeden yalnızca belgeden üret; hash'leri karşılaştır; 30 kontrolü, enjeksiyon testini ve birim testlerini kodla. Sonra SASRec ve BERT4Rec'i K29'a göre (sampled softmax, 4096 negatif, logQ, gün sonu pozisyonlarında kayıp) uygula."
-
-**Kişi 4:** "ALS, LightFM (id-only ve hibrit) ve SR-GNN'i uyguluyorum (Bölüm 3). ALS yakın geçmiş ağırlığı `exp(−yaş_gün/τ)`; LightFM hibritte ürün vektörü kimlik + özellik gömmelerinin toplamı; SR-GNN grafı müşterinin son 20 olayından. SR-GNN için karışık hassasiyet ve 150 dk süre bütçesi kuralını (K24) uygula."
-
-### 8.3 Asistanın yapmaması gerekenler
-
-- Test penceresine ayar aşamasında dokunmak (K6), test sonucuna bakıp ayar/epoch değiştirmek (K36).
-- Tüm veriden ürün istatistiği (popülerlik, ilk görülme, fiyat) hesaplamak (K14).
-- Kendi puanlayıcısını yazmak (K18) ya da modelin içinde "son" metrik hesaplamak (K16).
-- `article_id` sırasını gün içi sıra olarak kullanmak (K4).
-- Cold ürün komşusu olarak hedef penceresinde sıcak olmuş ürünleri kullanmak (K40).
-- Yeni veri kopyası üretmek (K48) ya da kuralları "iyileştirmek" (K49: değişiklik sürümle yapılır).
 
 ---
 
