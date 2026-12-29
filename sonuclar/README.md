@@ -17,11 +17,11 @@ birincildir; Holm yalnızca önceden yazılı onaylayıcı ailede uygulanır. So
 ## Test sonuçları (26 Aralık 2026)
 
 Klasörler: `als_v1.8/`, `funksvd_v1.8/`, `itemknn_v1.8/`, `lightfm_dikkat_v1.8/`, `mlp_dikkat_v1.8/`,
-`lightgcn_dikkat_v1.8/`, `graphsage_dikkat_v1.8/`; karşılaştırma tabloları `tablolar_v1.8/`. SR-GNN'de `ana` ve karışım
+karşılaştırma tabloları `tablolar_v1.8/`. SR-GNN'de `ana` ve karışım
 (val/cv) tamam, **testi koşulmadı**; SASRec ve Two-Tower'ın testi yok; BERT4Rec bırakıldı (§17 eki).
 
 **Sunum ve rapor kapsamı (26 Aralık):** graf modelleri (LightGCN, GraphSAGE, SR-GNN), açıklanabilirlik ve kullanıcı
-çalışması gelecek dönemin konusudur; sunuma ve rapora sonuç olarak konmaz. Graf sonuçları burada kayıt olarak durur.
+çalışması gelecek dönemin konusudur; sunuma ve rapora sonuç olarak konmaz. Graf sonuçları bu herkese açık kopyada yoktur.
 
 Ölçü: T1 `next_distinct`, **×1000**, 3 seed ortalaması (2019 birincil, 2020 ikincil). "Ham" birincil sonuçtur.
 
@@ -35,8 +35,6 @@ Klasörler: `als_v1.8/`, `funksvd_v1.8/`, `itemknn_v1.8/`, `lightfm_dikkat_v1.8/
 | LightFM-dikkat id | 14,15 | 19,31 | 14,64 | 23,44 |
 | FunkSVD | 12,83 | 17,70 | 15,16 | 21,45 |
 | MLP-dikkat | 9,80 | 16,76 | 13,90 | 21,54 |
-| LightGCN-dikkat | 11,75 | 18,16 | 15,94 | 23,50 |
-| GraphSAGE-dikkat | 7,02 | 16,67 | 5,44 | 20,38 |
 | Modelsiz (karışım kontrolü) | — | 16,17 | — | 20,58 |
 
 † ItemKNN, başka modellerin test sonuçları görüldükten sonra eklendi (`DEGISIKLIKLER_v1.8.md` §22); böyle belirtilerek raporlanır.
@@ -60,8 +58,6 @@ Klasörler: `als_v1.8/`, `funksvd_v1.8/`, `itemknn_v1.8/`, `lightfm_dikkat_v1.8/
 | LightFM-dikkat id | −1,02 [−2,61, +0,61], p=0,714 | −4,37 [−6,15, −2,59], p=0,011 |
 | FunkSVD | −2,34 [−3,96, −0,79], p=0,025 | −3,85 [−5,65, −2,24], p=0,011 |
 | MLP-dikkat | −5,38 [−6,89, −3,91], p=0,011 | −5,12 [−6,71, −3,58], p=0,011 |
-| LightGCN-dikkat | −3,42 [−5,26, −1,63], p=0,011 | −3,07 [−4,70, −1,41], p=0,011 |
-| GraphSAGE-dikkat | −8,15 [−9,60, −6,73], p=0,011 | −13,58 [−15,26, −11,93], p=0,011 |
 
 - **R4'ü iki test yılında da anlamlı biçimde geçen tek model ALS'dir** (onaylayıcı aile, Holm).
 - Karışım sonuçları **keşiftir**; güven aralığı hesaplanmadı. "Modelsiz" karışım kontrolüdür, R4 ile aynı şey değildir.
@@ -78,8 +74,6 @@ Klasörler: `als_v1.8/`, `funksvd_v1.8/`, `itemknn_v1.8/`, `lightfm_dikkat_v1.8/
 | LightFM-dikkat id | 21,02 | %4,83 | 23,28 | %4,98 |
 | FunkSVD | 19,85 | %4,40 | 24,11 | %5,08 |
 | MLP-dikkat | 16,00 | %3,98 | 21,61 | %4,77 |
-| LightGCN-dikkat | 17,79 | %4,57 | 25,47 | %5,40 |
-| GraphSAGE-dikkat | 10,97 | %3,00 | 9,76 | %2,47 |
 
 Duman (smoke) doğrulama turunun kaydı: `DUMAN_TURU_v1.8.md` (sayılar yorumlanmaz).
 

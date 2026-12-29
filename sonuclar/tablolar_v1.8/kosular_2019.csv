@@ -5,5 +5,3 @@ itemknn,optuna_007,"42,43,44",1,None,12.333333333333334
 lightfm_dikkat_hibrit,optuna_006,"42,43,44",15,Tesla T4,629.1666666666666
 lightfm_dikkat_id,optuna_006,"42,43,44",19,Tesla T4,424.3666666666666
 mlp_dikkat,optuna_000,"42,43,44",2,Tesla T4,87.76666666666667
-lightgcn_dikkat,optuna_000,"42,43,44",12,Tesla T4,989.0
-graphsage_dikkat,optuna_000,"42,43,44",8,NVIDIA GeForce RTX 2080 Ti,579.5333333333333

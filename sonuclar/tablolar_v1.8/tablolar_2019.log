@@ -15,8 +15,6 @@ shape: (12, 3)
 │ lightfm_dikkat_hibrit ┆ 11329 ┆ 0.01671         │
 │ lightfm_dikkat_id     ┆ 11329 ┆ 0.014154        │
 │ mlp_dikkat            ┆ 11329 ┆ 0.009796        │
-│ lightgcn_dikkat       ┆ 11329 ┆ 0.011748        │
-│ graphsage_dikkat      ┆ 11329 ┆ 0.007022        │
 └───────────────────────┴───────┴─────────────────┘
 shape: (11, 12)
 ┌──────────────┬─────────────┬──────────┬───────┬───┬───────────┬──────────┬──────────┬────────────┐
@@ -35,15 +33,9 @@ shape: (11, 12)
 │ at_id − R4   ┆ kat_id      ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
 │ mlp_dikkat − ┆ mlp_dikkat  ┆ R4       ┆ 11329 ┆ … ┆ -0.003913 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
 │ R4           ┆             ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ lightgcn_dik ┆ lightgcn_di ┆ R4       ┆ 11329 ┆ … ┆ -0.001625 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
 │ kat − R4     ┆ kkat        ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ graphsage_di ┆ graphsage_d ┆ R4       ┆ 11329 ┆ … ┆ -0.006726 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
 │ kkat − R4    ┆ ikkat       ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ lightgcn_dik ┆ lightgcn_di ┆ als      ┆ 11329 ┆ … ┆ -0.008607 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
 │ kat − als    ┆ kkat        ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ graphsage_di ┆ graphsage_d ┆ als      ┆ 11329 ┆ … ┆ -0.013573 ┆ 0.001    ┆ 0.010995 ┆ onaylayici │
 │ kkat − als   ┆ ikkat       ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ lightgcn_dik ┆ zamansal    ┆ standart ┆ 6215  ┆ … ┆ 0.000881  ┆ 0.676662 ┆ 0.827586 ┆ onaylayici │
 │ kat graf:    ┆             ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
-│ zamansal…    ┆             ┆          ┆       ┆   ┆           ┆          ┆          ┆            │
 └──────────────┴─────────────┴──────────┴───────┴───┴───────────┴──────────┴──────────┴────────────┘
