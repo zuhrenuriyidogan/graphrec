@@ -33,6 +33,8 @@ def surumleri_guncelle():
                 t = h.read()
             yaz(f"{R}/hm_model/{f}", t, re.sub(r"^BAGIMLI = \{.*\}$", lambda m: re.sub(
                 r'"(\w+\.py)": "[0-9a-f]*"', lambda x: f'"{x[1]}": "{_sha(x[1])}"', m[0]), t, flags=re.M))
+    if not os.path.exists(f"{R}/AGENTS.md"):
+        return
     with open(f"{R}/AGENTS.md", encoding="utf-8") as h:
         t = h.read()
     yaz(f"{R}/AGENTS.md", t, re.sub(r"(\| hm_model/(\w+\.py) \| `)[0-9a-f]{64}", lambda m: m[1] + _sha(m[2]), t))
